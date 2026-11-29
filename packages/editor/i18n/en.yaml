@@ -180,6 +180,10 @@
 'Hide Properties': 'Hide Properties'
 'Show Properties': 'Show Properties'
 
+# dock/block/BlockStageTabButton.tsx
+'Close Other Tabs': 'Close Other Tabs'
+'Close Tabs to the Right': 'Close Tabs to the Right'
+
 # component/DockDialogPane.tsx
 'OK': 'OK'
 'Apply': 'Apply'

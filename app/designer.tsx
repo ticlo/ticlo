@@ -20,7 +20,7 @@ import {initEditor, PropertyList, FileManager} from '@ticlo/editor';
 import {TicloCurrentFlowConsumer, TicloCurrentFlowContext} from '@ticlo/editor/component/LayoutContext.ts';
 import {EditPolicyProvider} from '@ticlo/editor/component/EditPolicyContext.tsx';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
-import {BlockStageTabButton} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
+import {createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {FunctionSelect} from '@ticlo/editor/function-selector/FunctionSelect.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
 import {BROWSER_LOCAL_LIBRARY, RemoteStorage, StaticStorage} from '@ticlo/remote-storage';
@@ -38,7 +38,7 @@ import '@ticlo/chart';
 import '@ticlo/chart/style/index.css';
 import '@ticlo/test';
 import './sample-blocks.ts';
-import {StageConnection, StageConnectionContext, connectStageTab} from './StageConnection.tsx';
+import {StageConnectionContext, connectStageTab} from './StageConnection.tsx';
 import {designerData} from './sample-data/designer.ts';
 import {EditorWindows} from './EditorWindows.ts';
 import {fileFlowPath, pageFlowPath} from './flow-path.ts';
@@ -337,11 +337,12 @@ class App extends React.PureComponent<Props, State> {
   };
 
   openFlow = (path: string, onSave?: () => void) => this.showTab(this.createFlowTab(path, onSave));
+  editFlow = (path: string, onSave?: () => void) => this.showTab(this.createDataflowTab(path, onSave));
 
   /// implements TicloLayoutContext
   ticloContext: DesignerLayoutContext = {
     language: this.lng,
-    editFlow: (path, onSave) => this.showTab(this.createDataflowTab(path, onSave)),
+    editFlow: this.editFlow,
     designFlow: this.openFlow,
 
     ...createLayoutActions(
@@ -377,6 +378,7 @@ class App extends React.PureComponent<Props, State> {
     } else if (!replace || !this.layout.updateTab(replace, tab, true)) {
       this.layout.dockMove(tab, 'main', 'middle');
     }
+    return tab.id;
   }
 
   private createDataflowTab(path: string, onSave?: () => void): TabData {
@@ -389,28 +391,20 @@ class App extends React.PureComponent<Props, State> {
   private createDesignerTab(path: string, onSave?: () => void): TabData {
     const readonly = stageReadonly(this.props.files?.storage, path);
     const id = `designer:${path}`;
-    return {
-      id,
-      title: (
-        <StageConnection readonly={readonly}>
-          <BlockStageTabButton conn={this.conn} id={id} path={path} icon={<ContainerFilled />} onSave={onSave} />
-        </StageConnection>
+    return connectStageTab(
+      createStageTab(
+        {id, path, conn: this.conn, icon: <ContainerFilled />, onSave, onOpenFlow: this.editFlow},
+        <DesignerStage
+          root={this.props.root}
+          conn={this.conn}
+          basePath={path}
+          stageId={id}
+          onSave={onSave}
+          onOpenDataflow={() => this.showTab(this.createDataflowTab(path, onSave), id)}
+        />
       ),
-      group: 'main',
-      closable: !onSave,
-      content: (
-        <StageConnection readonly={readonly}>
-          <DesignerStage
-            root={this.props.root}
-            conn={this.conn}
-            basePath={path}
-            stageId={id}
-            onSave={onSave}
-            onOpenDataflow={() => this.showTab(this.createDataflowTab(path, onSave), id)}
-          />
-        </StageConnection>
-      ),
-    };
+      readonly
+    );
   }
 
   editorWindows = new EditorWindows(this.props.root, {

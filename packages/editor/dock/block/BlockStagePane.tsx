@@ -3,9 +3,9 @@ import {Button, Tooltip} from 'antd';
 import {MenuFoldOutlined, MenuUnfoldOutlined} from '@ant-design/icons';
 
 import {BlockStage, PropertyList} from '../../index.ts';
-import {Divider, TabData} from 'rc-dock';
+import {Divider} from 'rc-dock';
 import {arrayEqual, ClientConn, ValueSubscriber, ValueUpdate} from '@ticlo/core/editor.ts';
-import {BlockStageTabButton} from './BlockStageTabButton.tsx';
+import {createStageTab} from './BlockStageTabButton.tsx';
 import {LazyUpdateComponent} from '../../component/LazyUpdateComponent.tsx';
 import {TooltipIconButton} from '../../component/TooltipIconButton.tsx';
 import {t} from '../../component/LocalizedLabel.tsx';
@@ -48,23 +48,18 @@ export class BlockStagePane extends LazyUpdateComponent<Props, State> {
     options?: Pick<Props, 'disablePropertyList' | 'defaultShowPropertyList'>
   ) {
     const id = `blockEditor:${path}`;
-    return {
-      id,
-      closable: !onSave, // use the custom close button when onSave is not null
-      title: <BlockStageTabButton conn={conn} id={id} path={path} onSave={onSave} />,
-      group: 'main',
-      content: (
-        <BlockStagePane
-          conn={conn}
-          basePath={path}
-          stageId={id}
-          onSelect={onSelect}
-          onSave={onSave}
-          disablePropertyList={options?.disablePropertyList}
-          defaultShowPropertyList={options?.defaultShowPropertyList}
-        />
-      ),
-    } as TabData;
+    return createStageTab(
+      {id, conn, path, onSave},
+      <BlockStagePane
+        conn={conn}
+        basePath={path}
+        stageId={id}
+        onSelect={onSelect}
+        onSave={onSave}
+        disablePropertyList={options?.disablePropertyList}
+        defaultShowPropertyList={options?.defaultShowPropertyList}
+      />
+    );
   }
 
   private _rootNode!: HTMLElement;

@@ -1,6 +1,5 @@
 import React, {useContext, useState} from 'react';
 import {vi} from 'vitest';
-import {userEvent} from 'vitest/browser';
 import {DockLayout} from 'rc-dock';
 import {Block, Root, type Flow} from '@ticlo/core';
 import {MemoryFlowStorage} from '@ticlo/core/block/MemoryFlowStorage.ts';
@@ -43,14 +42,9 @@ describe('BlockStagePane', () => {
     }
     const [, div] = loadTemplate(<App />, 'editor');
     const tabTitle = () => div.querySelector<HTMLElement>('.ticl-e-stage-panel-tab-title');
-    const visiblePath = (path: string) =>
-      Array.from(document.querySelectorAll('.ant-popover:not(.ant-popover-hidden) .ant-popover-content')).some(
-        (content) => content.textContent === path
-      );
-    await userEvent.hover(await shouldHappen(tabTitle));
-    await shouldHappen(() => visiblePath('jobs.daily'));
+    await shouldHappen(() => tabTitle()?.title === 'jobs.daily');
     setLibrary('other');
-    await shouldHappen(() => visiblePath('+main.jobs.daily'));
+    await shouldHappen(() => tabTitle()?.title === '+main.jobs.daily');
   });
 
   it('activates individual dock tabs, including cached tabs and tabs without save callbacks', async () => {

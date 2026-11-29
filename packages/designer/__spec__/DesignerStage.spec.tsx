@@ -1,5 +1,6 @@
 import React, {StrictMode, useContext, useState} from 'react';
 import {vi} from 'vitest';
+import {userEvent} from 'vitest/browser';
 import {DockLayout} from 'rc-dock';
 import '../style/index.css';
 import {Block, Flow, Root, globalFunctions, type DataMap} from '@ticlo/core';
@@ -10,7 +11,7 @@ import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {loadPolicyTemplate, loadTemplate, removeLastTemplate, querySingle} from '@ticlo/editor/util/test-util.ts';
 import {initEditor} from '@ticlo/editor';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
-import {BlockStageTabButton} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
+import {BlockStageTabButton, createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {StagePanelFocus} from '@ticlo/editor/dock/StagePanelFocus.tsx';
 import {DesignerStage} from '../DesignerStage.tsx';
 import {
@@ -610,10 +611,7 @@ describe('DesignerStage', () => {
         'editor'
       );
       await shouldHappen(
-        () =>
-          stage?.main === flow.getValue('#main') &&
-          div.querySelectorAll('.ticl-e-tree-node').length === 2 &&
-          div.querySelectorAll('.ticl-e-tree-arr[style*="rotate(90deg)"]').length === 2
+        () => stage?.main === flow.getValue('#main') && div.querySelector('.ticl-e-tree-arr[style*="rotate(90deg)"]')
       );
       const previousRenders = renderTree.mock.calls.length;
       div.querySelector('button').click();
@@ -670,26 +668,11 @@ describe('DesignerStage', () => {
     await shouldHappen(
       () =>
         activeStage?.main === main &&
-        querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree()) &&
         tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
-        querySingle("//div.ticl-e-tree-node-text[text()='b']", tree()) &&
-        querySingle("//div.ticl-e-tree-node-text[text()='outside']", tree())
-    );
-    await shouldHappen(() => tree().querySelector('.tico-txt')?.textContent === 'div');
-    main.setValue('#is', 'add');
-    await shouldHappen(
-      () =>
-        !tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
-        !querySingle("//div.ticl-e-tree-node-text[text()='b']", tree())
-    );
-    expect(querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree())).not.toBeNull();
-    expect(querySingle("//div.ticl-e-tree-node-text[text()='outside']", tree())).not.toBeNull();
-    main.setValue('#is', 'react:div');
-    await shouldHappen(
-      () =>
-        tree().querySelector('.tico-txt')?.textContent === 'div' &&
         querySingle("//div.ticl-e-tree-node-text[text()='b']", tree())
     );
+    expect(querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree())).toBeNull();
+    expect(querySingle("//div.ticl-e-tree-node-text[text()='outside']", tree())).toBeNull();
 
     const page = div.querySelector('.ticl-d-page');
     const [first, second] = page.querySelectorAll('p');
@@ -714,9 +697,6 @@ describe('DesignerStage', () => {
     context.activeStage.select([`${path}.#main.a`]);
     await shouldHappen(() => selected().includes('a'));
     expect(activeStage.selection).toEqual({blocks: [a], paths: [`${path}.#main.a`]});
-    querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree()).click();
-    await shouldHappen(() => activeStage.selection.blocks[0] === flow);
-    expect(activeStage.selection).toEqual({blocks: [flow], paths: [path]});
     querySingle("//div.ticl-e-tree-node-text[text()='b']", tree()).click();
     await shouldHappen(() => activeStage.selection.blocks[0] === b);
     expect(activeStage.selection.paths).toEqual([`${path}.#main.b`]);
@@ -759,14 +739,14 @@ describe('DesignerStage', () => {
         activeStage.selection.paths.length === 0 &&
         !tree().querySelector('.ticl-e-tree-node-text[title="#main"]')
     );
-    expect(querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree())).not.toBeNull();
+    expect(tree().querySelector('.ticl-e-tree-node')).toBeNull();
     const replacement = flow.createBlock('#main');
     replacement.setValue('#is', 'react:p');
     await shouldHappen(
       () =>
         activeStage.main === replacement &&
         tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
-        tree().querySelectorAll('.ticl-e-tree-node').length === 3
+        tree().querySelectorAll('.ticl-e-tree-node').length === 1
     );
     expect(activeStage.selection.blocks).toEqual([]);
   });
@@ -821,7 +801,7 @@ describe('DesignerStage', () => {
       );
     await shouldHappen(() => stage?.basePath === secondPath);
     context.onFlowFocus(path);
-    await shouldHappen(() => stage?.basePath === path && tree().querySelectorAll('.ticl-e-tree-node').length === 3);
+    await shouldHappen(() => stage?.basePath === path && node('outer'));
     stage.select([firstPath, secondChildPath]);
     await shouldHappen(() => selected().length === 2);
     expect(selected()).toEqual(['first', 'second']);
@@ -940,6 +920,103 @@ describe('DesignerStage', () => {
     } finally {
       globalFunctions.delete(functionId);
       globalFunctions.delete(nodeId);
+    }
+  });
+
+  it('opens the root dataflow from its designer tab and bulk closes only eligible siblings', async () => {
+    await initEditor();
+    const root = new Root();
+    const storage = new MemoryFlowStorage();
+    const path = '+main.Page';
+    const dirtyPath = '+main.Edited';
+    await storage.saveLibraryMetadata('main', {});
+    await storage.saveFlow(null, {'#main': {'#is': 'react:div'}, 'left': {'#is': ''}, 'right': {'#is': ''}}, path);
+    await storage.saveFlow(null, {value: 1}, dirtyPath);
+    await root.setStorage(storage);
+    await root.start({main: {flows: ['Page', 'Edited']}});
+    const [, conn] = makeLocalConnection(root);
+    const save = vi.fn();
+    const flowTab = BlockStagePane.createDockTab(path, conn, undefined, save);
+    const dirty = BlockStagePane.createDockTab(dirtyPath, conn, undefined, save);
+    const left = BlockStagePane.createDockTab(`${path}.left`, conn);
+    const right = BlockStagePane.createDockTab(`${path}.right`, conn);
+    const otherPanel = BlockStagePane.createDockTab(`${path}.#main`, conn);
+    let layout: DockLayout;
+    const openFlow = vi.fn(() => {
+      if (!layout.updateTab(flowTab.id, null, true)) layout.dockMove(flowTab, 'main', 'middle');
+      return flowTab.id;
+    });
+    const id = `designer:${path}`;
+    const designer = createStageTab(
+      {id, path, conn, onSave: save, onOpenFlow: openFlow},
+      <DesignerStage root={root} conn={conn} basePath={path} stageId={id} />
+    );
+    try {
+      const [, div] = loadTemplate(
+        <DesignerApp value={{}}>
+          <DockLayout
+            ref={(value) => {
+              layout = value;
+            }}
+            defaultLayout={{
+              dockbox: {
+                mode: 'horizontal',
+                children: [{id: 'main', tabs: [left, designer, dirty, right], activeId: left.id}, {tabs: [otherPanel]}],
+              },
+            }}
+            style={{width: 1000, height: 500}}
+          />
+        </DesignerApp>,
+        'editor'
+      );
+      const menuItem = async (id: string, label: string) => {
+        const visibleMenu = '.ant-dropdown:not(.ant-dropdown-hidden)';
+        await shouldHappen(() => !document.querySelector(visibleMenu));
+        const tab = await shouldHappen(() => div.querySelector(`.dock-tab[data-node-key="${id}"]`));
+        await userEvent.click(tab, {button: 'right', position: {x: 3, y: 8}});
+        return shouldHappen(() =>
+          [...document.querySelectorAll<HTMLElement>(`${visibleMenu} .ant-dropdown-menu-item`)].find(
+            (item) => item.textContent === label
+          )
+        );
+      };
+      await shouldHappen(
+        () =>
+          div.querySelector('.ticl-d-page') &&
+          dirty.stage.canCloseWithoutSaving() &&
+          designer.stage.canCloseWithoutSaving()
+      );
+      const closeRight = await menuItem(id, 'Close Tabs to the Right');
+      await conn.setValue(`${dirtyPath}.value`, 2, true);
+      await shouldHappen(() => div.querySelector(`[data-node-key="${dirty.id}"] .ticl-e-stage-panel-save`));
+      closeRight.click();
+      await shouldHappen(() => !layout.find(right.id));
+      expect(layout.find(left.id)).toBeDefined();
+      expect(layout.find(dirty.id)).toBeDefined();
+
+      (await menuItem(id, 'Open Flow')).click();
+      await shouldHappen(() => layout.find(flowTab.id) && flowTab.stage.canCloseWithoutSaving());
+      expect(openFlow).toHaveBeenCalledWith(path, save);
+      expect(layout.find(id)).toBeDefined();
+      const focused = (tabId: string) =>
+        div.querySelector(`[data-node-key="${tabId}"] .ticl-e-stage-panel-tab-focused`);
+      await shouldHappen(() => focused(flowTab.id));
+      div.querySelector<HTMLElement>(`[data-node-key="${otherPanel.id}"] .ticl-e-stage-panel-tab`).click();
+      await shouldHappen(() => focused(otherPanel.id));
+      (await menuItem(id, 'Open Flow')).click();
+      await shouldHappen(() => focused(flowTab.id));
+      (await menuItem(flowTab.id, 'Close Other Tabs')).click();
+      await expect.poll(() => [left.id, id, flowTab.id].filter((id) => layout.find(id))).toEqual([flowTab.id]);
+      await shouldHappen(() => !div.querySelector('.ticl-d-stage'));
+      expect(root.getFlowState({library: 'main', kind: 'flow', name: 'Page'})).toBe('enabled');
+      for (const tab of [flowTab, dirty, otherPanel]) expect(layout.find(tab.id)).toBeDefined();
+      expect(root.queryValue(`${dirtyPath}.value`)).toBe(2);
+      expect(save).not.toHaveBeenCalled();
+    } finally {
+      removeLastTemplate();
+      destroyLastLocalConnection();
+      await root.stop({discardChanges: true});
+      root.destroy();
     }
   });
 
