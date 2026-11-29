@@ -116,6 +116,29 @@ describe('editor BlockStage', function () {
     await shouldHappen(() => div.querySelectorAll('.ticl-e-block').length === 1);
   });
 
+  it('checks the whole selection before deleting nested blocks from their own parent', async () => {
+    const path = 'BlockStageNestedDelete';
+    const parent = `${path}.parent`;
+    flow = Root.instance.addFlow(path, {
+      parent: {'#is': '', '#order': ['child'], 'child': {'#is': 'add'}},
+      other: {'#is': 'add'},
+    });
+    const [, base] = makeLocalConnection(Root.instance);
+    const conn = base.withPolicy({allowPaths: [parent]});
+    const stage = React.createRef<BlockStage>();
+    loadTemplate(<BlockStage ref={stage} conn={conn} basePath={path} />, 'editor');
+    await shouldHappen(() => stage.current?.getBlock(`${path}.other`));
+
+    const child = `${parent}.child`;
+    stage.current.select([child, `${path}.other`]);
+    expect(stage.current.deleteSelection()).toBe(false);
+    stage.current.select([child]);
+    expect(stage.current.deleteSelection()).toBe(true);
+    await shouldHappen(() => !flow.queryValue('parent.child'));
+    expect(flow.queryValue('parent.#order')).toEqual([]);
+    expect(flow.getValue('other')).toBeInstanceOf(Block);
+  });
+
   it.each([undefined, {allowCreateBlock: false}])('drag block cursor with policy %j', async function (policy) {
     flow = Root.instance.addFlow('BlockStage2');
     flow.load({

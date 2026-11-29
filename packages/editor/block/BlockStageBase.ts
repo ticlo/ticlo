@@ -58,6 +58,11 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     if (prevProps.conn !== this.props.conn) {
       for (const block of this._blocks.values()) block.forceRendererChildren();
     }
+    if (
+      this.selectedChildren.size &&
+      (prevProps.basePath !== this.props.basePath || prevProps.conn.getBaseConn() !== this.props.conn.getBaseConn())
+    )
+      this.select([]);
   }
 
   abstract getRefElement(): HTMLElement;
@@ -112,21 +117,51 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     }
   }
 
-  onSelect() {
-    if (this._selectedAddon) {
-      this.onSelectionChange([this._selectedAddon]);
+  // Outline descendants, including addons, have no BlockItem of their own on this canvas.
+  protected selectedChildren = new Map<string, () => void>();
+
+  select = (paths: string[]) => {
+    const {basePath, conn} = this.props;
+    const prefix = basePath ? `${basePath}.` : '';
+    for (const path of this.selectedChildren.keys()) {
+      if (!paths.includes(path)) this.deselectChild(path);
+    }
+    const [parentPath, name] = paths.length === 1 ? splitPathName(paths[0]) : [];
+    for (const block of this._blocks.values()) {
+      block.setSelected(paths.includes(block.path));
+      block.setSelectedAddon(block.path === parentPath && name.startsWith('#-') ? paths[0] : null);
+    }
+    if (paths.length === 1 && paths[0] === basePath) {
+      this.onSelectBase();
       return;
     }
-    const selectedPaths: string[] = [];
-    for (const [, blockItem] of this._blocks) {
-      if (blockItem.selected) {
-        selectedPaths.push(blockItem.path);
-      }
+    for (const path of paths) {
+      if (this._blocks.has(path) || this.selectedChildren.has(path)) continue;
+      if (!path.startsWith(prefix) || path.indexOf('.', prefix.length) < 0) continue;
+      // The property list and Outline share this subscription. Losing its source
+      // means this block was removed or replaced, even if its path is reused.
+      const key = `${path}.#is`;
+      const listener = {onError: () => this.deselectChild(path, true)};
+      this.selectedChildren.set(path, () => conn.unsubscribe(key, listener));
+      conn.subscribe(key, listener);
     }
-    this.onSelectionChange(selectedPaths);
+    this.onSelect();
+  };
+
+  private getSelectedPaths() {
+    const paths = [...this.selectedChildren.keys()];
+    for (const block of this._blocks.values()) {
+      if (block.selected) paths.push(block.path);
+    }
+    return paths;
   }
+
+  onSelect() {
+    this.onSelectionChange(this.getSelectedPaths());
+  }
+
   onSelectBase() {
-    this.clearSelectedAddon();
+    this.clearSelectedChildren();
     this.onSelectionChange([this.props.basePath]);
   }
 
@@ -136,44 +171,35 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
   }
 
   selectionChanged = false;
-  _selectedAddon: string | null = null;
 
-  clearSelectedAddon() {
-    if (this._selectedAddon) {
-      const [parentPath] = splitPathName(this._selectedAddon);
-      this._blocks.get(parentPath)?.setSelectedAddon(null);
-      this._selectedAddon = null;
-      this.selectionChanged = true;
-    }
+  private deselectChild(path: string, notify = false) {
+    const unsubscribe = this.selectedChildren.get(path);
+    if (!unsubscribe) return;
+    unsubscribe();
+    this.selectedChildren.delete(path);
+    const [parentPath] = splitPathName(path);
+    const parent = this._blocks.get(parentPath);
+    if (parent?.selectedAddon === path) parent.setSelectedAddon(null);
+    this.selectionChanged = true;
+    if (notify) this.onSelect();
   }
 
-  clearAddonSelection(addonPath: string) {
-    if (this._selectedAddon === addonPath) {
-      this.clearSelectedAddon();
-      this.onSelect();
-    }
+  protected clearSelectedChildren() {
+    for (const path of this.selectedChildren.keys()) this.deselectChild(path);
   }
 
-  selectAddon(addonPath: string) {
-    const [parentPath] = splitPathName(addonPath);
-    const parentBlock = this._blocks.get(parentPath);
-    if (!parentBlock) return;
-    for (const [blockPath, blockItem] of this._blocks) {
-      if (blockItem.selected) {
-        blockItem.setSelected(false);
-      }
-      if (blockPath !== parentPath && blockItem.selectedAddon) {
-        blockItem.setSelectedAddon(null);
-      }
-    }
-    this._selectedAddon = addonPath;
-    parentBlock.setSelectedAddon(addonPath);
-    this.onSelect();
+  clearAddonSelection(path: string) {
+    this.deselectChild(path, true);
+  }
+
+  selectAddon(path: string) {
+    const [parent] = splitPathName(path);
+    if (this._blocks.has(parent)) this.select([path]);
   }
 
   selectBlock(path: string, ctrl: boolean = false) {
     if (this._blocks.has(path)) {
-      this.clearSelectedAddon();
+      this.clearSelectedChildren();
       const block = this._blocks.get(path);
       if (ctrl) {
         block.setSelected(!block.selected);
@@ -369,10 +395,7 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
       if (change === null) {
         const block = this._blocks.get(path);
         if (block) {
-          if (block.selected || this._selectedAddon?.startsWith(`${path}.`)) {
-            if (this._selectedAddon?.startsWith(`${path}.`)) {
-              this._selectedAddon = null;
-            }
+          if (block.selected) {
             this.selectionChanged = true;
           }
           // block.destroy(); // no need for destroy, already handled in block.onDetached();
@@ -413,10 +436,7 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     for (const [key, block] of this._blocks) {
       if (block.isStatic) {
         changed = true;
-        if (block.selected || this._selectedAddon?.startsWith(`${block.path}.`)) {
-          if (this._selectedAddon?.startsWith(`${block.path}.`)) {
-            this._selectedAddon = null;
-          }
+        if (block.selected) {
           this.selectionChanged = true;
         }
         // block.destroy(); // no need for destroy, already handled in block.onDetached();
@@ -505,41 +525,24 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     }
   };
 
-  deleteSelectedAddon() {
-    if (!this._selectedAddon) return false;
-    const addonPath = this._selectedAddon;
-    if (!this.policy.canDeleteBlock(addonPath)) return false;
-    const {conn} = this.props;
-    const [parentPath] = splitPathName(addonPath);
-    this.clearSelectedAddon();
-    conn.deleteBlock(addonPath, {
-      ...requestCallbacks,
-      onDone: () => conn.childrenChangeStream().dispatch({path: parentPath}),
-    });
-    this.onSelect();
-    return true;
-  }
-
   deleteSelectedBlocks() {
     const {conn, basePath} = this.props;
-    if (
-      ![...this._blocks.values()]
-        .filter((block) => block.selected)
-        .every((block) => this.policy.canDeleteBlock(block.path))
-    )
-      return false;
-    for (const [blockPath, blockItem] of this._blocks) {
-      if (blockItem.selected) {
-        conn.deleteBlock(blockPath, {
-          ...requestCallbacks,
-          onDone: () => conn.childrenChangeStream().dispatch({path: basePath}),
-        });
-      }
+    const paths = this.getSelectedPaths();
+    if (!paths.length || !paths.every((path) => this.policy.canDeleteBlock(path))) return false;
+    const selected = new Set(paths);
+    for (const path of paths) {
+      const [parent] = splitPathName(path);
+      if (forAllPathsBetween(parent, basePath, (ancestor) => selected.has(ancestor))) continue;
+      conn.deleteBlock(path, {
+        ...requestCallbacks,
+        onDone: () => conn.childrenChangeStream().dispatch({path: parent}),
+      });
     }
     return true;
   }
 
   componentWillUnmount() {
+    this.clearSelectedChildren();
     const {conn, basePath} = this.props;
     this.staticListener.unsubscribe();
     this.scopeListener.unsubscribe();

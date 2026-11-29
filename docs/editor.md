@@ -21,6 +21,9 @@ active stage clears it until another activates.
 Designer and Dataflow tabs subscribe to their target path and close when its
 Block is removed or its Flow is unloaded.
 
+Selecting a nested block in the Dataflow Outline shows its properties. Canvas
+highlights remain on selected blocks and addons that the stage displays.
+
 Save, copy, paste, delete, undo, and redo target only the active stage. Unsupported
 or declined commands do not fall through. External controls use `runStageCommand`.
 `activateStage(id)` selects a view; `onFlowFocus(path)` preserves the active view

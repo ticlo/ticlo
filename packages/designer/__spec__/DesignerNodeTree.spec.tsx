@@ -1,4 +1,5 @@
 import React, {useContext, useState} from 'react';
+import {userEvent} from 'vitest/browser';
 import {Root, type ClientConn} from '@ticlo/core';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
@@ -26,7 +27,7 @@ describe('designer tree selection', () => {
       '#main': {
         '#is': 'react:div',
         '#order': ['button'],
-        'button': {'#is': 'react:button', 'content': 'Click'},
+        'button': {'#is': 'react:button', 'content': 'Click', 'class': 'nested'},
       },
     });
     [, conn] = makeLocalConnection(Root.instance);
@@ -40,7 +41,7 @@ describe('designer tree selection', () => {
       openFlowStage = () => setOpen(true);
       return open ? (
         <div className="flow" style={{width: 600, height: 300}}>
-          <BlockStagePane conn={conn} basePath={path} defaultShowPropertyList={false} />
+          <BlockStagePane conn={conn} basePath={path} />
         </div>
       ) : null;
     }
@@ -73,6 +74,35 @@ describe('designer tree selection', () => {
         ?.parentElement ?? null
     );
   }
+
+  it('edits a nested Outline selection and removes only that selection when its block disappears', async () => {
+    openFlowStage();
+    await shouldHappen(() => context.activeStage?.kind === 'dataflow' && div.querySelector('.flow .ticl-e-block'));
+    const main = `${path}.#main`;
+    const button = `${main}.button`;
+    context.activeStage.select([main]);
+    const mainRow = await shouldHappen(() => row('#main'));
+    mainRow.closest('.ticl-e-tree-node').querySelector('.ticl-e-tree-arr').click();
+    (await shouldHappen(() => row('button'))).click();
+
+    const classEditor = await shouldHappen(() =>
+      [...div.querySelectorAll<HTMLTextAreaElement>('.flow .ticl-e-property-list textarea')].find(
+        (input) => input.value === 'nested'
+      )
+    );
+    expect(context.activeStage.selection.paths).toEqual([button]);
+    expect(div.querySelector('.flow .ticl-e-block-selected')).toBeNull();
+    await userEvent.fill(classEditor, 'updated');
+    await userEvent.keyboard('{Enter}');
+    await shouldHappen(() => Root.instance.queryValue(`${button}.class`) === 'updated');
+    expect(Root.instance.queryValue(`${main}.class`)).toBeUndefined();
+
+    row('calculation').dispatchEvent(new MouseEvent('click', {bubbles: true, ctrlKey: true}));
+    await shouldHappen(() => context.activeStage.selection.paths.length === 2);
+    await conn.deleteBlock(button);
+    await shouldHappen(() => context.activeStage.selection.paths.length === 1);
+    expect(context.activeStage.selection.paths).toEqual([`${path}.calculation`]);
+  });
 
   it('shares the Outline selection with dataflow stages and restores each stage selection when switching', async () => {
     const designerStage = stage;
