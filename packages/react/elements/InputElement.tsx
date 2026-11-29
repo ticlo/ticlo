@@ -3,9 +3,10 @@ import {useTicloComp} from '../hooks/useTicloComp.ts';
 import {Values} from '../comp/Values.ts';
 import {useBlockConfigs} from '../hooks/useBlockConfigs.ts';
 import {useResolvedFilePath} from '../hooks/useResolvedFilePath.ts';
-import React from 'react';
+import React, {useMemo} from 'react';
 import {metaKey, renderChildren} from '../comp/Component.tsx';
 import {elementAttributes, elementClassProperty, elementConfigs, elementStyleProperty} from '../comp/CommontProps.ts';
+import {parseSelectOptions, selectOptionsProperty} from '../comp/Options.ts';
 
 const optional: {[key: string]: PropDesc} = {
   output: {name: 'output', type: 'any', types: ['number', 'string'], readonly: true, pinned: true},
@@ -43,14 +44,20 @@ const optional: {[key: string]: PropDesc} = {
 
 const inputOptions = {
   noChildren: true,
-  optionalHandler(block: Block, name: string) {
-    if (name === 'output') {
-      return (event: React.ChangeEvent<HTMLInputElement>) => {
-        block.updateValue('output', event.target.value);
-      };
-    }
-  },
 };
+
+function splitOptionalHandlers<E>(optionalHandlers: Record<string, unknown>) {
+  const {
+    output: _output,
+    onChange: optionalOnChange,
+    ...restHandlers
+  } = optionalHandlers as {
+    output?: unknown;
+    onChange?: (event: E) => void;
+    [key: string]: unknown;
+  };
+  return {optionalOnChange, restHandlers};
+}
 
 const inputElementDesc: FunctionDesc = {
   name: 'input',
@@ -123,10 +130,11 @@ const inputPropMap = {
 function InputElement({block}: {block: Block}) {
   const {style, className, optionalHandlers} = useTicloComp(block, inputOptions);
   const {value, checked, defaultValue, defaultChecked, type} = useBlockConfigs(block, inputPropMap);
-  const hasOptionalSrc = 'src' in optionalHandlers;
+  const {optionalOnChange, restHandlers} = splitOptionalHandlers<React.ChangeEvent<HTMLInputElement>>(optionalHandlers);
+  const hasOptionalSrc = 'src' in restHandlers;
   const resolvedSrc = useResolvedFilePath(
     block,
-    hasOptionalSrc && typeof optionalHandlers.src === 'string' ? optionalHandlers.src : undefined
+    hasOptionalSrc && typeof restHandlers.src === 'string' ? restHandlers.src : undefined
   );
   return (
     <input
@@ -137,7 +145,11 @@ function InputElement({block}: {block: Block}) {
       type={type}
       style={style}
       className={className}
-      {...optionalHandlers}
+      {...restHandlers}
+      onChange={(event) => {
+        block.updateValue('output', event.target.value);
+        if (typeof optionalOnChange === 'function') optionalOnChange(event);
+      }}
       {...(hasOptionalSrc ? {src: resolvedSrc} : undefined)}
     />
   );
@@ -161,16 +173,6 @@ const textareaOptional: {[key: string]: PropDesc} = {
   required: {name: 'required', type: 'toggle'},
   rows: {name: 'rows', type: 'number'},
   wrap: {name: 'wrap', type: 'select', options: ['soft', 'hard']},
-};
-
-const textareaOptions = {
-  optionalHandler(block: Block, name: string) {
-    if (name === 'output') {
-      return (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-        block.updateValue('output', event.target.value);
-      };
-    }
-  },
 };
 
 const textareaPropMap = {
@@ -207,10 +209,22 @@ const textareaElementDesc: FunctionDesc = {
 };
 
 function TextareaElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block, textareaOptions);
+  const {style, className, children, optionalHandlers} = useTicloComp(block);
   const {value, defaultValue} = useBlockConfigs(block, textareaPropMap);
+  const {optionalOnChange, restHandlers} =
+    splitOptionalHandlers<React.ChangeEvent<HTMLTextAreaElement>>(optionalHandlers);
   return (
-    <textarea value={value} defaultValue={defaultValue} style={style} className={className} {...optionalHandlers}>
+    <textarea
+      value={value}
+      defaultValue={defaultValue}
+      style={style}
+      className={className}
+      {...restHandlers}
+      onChange={(event) => {
+        block.updateValue('output', event.target.value);
+        if (typeof optionalOnChange === 'function') optionalOnChange(event);
+      }}
+    >
       {renderChildren(children)}
     </textarea>
   );
@@ -231,22 +245,8 @@ const selectOptional: {[key: string]: PropDesc} = {
   size: {name: 'size', type: 'number'},
 };
 
-const selectOptions = {
-  optionalHandler(block: Block, name: string) {
-    if (name === 'output') {
-      return (event: React.ChangeEvent<HTMLSelectElement>) => {
-        if (event.target.multiple) {
-          const val = Array.from(event.target.selectedOptions, (option) => option.value);
-          block.updateValue('output', val);
-        } else {
-          block.updateValue('output', event.target.value);
-        }
-      };
-    }
-  },
-};
-
 const selectPropMap = {
+  options: {value: Values.any},
   value: {value: Values.any},
   defaultValue: {value: Values.any},
   multiple: {value: Values.boolean},
@@ -260,6 +260,7 @@ const selectElementDesc: FunctionDesc = {
   tags: ['react-comp'],
   childrenTags: ['react-comp'],
   properties: [
+    selectOptionsProperty,
     {name: 'value', type: 'any'},
     {name: 'defaultValue', type: 'any'},
     elementClassProperty,
@@ -271,8 +272,11 @@ const selectElementDesc: FunctionDesc = {
 };
 
 function SelectElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block, selectOptions);
-  const {value, defaultValue, multiple} = useBlockConfigs(block, selectPropMap);
+  const {style, className, children, optionalHandlers} = useTicloComp(block);
+  const {options, value, defaultValue, multiple} = useBlockConfigs(block, selectPropMap);
+  const parsedOptions = useMemo(() => parseSelectOptions(options), [options]);
+  const {optionalOnChange, restHandlers} =
+    splitOptionalHandlers<React.ChangeEvent<HTMLSelectElement>>(optionalHandlers);
   return (
     <select
       value={value as any}
@@ -280,8 +284,29 @@ function SelectElement({block}: {block: Block}) {
       multiple={multiple}
       style={style}
       className={className}
-      {...optionalHandlers}
+      {...restHandlers}
+      onChange={(event) => {
+        if (event.target.multiple) {
+          const val = Array.from(event.target.selectedOptions, (option) => option.value);
+          block.updateValue('output', val);
+        } else {
+          block.updateValue('output', event.target.value);
+        }
+        if (typeof optionalOnChange === 'function') optionalOnChange(event);
+      }}
     >
+      {parsedOptions?.map((option, index) => {
+        if (!option || typeof option !== 'object') return null;
+        const optionValue = option.value;
+        if (typeof optionValue !== 'string' && typeof optionValue !== 'number') return null;
+        const optionLabel =
+          typeof option.label === 'string' || typeof option.label === 'number' ? option.label : String(optionValue);
+        return (
+          <option key={`${String(optionValue)}-${index}`} value={optionValue} disabled={Boolean(option.disabled)}>
+            {optionLabel}
+          </option>
+        );
+      })}
       {renderChildren(children)}
     </select>
   );
