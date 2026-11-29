@@ -6,7 +6,7 @@ export interface IconText {
 }
 
 export interface IconBackground {
-  type: 'svg' | 'path';
+  type: 'svg' | 'path' | 'antd';
   value: string;
 }
 
@@ -18,7 +18,7 @@ export function parseIcon(icon: string): {background?: IconBackground; texts: Ic
     if (colon < 0) continue;
     const prefix = part.substring(0, colon);
     const value = part.substring(colon + 1);
-    if (prefix === 'svg' || prefix === 'path') {
+    if (prefix === 'svg' || prefix === 'path' || prefix === 'antd') {
       if (!background && value.trim() && (prefix === 'path' || /^[\w-]+$/.test(value))) {
         background = {type: prefix, value};
       }

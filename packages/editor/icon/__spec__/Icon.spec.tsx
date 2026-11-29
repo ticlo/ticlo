@@ -1,5 +1,7 @@
 import {expect} from 'vitest';
 import React, {StrictMode, useState} from 'react';
+import {StarFilled} from '@ant-design/icons';
+import {registerAntdIcons} from '../AntdIcons.ts';
 import {TIcon} from '../Icon.tsx';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {removeLastTemplate, loadTemplate} from '../../util/test-util.ts';
@@ -41,5 +43,23 @@ describe('editor Icon', () => {
     await shouldHappen(() => rulesFor(first).length === 0 && rulesFor(second).length === 1);
     removeLastTemplate();
     await shouldHappen(() => rulesFor(second).length === 0);
+  });
+
+  it('renders antd icons and supports custom registration', async () => {
+    registerAntdIcons({'star-filled-custom': StarFilled});
+    const [, element] = loadTemplate(
+      <>
+        <TIcon icon="antd:ant-design" />
+        <TIcon icon="antd:star-filled-custom" />
+        <TIcon icon="antd:missing-icon" />
+      </>,
+      'editor'
+    );
+    await shouldHappen(() => element.querySelectorAll('.tico').length === 3);
+    const icons = element.querySelectorAll('.tico');
+    expect(icons[0].querySelector('.tico-icon-antd svg')).not.toBeNull();
+    expect(icons[1].querySelector('.tico-icon-antd svg')).not.toBeNull();
+    expect(icons[2].querySelector('.tico-icon-antd')).toBeNull();
+    removeLastTemplate();
   });
 });

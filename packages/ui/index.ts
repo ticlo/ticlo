@@ -39,7 +39,7 @@ export {
 globalFunctions.addCategory({
   id: 'ui:',
   name: 'UI',
-  icon: 'svg:ant-design',
+  icon: 'antd:ant-design',
   color: '1677ff',
   libraryId: 'ui',
 });
