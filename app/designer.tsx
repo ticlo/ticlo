@@ -34,6 +34,7 @@ import {FileMenuHeader} from './FileMenu.tsx';
 import {createRoot} from 'react-dom/client';
 import i18next from 'i18next';
 import '@ticlo/react';
+import '@ticlo/ui';
 import '@ticlo/chart';
 import '@ticlo/chart/style/index.css';
 import '@ticlo/test';

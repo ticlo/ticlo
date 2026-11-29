@@ -1,6 +1,7 @@
 import './browser-logging.ts';
 import {registerOAuth} from '@ticlo/oauth/browser';
 import '@ticlo/react/style/index.css';
+import '@ticlo/ui';
 import '@ticlo/chart';
 import '@ticlo/chart/style/index.css';
 import './viewer.scss';

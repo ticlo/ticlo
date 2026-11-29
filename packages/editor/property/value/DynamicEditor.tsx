@@ -11,6 +11,7 @@ import {DateRangeEditor} from './DateRangeEditor.tsx';
 import {ReadonlyEditor} from './ReadonlyEditor.tsx';
 import {ObjectEditor} from './ObjectEditor.tsx';
 import {SelectEditor} from './SelectEditor.tsx';
+import {TableEditor} from './TableEditor.tsx';
 import {DateTime} from 'luxon';
 
 const defaultTypes: ValueType[] = ['string', 'number', 'toggle', 'color', 'date', 'date-range', 'object', 'array'];
@@ -25,6 +26,7 @@ export const dynamicEditorMap: {[key: string]: any} = {
   'date-range': DateRangeEditor,
   'object': ObjectEditor,
   'array': ObjectEditor,
+  'table': TableEditor,
 };
 
 const dynamicTypeIcon: {[key: string]: React.ReactElement} = {
@@ -37,6 +39,7 @@ const dynamicTypeIcon: {[key: string]: React.ReactElement} = {
   'date-range': <div className="tico-txt">R</div>,
   'object': <div className="tico-txt tico-small-txt">{'{}'}</div>,
   'array': <div className="tico-txt tico-small-txt">[]</div>,
+  'table': <div className="tico-txt">▦</div>,
 };
 
 const dynamicTypeMenuItem: {[key: string]: {key: string; label: React.ReactElement}} = {};
@@ -123,8 +126,20 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
       }
 
       if (!currentType || !types.includes(currentType)) {
-        // when not readonly, must use one of the allowed types
-        currentType = types[0];
+        if (currentType === 'array' && types.includes('table')) {
+          currentType = 'table';
+        } else if (
+          currentType === 'object' &&
+          types.includes('table') &&
+          value &&
+          Array.isArray((value as {columns?: unknown}).columns) &&
+          Array.isArray((value as {rows?: unknown}).rows)
+        ) {
+          currentType = 'table';
+        } else {
+          // when not readonly, must use one of the allowed types
+          currentType = types[0];
+        }
       }
     }
 

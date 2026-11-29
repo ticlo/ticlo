@@ -37,6 +37,7 @@
     "@ticlo/sqlite": "workspace:*",
     "@ticlo/test": "workspace:*",
     "@ticlo/tsdb": "workspace:*",
+    "@ticlo/ui": "workspace:*",
     "@ticlo/web-server": "workspace:*",
     "antd": "^6.6.3",
     "hono": "^4.13.18",

@@ -109,6 +109,7 @@ export function useSelectionQuads(
       }
     });
     stage.addEventListener('scroll', scheduleMeasure, true);
+    stage.addEventListener('transitionend', scheduleMeasure, true);
     observeTargets();
     scheduleMeasure();
     return () => {
@@ -116,6 +117,7 @@ export function useSelectionQuads(
       observer.disconnect();
       mutations.disconnect();
       stage.removeEventListener('scroll', scheduleMeasure, true);
+      stage.removeEventListener('transitionend', scheduleMeasure, true);
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [stageRef, elementMap, blocks, hover]);

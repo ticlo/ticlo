@@ -4,6 +4,7 @@ import {Root} from '@ticlo/core';
 import {FrameServerConnection} from '@ticlo/html';
 import {StaticStorage} from '@ticlo/remote-storage';
 import '@ticlo/react';
+import '@ticlo/ui';
 import '@ticlo/chart';
 import '@ticlo/test';
 import './sample-blocks.ts';

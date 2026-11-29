@@ -51,7 +51,7 @@ function mergeI18n(sources: string[], dest: string) {
 }
 
 const packageDirs = [
-  ...['editor', 'core', 'web-server', 'html', 'node', 'react', 'chart', 'test'].map((pkg) => `packages/${pkg}`),
+  ...['editor', 'core', 'web-server', 'html', 'node', 'react', 'chart', 'ui', 'test'].map((pkg) => `packages/${pkg}`),
   ...glob.sync('connectors/*/package.json', {posix: true}).map((path) => path.slice(0, -'/package.json'.length)),
 ];
 for (const dir of packageDirs) {

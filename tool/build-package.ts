@@ -150,6 +150,7 @@ async function main() {
     // shelljs.cp('./dist/*.css', './build/editor');
     //
     await buildPackage('packages/react');
+    await buildPackage('packages/ui');
     await buildPackage('packages/chart');
     for (const manifestPath of glob.sync('connectors/*/package.json', {posix: true})) {
       await buildPackage(manifestPath.slice(0, -'/package.json'.length));

@@ -103,6 +103,7 @@ export default defineConfig({
       'packages/remote-storage/**/*.browser.test.ts',
       'packages/react/**/*.spec.(ts|tsx)',
       'packages/chart/**/*.spec.(ts|tsx)',
+      'packages/ui/**/*.spec.(ts|tsx)',
       'packages/editor/**/*.spec.(ts|tsx)',
       'packages/designer/**/*.spec.(ts|tsx)',
       'connectors/**/*.browser.test.(ts|tsx)',

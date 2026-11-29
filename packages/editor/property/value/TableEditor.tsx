@@ -702,7 +702,7 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
                     {t('Add row')}
                   </Button>
                 ) : null}
-                {format !== 'legacy-array' && (this.editable() || (format === 'object' && !desc.columns?.length)) ? (
+                {format !== 'legacy-array' && !desc.columns?.length && (this.editable() || format === 'object') ? (
                   <Popover
                     trigger="click"
                     content={

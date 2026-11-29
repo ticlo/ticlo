@@ -1,0 +1,100 @@
+import type {CSSProperties} from 'react';
+import {defaultConfigs, type PropDesc} from '@ticlo/core';
+
+export const uiCommonAttributes = ['@d-lock', '@d-seal'];
+export const uiCommonConfigs = defaultConfigs.concat('#order');
+export const uiLeafConfigs = defaultConfigs;
+
+export const uiStyleProperty: PropDesc = {
+  name: 'style',
+  type: 'object',
+  create: 'html:create-style',
+};
+
+export const uiClassProperty: PropDesc = {
+  name: 'class',
+  type: 'string',
+};
+
+export const uiNativePropsProperty: PropDesc = {
+  name: 'props',
+  type: 'object',
+};
+
+export const uiAddonsProperty: PropDesc = {
+  name: 'addons',
+  type: 'any',
+  types: ['array', 'object'],
+};
+
+const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isStyleObject(value: unknown): value is CSSProperties {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * Merge native `props`, explicit shortcut props (only defined values override),
+ * and top-level `style` / `className` without mutating any inputs.
+ */
+export function mergeUiProps(
+  nativeProps: Record<string, unknown> | undefined,
+  shortcuts: Record<string, unknown>,
+  options: {
+    style?: unknown;
+    className?: string;
+    omitKeys?: ReadonlySet<string>;
+  } = {}
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  const {style, className, omitKeys} = options;
+
+  if (nativeProps) {
+    for (const [key, value] of Object.entries(nativeProps)) {
+      if (unsafeKeys.has(key) || key.startsWith('#') || key.startsWith('@') || key === 'output' || omitKeys?.has(key)) {
+        continue;
+      }
+      if (value !== undefined) result[key] = value;
+    }
+  }
+
+  for (const [key, value] of Object.entries(shortcuts)) {
+    if (value !== undefined && !unsafeKeys.has(key)) {
+      result[key] = value;
+    }
+  }
+
+  const nativeClass = typeof result.className === 'string' && result.className ? result.className : undefined;
+  const blockClass = typeof className === 'string' && className ? className : undefined;
+  if (nativeClass && blockClass) {
+    result.className = `${nativeClass} ${blockClass}`;
+  } else if (blockClass) {
+    result.className = blockClass;
+  } else if (nativeClass) {
+    result.className = nativeClass;
+  }
+
+  const nativeStyle = isStyleObject(result.style) ? result.style : undefined;
+  const blockStyle = isStyleObject(style) ? style : undefined;
+  if (nativeStyle && blockStyle) {
+    result.style = {...nativeStyle, ...blockStyle};
+  } else if (blockStyle) {
+    result.style = blockStyle;
+  } else if (nativeStyle) {
+    result.style = nativeStyle;
+  }
+
+  return result;
+}
+
+/** Invoke non-null function callbacks in order without letting spread overwrite handlers. */
+export function composeCallbacks<Args extends unknown[]>(
+  ...handlers: Array<((...args: Args) => void) | unknown>
+): ((...args: Args) => void) | undefined {
+  const fns = handlers.filter((fn): fn is (...args: Args) => void => typeof fn === 'function');
+  if (!fns.length) return undefined;
+  if (fns.length === 1) return fns[0];
+  return (...args: Args) => {
+    for (const fn of fns) fn(...args);
+  };
+}

@@ -241,6 +241,9 @@ importers:
       '@ticlo/tsdb':
         specifier: workspace:*
         version: link:connectors/tsdb
+      '@ticlo/ui':
+        specifier: workspace:*
+        version: link:packages/ui
       '@ticlo/web-server':
         specifier: workspace:*
         version: link:packages/web-server
@@ -442,6 +445,9 @@ importers:
       '@ticlo/tsdb':
         specifier: workspace:*
         version: link:../connectors/tsdb
+      '@ticlo/ui':
+        specifier: workspace:*
+        version: link:../packages/ui
       '@ticlo/web-server':
         specifier: workspace:*
         version: link:../packages/web-server
@@ -797,6 +803,24 @@ importers:
       chalk:
         specifier: ^6.0.0
         version: 6.0.0
+
+  packages/ui:
+    dependencies:
+      '@ticlo/core':
+        specifier: workspace:^
+        version: link:../core
+      '@ticlo/react':
+        specifier: workspace:^
+        version: link:../react
+      antd:
+        specifier: ^6.6.3
+        version: 6.6.3(luxon@3.7.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react:
+        specifier: ^19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: ^19.2.8
+        version: 19.2.8(react@19.2.8)
 
   packages/web-server:
     dependencies:

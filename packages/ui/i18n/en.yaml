@@ -1,0 +1,237 @@
+'@library':
+  ui:
+    '@name': UI # no translate
+
+'@shared':
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  props:
+    '@name': Native Props
+  addons:
+    '@name': Addons
+
+button:
+  '@name': Button
+  content:
+    '@name': Content
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+      dashed: Dashed
+      link: Link
+      text: Text
+  disabled:
+    '@name': Disabled
+  loading:
+    '@name': Loading
+  danger:
+    '@name': Danger
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      dashed: Dashed
+      solid: Solid
+      filled: Filled
+      text: Text
+      link: Link
+  color:
+    '@name': Color
+  shape:
+    '@name': Shape
+    '@options':
+      default: Default
+      circle: Circle
+      round: Round
+  ghost:
+    '@name': Ghost
+  block:
+    '@name': Block
+  htmlType:
+    '@name': HTML Type
+    '@options':
+      button: Button
+      submit: Submit
+      reset: Reset
+  href:
+    '@name': Href
+  icon:
+    '@name': Icon
+  onClick:
+    '@name': On Click
+
+input:
+  '@name': Input
+  value:
+    '@name': Value
+  defaultValue:
+    '@name': Default Value
+  placeholder:
+    '@name': Placeholder
+  disabled:
+    '@name': Disabled
+  allowClear:
+    '@name': Allow Clear
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  maxLength:
+    '@name': Max Length
+  showCount:
+    '@name': Show Count
+  readOnly:
+    '@name': Read Only
+  prefix:
+    '@name': Prefix
+  suffix:
+    '@name': Suffix
+  onChange:
+    '@name': On Change
+  onPressEnter:
+    '@name': On Press Enter
+
+switch:
+  '@name': Switch
+  checked:
+    '@name': Checked
+  defaultChecked:
+    '@name': Default Checked
+  disabled:
+    '@name': Disabled
+  loading:
+    '@name': Loading
+  checkedChildren:
+    '@name': Checked Children
+  unCheckedChildren:
+    '@name': Unchecked Children
+  onChange:
+    '@name': On Change
+  onClick:
+    '@name': On Click
+
+select:
+  '@name': Select
+  options:
+    '@name': Options
+  value:
+    '@name': Value
+  defaultValue:
+    '@name': Default Value
+  mode:
+    '@name': Mode
+    '@options':
+      multiple: Multiple
+      tags: Tags
+  placeholder:
+    '@name': Placeholder
+  allowClear:
+    '@name': Allow Clear
+  disabled:
+    '@name': Disabled
+  loading:
+    '@name': Loading
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  showSearch:
+    '@name': Show Search
+  open:
+    '@name': Open
+  defaultOpen:
+    '@name': Default Open
+  onChange:
+    '@name': On Change
+  onSelect:
+    '@name': On Select
+  onDeselect:
+    '@name': On Deselect
+  onOpenChange:
+    '@name': On Open Change
+
+tag:
+  '@name': Tag
+  content:
+    '@name': Content
+  color:
+    '@name': Color
+  variant:
+    '@name': Variant
+    '@options':
+      filled: Filled
+      solid: Solid
+      outlined: Outlined
+  closable:
+    '@name': Closable
+  icon:
+    '@name': Icon
+  disabled:
+    '@name': Disabled
+  href:
+    '@name': Href
+  onClose:
+    '@name': On Close
+
+tooltip:
+  '@name': Tooltip
+  title:
+    '@name': Title
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      left: Left
+      right: Right
+      bottom: Bottom
+      topLeft: Top Left
+      topRight: Top Right
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      leftTop: Left Top
+      leftBottom: Left Bottom
+      rightTop: Right Top
+      rightBottom: Right Bottom
+  trigger:
+    '@name': Trigger
+    '@options':
+      hover: Hover
+      focus: Focus
+      click: Click
+      contextMenu: Context Menu
+  color:
+    '@name': Color
+  open:
+    '@name': Open
+  defaultOpen:
+    '@name': Default Open
+  arrow:
+    '@name': Arrow
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change

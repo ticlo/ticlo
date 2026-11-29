@@ -1,0 +1,237 @@
+'@library':
+  ui:
+    '@name': UI # no translate
+
+'@shared':
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  props:
+    '@name': 原生属性 # translated from: Native Props
+  addons:
+    '@name': 附加包装器 # translated from: Addons
+
+button:
+  '@name': 按钮 # translated from: Button
+  content:
+    '@name': 内容 # translated from: Content
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主要 # translated from: Primary
+      dashed: 虚线 # translated from: Dashed
+      link: 链接 # translated from: Link
+      text: 文本 # translated from: Text
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  loading:
+    '@name': 加载中 # translated from: Loading
+  danger:
+    '@name': 危险 # translated from: Danger
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      dashed: 虚线 # translated from: Dashed
+      solid: 实心 # translated from: Solid
+      filled: 填充 # translated from: Filled
+      text: 文本 # translated from: Text
+      link: 链接 # translated from: Link
+  color:
+    '@name': 颜色 # translated from: Color
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      default: 默认 # translated from: Default
+      circle: 圆形 # translated from: Circle
+      round: 圆角 # translated from: Round
+  ghost:
+    '@name': 幽灵 # translated from: Ghost
+  block:
+    '@name': 块级 # translated from: Block
+  htmlType:
+    '@name': HTML 类型 # translated from: HTML Type
+    '@options':
+      button: 按钮 # translated from: Button
+      submit: 提交 # translated from: Submit
+      reset: 重置 # translated from: Reset
+  href:
+    '@name': 链接地址 # translated from: Href
+  icon:
+    '@name': 图标 # translated from: Icon
+  onClick:
+    '@name': 点击事件 # translated from: On Click
+
+input:
+  '@name': 输入框 # translated from: Input
+  value:
+    '@name': 值 # translated from: Value
+  defaultValue:
+    '@name': 默认值 # translated from: Default Value
+  placeholder:
+    '@name': 占位提示 # translated from: Placeholder
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  allowClear:
+    '@name': 允许清除 # translated from: Allow Clear
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  maxLength:
+    '@name': 最大长度 # translated from: Max Length
+  showCount:
+    '@name': 显示字数 # translated from: Show Count
+  readOnly:
+    '@name': 只读 # translated from: Read Only
+  prefix:
+    '@name': 前缀 # translated from: Prefix
+  suffix:
+    '@name': 后缀 # translated from: Suffix
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onPressEnter:
+    '@name': 回车事件 # translated from: On Press Enter
+
+switch:
+  '@name': 开关 # translated from: Switch
+  checked:
+    '@name': 选中 # translated from: Checked
+  defaultChecked:
+    '@name': 默认选中 # translated from: Default Checked
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  loading:
+    '@name': 加载中 # translated from: Loading
+  checkedChildren:
+    '@name': 选中内容 # translated from: Checked Children
+  unCheckedChildren:
+    '@name': 未选中内容 # translated from: Unchecked Children
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onClick:
+    '@name': 点击事件 # translated from: On Click
+
+select:
+  '@name': 选择器 # translated from: Select
+  options:
+    '@name': 选项 # translated from: Options
+  value:
+    '@name': 值 # translated from: Value
+  defaultValue:
+    '@name': 默认值 # translated from: Default Value
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      multiple: 多选 # translated from: Multiple
+      tags: 标签 # translated from: Tags
+  placeholder:
+    '@name': 占位提示 # translated from: Placeholder
+  allowClear:
+    '@name': 允许清除 # translated from: Allow Clear
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  loading:
+    '@name': 加载中 # translated from: Loading
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  showSearch:
+    '@name': 可搜索 # translated from: Show Search
+  open:
+    '@name': 展开 # translated from: Open
+  defaultOpen:
+    '@name': 默认展开 # translated from: Default Open
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onSelect:
+    '@name': 选中事件 # translated from: On Select
+  onDeselect:
+    '@name': 取消选中事件 # translated from: On Deselect
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+tag:
+  '@name': 标签 # translated from: Tag
+  content:
+    '@name': 内容 # translated from: Content
+  color:
+    '@name': 颜色 # translated from: Color
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      filled: 填充 # translated from: Filled
+      solid: 实心 # translated from: Solid
+      outlined: 描边 # translated from: Outlined
+  closable:
+    '@name': 可关闭 # translated from: Closable
+  icon:
+    '@name': 图标 # translated from: Icon
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  href:
+    '@name': 链接地址 # translated from: Href
+  onClose:
+    '@name': 关闭事件 # translated from: On Close
+
+tooltip:
+  '@name': 文字提示 # translated from: Tooltip
+  title:
+    '@name': 提示内容 # translated from: Title
+  placement:
+    '@name': 位置 # translated from: Placement
+    '@options':
+      top: 上 # translated from: Top
+      left: 左 # translated from: Left
+      right: 右 # translated from: Right
+      bottom: 下 # translated from: Bottom
+      topLeft: 上左 # translated from: Top Left
+      topRight: 上右 # translated from: Top Right
+      bottomLeft: 下左 # translated from: Bottom Left
+      bottomRight: 下右 # translated from: Bottom Right
+      leftTop: 左上 # translated from: Left Top
+      leftBottom: 左下 # translated from: Left Bottom
+      rightTop: 右上 # translated from: Right Top
+      rightBottom: 右下 # translated from: Right Bottom
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      hover: 悬停 # translated from: Hover
+      focus: 聚焦 # translated from: Focus
+      click: 点击 # translated from: Click
+      contextMenu: 右键菜单 # translated from: Context Menu
+  color:
+    '@name': 颜色 # translated from: Color
+  open:
+    '@name': 展开 # translated from: Open
+  defaultOpen:
+    '@name': 默认展开 # translated from: Default Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 动画结束事件 # translated from: After Open Change
