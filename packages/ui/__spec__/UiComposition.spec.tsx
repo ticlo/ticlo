@@ -1,13 +1,13 @@
 import React, {act} from 'react';
-import {Block, Flow, getDefaultFuncData, getOutputDesc, globalFunctions, type DataMap} from '@ticlo/core';
+import {vi} from 'vitest';
+import {Block, Flow, getDefaultFuncData, getOutputDesc, globalFunctions, Root, type DataMap} from '@ticlo/core';
 import {ComponentContext, ElementMap, TicloComp} from '@ticlo/react';
+import '../../react/style/index.css';
 import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
-import '../index.ts';
+import {UiEvent, useUiComp} from '../index.ts';
 
 const structuralContainers = [
   'ui:avatar-group',
-  'ui:badge',
-  'ui:badge-ribbon',
   'ui:card',
   'ui:checkbox-group',
   'ui:radio-group',
@@ -140,8 +140,6 @@ describe('ui container composition and designer usability', () => {
       'ui:avatar-group',
       'ui:checkbox-group',
       'ui:radio-group',
-      'ui:badge',
-      'ui:badge-ribbon',
       'ui:card',
       'ui:card-meta',
       'ui:text',
@@ -161,7 +159,7 @@ describe('ui container composition and designer usability', () => {
       flowData[name] = getDefaultFuncData(getDesc(id));
     });
 
-    const emptyContainerIds = ['ui:badge-ribbon', 'ui:avatar-group', 'ui:checkbox-group', 'ui:radio-group'];
+    const emptyContainerIds = ['ui:avatar-group', 'ui:checkbox-group', 'ui:radio-group'];
     emptyContainerIds.forEach((id, index) => {
       const name = `empty${index}`;
       names.push(name);
@@ -222,55 +220,501 @@ describe('ui container composition and designer usability', () => {
     expect(groupEl.textContent).toContain('C');
   });
 
-  it('composes ui:badge and ui:badge-ribbon with wrapped children and routes style/class to wrapper root', async () => {
+  it('hoists host layout styles and ElementMap ref to outermost ui:badge and ui:ribbon addons', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
     flow.load({
-      ribbon: {
-        '#is': 'ui:badge-ribbon',
-        'text': 'VIP',
-        'class': 'custom-ribbon-root',
-        'style': {marginTop: '12px'},
-        '#order': ['badge'],
-        'badge': {
+      bdgCard: {
+        '#is': 'ui:card',
+        'title': 'Account',
+        'style': {
+          position: 'absolute',
+          left: '24px',
+          top: '16px',
+          width: '180px',
+          height: '90px',
+          marginTop: '6px',
+          flex: 1,
+          backgroundColor: 'rgb(250, 250, 250)',
+          paddingLeft: '14px',
+        },
+        '#addon': ['#-bdg'],
+        '#-bdg': {
           '#is': 'ui:badge',
           'count': 7,
-          'style': {marginLeft: '8px'},
-          '#order': ['card'],
-          'card': {
-            '#is': 'ui:card',
-            'title': 'Account',
-          },
+          'class': 'custom-badge-class',
+          'style': {letterSpacing: '2px'},
+        },
+      },
+      ribCard: {
+        '#is': 'ui:card',
+        'title': 'Plan',
+        'style': {
+          position: 'absolute',
+          left: '220px',
+          top: '16px',
+          width: '160px',
+          height: '80px',
+          backgroundColor: 'rgb(245, 245, 245)',
+        },
+        '#addon': ['#-rib'],
+        '#-rib': {
+          '#is': 'ui:ribbon',
+          'text': 'VIP',
+          'class': 'custom-ribbon-ind',
+          'style': {fontWeight: 700},
         },
       },
     });
-    const ribbon = flow.getValue('ribbon') as Block;
-    const badge = ribbon.getValue('badge') as Block;
+
+    const bdgCard = flow.getValue('bdgCard') as Block;
+    const bdg = bdgCard.getValue('#-bdg') as Block;
+    const ribCard = flow.getValue('ribCard') as Block;
+    const rib = ribCard.getValue('#-rib') as Block;
 
     await root.waitRender(
       <ComponentContext.Provider
         value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
       >
-        <TicloComp block={ribbon} />
+        <div style={{position: 'relative', width: '500px', height: '300px'}}>
+          <TicloComp block={bdgCard} />
+          <TicloComp block={ribCard} />
+        </div>
       </ComponentContext.Provider>
     );
 
-    const ribbonRoot = elementMap.getElements(ribbon)[0] as HTMLElement;
-    expect(ribbonRoot.classList.contains('ant-ribbon-wrapper')).toBe(true);
-    expect(ribbonRoot.classList.contains('custom-ribbon-root')).toBe(true);
-    expect(ribbonRoot.style.marginTop).toBe('12px');
-    const ribbonIndicator = ribbonRoot.querySelector('.ant-ribbon') as HTMLElement;
-    expect(ribbonIndicator.classList.contains('custom-ribbon-root')).toBe(false);
-    expect(ribbonIndicator.style.marginTop).toBe('');
-    expect(ribbonRoot.textContent).toContain('VIP');
-    expect(ribbonRoot.textContent).toContain('Account');
-
-    const badgeRoot = elementMap.getElements(badge)[0] as HTMLElement;
+    const badgeRoot = elementMap.getElements(bdgCard)[0] as HTMLElement;
     expect(badgeRoot.classList.contains('ant-badge')).toBe(true);
-    expect(badgeRoot.style.marginLeft).toBe('8px');
+    expect(elementMap.getBlock(badgeRoot)).toBe(bdgCard);
+    expect(elementMap.getElements(bdg)).toBeUndefined();
+    expect(badgeRoot.style.position).toBe('absolute');
+    expect(badgeRoot.style.left).toBe('24px');
+    expect(badgeRoot.style.top).toBe('16px');
+    expect(badgeRoot.style.width).toBe('180px');
+    expect(badgeRoot.style.height).toBe('90px');
+    expect(badgeRoot.style.marginTop).toBe('6px');
+    expect(badgeRoot.getBoundingClientRect().width).toBeCloseTo(180, 0);
+    expect(badgeRoot.getBoundingClientRect().height).toBeCloseTo(90, 0);
+
+    const innerBadgeCard = badgeRoot.querySelector('.ant-card') as HTMLElement;
+    expect(innerBadgeCard.style.position).toBe('');
+    expect(innerBadgeCard.style.left).toBe('');
+    expect(innerBadgeCard.style.width).toBe('100%');
+    expect(innerBadgeCard.style.height).toBe('100%');
+    expect(innerBadgeCard.style.backgroundColor).toBe('rgb(250, 250, 250)');
+    expect(innerBadgeCard.style.paddingLeft).toBe('14px');
+
     const badgeCount = badgeRoot.querySelector('.ant-badge-count') as HTMLElement;
-    expect(badgeCount.style.marginLeft).toBe('');
     expect(badgeCount.textContent).toContain('7');
+    expect(badgeCount.style.letterSpacing).toBe('2px');
+    expect(badgeCount.style.marginTop).toBe('');
+
+    const ribbonRoot = elementMap.getElements(ribCard)[0] as HTMLElement;
+    expect(ribbonRoot.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(elementMap.getBlock(ribbonRoot)).toBe(ribCard);
+    expect(elementMap.getElements(rib)).toBeUndefined();
+    expect(ribbonRoot.style.position).toBe('absolute');
+    expect(ribbonRoot.style.left).toBe('220px');
+    expect(ribbonRoot.style.width).toBe('160px');
+    expect(ribbonRoot.style.height).toBe('80px');
+
+    const innerRibbonCard = ribbonRoot.querySelector('.ant-card') as HTMLElement;
+    expect(innerRibbonCard.style.width).toBe('100%');
+    expect(innerRibbonCard.style.height).toBe('100%');
+    expect(innerRibbonCard.style.backgroundColor).toBe('rgb(245, 245, 245)');
+
+    const ribbonIndicator = ribbonRoot.querySelector('.ant-ribbon') as HTMLElement;
+    expect(ribbonIndicator.classList.contains('custom-ribbon-ind')).toBe(true);
+    expect(ribbonIndicator.style.fontWeight).toBe('700');
+    expect(ribbonIndicator.style.width).toBe('');
+  });
+
+  it('handles stacked wrapper/tooltip addons, dynamic attach/detach/unmount, react:absolute, and no-addon fast path', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+    flow.load({
+      stacked: {
+        '#is': 'ui:card',
+        'title': 'Stacked',
+        'style': {
+          position: 'absolute',
+          left: '10px',
+          top: '10px',
+          width: '150px',
+          height: '70px',
+          color: 'rgb(1, 2, 3)',
+        },
+        '#addon': ['#-bdg', '#-rib'],
+        '#-bdg': {'#is': 'ui:badge', 'count': 3},
+        '#-rib': {'#is': 'ui:ribbon', 'text': 'Pro'},
+      },
+      withTip: {
+        '#is': 'ui:button',
+        'content': 'Click',
+        '#addon': ['#-bdg', '#-tip'],
+        '#-bdg': {'#is': 'ui:badge', 'count': 2},
+        '#-tip': {'#is': 'ui:tooltip', 'title': 'Stack Tip', 'trigger': 'click'},
+      },
+      dynamicHost: {
+        '#is': 'ui:button',
+        'content': 'Toggle',
+        'style': {width: '120px', color: 'rgb(10, 20, 30)'},
+        '#-bdg': {'#is': 'ui:badge', 'count': 9},
+      },
+      abs: {
+        '#is': 'react:absolute',
+        '#order': ['btnBdg', 'btnRib'],
+        'btnBdg': {
+          '#is': 'ui:button',
+          'content': 'AbsB',
+          'style': {left: '15px', top: '20px'},
+          '#addon': ['#-bdg'],
+          '#-bdg': {'#is': 'ui:badge', 'count': 1},
+        },
+        'btnRib': {
+          '#is': 'ui:button',
+          'content': 'AbsR',
+          'style': {left: '80px', top: '20px'},
+          '#addon': ['#-rib'],
+          '#-rib': {'#is': 'ui:ribbon', 'text': 'Abs'},
+        },
+      },
+    });
+
+    const stacked = flow.getValue('stacked') as Block;
+    const withTip = flow.getValue('withTip') as Block;
+    const dynamicHost = flow.getValue('dynamicHost') as Block;
+    const abs = flow.getValue('abs') as Block;
+    const btnBdg = abs.getValue('btnBdg') as Block;
+    const btnRib = abs.getValue('btnRib') as Block;
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <TicloComp block={stacked} />
+        <TicloComp block={withTip} />
+        <TicloComp block={dynamicHost} />
+        <TicloComp block={abs} />
+      </ComponentContext.Provider>
+    );
+
+    // 1. Stacked [bdg, rib]: outer .ant-ribbon-wrapper gets outerStyle + ElementMap, inner .ant-badge gets 100% fill.
+    const stackedOuter = elementMap.getElements(stacked)[0] as HTMLElement;
+    expect(stackedOuter.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(stackedOuter.style.width).toBe('150px');
+    expect(stackedOuter.style.height).toBe('70px');
+    const stackedBadge = stackedOuter.querySelector('.ant-badge') as HTMLElement;
+    expect(stackedBadge.style.width).toBe('100%');
+    expect(stackedBadge.style.height).toBe('100%');
+    const stackedCard = stackedOuter.querySelector('.ant-card') as HTMLElement;
+    expect(stackedCard.style.width).toBe('100%');
+    expect(stackedCard.style.height).toBe('100%');
+    expect(stackedCard.style.color).toBe('rgb(1, 2, 3)');
+
+    // 2. Stacked [bdg, tip]: Tooltip opens cleanly and ElementMap maps withTip -> .ant-badge.
+    const tipBadgeEl = elementMap.getElements(withTip)[0] as HTMLElement;
+    expect(tipBadgeEl.classList.contains('ant-badge')).toBe(true);
+    expect(elementMap.getBlock(tipBadgeEl)).toBe(withTip);
+    const tipBtnEl = tipBadgeEl.querySelector('button') as HTMLButtonElement;
+    await act(async () => {
+      tipBtnEl.click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Stack Tip'));
+
+    // 3. Dynamic addon attach -> detach -> unmount moves ElementMap cleanly with zero leaks.
+    const initialBtnEl = elementMap.getElements(dynamicHost)[0] as HTMLElement;
+    expect(initialBtnEl.tagName).toBe('BUTTON');
+    expect(initialBtnEl.style.width).toBe('120px');
+
+    dynamicHost.setValue('#addon', ['#-bdg']);
+    await root.waitRender();
+    expect(elementMap.getBlock(initialBtnEl)).toBeUndefined();
+    const attachedBadge = elementMap.getElements(dynamicHost)[0] as HTMLElement;
+    expect(elementMap.getElements(dynamicHost)).toHaveLength(1);
+    expect(attachedBadge.classList.contains('ant-badge')).toBe(true);
+    expect(attachedBadge.style.width).toBe('120px');
+    const wrappedBtnEl = attachedBadge.querySelector('button') as HTMLButtonElement;
+    expect(wrappedBtnEl.style.width).toBe('100%');
+    expect(wrappedBtnEl.style.color).toBe('rgb(10, 20, 30)');
+
+    dynamicHost.setValue('#addon', undefined);
+    await root.waitRender();
+    expect(elementMap.getBlock(attachedBadge)).toBeUndefined();
+    const detachedBtnEl = elementMap.getElements(dynamicHost)[0] as HTMLElement;
+    expect(detachedBtnEl.tagName).toBe('BUTTON');
+    expect(detachedBtnEl.style.width).toBe('120px');
+
+    // 4. Inside react:absolute, computed position is absolute on wrapper elements.
+    const absBdgEl = elementMap.getElements(btnBdg)[0] as HTMLElement;
+    const absRibEl = elementMap.getElements(btnRib)[0] as HTMLElement;
+    expect(absBdgEl.classList.contains('ant-badge')).toBe(true);
+    expect(absRibEl.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(getComputedStyle(absBdgEl).position).toBe('absolute');
+    expect(getComputedStyle(absRibEl).position).toBe('absolute');
+
+    await act(async () => {
+      root.remove();
+    });
+    expect(elementMap.getElements(dynamicHost)).toHaveLength(0);
+    expect(elementMap.getElements(stacked)).toHaveLength(0);
+  });
+
+  it('keeps zero-overhead style reference and stable wrap callback when no addons are present', async () => {
+    const flow = new Flow();
+    const host = flow.createBlock('plain');
+    host.setValue('#is', 'ui:button');
+    const styleObj = {paddingLeft: '9px', width: '100px'};
+    host.setValue('style', styleObj);
+
+    const observed: Array<{style: unknown; wrap: unknown}> = [];
+    function Probe({block}: {block: Block}) {
+      const {style, wrap, ref} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+      observed.push({style, wrap});
+      return wrap(<div ref={ref}>plain</div>);
+    }
+
+    await root.waitRender(<TicloComp block={host} />);
+    await root.waitRender(<Probe block={host} />);
+    expect(observed[0].style).toBe(styleObj);
+
+    host.setValue('class', 're-render-trigger');
+    await root.waitRender();
+    expect(observed.length).toBeGreaterThanOrEqual(2);
+    expect(observed[1].style).toBe(styleObj);
+    expect(observed[1].wrap).toBe(observed[0].wrap);
+  });
+
+  it('supports non-wrapper ui:tooltip addons alone, stacked with each other, and combined with wrapper addons in any order', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+    flow.load({
+      abs: {
+        '#is': 'react:absolute',
+        'style': {width: '600px', height: '300px'},
+        '#order': ['singleTip'],
+        'singleTip': {
+          '#is': 'ui:button',
+          'content': 'SingleTip',
+          'style': {left: '28px', top: '22px', width: '132px', height: '38px'},
+          '#addon': ['#-tip'],
+          '#-tip': {'#is': 'ui:tooltip', 'title': 'Single Tip Text', 'trigger': 'click'},
+        },
+      },
+      multiTip: {
+        '#is': 'ui:button',
+        'content': 'MultiTip',
+        '#addon': ['#-tipHover', '#-tipClick'],
+        '#-tipHover': {
+          '#is': 'ui:tooltip',
+          'title': 'Hover Tip Text',
+          'trigger': 'hover',
+          'props': {mouseEnterDelay: 0, mouseLeaveDelay: 0},
+        },
+        '#-tipClick': {
+          '#is': 'ui:tooltip',
+          'title': 'Click Tip Text',
+          'trigger': 'click',
+        },
+      },
+      tipInBadge: {
+        '#is': 'ui:button',
+        'content': 'TipInBadge',
+        'style': {position: 'absolute', left: '12px', top: '80px', width: '140px', height: '40px'},
+        '#addon': ['#-tip', '#-bdg'],
+        '#-tip': {'#is': 'ui:tooltip', 'title': 'Tip Inside Badge', 'trigger': 'click'},
+        '#-bdg': {'#is': 'ui:badge', 'count': 4},
+      },
+      tipInRibbon: {
+        '#is': 'ui:button',
+        'content': 'TipInRibbon',
+        'style': {position: 'absolute', left: '170px', top: '80px', width: '160px', height: '72px'},
+        '#addon': ['#-tip', '#-rib'],
+        '#-tip': {'#is': 'ui:tooltip', 'title': 'Tip Inside Ribbon', 'trigger': 'click'},
+        '#-rib': {'#is': 'ui:ribbon', 'text': 'New'},
+      },
+      ribbonInTip: {
+        '#is': 'ui:button',
+        'content': 'RibbonInTip',
+        'style': {position: 'absolute', left: '350px', top: '80px', width: '150px', height: '42px'},
+        '#addon': ['#-rib', '#-tip'],
+        '#-rib': {'#is': 'ui:ribbon', 'text': 'Hot'},
+        '#-tip': {'#is': 'ui:tooltip', 'title': 'Tooltip Around Ribbon', 'trigger': 'click'},
+      },
+    });
+
+    const abs = flow.getValue('abs') as Block;
+    const singleTip = abs.getValue('singleTip') as Block;
+    const singleTipAddon = singleTip.getValue('#-tip') as Block;
+    const multiTip = flow.getValue('multiTip') as Block;
+    const tipHover = multiTip.getValue('#-tipHover') as Block;
+    const tipClick = multiTip.getValue('#-tipClick') as Block;
+    const tipInBadge = flow.getValue('tipInBadge') as Block;
+    const tipInRibbon = flow.getValue('tipInRibbon') as Block;
+    const ribbonInTip = flow.getValue('ribbonInTip') as Block;
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <div style={{position: 'relative', width: '700px', height: '300px'}}>
+          <TicloComp block={abs} />
+          <TicloComp block={multiTip} />
+          <TicloComp block={tipInBadge} />
+          <TicloComp block={tipInRibbon} />
+          <TicloComp block={ribbonInTip} />
+        </div>
+      </ComponentContext.Provider>
+    );
+
+    // 1. Single ui:tooltip creates no wrapper DOM element and leaves host positioning/sizing intact.
+    const singleBtn = elementMap.getElements(singleTip)[0] as HTMLButtonElement;
+    expect(singleBtn.tagName).toBe('BUTTON');
+    expect(elementMap.getBlock(singleBtn)).toBe(singleTip);
+    expect(elementMap.getElements(singleTipAddon)).toBeUndefined();
+    expect(singleBtn.style.left).toBe('28px');
+    expect(singleBtn.style.top).toBe('22px');
+    expect(singleBtn.style.width).toBe('132px');
+    expect(singleBtn.style.height).toBe('38px');
+    expect(getComputedStyle(singleBtn).position).toBe('absolute');
+
+    await act(async () => {
+      singleBtn.click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Single Tip Text'));
+    expect(singleTipAddon.getValue('#output')).toBe(true);
+
+    // 2. Stacked non-wrapper addons preserve ElementMap and chain click + hover triggers alongside host onClick.
+    const multiBtn = elementMap.getElements(multiTip)[0] as HTMLButtonElement;
+    expect(multiBtn.tagName).toBe('BUTTON');
+    expect(elementMap.getBlock(multiBtn)).toBe(multiTip);
+
+    await act(async () => {
+      multiBtn.click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Click Tip Text'));
+    expect(tipClick.getValue('#output')).toBe(true);
+    expect(multiTip.getValue('onClick')).toBeInstanceOf(UiEvent);
+
+    await act(async () => {
+      multiBtn.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Hover Tip Text'));
+    expect(tipHover.getValue('#output')).toBe(true);
+
+    // 3a. addons: ['tip', 'bdg'] (Badge outside Tooltip)
+    const badgeOuter = elementMap.getElements(tipInBadge)[0] as HTMLElement;
+    expect(badgeOuter.classList.contains('ant-badge')).toBe(true);
+    expect(badgeOuter.style.left).toBe('12px');
+    expect(badgeOuter.style.width).toBe('140px');
+    await act(async () => {
+      (badgeOuter.querySelector('button') as HTMLButtonElement).click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Tip Inside Badge'));
+    expect(tipInBadge.getValue('onClick')).toBeInstanceOf(UiEvent);
+
+    // 3b. addons: ['tip', 'rib'] (Ribbon outside Tooltip)
+    const ribbonOuter = elementMap.getElements(tipInRibbon)[0] as HTMLElement;
+    expect(ribbonOuter.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(ribbonOuter.style.left).toBe('170px');
+    expect(ribbonOuter.style.width).toBe('160px');
+    const ribbonInnerBtn = ribbonOuter.querySelector('button') as HTMLButtonElement;
+    await act(async () => {
+      ribbonInnerBtn.click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Tip Inside Ribbon'));
+    expect(tipInRibbon.getValue('onClick')).toBeInstanceOf(UiEvent);
+
+    // 3c. addons: ['rib', 'tip'] (Tooltip outside Ribbon)
+    const ribTipOuter = elementMap.getElements(ribbonInTip)[0] as HTMLElement;
+    expect(ribTipOuter.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(elementMap.getBlock(ribTipOuter)).toBe(ribbonInTip);
+    expect(ribTipOuter.style.left).toBe('350px');
+    expect(ribTipOuter.style.width).toBe('150px');
+    const ribTipBtn = ribTipOuter.querySelector('button') as HTMLButtonElement;
+    await act(async () => {
+      ribTipBtn.click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Tooltip Around Ribbon'));
+    expect((ribbonInTip.getValue('#-tip') as Block).getValue('#output')).toBe(true);
+    expect(ribbonInTip.getValue('onClick')).toBeInstanceOf(UiEvent);
+  });
+
+  it('supports ui:badge, ui:ribbon, and ui:tooltip on @ticlo/react elements via #addon and ignores non-UI core addons', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+    flow.load({
+      reactDiv: {
+        '#is': 'react:div',
+        'content': 'PlainDiv',
+        'style': {
+          position: 'absolute',
+          left: '16px',
+          top: '12px',
+          width: '140px',
+          height: '50px',
+          backgroundColor: 'rgb(240, 240, 240)',
+        },
+        '#addon': ['#-log', '#-badge'],
+        '#-log': {'#is': 'log', 'message': 'hi'},
+        '#-badge': {'#is': 'ui:badge', 'count': 6},
+      },
+      reactBtn: {
+        '#is': 'react:button',
+        'content': 'PlainBtn',
+        'style': {width: '130px', height: '40px'},
+        '#addon': ['#-ribbon', '#-tip'],
+        '#-ribbon': {'#is': 'ui:ribbon', 'text': 'Tag'},
+        '#-tip': {'#is': 'ui:tooltip', 'title': 'React Btn Tip', 'trigger': 'click'},
+      },
+      logOnly: {
+        '#is': 'react:div',
+        'content': 'LogOnly',
+        'style': {position: 'absolute', left: '10px', width: '90px'},
+        '#addon': ['#-log'],
+        '#-log': {'#is': 'log', 'message': 'only'},
+      },
+    });
+
+    const reactDiv = flow.getValue('reactDiv') as Block;
+    const reactBtn = flow.getValue('reactBtn') as Block;
+    const logOnly = flow.getValue('logOnly') as Block;
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <div style={{position: 'relative', width: '500px', height: '300px'}}>
+          <TicloComp block={reactDiv} />
+          <TicloComp block={reactBtn} />
+          <TicloComp block={logOnly} />
+        </div>
+      </ComponentContext.Provider>
+    );
+
+    const divBadge = elementMap.getElements(reactDiv)[0] as HTMLElement;
+    expect(divBadge.classList.contains('ant-badge')).toBe(true);
+    expect(divBadge.style.left).toBe('16px');
+    expect(divBadge.style.width).toBe('140px');
+    expect(divBadge.querySelector('.ant-badge-count')?.textContent).toContain('6');
+    const innerDiv = Array.from(divBadge.children).find((el) => el.textContent === 'PlainDiv') as HTMLElement;
+    expect(innerDiv.style.width).toBe('100%');
+    expect(innerDiv.style.backgroundColor).toBe('rgb(240, 240, 240)');
+
+    const btnRibbon = elementMap.getElements(reactBtn)[0] as HTMLElement;
+    expect(btnRibbon.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(btnRibbon.style.width).toBe('130px');
+    const innerBtn = btnRibbon.querySelector('button') as HTMLButtonElement;
+    await act(async () => {
+      innerBtn.click();
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('React Btn Tip'));
+
+    const logOnlyEl = elementMap.getElements(logOnly)[0] as HTMLElement;
+    expect(logOnlyEl.textContent).toBe('LogOnly');
+    expect(logOnlyEl.classList.contains('ant-badge')).toBe(false);
+    expect(logOnlyEl.style.width).toBe('90px');
+    expect(logOnlyEl.style.position).toBe('absolute');
   });
 
   it('supports ui:checkbox-group with direct/nested ui:checkbox children and options shorthand', async () => {

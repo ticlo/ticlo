@@ -5,7 +5,6 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -57,7 +56,6 @@ const spinOptional: Record<string, PropDesc> = {
   fullscreen: {name: 'fullscreen', type: 'toggle'},
   indicator: {name: 'indicator', type: 'any'},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -77,7 +75,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: spinOptional,
-    optionalSuggestions: ['delay', 'percent', 'fullscreen', 'indicator', 'addons'],
+    optionalSuggestions: ['delay', 'percent', 'fullscreen', 'indicator'],
     init: {},
   },
   'ui',

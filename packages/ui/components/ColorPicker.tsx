@@ -9,7 +9,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -180,7 +179,6 @@ const colorPickerOptional: Record<string, PropDesc> = {
   onFormatChange: {name: 'onFormatChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -204,7 +202,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'color', readonly: true, pinned: true},
     ],
     optional: colorPickerOptional,
-    optionalSuggestions: ['presets', 'onChange', 'onChangeComplete', 'onClear', 'addons'],
+    optionalSuggestions: ['presets', 'onChange', 'onChangeComplete', 'onClear'],
     init: {value: '#1677ff'},
   },
   'ui',

@@ -1,11 +1,11 @@
-import React, {type ReactElement} from 'react';
+import React, {type Ref} from 'react';
 import {Tooltip, type TooltipProps} from 'antd';
-import type {TooltipPlacement} from 'antd/es/tooltip/index.js';
-import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
+import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
+import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
-import {addonMetaKey} from '../util/addons.tsx';
+import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
 import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
 
 const tooltipPlacements = [
@@ -38,7 +38,7 @@ const tooltipPropMap = {
 
 const tooltipOmitKeys = new Set(['children', 'ref']);
 
-export function TooltipAddon({block, children}: {block: Block; children: ReactElement}) {
+export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
   const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
     block,
     tooltipPropMap
@@ -75,7 +75,11 @@ export function TooltipAddon({block, children}: {block: Block; children: ReactEl
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: tooltipOmitKeys});
 
-  return <Tooltip {...mergedProps}>{children}</Tooltip>;
+  return (
+    <Tooltip {...rest} ref={externalRef as Ref<TooltipRef> | undefined} {...(mergedProps as TooltipProps)}>
+      {children}
+    </Tooltip>
+  );
 }
 
 const tooltipOptional: Record<string, PropDesc> = {

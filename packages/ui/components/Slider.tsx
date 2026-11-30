@@ -7,7 +7,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -103,7 +102,6 @@ const sliderOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onChangeComplete: {name: 'onChangeComplete', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -125,7 +123,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: sliderOptional,
-    optionalSuggestions: ['range', 'marks', 'onChange', 'onChangeComplete', 'addons'],
+    optionalSuggestions: ['range', 'marks', 'onChange', 'onChangeComplete'],
   },
   'ui',
   undefined,

@@ -11,7 +11,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -140,7 +139,6 @@ const mentionsOptional: Record<string, PropDesc> = {
   onSelect: {name: 'onSelect', type: 'event', readonly: true},
   onSearch: {name: 'onSearch', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -164,7 +162,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: mentionsOptional,
-    optionalSuggestions: ['onChange', 'onSelect', 'onSearch', 'status', 'addons'],
+    optionalSuggestions: ['onChange', 'onSelect', 'onSearch', 'status'],
   },
   'ui',
   undefined,

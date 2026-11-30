@@ -15,7 +15,6 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -109,7 +108,6 @@ const buttonOptional: Record<string, PropDesc> = {
   icon: {name: 'icon', type: 'any'},
   onClick: {name: 'onClick', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -132,7 +130,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: buttonOptional,
-    optionalSuggestions: ['icon', 'onClick', 'variant', 'color', 'addons'],
+    optionalSuggestions: ['icon', 'onClick', 'variant', 'color'],
     init: {'content': 'Button', '@d-seal': true},
   },
   'ui',

@@ -10,7 +10,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -153,7 +152,6 @@ const transferOptional: Record<string, PropDesc> = {
   onSelectChange: {name: 'onSelectChange', type: 'event', readonly: true},
   onSearch: {name: 'onSearch', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -176,7 +174,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'array', readonly: true, pinned: true},
     ],
     optional: transferOptional,
-    optionalSuggestions: ['selectedKeysOutput', 'oneWay', 'onChange', 'onSelectChange', 'addons'],
+    optionalSuggestions: ['selectedKeysOutput', 'oneWay', 'onChange', 'onSelectChange'],
     init: {
       dataSource: sampleTransferData,
       titles: ['Source', 'Target'],

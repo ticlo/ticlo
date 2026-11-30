@@ -11,7 +11,6 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -422,7 +421,6 @@ const commonTextInputOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onPressEnter: {name: 'onPressEnter', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 const affixOptional: Record<string, PropDesc> = {
@@ -441,7 +439,7 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: commonTextInputProperties,
     optional: affixOptional,
-    optionalSuggestions: ['onChange', 'onPressEnter', 'prefix', 'suffix', 'status', 'addons'],
+    optionalSuggestions: ['onChange', 'onPressEnter', 'prefix', 'suffix', 'status'],
   },
   'ui',
   undefined,
@@ -462,7 +460,7 @@ globalFunctions.addFactory(
       rows: {name: 'rows', type: 'number', min: 1, step: 1},
       autoSize: {name: 'autoSize', type: 'any'},
     },
-    optionalSuggestions: ['rows', 'autoSize', 'onChange', 'onPressEnter', 'status', 'addons'],
+    optionalSuggestions: ['rows', 'autoSize', 'onChange', 'onPressEnter', 'status'],
   },
   'ui',
   undefined,
@@ -482,7 +480,7 @@ globalFunctions.addFactory(
       ...affixOptional,
       visibilityToggle: {name: 'visibilityToggle', type: 'toggle', default: true},
     },
-    optionalSuggestions: ['visibilityToggle', 'onChange', 'onPressEnter', 'prefix', 'status', 'addons'],
+    optionalSuggestions: ['visibilityToggle', 'onChange', 'onPressEnter', 'prefix', 'status'],
   },
   'ui',
   undefined,
@@ -513,7 +511,7 @@ globalFunctions.addFactory(
       ...affixOptional,
       onSearch: {name: 'onSearch', type: 'event', readonly: true},
     },
-    optionalSuggestions: ['onSearch', 'onChange', 'enterButton', 'loading', 'status', 'addons'],
+    optionalSuggestions: ['onSearch', 'onChange', 'enterButton', 'loading', 'status'],
   },
   'ui',
   undefined,
@@ -545,9 +543,8 @@ globalFunctions.addFactory(
       onChange: {name: 'onChange', type: 'event', readonly: true},
       onInput: {name: 'onInput', type: 'event', readonly: true},
       props: uiNativePropsProperty,
-      addons: uiAddonsProperty,
     },
-    optionalSuggestions: ['onChange', 'onInput', 'separator', 'status', 'addons'],
+    optionalSuggestions: ['onChange', 'onInput', 'separator', 'status'],
   },
   'ui',
   undefined,

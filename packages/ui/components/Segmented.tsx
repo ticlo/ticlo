@@ -7,7 +7,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -87,7 +86,6 @@ const segmentedOptional: Record<string, PropDesc> = {
   shape: {name: 'shape', type: 'select', options: segmentedShapes},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -108,7 +106,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: segmentedOptional,
-    optionalSuggestions: ['block', 'shape', 'orientation', 'onChange', 'addons'],
+    optionalSuggestions: ['block', 'shape', 'orientation', 'onChange'],
     init: {options: ['Option 1', 'Option 2']},
   },
   'ui',

@@ -20,6 +20,7 @@ import {DescListener, FunctionModule, globalFunctions} from '../block/FunctionMo
 import {FlowFunctionModule, LibraryFunctionModule} from '../block/LibraryFunctionModule.ts';
 import {
   buildPropDescCache,
+  canAttachAddon,
   findPropDesc,
   FunctionDesc,
   getInlineProp,
@@ -1192,7 +1193,9 @@ export class ServerConnection extends ServerConnectionCore {
       const funcId = data?.['#is'];
       const desc =
         typeof funcId === 'string' ? Library.getFunctions(funcId, parentBlock._flow)?.getDesc(funcId) : undefined;
-      if (!desc?.tags?.includes('addon')) return 'invalid addon function';
+      const parentId = parentBlock._funcId;
+      const parentDesc = parentId ? Library.getFunctions(parentId, parentBlock._flow)?.getDesc(parentId) : undefined;
+      if (!canAttachAddon(parentDesc, desc)) return 'invalid addon function';
     }
     let property: BlockProperty;
 

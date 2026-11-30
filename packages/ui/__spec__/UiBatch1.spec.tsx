@@ -23,8 +23,6 @@ const batch1Ids = [
   'ui:card-meta',
   'ui:avatar',
   'ui:alert',
-  'ui:badge',
-  'ui:badge-ribbon',
   'ui:spin',
   'ui:progress',
   'ui:empty',
@@ -87,15 +85,12 @@ describe('ui batch 1 components', () => {
     const alert = flow.createBlock('al');
     alert.setValue('#is', 'ui:alert');
     alert.setValue('title', 'Notice');
-    const ribbon = flow.createBlock('rib');
-    ribbon.setValue('#is', 'ui:badge-ribbon');
-    ribbon.setValue('text', 'New');
     const slider = flow.createBlock('sl');
     slider.setValue('#is', 'ui:slider');
     const rate = flow.createBlock('rt');
     rate.setValue('#is', 'ui:rate');
 
-    const blocks = [textarea, checkbox, num, alert, ribbon, slider, rate];
+    const blocks = [textarea, checkbox, num, alert, slider, rate];
     await root.waitRender(
       <ComponentContext.Provider
         value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
@@ -327,15 +322,15 @@ describe('ui batch 1 components', () => {
     const flow = rootNode.addFlow('page', undefined, undefined, true);
     const elementMap = new ElementMap();
 
-    const badge = flow.createBlock('bdg');
+    const badgeHost = flow.createBlock('bdgHost');
+    badgeHost.setValue('#is', 'ui:text');
+    badgeHost.setValue('#order', ['sp']);
+    badgeHost.setValue('#addon', ['#-bdg']);
+    const badge = badgeHost.createBlock('#-bdg');
     badge.setValue('#is', 'ui:badge');
     badge.setValue('count', 0);
     badge.setValue('showZero', true);
-    badge.setValue('#order', ['txt']);
-    const badgeChild = badge.createBlock('txt');
-    badgeChild.setValue('#is', 'ui:text');
-    badgeChild.setValue('#order', ['sp']);
-    const innerSpan = badgeChild.createBlock('sp');
+    const innerSpan = badgeHost.createBlock('sp');
     innerSpan.setValue('#is', 'react:span');
     innerSpan.setValue('content', 'Inbox');
 
@@ -386,7 +381,7 @@ describe('ui batch 1 components', () => {
       <ComponentContext.Provider
         value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
       >
-        <TicloComp block={badge} />
+        <TicloComp block={badgeHost} />
         <TicloComp block={avatar} />
         <TicloComp block={card} />
         <TicloComp block={empty} />
@@ -395,7 +390,8 @@ describe('ui batch 1 components', () => {
       </ComponentContext.Provider>
     );
 
-    const badgeEl = elementMap.getElements(badge)[0] as HTMLElement;
+    const badgeEl = elementMap.getElements(badgeHost)[0] as HTMLElement;
+    expect(badgeEl.classList.contains('ant-badge')).toBe(true);
     expect(badgeEl.textContent).toContain('Inbox');
     expect(badgeEl.querySelector('.ant-badge-count')?.textContent).toContain('0');
 

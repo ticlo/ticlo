@@ -27,8 +27,8 @@ import {useStageDrop} from './useStageDrop.ts';
 import type {DesignerDropHandlers} from './StageDrop.ts';
 import {useStageCommands} from './useStageCommands.ts';
 
-const defaultFunctionTreeTags = ['react-comp', 'react-svg', 'chart-series'];
-const defaultNodeTreeTags = ['react-comp', 'react-svg', 'chart-series'];
+const defaultFunctionTreeTags = ['react-comp', 'react-svg', 'chart-series', 'ui-addon'];
+const defaultNodeTreeTags = ['react-comp', 'react-svg', 'chart-series', 'ui-addon'];
 const pageLayouts: {label: string; data: DataMap}[] = [
   {label: 'Absolute', data: {'#is': 'react:absolute', '#order': []}},
   {label: 'Horizontal', data: {'#is': 'react:horizontal', '#order': []}},

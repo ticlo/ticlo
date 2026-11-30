@@ -53,7 +53,7 @@ scheduler:
   dates:
     '@name': 日期
   wDays:
-    '@name': " "
+    '@name': ' '
   range:
     '@name': 之间的每一天
   name:

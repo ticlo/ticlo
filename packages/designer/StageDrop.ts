@@ -1,4 +1,12 @@
-import {Block, getFuncDefaultName, isStringArray, type ClientConn, type DataMap, type FunctionDesc} from '@ticlo/core';
+import {
+  Block,
+  canAttachAddon,
+  getFuncDefaultName,
+  isStringArray,
+  type ClientConn,
+  type DataMap,
+  type FunctionDesc,
+} from '@ticlo/core';
 import {Library} from '@ticlo/core/block/Library.ts';
 import {getElementBoxQuads, getElementGeometry} from '@ticlo/html';
 import type {ElementMap} from '@ticlo/react';
@@ -50,6 +58,20 @@ function pointsForRect(matrix: DOMMatrix, left: number, top: number, width: numb
   return points.every(Boolean) ? points : null;
 }
 
+function getElementQuadPoints(element: Element, stage: HTMLElement) {
+  const quad =
+    getElementBoxQuads([element], stage).get(element) ??
+    getStageElementGeometry(element, stage)?.quad ??
+    getFallbackQuad(element, createStagePointMapper(stage));
+  return quad ? [quad.p1, quad.p2, quad.p3, quad.p4] : null;
+}
+
+function formatDropPoints(points: {x: number; y: number}[], stage: HTMLElement) {
+  return points
+    .map((point) => `${point.x + stage.scrollLeft - stage.clientLeft},${point.y + stage.scrollTop - stage.clientTop}`)
+    .join(' ');
+}
+
 export function getStageChildDrop(
   stage: HTMLElement,
   elementMap: ElementMap,
@@ -64,6 +86,33 @@ export function getStageChildDrop(
   if (!source || !desc || source['#is'] !== desc.id || !target) return null;
   const name = (DragState.getData('blockName', scope) || getFuncDefaultName(desc) || desc.id).split('.').pop();
   if (!name) return null;
+  if (desc.tags?.includes('ui-addon') || desc.tags?.includes('addon')) {
+    let host: DesignerDropTarget | null = null;
+    for (let element = target.element; element && element !== stage; element = element.parentElement) {
+      const block = elementMap.getBlock(element);
+      if (!block) continue;
+      if (block.getValue('@d-seal')) {
+        host = canAttachAddon(getDesc(block), desc) ? {block, element} : null;
+      } else if (!host && canAttachAddon(getDesc(block), desc)) {
+        host = {block, element};
+      }
+    }
+    if (!host) return null;
+    const points = getElementQuadPoints(host.element, stage);
+    if (!points) return null;
+    const addonName = name.startsWith('#-') ? name : `#-${name}`;
+    const path = `${host.block.getFullPath()}.${addonName}`;
+    const data: DataMap = desc.tags.includes('addon') ? {...source, '#mode': 'onCall', '~#call': '##.#emit'} : source;
+    if (desc.tags.includes('addon')) delete data['#call'];
+    if (!conn.getEditPolicyView().can({cmd: 'addBlock', path, data, findName: true})) return null;
+    return {
+      ...host,
+      path,
+      data,
+      index: undefined as number | undefined,
+      points: formatDropPoints(points, stage),
+    };
+  }
   let container: DesignerDropTarget;
   for (let element = target.element; element && element !== stage; element = element.parentElement) {
     const block = elementMap.getBlock(element);
@@ -148,12 +197,8 @@ export function getStageChildDrop(
     }
   }
   if (!points) {
-    const quad =
-      getElementBoxQuads([element], stage).get(element) ??
-      getStageElementGeometry(element, stage)?.quad ??
-      getFallbackQuad(element, createStagePointMapper(stage));
-    if (!quad) return null;
-    points = [quad.p1, quad.p2, quad.p3, quad.p4];
+    points = getElementQuadPoints(element, stage);
+    if (!points) return null;
   }
   const path = `${block.getFullPath()}.${name}`;
   if (!conn.getEditPolicyView().can({cmd: 'addBlock', path, data, findName: true, orderIndex: index})) return null;
@@ -162,8 +207,6 @@ export function getStageChildDrop(
     path,
     data,
     index,
-    points: points
-      .map((point) => `${point.x + stage.scrollLeft - stage.clientLeft},${point.y + stage.scrollTop - stage.clientTop}`)
-      .join(' '),
+    points: formatDropPoints(points, stage),
   };
 }

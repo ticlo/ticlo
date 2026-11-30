@@ -14,7 +14,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -125,7 +124,6 @@ const checkboxOptional: Record<string, PropDesc> = {
   indeterminate: {name: 'indeterminate', type: 'toggle'},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -147,7 +145,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: checkboxOptional,
-    optionalSuggestions: ['indeterminate', 'onChange', 'addons'],
+    optionalSuggestions: ['indeterminate', 'onChange'],
     init: {'content': 'Checkbox', '@d-seal': true},
   },
   'ui',
@@ -158,7 +156,6 @@ globalFunctions.addFactory(
 const checkboxGroupOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -179,7 +176,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'array', readonly: true, pinned: true},
     ],
     optional: checkboxGroupOptional,
-    optionalSuggestions: ['onChange', 'addons'],
+    optionalSuggestions: ['onChange'],
     init: {
       '#order': ['option1', 'option2'],
       'option1': {'#is': 'ui:checkbox', 'content': 'Option 1', 'value': 'option1', '@d-seal': true},

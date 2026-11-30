@@ -14,7 +14,7 @@
 .ticl-absolute {
   position: relative;
 
-  & > * {
+  &.ticl-absolute > * {
     position: absolute;
   }
 }

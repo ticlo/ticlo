@@ -5,7 +5,6 @@ import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -64,7 +63,6 @@ const progressOptional: Record<string, PropDesc> = {
   size: {name: 'size', type: 'any'},
   steps: {name: 'steps', type: 'any', types: ['number', 'object']},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -84,7 +82,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: progressOptional,
-    optionalSuggestions: ['strokeColor', 'railColor', 'size', 'steps', 'addons'],
+    optionalSuggestions: ['strokeColor', 'railColor', 'size', 'steps'],
   },
   'ui',
   undefined,

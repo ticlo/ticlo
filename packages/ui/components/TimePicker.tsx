@@ -10,7 +10,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -227,7 +226,6 @@ const commonTimeOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -258,7 +256,7 @@ globalFunctions.addFactory(
       showNow: {name: 'showNow', type: 'toggle', default: true},
       textOutput: {name: 'textOutput', type: 'string', readonly: true},
     },
-    optionalSuggestions: ['textOutput', 'onChange', 'status', 'addons'],
+    optionalSuggestions: ['textOutput', 'onChange', 'status'],
   },
   'ui',
   undefined,
@@ -292,7 +290,7 @@ globalFunctions.addFactory(
       order: {name: 'order', type: 'toggle', default: true},
       textOutput: {name: 'textOutput', type: 'array', readonly: true},
     },
-    optionalSuggestions: ['textOutput', 'order', 'onChange', 'addons'],
+    optionalSuggestions: ['textOutput', 'order', 'onChange'],
   },
   'ui',
   undefined,

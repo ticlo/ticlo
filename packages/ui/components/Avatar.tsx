@@ -6,7 +6,6 @@ import {metaKey, renderChildren, useBlockProps, useResolvedFilePath} from '@ticl
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -58,7 +57,6 @@ const avatarOptional: Record<string, PropDesc> = {
   gap: {name: 'gap', type: 'number', default: 4, min: 0},
   draggable: {name: 'draggable', type: 'toggle'},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -80,7 +78,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: avatarOptional,
-    optionalSuggestions: ['alt', 'gap', 'addons'],
+    optionalSuggestions: ['alt', 'gap'],
     init: {'content': 'U', '@d-seal': true},
   },
   'ui',
@@ -148,9 +146,7 @@ globalFunctions.addFactory(
     ],
     optional: {
       props: uiNativePropsProperty,
-      addons: uiAddonsProperty,
     },
-    optionalSuggestions: ['addons'],
     init: {
       '#order': ['avatar1', 'avatar2'],
       'avatar1': {'#is': 'ui:avatar', 'content': 'A', '@d-seal': true},

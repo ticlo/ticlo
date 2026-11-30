@@ -11,7 +11,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -142,7 +141,6 @@ const cascaderOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -166,7 +164,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'array', readonly: true, pinned: true},
     ],
     optional: cascaderOptional,
-    optionalSuggestions: ['selectedOptionsOutput', 'showSearch', 'changeOnSelect', 'onChange', 'addons'],
+    optionalSuggestions: ['selectedOptionsOutput', 'showSearch', 'changeOnSelect', 'onChange'],
   },
   'ui',
   undefined,

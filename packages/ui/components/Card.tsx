@@ -5,7 +5,6 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -86,7 +85,6 @@ const cardOptional: Record<string, PropDesc> = {
   hoverable: {name: 'hoverable', type: 'toggle'},
   loading: {name: 'loading', type: 'toggle'},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -106,7 +104,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: cardOptional,
-    optionalSuggestions: ['extra', 'cover', 'actions', 'hoverable', 'loading', 'addons'],
+    optionalSuggestions: ['extra', 'cover', 'actions', 'hoverable', 'loading'],
     init: {title: 'Card'},
   },
   'ui',
@@ -116,7 +114,6 @@ globalFunctions.addFactory(
 
 const cardMetaOptional: Record<string, PropDesc> = {
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -135,7 +132,6 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: cardMetaOptional,
-    optionalSuggestions: ['addons'],
     init: {title: 'Card title', description: 'Card description'},
   },
   'ui',

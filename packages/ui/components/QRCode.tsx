@@ -8,7 +8,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -76,7 +75,6 @@ const qrCodeOptional: Record<string, PropDesc> = {
   errorLevel: {name: 'errorLevel', type: 'select', options: qrCodeErrorLevels, default: 'M'},
   onRefresh: {name: 'onRefresh', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -96,7 +94,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: qrCodeOptional,
-    optionalSuggestions: ['icon', 'color', 'errorLevel', 'onRefresh', 'addons'],
+    optionalSuggestions: ['icon', 'color', 'errorLevel', 'onRefresh'],
     init: {value: 'https://ticlo.org'},
   },
   'ui',

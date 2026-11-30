@@ -10,7 +10,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -268,7 +267,6 @@ const commonDatePickerOptional: Record<string, PropDesc> = {
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   onOk: {name: 'onOk', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -296,7 +294,7 @@ globalFunctions.addFactory(
       ...commonDatePickerOptional,
       textOutput: {name: 'textOutput', type: 'string', readonly: true},
     },
-    optionalSuggestions: ['textOutput', 'onChange', 'status', 'variant', 'addons'],
+    optionalSuggestions: ['textOutput', 'onChange', 'status', 'variant'],
   },
   'ui',
   undefined,
@@ -330,7 +328,7 @@ globalFunctions.addFactory(
       textOutput: {name: 'textOutput', type: 'array', readonly: true},
       onCalendarChange: {name: 'onCalendarChange', type: 'event', readonly: true},
     },
-    optionalSuggestions: ['textOutput', 'allowEmpty', 'onChange', 'onCalendarChange', 'addons'],
+    optionalSuggestions: ['textOutput', 'allowEmpty', 'onChange', 'onCalendarChange'],
   },
   'ui',
   undefined,

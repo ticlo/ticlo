@@ -11,6 +11,7 @@ import {removeLastTemplate, loadTemplate, querySingle} from '../../util/test-uti
 const parentId = 'test-tree-parent';
 const childId = 'test-tree-child';
 const wrongId = 'test-tree-wrong';
+const uiAddonId = 'test-tree-ui-addon';
 const flowPath = 'NodeTreeMove';
 
 describe('node tree ordered drag/drop', () => {
@@ -84,7 +85,7 @@ describe('node tree ordered drag/drop', () => {
           {nodeTree}
           <FunctionTree
             conn={client}
-            filter={(desc) => desc.id === childId || desc.id === wrongId}
+            filter={(desc) => desc.id === childId || desc.id === wrongId || desc.id === uiAddonId}
             style={{width: 300, height: 600}}
           />
         </div>
@@ -286,5 +287,39 @@ describe('node tree ordered drag/drop', () => {
     expect(restrictedCreate).not.toHaveBeenCalled();
     expect(Root.instance.queryValue(`${flowPath}.target.#order`)).toEqual(['x', 'y']);
     expect(Root.instance.queryValue(`${flowPath}.target.${childId}`)).toBeUndefined();
+  });
+
+  it('drops ui-addon onto react-comp node rows anywhere and rejects incompatible nodes', async () => {
+    const reactCompId = 'test-tree-react-comp';
+    globalFunctions.addFactory(null, {id: reactCompId, name: reactCompId, tags: ['react-comp'], properties: []});
+    globalFunctions.addFactory(null, {id: uiAddonId, name: uiAddonId, tags: ['ui-addon'], properties: []});
+    try {
+      const target = Root.instance.queryValue(`${flowPath}.target`) as Block;
+      const btn = target.createBlock('btn');
+      btn.setValue('#is', reactCompId);
+      target.setValue('#order', ['x', 'y', 'btn']);
+
+      await render([], flowPath, false, true);
+      await shouldHappen(() => row('btn'));
+
+      // Drop ui-addon onto the edge (offset 0.1) of ordered react-comp row -> still attaches as #-test-tree-ui-addon inside btn.
+      await dragFunction(uiAddonId, 'btn', 0.1);
+      const addonPath = `${flowPath}.target.btn.#-${uiAddonId}`;
+      await shouldHappen(() => Root.instance.queryValue(addonPath) instanceof Block);
+      const addonBlock = Root.instance.queryValue(addonPath) as Block;
+      expect(addonBlock.getValue('#is')).toBe(uiAddonId);
+      expect(addonBlock.getValue('#mode')).toBeUndefined();
+      expect(addonBlock.getProperty('#call')._bindingPath).toBeUndefined();
+      expect(Root.instance.queryValue(`${flowPath}.target.btn.#addon`)).toEqual([`#-${uiAddonId}`]);
+      await shouldHappen(() => selected.join(',') === addonPath);
+
+      // Incompatible target node (non-react-comp) rejects ui-addon drop.
+      const create = vi.spyOn(client, 'addBlock');
+      await dragFunction(uiAddonId, 'x', 0.5, false);
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      globalFunctions.delete(reactCompId);
+      globalFunctions.delete(uiAddonId);
+    }
   });
 });

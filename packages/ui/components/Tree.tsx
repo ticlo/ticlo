@@ -8,7 +8,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -225,7 +224,6 @@ const commonTreeOptional: Record<string, PropDesc> = {
   onCheck: {name: 'onCheck', type: 'event', readonly: true},
   onExpand: {name: 'onExpand', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -238,7 +236,7 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: commonTreeProperties,
     optional: commonTreeOptional,
-    optionalSuggestions: ['checkedKeysOutput', 'expandedKeysOutput', 'showLine', 'onSelect', 'onCheck', 'addons'],
+    optionalSuggestions: ['checkedKeysOutput', 'expandedKeysOutput', 'showLine', 'onSelect', 'onCheck'],
     init: {treeData: sampleTreeData},
   },
   'ui',
@@ -259,7 +257,7 @@ globalFunctions.addFactory(
       expandAction: {name: 'expandAction', type: 'any', types: ['select', 'toggle'], options: directoryExpandActions},
       ...commonTreeOptional,
     },
-    optionalSuggestions: ['expandAction', 'checkedKeysOutput', 'onSelect', 'onCheck', 'addons'],
+    optionalSuggestions: ['expandAction', 'checkedKeysOutput', 'onSelect', 'onCheck'],
     init: {treeData: sampleTreeData},
   },
   'ui',

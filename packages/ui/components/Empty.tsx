@@ -5,7 +5,6 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -53,7 +52,6 @@ export function UiEmpty({block}: {block: Block}) {
 
 const emptyOptional: Record<string, PropDesc> = {
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -67,7 +65,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [{name: 'description', type: 'any'}, {name: 'image', type: 'any'}, uiStyleProperty, uiClassProperty],
     optional: emptyOptional,
-    optionalSuggestions: ['addons'],
     init: {},
   },
   'ui',

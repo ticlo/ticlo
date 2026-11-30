@@ -574,6 +574,9 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
         .pop();
       const functionDrag = {data, desc, name};
       if (canDropFunction?.(functionDrag, target, index)) return {functionDrag, target, index, position};
+      if (index != null && canDropFunction?.(functionDrag, item, undefined)) {
+        return {functionDrag, target: item, index: undefined, position: 'inside' as const};
+      }
     }
   }
 

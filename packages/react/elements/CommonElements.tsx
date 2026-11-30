@@ -23,8 +23,8 @@ function createElementDesc(name: string, icon: string): FunctionDesc {
 }
 
 function DivElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
-  return (
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
+  return wrap(
     <div style={style} className={className} {...optionalHandlers}>
       {renderChildren(children)}
     </div>
@@ -35,8 +35,8 @@ globalFunctions.addFactory(null, createElementDesc('div', '13^:div'), 'react', u
 });
 
 function SpanElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
-  return (
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
+  return wrap(
     <span style={style} className={className} {...optionalHandlers}>
       {renderChildren(children)}
     </span>
@@ -47,8 +47,8 @@ globalFunctions.addFactory(null, createElementDesc('span', '13^:spn'), 'react', 
 });
 
 function PElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
-  return (
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
+  return wrap(
     <p style={style} className={className} {...optionalHandlers}>
       {renderChildren(children)}
     </p>
@@ -59,8 +59,8 @@ globalFunctions.addFactory(null, createElementDesc('p', '^:p'), 'react', undefin
 });
 
 function PreElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
-  return (
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
+  return wrap(
     <pre style={style} className={className} {...optionalHandlers}>
       {renderChildren(children)}
     </pre>
@@ -71,8 +71,8 @@ globalFunctions.addFactory(null, createElementDesc('pre', '13^:pre'), 'react', u
 });
 
 function ButtonElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
-  return (
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
+  return wrap(
     <button style={style} className={className} {...optionalHandlers}>
       {renderChildren(children)}
     </button>

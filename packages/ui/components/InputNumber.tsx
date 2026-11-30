@@ -9,7 +9,6 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -139,7 +138,6 @@ const inputNumberOptional: Record<string, PropDesc> = {
   onStep: {name: 'onStep', type: 'event', readonly: true},
   onPressEnter: {name: 'onPressEnter', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -161,7 +159,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: inputNumberOptional,
-    optionalSuggestions: ['precision', 'stringMode', 'onChange', 'onStep', 'addons'],
+    optionalSuggestions: ['precision', 'stringMode', 'onChange', 'onStep'],
   },
   'ui',
   undefined,

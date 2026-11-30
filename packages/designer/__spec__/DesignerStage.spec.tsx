@@ -923,6 +923,40 @@ describe('DesignerStage', () => {
     }
   });
 
+  it('includes ui-addon in default functionTreeTags and nodeTreeTags', async () => {
+    const flow = Root.instance.addFlow(path, {
+      '#main': {'#is': 'react:div', '#order': ['child'], 'child': {'#is': 'react:p', 'content': 'Hi'}},
+    });
+    const uiAddonId = 'designer-default:ui-addon-check';
+    globalFunctions.addFactory(null, {name: 'ui-addon-check', properties: [], tags: ['ui-addon']}, 'designer-default');
+    try {
+      const main = flow.getValue('#main') as Block;
+      const child = main.getValue('child') as Block;
+      const addon = child.createBlock('#-addon');
+      addon.setValue('#is', uiAddonId);
+      child.setValue('#addon', ['#-addon']);
+
+      const [, conn] = makeLocalConnection(Root.instance, true, undefined, false);
+      let context: TicloCurrentFlow;
+      function Capture(): null {
+        context = useContext(TicloCurrentFlowContext);
+        return null;
+      }
+      loadTemplate(
+        <DesignerApp value={{}}>
+          <DesignerStage root={Root.instance} conn={conn} basePath={path} />
+          <Capture />
+        </DesignerApp>,
+        'editor'
+      );
+      await shouldHappen(() => context?.activeStage?.kind === 'designer');
+      expect(context.activeStage.functionTreeTags).toContain('ui-addon');
+      expect(context.activeStage.nodeTreeTags).toContain('ui-addon');
+    } finally {
+      globalFunctions.delete(uiAddonId);
+    }
+  });
+
   it('opens the root dataflow from its designer tab and bulk closes only eligible siblings', async () => {
     await initEditor();
     const root = new Root();

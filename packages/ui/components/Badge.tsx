@@ -1,19 +1,17 @@
-import React from 'react';
+import React, {type CSSProperties, type Ref, useMemo} from 'react';
 import {Badge, type BadgeProps} from 'antd';
 import type {RibbonProps, RibbonRef} from 'antd/es/badge/Ribbon.js';
-import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
+import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
+import {useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
-  mergeUiProps,
-  uiAddonsProperty,
-  uiClassProperty,
-  uiCommonAttributes,
-  uiCommonConfigs,
-  uiNativePropsProperty,
-  uiStyleProperty,
-} from '../util/props.ts';
-import {useUiComp} from '../util/useUiComp.tsx';
+  addonMetaKey,
+  addonWrapperMetaKey,
+  cloneWithAddonProps,
+  mergeAddonRefs,
+  type UiAddonProps,
+} from '../util/addons.tsx';
+import {mergeUiProps, uiClassProperty, uiNativePropsProperty, uiStyleProperty} from '../util/props.ts';
 
 const badgeStatuses = ['success', 'processing', 'default', 'error', 'warning'] as const;
 const badgeSizes = ['small', 'medium'] as const;
@@ -29,12 +27,18 @@ const badgePropMap = {
   text: {value: UiValues.any},
   title: {value: UiValues.optionalString},
   size: {value: UiValues.optionalSelect, options: badgeSizes},
+  style: {value: UiValues.optionalObject},
+  className: {value: UiValues.optionalString, name: 'class'},
+  nativeProps: {value: UiValues.optionalObject, name: 'props'},
 };
 
-const badgeRibbonPropMap = {
+const ribbonPropMap = {
   text: {value: UiValues.any},
   color: {value: UiValues.optionalString},
   placement: {value: UiValues.optionalSelect, options: ribbonPlacements},
+  style: {value: UiValues.optionalObject},
+  className: {value: UiValues.optionalString, name: 'class'},
+  nativeProps: {value: UiValues.optionalObject, name: 'props'},
 };
 
 const badgeOmitKeys = new Set(['children', 'ref']);
@@ -43,7 +47,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function mergeRootStyles(nativeStyles: unknown, rootStyle: Record<string, unknown> | undefined) {
+function mergeRootStyles(nativeStyles: unknown, rootStyle: CSSProperties | undefined) {
   if (!rootStyle) return undefined;
   const baseStyles = isPlainObject(nativeStyles) ? nativeStyles : undefined;
   const nativeRootStyle = isPlainObject(baseStyles?.root) ? baseStyles.root : undefined;
@@ -56,11 +60,13 @@ function mergeRootStyles(nativeStyles: unknown, rootStyle: Record<string, unknow
   };
 }
 
-export function UiBadge({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
-  const {count, showZero, overflowCount, dot, status, color, text, title, size} = useBlockProps(block, badgePropMap);
+export function BadgeAddon({block, children, wrapperStyle, wrapperRef, ref: externalRef, ...rest}: UiAddonProps) {
+  const {count, showZero, overflowCount, dot, status, color, text, title, size, style, className, nativeProps} =
+    useBlockProps(block, badgePropMap);
+  const {className: restClassName, ...restProps} = rest;
+  const combinedClassName =
+    [typeof restClassName === 'string' ? restClassName : undefined, className].filter(Boolean).join(' ') || undefined;
 
-  const rootStyle = isPlainObject(style) ? style : undefined;
   const shortcuts: Record<string, unknown> = {
     count: count !== undefined ? (typeof count === 'number' ? count : renderUiNode(count)) : undefined,
     showZero,
@@ -71,41 +77,46 @@ export function UiBadge({block}: {block: Block}) {
     text: text !== undefined ? renderUiNode(text) : undefined,
     title,
     size: size as BadgeProps['size'],
-    styles: mergeRootStyles(nativeProps?.styles, rootStyle),
+    styles: mergeRootStyles(nativeProps?.styles, wrapperStyle),
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {className, omitKeys: badgeOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {
+    style,
+    className: combinedClassName,
+    omitKeys: badgeOmitKeys,
+  });
+  const mergedRef = useMemo(
+    () =>
+      mergeAddonRefs(wrapperRef as Ref<HTMLSpanElement> | undefined, externalRef as Ref<HTMLSpanElement> | undefined),
+    [wrapperRef, externalRef]
+  );
 
-  return wrap(
-    <Badge ref={ref} {...(mergedProps as BadgeProps)}>
-      {children.length ? renderChildren(children) : undefined}
+  return (
+    <Badge {...restProps} ref={mergedRef} {...(mergedProps as BadgeProps)}>
+      {children}
     </Badge>
   );
 }
 
-export function UiBadgeRibbon({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<RibbonRef>(block);
-  const {text, color, placement} = useBlockProps(block, badgeRibbonPropMap);
-
-  const blockStyle = isPlainObject(style) ? style : undefined;
-  const rootStyle = children.length === 0 ? {minWidth: 80, minHeight: 36, ...blockStyle} : blockStyle;
-  const nativeRootClass =
-    typeof nativeProps?.rootClassName === 'string' && nativeProps.rootClassName ? nativeProps.rootClassName : undefined;
-  const rootClassName = [nativeRootClass, className].filter(Boolean).join(' ') || undefined;
+export function RibbonAddon({block, children, wrapperStyle, wrapperRef, ref: externalRef, ...rest}: UiAddonProps) {
+  const {text, color, placement, style, className, nativeProps} = useBlockProps(block, ribbonPropMap);
 
   const shortcuts: Record<string, unknown> = {
     text: text !== undefined ? renderUiNode(text) : undefined,
     color,
     placement: placement as RibbonProps['placement'],
-    styles: mergeRootStyles(nativeProps?.styles, rootStyle),
-    rootClassName,
+    styles: mergeRootStyles(nativeProps?.styles, wrapperStyle),
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: badgeOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: badgeOmitKeys});
+  const mergedRef = useMemo(
+    () => mergeAddonRefs(wrapperRef as Ref<RibbonRef> | undefined, externalRef as Ref<RibbonRef> | undefined),
+    [wrapperRef, externalRef]
+  );
 
-  return wrap(
-    <Badge.Ribbon ref={ref} {...(mergedProps as RibbonProps)}>
-      {children.length ? renderChildren(children) : undefined}
+  return (
+    <Badge.Ribbon ref={mergedRef} {...(mergedProps as RibbonProps)}>
+      {cloneWithAddonProps(children, rest)}
     </Badge.Ribbon>
   );
 }
@@ -115,8 +126,9 @@ const badgeOptional: Record<string, PropDesc> = {
   text: {name: 'text', type: 'any'},
   title: {name: 'title', type: 'string'},
   size: {name: 'size', type: 'select', options: badgeSizes},
+  style: uiStyleProperty,
+  class: uiClassProperty,
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -124,54 +136,47 @@ globalFunctions.addFactory(
   {
     name: 'badge',
     icon: 'antd:bell',
-    tags: ['react-comp'],
-    childrenTags: ['react-comp'],
-    configs: uiCommonConfigs,
-    attributes: uiCommonAttributes,
+    tags: ['ui-addon'],
+    configs: defaultConfigs,
     properties: [
       {name: 'count', type: 'any', types: ['number', 'string']},
       {name: 'showZero', type: 'toggle'},
       {name: 'dot', type: 'toggle'},
       {name: 'status', type: 'select', options: badgeStatuses},
       {name: 'color', type: 'color'},
-      uiStyleProperty,
-      uiClassProperty,
     ],
     optional: badgeOptional,
-    optionalSuggestions: ['overflowCount', 'text', 'size', 'addons'],
+    optionalSuggestions: ['overflowCount', 'size', 'style', 'props'],
     init: {count: 5},
   },
   'ui',
   undefined,
-  {meta: {[metaKey]: UiBadge}}
+  {meta: {[addonMetaKey]: BadgeAddon, [addonWrapperMetaKey]: true}}
 );
 
-const badgeRibbonOptional: Record<string, PropDesc> = {
+const ribbonOptional: Record<string, PropDesc> = {
+  style: uiStyleProperty,
+  class: uiClassProperty,
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
   null,
   {
-    name: 'badge-ribbon',
+    name: 'ribbon',
     icon: 'antd:tag',
-    tags: ['react-comp'],
-    childrenTags: ['react-comp'],
-    configs: uiCommonConfigs,
-    attributes: uiCommonAttributes,
+    tags: ['ui-addon'],
+    configs: defaultConfigs,
     properties: [
       {name: 'text', type: 'any'},
       {name: 'color', type: 'color'},
       {name: 'placement', type: 'select', options: ribbonPlacements, default: 'end'},
-      uiStyleProperty,
-      uiClassProperty,
     ],
-    optional: badgeRibbonOptional,
-    optionalSuggestions: ['addons'],
+    optional: ribbonOptional,
+    optionalSuggestions: ['style', 'props'],
     init: {text: 'Ribbon'},
   },
   'ui',
   undefined,
-  {meta: {[metaKey]: UiBadgeRibbon}}
+  {meta: {[addonMetaKey]: RibbonAddon, [addonWrapperMetaKey]: true}}
 );

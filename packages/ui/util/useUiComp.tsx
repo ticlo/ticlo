@@ -1,43 +1,33 @@
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-} from 'react';
+import {useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type Ref} from 'react';
 import {Block, getBlockOrder} from '@ticlo/core';
-import {ComponentContext, getChildren, useBlockProps, useComponentRef} from '@ticlo/react';
+import {
+  attachRef,
+  ComponentContext,
+  createRefController,
+  getChildren,
+  identityWrap,
+  resolveDefaultElement,
+  splitWrapperStyle,
+  useBlockProps,
+  useComponentRef,
+  useUiAddonState,
+  wrapWithAddons,
+} from '@ticlo/react';
 import {UiValues} from './UiValues.ts';
-import {useUiAddons, wrapWithAddons} from './addons.tsx';
+
+export {resolveDefaultElement};
 
 const basePropMap = {
-  style: {value: UiValues.optionalObject},
-  className: {value: UiValues.optionalString, name: 'class'},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
-  addons: {value: UiValues.any},
+  'style': {value: UiValues.optionalObject},
+  'className': {value: UiValues.optionalString, name: 'class'},
+  'nativeProps': {value: UiValues.optionalObject, name: 'props'},
+  '#addon': {value: UiValues.any},
 };
 
 const childrenConfigMap = {
   '#order': {value: UiValues.any},
   'content': {value: UiValues.any},
 };
-
-function attachRef<T>(ref: Ref<T> | undefined, value: T | null): (() => void) | undefined {
-  if (typeof ref === 'function') {
-    const cleanup = ref(value);
-    return typeof cleanup === 'function' ? cleanup : () => ref(null);
-  }
-  if (ref) {
-    ref.current = value;
-    return () => {
-      if (ref.current === value) ref.current = null;
-    };
-  }
-}
 
 function useUiChildren(block: Block, enabled: boolean): (ReactNode | Block)[] {
   const {'#order': orderList, content} = useBlockProps(block, enabled ? childrenConfigMap : emptyPropMap);
@@ -85,77 +75,79 @@ export interface UseUiCompOptions<RefType = Element> {
   resolveElement?: (instance: RefType | null) => Element | null;
 }
 
-/** Resolves a DOM Element from an Ant Design ref object or raw Element instance. */
-export function resolveDefaultElement(instance: unknown): Element | null {
-  if (instance instanceof Element) return instance;
-  if (instance && typeof instance === 'object') {
-    const obj = instance as {
-      nativeElement?: unknown;
-      input?: unknown;
-      resizableTextArea?: {textArea?: unknown};
-    };
-    if (obj.nativeElement instanceof Element) return obj.nativeElement;
-    if (obj.input instanceof Element) return obj.input;
-    if (obj.resizableTextArea?.textArea instanceof Element) return obj.resizableTextArea.textArea;
-  }
-  return null;
-}
-
 /**
- * Subscribe only to base UI config, named `#order` slots, and named `addons`,
- * adapt Ant Design component refs to DOM Elements for `ElementMap`, and reverse-wrap addons.
+ * Subscribe only to base UI config, named `#order` slots, and `#addon` blocks,
+ * adapt Ant Design component refs to DOM Elements for `ElementMap`, and reverse-wrap UI addons.
  */
 export function useUiComp<RefType = Element>(
   block: Block,
   {noChildren = false, ref: localRef, resolveElement}: UseUiCompOptions<RefType> = {}
 ) {
   const {elementMap} = useContext(ComponentContext);
-  const {style, className, nativeProps, addons: rawAddons} = useBlockProps(block, basePropMap);
+  const {style, className, nativeProps, '#addon': rawAddons} = useBlockProps(block, basePropMap);
   const children = useUiChildren(block, !noChildren);
-  const addons = useUiAddons(block, rawAddons);
+  const {addons, wrapperIndex} = useUiAddonState(block, rawAddons);
+  const hasWrapper = wrapperIndex >= 0;
+
+  const splitStyle = useMemo(() => (hasWrapper ? splitWrapperStyle(style) : undefined), [hasWrapper, style]);
+  const hostStyle = hasWrapper ? (splitStyle?.inner as Record<string, unknown> | undefined) : style;
 
   const componentRef = useComponentRef(block, elementMap, undefined, undefined);
   const resolveElementRef = useRef(resolveElement);
   resolveElementRef.current = resolveElement;
-  const cleanupRef = useRef<(() => void) | undefined>(undefined);
 
-  useEffect(() => {
-    return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = undefined;
-    };
-  }, [componentRef, localRef]);
-
-  const ref = useMemo(
-    () => (instance: RefType | null) => {
-      cleanupRef.current?.();
-      cleanupRef.current = undefined;
-      if (!instance) return;
-      const element = resolveElementRef.current ? resolveElementRef.current(instance) : resolveDefaultElement(instance);
-      const cleanupDom = element ? componentRef(element) : undefined;
+  const hostRefController = useMemo(() => {
+    if (hasWrapper && !localRef) return undefined;
+    return createRefController<RefType>((instance) => {
+      let cleanupDom: (() => void) | undefined;
+      if (!hasWrapper) {
+        const element = resolveElementRef.current
+          ? resolveElementRef.current(instance)
+          : resolveDefaultElement(instance);
+        cleanupDom = element ? componentRef(element) : undefined;
+      }
       const cleanupLocal = attachRef(localRef, instance);
-      if (!cleanupDom && !cleanupLocal) return;
-      const cleanup = () => {
+      if (!cleanupDom && !cleanupLocal) return undefined;
+      return () => {
         cleanupDom?.();
         cleanupLocal?.();
-        if (cleanupRef.current === cleanup) {
-          cleanupRef.current = undefined;
-        }
       };
-      cleanupRef.current = cleanup;
-      return cleanup;
-    },
-    [componentRef, localRef]
+    });
+  }, [componentRef, localRef, hasWrapper]);
+
+  const wrapperRefController = useMemo(() => {
+    if (!hasWrapper) return undefined;
+    return createRefController<unknown>((instance) => {
+      const element = resolveDefaultElement(instance);
+      return element ? componentRef(element) : undefined;
+    });
+  }, [componentRef, hasWrapper]);
+
+  useEffect(() => () => hostRefController?.dispose(), [hostRefController]);
+  useEffect(() => () => wrapperRefController?.dispose(), [wrapperRefController]);
+
+  const wrap = useMemo(
+    () =>
+      addons.length === 0
+        ? identityWrap
+        : (element: ReactElement) =>
+            wrapWithAddons(
+              addons,
+              element,
+              wrapperIndex,
+              splitStyle?.outer,
+              splitStyle?.fill,
+              wrapperRefController?.ref
+            ),
+    [addons, wrapperIndex, splitStyle, wrapperRefController]
   );
 
-  const wrap = useCallback((element: ReactElement) => wrapWithAddons(addons, element), [addons]);
-
   return {
-    style,
+    style: hostStyle,
     className,
     nativeProps,
     children,
-    ref,
+    ref: hostRefController?.ref,
     wrap,
   };
 }

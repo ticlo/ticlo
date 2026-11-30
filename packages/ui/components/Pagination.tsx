@@ -6,7 +6,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -120,7 +119,6 @@ const paginationOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onShowSizeChange: {name: 'onShowSizeChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -141,7 +139,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
     optional: paginationOptional,
-    optionalSuggestions: ['showSizeChanger', 'showQuickJumper', 'pageSizeOutput', 'onChange', 'addons'],
+    optionalSuggestions: ['showSizeChanger', 'showQuickJumper', 'pageSizeOutput', 'onChange'],
     init: {total: 50},
   },
   'ui',

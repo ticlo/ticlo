@@ -7,7 +7,6 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -78,7 +77,6 @@ const switchOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onClick: {name: 'onClick', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -99,7 +97,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: switchOptional,
-    optionalSuggestions: ['onChange', 'checkedChildren', 'unCheckedChildren', 'addons'],
+    optionalSuggestions: ['onChange', 'checkedChildren', 'unCheckedChildren'],
   },
   'ui',
   undefined,

@@ -8,7 +8,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonCalendar, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -93,7 +92,6 @@ const calendarOptional: Record<string, PropDesc> = {
   onSelect: {name: 'onSelect', type: 'event', readonly: true},
   onPanelChange: {name: 'onPanelChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -113,7 +111,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'date', readonly: true, pinned: true},
     ],
     optional: calendarOptional,
-    optionalSuggestions: ['validRange', 'modeOutput', 'onChange', 'onSelect', 'onPanelChange', 'addons'],
+    optionalSuggestions: ['validRange', 'modeOutput', 'onChange', 'onSelect', 'onPanelChange'],
   },
   'ui',
   undefined,

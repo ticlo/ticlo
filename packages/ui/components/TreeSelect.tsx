@@ -10,7 +10,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -188,7 +187,6 @@ const treeSelectOptional: Record<string, PropDesc> = {
   onSearch: {name: 'onSearch', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -213,7 +211,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: treeSelectOptional,
-    optionalSuggestions: ['labelOutput', 'showSearch', 'treeDefaultExpandAll', 'onChange', 'addons'],
+    optionalSuggestions: ['labelOutput', 'showSearch', 'treeDefaultExpandAll', 'onChange'],
   },
   'ui',
   undefined,

@@ -106,7 +106,7 @@ const inputPropMap = {
   type: {value: Values.string},
 };
 function InputElement({block}: {block: Block}) {
-  const {style, className, optionalHandlers} = useTicloComp(block, inputOptions);
+  const {style, className, optionalHandlers, wrap} = useTicloComp(block, inputOptions);
   const {value, checked, type} = useBlockConfigs(block, inputPropMap);
   const {optionalOnChange, restHandlers} = splitOptionalHandlers<React.ChangeEvent<HTMLInputElement>>(optionalHandlers);
   const isCheckable = type === 'checkbox' || type === 'radio';
@@ -123,7 +123,7 @@ function InputElement({block}: {block: Block}) {
     block,
     hasOptionalSrc && typeof restHandlers.src === 'string' ? restHandlers.src : undefined
   );
-  return (
+  return wrap(
     <input
       {...(isFile ? undefined : isButton || isCheckable ? {value} : {value: controlValue ?? ''})}
       {...(isCheckable ? {checked: Boolean(controlChecked)} : undefined)}
@@ -190,12 +190,12 @@ const textareaElementDesc: FunctionDesc = {
 };
 
 function TextareaElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
   const {value} = useBlockConfigs(block, textareaPropMap);
   const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
   const {optionalOnChange, restHandlers} =
     splitOptionalHandlers<React.ChangeEvent<HTMLTextAreaElement>>(optionalHandlers);
-  return (
+  return wrap(
     <textarea
       value={controlValue ?? ''}
       style={style}
@@ -252,7 +252,7 @@ const selectElementDesc: FunctionDesc = {
 };
 
 function SelectElement({block}: {block: Block}) {
-  const {style, className, children, optionalHandlers} = useTicloComp(block);
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
   const {options, value, multiple} = useBlockConfigs(block, selectPropMap);
   const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
   const parsedOptions = useMemo(() => parseSelectOptions(options), [options]);
@@ -267,7 +267,7 @@ function SelectElement({block}: {block: Block}) {
     : controlValue !== undefined
       ? String(controlValue)
       : '';
-  return (
+  return wrap(
     <select
       value={selectValue}
       multiple={multiple}

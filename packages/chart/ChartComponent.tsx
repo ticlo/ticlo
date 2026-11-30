@@ -387,7 +387,7 @@ export function ChartComponent({block}: {block: Block}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<Chart | null>(null);
-  const {style, className, optionalHandlers} = useTicloComp(block, {noChildren: true, ref: rootRef});
+  const {style, className, optionalHandlers, wrap} = useTicloComp(block, {noChildren: true, ref: rootRef});
   const snapshot = useChartSnapshot(block);
   const data = useMemo(() => buildChartData(snapshot.options, snapshot.series), [snapshot]);
   const overlayDuration = buildOptions(snapshot.options, true).duration;
@@ -566,7 +566,7 @@ export function ChartComponent({block}: {block: Block}) {
     updateActive([]);
     chart.update('none');
   };
-  return (
+  return wrap(
     <div
       ref={rootRef}
       className={className ? `ticl-chart ${className}` : 'ticl-chart'}

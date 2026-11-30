@@ -21,12 +21,6 @@ export const uiNativePropsProperty: PropDesc = {
   type: 'object',
 };
 
-export const uiAddonsProperty: PropDesc = {
-  name: 'addons',
-  type: 'any',
-  types: ['array', 'object'],
-};
-
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
 
 function isStyleObject(value: unknown): value is CSSProperties {

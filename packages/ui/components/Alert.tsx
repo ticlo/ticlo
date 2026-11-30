@@ -7,7 +7,6 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -97,7 +96,6 @@ const alertOptional: Record<string, PropDesc> = {
   onClose: {name: 'onClose', type: 'event', readonly: true},
   afterClose: {name: 'afterClose', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -116,7 +114,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: alertOptional,
-    optionalSuggestions: ['showIcon', 'closable', 'action', 'onClose', 'addons'],
+    optionalSuggestions: ['showIcon', 'closable', 'action', 'onClose'],
     init: {title: 'Alert'},
   },
   'ui',

@@ -6,7 +6,7 @@ import {BaseBlockItem, BlockHeaderView, BlockItem, Stage, XYWRenderer} from './F
 import {LazyUpdateSubscriber} from '../component/LazyUpdateComponent.tsx';
 import {BlockWidget, BlockWidgetProps} from './view/BlockWidget.ts';
 import {getFuncStyleFromDesc} from '../util/BlockColors.ts';
-import {DataMap, FunctionDesc, getDisplayName} from '@ticlo/core/editor.ts';
+import {canAttachAddon, DataMap, FunctionDesc, getDisplayName, getFuncDefaultName} from '@ticlo/core/editor.ts';
 import {Tooltip} from 'antd';
 import {BlockDropdown} from '../popup/BlockDropdown.tsx';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
@@ -181,14 +181,20 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
       (typeof funcId === 'string'
         ? item.conn.watchDesc(funcId, getDescModule(funcId, item.stage.getFuncModule()))
         : undefined);
-    if (!desc?.tags?.includes('addon')) return null;
-    let rawName: string = DragState.getData('blockName', scope) || (typeof funcId === 'string' ? funcId : '') || '';
+    if (!canAttachAddon(item.desc, desc)) return null;
+    let rawName: string =
+      DragState.getData('blockName', scope) ||
+      (desc && getFuncDefaultName(desc)) ||
+      (typeof funcId === 'string' ? funcId : '') ||
+      '';
     if (rawName.includes('.')) {
       rawName = rawName.split('.').pop();
     }
     const addonName = rawName.startsWith('#-') ? rawName : `#-${rawName}`;
-    const addonData: DataMap = {...blockData, '#mode': 'onCall', '~#call': '##.#emit'};
-    delete addonData['#call'];
+    const addonData: DataMap = desc.tags?.includes('addon')
+      ? {...blockData, '#mode': 'onCall', '~#call': '##.#emit'}
+      : {...blockData};
+    if (desc.tags?.includes('addon')) delete addonData['#call'];
     return {addonName, addonData};
   }
 

@@ -10,7 +10,6 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -137,7 +136,6 @@ const autoCompleteOptional: Record<string, PropDesc> = {
   onSearch: {name: 'onSearch', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -160,7 +158,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: autoCompleteOptional,
-    optionalSuggestions: ['onChange', 'onSelect', 'onSearch', 'status', 'addons'],
+    optionalSuggestions: ['onChange', 'onSelect', 'onSearch', 'status'],
   },
   'ui',
   undefined,

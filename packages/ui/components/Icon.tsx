@@ -67,7 +67,6 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -216,7 +215,6 @@ const iconOptional: Record<string, PropDesc> = {
   rotate: {name: 'rotate', type: 'number', step: 15},
   onClick: {name: 'onClick', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -236,7 +234,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: iconOptional,
-    optionalSuggestions: ['rotate', 'onClick', 'addons'],
+    optionalSuggestions: ['rotate', 'onClick'],
     init: {name: 'star'},
   },
   'ui',

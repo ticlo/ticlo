@@ -11,8 +11,6 @@
       large: Large
   props:
     '@name': Native Props
-  addons:
-    '@name': Addons
   value:
     '@name': Value
   placeholder:
@@ -581,8 +579,8 @@ badge:
       small: Small
       medium: Medium
 
-badge-ribbon:
-  '@name': Badge Ribbon
+ribbon:
+  '@name': Ribbon
   text:
     '@name': Text
   placement:

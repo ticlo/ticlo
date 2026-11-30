@@ -479,3 +479,13 @@ export function getOutputDesc(desc: FunctionDesc): PropDesc {
   }
   return null;
 }
+
+export function canAttachAddon(
+  parentDesc: FunctionDesc | null | undefined,
+  addonDesc: FunctionDesc | null | undefined
+): boolean {
+  const tags = addonDesc?.tags;
+  if (!tags?.length) return false;
+  if (tags.includes('addon')) return true;
+  return tags.includes('ui-addon') && Boolean(parentDesc?.tags?.includes('react-comp'));
+}

@@ -15,7 +15,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -150,7 +149,6 @@ export function UiRadioGroup({block}: {block: Block}) {
 const radioOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -172,7 +170,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: radioOptional,
-    optionalSuggestions: ['onChange', 'addons'],
+    optionalSuggestions: ['onChange'],
     init: {'content': 'Radio', '@d-seal': true},
   },
   'ui',
@@ -187,7 +185,6 @@ const radioGroupOptional: Record<string, PropDesc> = {
   orientation: {name: 'orientation', type: 'select', options: radioOrientations},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -209,7 +206,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: radioGroupOptional,
-    optionalSuggestions: ['buttonStyle', 'size', 'orientation', 'onChange', 'addons'],
+    optionalSuggestions: ['buttonStyle', 'size', 'orientation', 'onChange'],
     init: {
       '#order': ['option1', 'option2'],
       'option1': {'#is': 'ui:radio', 'content': 'Option 1', 'value': 'option1', '@d-seal': true},

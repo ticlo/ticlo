@@ -9,7 +9,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -172,7 +171,6 @@ const selectOptional: Record<string, PropDesc> = {
   onDeselect: {name: 'onDeselect', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -196,7 +194,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: selectOptional,
-    optionalSuggestions: ['onChange', 'showSearch', 'status', 'loading', 'addons'],
+    optionalSuggestions: ['onChange', 'showSearch', 'status', 'loading'],
   },
   'ui',
   undefined,

@@ -7,7 +7,6 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -60,7 +59,6 @@ const statisticOptional: Record<string, PropDesc> = {
   groupSeparator: {name: 'groupSeparator', type: 'string'},
   decimalSeparator: {name: 'decimalSeparator', type: 'string'},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -78,7 +76,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: statisticOptional,
-    optionalSuggestions: ['precision', 'prefix', 'suffix', 'loading', 'addons'],
+    optionalSuggestions: ['precision', 'prefix', 'suffix', 'loading'],
     init: {title: 'Statistic', value: 0},
   },
   'ui',
@@ -172,9 +170,8 @@ globalFunctions.addFactory(
       onFinish: {name: 'onFinish', type: 'event', readonly: true},
       onChange: {name: 'onChange', type: 'event', readonly: true},
       props: uiNativePropsProperty,
-      addons: uiAddonsProperty,
     },
-    optionalSuggestions: ['prefix', 'suffix', 'onFinish', 'onChange', 'addons'],
+    optionalSuggestions: ['prefix', 'suffix', 'onFinish', 'onChange'],
     init: {title: 'Timer'},
   },
   'ui',

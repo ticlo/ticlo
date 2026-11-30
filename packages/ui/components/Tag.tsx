@@ -8,7 +8,6 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -65,7 +64,6 @@ const tagOptional: Record<string, PropDesc> = {
   href: {name: 'href', type: 'string'},
   onClose: {name: 'onClose', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 const checkableTagPropMap = {
@@ -132,7 +130,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: tagOptional,
-    optionalSuggestions: ['icon', 'onClose', 'addons'],
+    optionalSuggestions: ['icon', 'onClose'],
     init: {'content': 'Tag', '@d-seal': true},
   },
   'ui',
@@ -162,9 +160,8 @@ globalFunctions.addFactory(
       onChange: {name: 'onChange', type: 'event', readonly: true},
       onClick: {name: 'onClick', type: 'event', readonly: true},
       props: uiNativePropsProperty,
-      addons: uiAddonsProperty,
     },
-    optionalSuggestions: ['icon', 'onChange', 'onClick', 'addons'],
+    optionalSuggestions: ['icon', 'onChange', 'onClick'],
     init: {'content': 'Tag', '@d-seal': true},
   },
   'ui',

@@ -11,8 +11,6 @@
       large: 大 # translated from: Large
   props:
     '@name': 原生属性 # translated from: Native Props
-  addons:
-    '@name': 附加包装器 # translated from: Addons
   value:
     '@name': 值 # translated from: Value
   placeholder:
@@ -581,8 +579,8 @@ badge:
       small: 小 # translated from: Small
       medium: 中 # translated from: Medium
 
-badge-ribbon:
-  '@name': 缎带徽标 # translated from: Badge Ribbon
+ribbon:
+  '@name': 缎带 # translated from: Ribbon
   text:
     '@name': 文本 # translated from: Text
   placement:

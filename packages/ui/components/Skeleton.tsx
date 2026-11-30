@@ -11,7 +11,6 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -170,7 +169,6 @@ export function UiSkeletonNode({block}: {block: Block}) {
 
 const commonSkeletonOptional: Record<string, PropDesc> = {
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -195,7 +193,7 @@ globalFunctions.addFactory(
       round: {name: 'round', type: 'toggle'},
       ...commonSkeletonOptional,
     },
-    optionalSuggestions: ['round', 'addons'],
+    optionalSuggestions: ['round'],
     init: {},
   },
   'ui',
@@ -219,7 +217,6 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: commonSkeletonOptional,
-    optionalSuggestions: ['addons'],
   },
   'ui',
   undefined,
@@ -243,7 +240,6 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: commonSkeletonOptional,
-    optionalSuggestions: ['addons'],
   },
   'ui',
   undefined,
@@ -266,7 +262,6 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: commonSkeletonOptional,
-    optionalSuggestions: ['addons'],
   },
   'ui',
   undefined,
@@ -283,7 +278,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [{name: 'active', type: 'toggle'}, uiStyleProperty, uiClassProperty],
     optional: commonSkeletonOptional,
-    optionalSuggestions: ['addons'],
   },
   'ui',
   undefined,
@@ -301,7 +295,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [{name: 'active', type: 'toggle'}, uiStyleProperty, uiClassProperty],
     optional: commonSkeletonOptional,
-    optionalSuggestions: ['addons'],
     init: {},
   },
   'ui',

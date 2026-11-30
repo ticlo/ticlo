@@ -510,4 +510,62 @@ describe('designer stage drops', () => {
     expect(add).not.toHaveBeenCalled();
     expect(main.getValue('div')).toBeUndefined();
   });
+
+  it('drops ui-addon onto sealed leaf, redirects inside sealed composite to composite, and respects EditPolicy #addon', async () => {
+    const addonId = 'test-stage-ui-addon';
+    globalFunctions.addFactory(null, {id: addonId, name: 'badge', tags: ['ui-addon'], properties: []});
+    try {
+      const {main, conn, replacePolicy, element, outline, begin, dragTo, getStage} = await mount(
+        {
+          '#order': ['leaf', 'sealedWrap'],
+          'leaf': {'#is': 'react:div', 'style': {width: 80, height: 40}, '@d-seal': true},
+          'sealedWrap': {
+            '#is': 'react:div',
+            'style': {width: 120, height: 60},
+            '@d-seal': true,
+            '#order': ['innerChild'],
+            'innerChild': {'#is': 'react:span', 'content': 'Inner'},
+          },
+        },
+        {},
+        addonId
+      );
+
+      // 1. Drop directly on sealed leaf attaches #-badge without #mode/~#call and selects it.
+      begin();
+      let finish = dragTo(element('leaf'));
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.queryValue('leaf.#-badge') instanceof Block);
+      const leafAddon = main.queryValue('leaf.#-badge') as Block;
+      expect(leafAddon.getValue('#is')).toBe(addonId);
+      expect(leafAddon.getValue('#mode')).toBeUndefined();
+      expect(leafAddon.getProperty('#call')._bindingPath).toBeUndefined();
+      expect(main.queryValue('leaf.#addon')).toEqual(['#-badge']);
+      await shouldHappen(() => getStage().selection.paths.includes(`${path}.#main.leaf.#-badge`));
+
+      // 2. Drop on inner child inside sealed composite redirects to the sealed composite itself.
+      const innerEl = element('sealedWrap').querySelector('span') as HTMLElement;
+      begin();
+      finish = dragTo(innerEl);
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.queryValue('sealedWrap.#-badge') instanceof Block);
+      expect(main.queryValue('sealedWrap.#addon')).toEqual(['#-badge']);
+      expect(main.queryValue('sealedWrap.innerChild.#-badge')).toBeUndefined();
+
+      // 3. EditPolicy denyProps: ['#addon'] blocks drop.
+      const add = vi.spyOn(conn, 'addBlock');
+      replacePolicy({denyProps: ['#addon']});
+      await shouldHappen(() => getStage().conn.getEditPolicyView().policy?.denyProps?.includes('#addon'));
+      begin();
+      finish = dragTo(element('leaf'));
+      expect(outline()).toBeNull();
+      finish();
+      expect(add).not.toHaveBeenCalled();
+      expect(main.queryValue('leaf.#addon')).toEqual(['#-badge']);
+    } finally {
+      globalFunctions.delete(addonId);
+    }
+  });
 });

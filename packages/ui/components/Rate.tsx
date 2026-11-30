@@ -7,7 +7,6 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiLeafConfigs,
@@ -84,7 +83,6 @@ const rateOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onHoverChange: {name: 'onHoverChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 globalFunctions.addFactory(
@@ -106,7 +104,7 @@ globalFunctions.addFactory(
       {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
     optional: rateOptional,
-    optionalSuggestions: ['size', 'character', 'onChange', 'onHoverChange', 'addons'],
+    optionalSuggestions: ['size', 'character', 'onChange', 'onHoverChange'],
   },
   'ui',
   undefined,

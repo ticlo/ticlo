@@ -10,7 +10,6 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
-  uiAddonsProperty,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -176,7 +175,6 @@ const commonFormatOptional: Record<string, PropDesc> = {
   italic: {name: 'italic', type: 'toggle'},
   ellipsis: {name: 'ellipsis', type: 'any', types: ['toggle', 'object']},
   props: uiNativePropsProperty,
-  addons: uiAddonsProperty,
 };
 
 const strongFormatOptional: Record<string, PropDesc> = {
@@ -200,7 +198,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: strongFormatOptional,
-    optionalSuggestions: ['strong', 'code', 'ellipsis', 'addons'],
+    optionalSuggestions: ['strong', 'code', 'ellipsis'],
     init: {'content': 'Text', '@d-seal': true},
   },
   'ui',
@@ -225,7 +223,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: commonFormatOptional,
-    optionalSuggestions: ['ellipsis', 'mark', 'addons'],
+    optionalSuggestions: ['ellipsis', 'mark'],
     init: {'content': 'Title', '@d-seal': true},
   },
   'ui',
@@ -249,7 +247,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: strongFormatOptional,
-    optionalSuggestions: ['ellipsis', 'strong', 'addons'],
+    optionalSuggestions: ['ellipsis', 'strong'],
     init: {'content': 'Paragraph', '@d-seal': true},
   },
   'ui',
@@ -278,7 +276,7 @@ globalFunctions.addFactory(
       ...strongFormatOptional,
       onClick: {name: 'onClick', type: 'event', readonly: true},
     },
-    optionalSuggestions: ['onClick', 'strong', 'disabled', 'addons'],
+    optionalSuggestions: ['onClick', 'strong', 'disabled'],
     init: {'content': 'Link', '@d-seal': true},
   },
   'ui',
