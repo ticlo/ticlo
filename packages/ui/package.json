@@ -10,7 +10,9 @@
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@ticlo/core": "workspace:^",
-    "@ticlo/react": "workspace:^"
+    "@ticlo/react": "workspace:^",
+    "@types/luxon": "^3.7.5",
+    "luxon": "^3.7.2"
   },
   "peerDependencies": {
     "antd": "^6.6.3",

@@ -815,9 +815,15 @@ importers:
       '@ticlo/react':
         specifier: workspace:^
         version: link:../react
+      '@types/luxon':
+        specifier: ^3.7.5
+        version: 3.7.5
       antd:
         specifier: ^6.6.3
         version: 6.6.3(luxon@3.7.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      luxon:
+        specifier: ^3.7.2
+        version: 3.7.2
       react:
         specifier: ^19.2.8
         version: 19.2.8

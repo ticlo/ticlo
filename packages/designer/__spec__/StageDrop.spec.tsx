@@ -225,10 +225,11 @@ describe('designer stage drops', () => {
       expect(Math.abs((style.top as number) - 70)).toBeLessThan(1);
       expect(style.width).toBe(200);
       expect(style.height).toBe(200);
-      expect(style.position).toBe('absolute');
+      expect(style).not.toHaveProperty('position');
       expect(style.backgroundColor).toBe('red');
       await shouldHappen(() => getStage().elementMap.getElements(added)?.length);
       const rendered = getStage().elementMap.getElements(added)[0];
+      expect(getComputedStyle(rendered).position).toBe('absolute');
       expectQuad(preview, getElementBoxQuads([rendered], host).get(rendered));
       expect(source.style).toEqual({width: 200, height: 200, position: 'relative', backgroundColor: 'red'});
       getStage().undo();

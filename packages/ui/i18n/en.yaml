@@ -832,3 +832,494 @@ avatar-group:
       square: Square
   maxCount:
     '@name': Max Count
+
+date-picker:
+  '@name': Date Picker
+  picker:
+    '@name': Picker
+    '@options':
+      date: Date
+      week: Week
+      month: Month
+      quarter: Quarter
+      year: Year
+  showTime:
+    '@name': Show Time
+  format:
+    '@name': Format
+  minDate:
+    '@name': Min Date
+  maxDate:
+    '@name': Max Date
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  needConfirm:
+    '@name': Need Confirm
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onOpenChange:
+    '@name': On Open Change
+  onOk:
+    '@name': On OK
+
+date-range-picker:
+  '@name': Date Range Picker
+  picker:
+    '@name': Picker
+    '@options':
+      date: Date
+      week: Week
+      month: Month
+      quarter: Quarter
+      year: Year
+  showTime:
+    '@name': Show Time
+  format:
+    '@name': Format
+  minDate:
+    '@name': Min Date
+  maxDate:
+    '@name': Max Date
+  allowEmpty:
+    '@name': Allow Empty
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  needConfirm:
+    '@name': Need Confirm
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onCalendarChange:
+    '@name': On Calendar Change
+  onOpenChange:
+    '@name': On Open Change
+  onOk:
+    '@name': On OK
+
+time-picker:
+  '@name': Time Picker
+  format:
+    '@name': Format
+  use12Hours:
+    '@name': 12 Hours
+  hourStep:
+    '@name': Hour Step
+  minuteStep:
+    '@name': Minute Step
+  secondStep:
+    '@name': Second Step
+  needConfirm:
+    '@name': Need Confirm
+  showNow:
+    '@name': Show Now
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onOpenChange:
+    '@name': On Open Change
+
+time-range-picker:
+  '@name': Time Range Picker
+  format:
+    '@name': Format
+  use12Hours:
+    '@name': 12 Hours
+  hourStep:
+    '@name': Hour Step
+  minuteStep:
+    '@name': Minute Step
+  secondStep:
+    '@name': Second Step
+  order:
+    '@name': Auto Order
+  needConfirm:
+    '@name': Need Confirm
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onOpenChange:
+    '@name': On Open Change
+
+calendar:
+  '@name': Calendar
+  mode:
+    '@name': Mode
+    '@options':
+      month: Month
+      year: Year
+  fullscreen:
+    '@name': Fullscreen
+  validRange:
+    '@name': Valid Range
+  modeOutput:
+    '@name': Mode Output
+  onSelect:
+    '@name': On Select
+  onPanelChange:
+    '@name': On Panel Change
+
+color-picker:
+  '@name': Color Picker
+  format:
+    '@name': Format
+    '@options':
+      hex: HEX
+      rgb: RGB
+      hsb: HSB
+  showText:
+    '@name': Show Text
+  disabledAlpha:
+    '@name': Disable Alpha
+  disabledFormat:
+    '@name': Disable Format
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+  placement:
+    '@name': Placement
+  open:
+    '@name': Open
+  presets:
+    '@name': Presets
+  onChangeComplete:
+    '@name': On Change Complete
+  onClear:
+    '@name': On Clear
+  onFormatChange:
+    '@name': On Format Change
+  onOpenChange:
+    '@name': On Open Change
+
+auto-complete:
+  '@name': Auto Complete
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  backfill:
+    '@name': Backfill
+  open:
+    '@name': Open
+  onSelect:
+    '@name': On Select
+  onSearch:
+    '@name': On Search
+  onOpenChange:
+    '@name': On Open Change
+
+cascader:
+  '@name': Cascader
+  multiple:
+    '@name': Multiple
+  changeOnSelect:
+    '@name': Change On Select
+  expandTrigger:
+    '@name': Expand Trigger
+    '@options':
+      click: Click
+      hover: Hover
+  showSearch:
+    '@name': Show Search
+  showCheckedStrategy:
+    '@name': Checked Strategy
+  fieldNames:
+    '@name': Field Names
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+  open:
+    '@name': Open
+  selectedOptionsOutput:
+    '@name': Selected Options Output
+  onOpenChange:
+    '@name': On Open Change
+
+mentions:
+  '@name': Mentions
+  split:
+    '@name': Split
+  rows:
+    '@name': Rows
+  autoSize:
+    '@name': Auto Size
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      bottom: Bottom
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  onSelect:
+    '@name': On Select
+  onSearch:
+    '@name': On Search
+
+tree:
+  '@name': Tree
+  treeData:
+    '@name': Tree Data
+  selectedKeys:
+    '@name': Selected Keys
+  checkedKeys:
+    '@name': Checked Keys
+  expandedKeys:
+    '@name': Expanded Keys
+  checkable:
+    '@name': Checkable
+  multiple:
+    '@name': Multiple
+  checkStrictly:
+    '@name': Check Strictly
+  selectable:
+    '@name': Selectable
+  showLine:
+    '@name': Show Line
+  showIcon:
+    '@name': Show Icon
+  blockNode:
+    '@name': Block Node
+  autoExpandParent:
+    '@name': Auto Expand Parent
+  fieldNames:
+    '@name': Field Names
+  checkedKeysOutput:
+    '@name': Checked Keys Output
+  expandedKeysOutput:
+    '@name': Expanded Keys Output
+  onSelect:
+    '@name': On Select
+  onCheck:
+    '@name': On Check
+  onExpand:
+    '@name': On Expand
+
+directory-tree:
+  '@name': Directory Tree
+  treeData:
+    '@name': Tree Data
+  selectedKeys:
+    '@name': Selected Keys
+  checkedKeys:
+    '@name': Checked Keys
+  expandedKeys:
+    '@name': Expanded Keys
+  checkable:
+    '@name': Checkable
+  multiple:
+    '@name': Multiple
+  expandAction:
+    '@name': Expand Action
+    '@options':
+      click: Click
+      doubleClick: Double Click
+  checkStrictly:
+    '@name': Check Strictly
+  selectable:
+    '@name': Selectable
+  showLine:
+    '@name': Show Line
+  showIcon:
+    '@name': Show Icon
+  blockNode:
+    '@name': Block Node
+  autoExpandParent:
+    '@name': Auto Expand Parent
+  fieldNames:
+    '@name': Field Names
+  checkedKeysOutput:
+    '@name': Checked Keys Output
+  expandedKeysOutput:
+    '@name': Expanded Keys Output
+  onSelect:
+    '@name': On Select
+  onCheck:
+    '@name': On Check
+  onExpand:
+    '@name': On Expand
+
+tree-select:
+  '@name': Tree Select
+  treeData:
+    '@name': Tree Data
+  multiple:
+    '@name': Multiple
+  treeCheckable:
+    '@name': Tree Checkable
+  treeCheckStrictly:
+    '@name': Check Strictly
+  treeDefaultExpandAll:
+    '@name': Default Expand All
+  treeLine:
+    '@name': Tree Line
+  showSearch:
+    '@name': Show Search
+  showCheckedStrategy:
+    '@name': Checked Strategy
+  fieldNames:
+    '@name': Field Names
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+  open:
+    '@name': Open
+  labelOutput:
+    '@name': Label Output
+  onSelect:
+    '@name': On Select
+  onSearch:
+    '@name': On Search
+  onOpenChange:
+    '@name': On Open Change
+
+transfer:
+  '@name': Transfer
+  dataSource:
+    '@name': Data Source
+  targetKeys:
+    '@name': Target Keys
+  selectedKeys:
+    '@name': Selected Keys
+  titles:
+    '@name': Titles
+  showSearch:
+    '@name': Show Search
+  oneWay:
+    '@name': One Way
+  showSelectAll:
+    '@name': Show Select All
+  pagination:
+    '@name': Pagination
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  labelField:
+    '@name': Label Field
+  rowKeyField:
+    '@name': Row Key Field
+  selectedKeysOutput:
+    '@name': Selected Keys Output
+  onSelectChange:
+    '@name': On Select Change
+  onSearch:
+    '@name': On Search

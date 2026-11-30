@@ -95,10 +95,9 @@ export function getStageChildDrop(
       const localTop = local.y - height / 2;
       const left = localLeft - element.clientLeft + element.scrollLeft;
       const top = localTop - element.clientTop + element.scrollTop;
-      data = {
-        ...source,
-        style: {...style, position: 'absolute', left, top},
-      };
+      const childStyle: DataMap = {...style, left, top};
+      delete childStyle.position;
+      data = {...source, style: childStyle};
       points = pointsForRect(matrix, localLeft, localTop, width, height);
       if (!points) return null;
     } else {
