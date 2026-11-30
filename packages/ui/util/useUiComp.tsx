@@ -85,6 +85,22 @@ export interface UseUiCompOptions<RefType = Element> {
   resolveElement?: (instance: RefType | null) => Element | null;
 }
 
+/** Resolves a DOM Element from an Ant Design ref object or raw Element instance. */
+export function resolveDefaultElement(instance: unknown): Element | null {
+  if (instance instanceof Element) return instance;
+  if (instance && typeof instance === 'object') {
+    const obj = instance as {
+      nativeElement?: unknown;
+      input?: unknown;
+      resizableTextArea?: {textArea?: unknown};
+    };
+    if (obj.nativeElement instanceof Element) return obj.nativeElement;
+    if (obj.input instanceof Element) return obj.input;
+    if (obj.resizableTextArea?.textArea instanceof Element) return obj.resizableTextArea.textArea;
+  }
+  return null;
+}
+
 /**
  * Subscribe only to base UI config, named `#order` slots, and named `addons`,
  * adapt Ant Design component refs to DOM Elements for `ElementMap`, and reverse-wrap addons.
@@ -115,11 +131,7 @@ export function useUiComp<RefType = Element>(
       cleanupRef.current?.();
       cleanupRef.current = undefined;
       if (!instance) return;
-      const element = resolveElementRef.current
-        ? resolveElementRef.current(instance)
-        : instance instanceof Element
-          ? instance
-          : null;
+      const element = resolveElementRef.current ? resolveElementRef.current(instance) : resolveDefaultElement(instance);
       const cleanupDom = element ? componentRef(element) : undefined;
       const cleanupLocal = attachRef(localRef, instance);
       if (!cleanupDom && !cleanupLocal) return;

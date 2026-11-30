@@ -9,6 +9,8 @@ interface Props {
   style?: React.CSSProperties;
 }
 
+const staticIconStyle: React.CSSProperties = {animation: 'none'};
+
 export function TIcon({icon, style}: Props) {
   const {background, texts} = parseIcon(icon);
   const path = background?.type === 'path' ? background.value : undefined;
@@ -26,7 +28,7 @@ export function TIcon({icon, style}: Props) {
       {backgroundClass ? <div className={`tico-icon-svg ${backgroundClass}`} /> : null}
       {AntdIcon ? (
         <span className="tico-icon-antd">
-          <AntdIcon />
+          <AntdIcon style={staticIconStyle} />
         </span>
       ) : null}
       {texts.map(({text, position, fontSize, shiftUp}, index) => (

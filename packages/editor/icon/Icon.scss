@@ -44,6 +44,11 @@
   font-size: 16px;
   color: #fff;
   pointer-events: none;
+
+  .anticon,
+  .anticon svg {
+    animation: none;
+  }
 }
 
 .tico-txt {

@@ -51,15 +51,18 @@ describe('editor Icon', () => {
       <>
         <TIcon icon="antd:ant-design" />
         <TIcon icon="antd:star-filled-custom" />
+        <TIcon icon="antd:loading" />
         <TIcon icon="antd:missing-icon" />
       </>,
       'editor'
     );
-    await shouldHappen(() => element.querySelectorAll('.tico').length === 3);
+    await shouldHappen(() => element.querySelectorAll('.tico').length === 4);
     const icons = element.querySelectorAll('.tico');
     expect(icons[0].querySelector('.tico-icon-antd svg')).not.toBeNull();
     expect(icons[1].querySelector('.tico-icon-antd svg')).not.toBeNull();
-    expect(icons[2].querySelector('.tico-icon-antd')).toBeNull();
+    expect(getComputedStyle(icons[2].querySelector('.tico-icon-antd .anticon')!).animationName).toBe('none');
+    expect(getComputedStyle(icons[2].querySelector('.tico-icon-antd svg')!).animationName).toBe('none');
+    expect(icons[3].querySelector('.tico-icon-antd')).toBeNull();
     removeLastTemplate();
   });
 });
