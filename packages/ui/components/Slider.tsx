@@ -2,7 +2,7 @@ import React from 'react';
 import {Slider, type SliderSingleProps} from 'antd';
 import type {SliderRangeProps} from 'antd/es/slider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps} from '@ticlo/react';
+import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -18,7 +18,6 @@ import {useUiComp} from '../util/useUiComp.tsx';
 
 const sliderPropMap = {
   value: {value: UiValues.any},
-  defaultValue: {value: UiValues.any},
   min: {value: UiValues.optionalNumber},
   max: {value: UiValues.optionalNumber},
   step: {value: UiValues.optionalNumber},
@@ -35,10 +34,14 @@ const sliderOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 
 export function UiSlider({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
-  const {value, defaultValue, min, max, step, range, marks, dots, included, reverse, vertical, disabled} =
-    useBlockProps(block, sliderPropMap);
+  const {value, min, max, step, range, marks, dots, included, reverse, vertical, disabled} = useBlockProps(
+    block,
+    sliderPropMap
+  );
+  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: number | number[]) => {
+    setLocalValue(nextValue);
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
@@ -53,8 +56,15 @@ export function UiSlider({block}: {block: Block}) {
     emitUiEvent(block, 'onChangeComplete', 'changeComplete', {value: nextValue});
   };
 
+  const resolvedMin = min ?? 0;
   const shortcuts: Record<string, unknown> = {
-    defaultValue,
+    value: range
+      ? Array.isArray(controlValue)
+        ? controlValue
+        : [resolvedMin, resolvedMin]
+      : typeof controlValue === 'number'
+        ? controlValue
+        : resolvedMin,
     min,
     max,
     step,
@@ -68,14 +78,8 @@ export function UiSlider({block}: {block: Block}) {
     onChange: handleChange,
     onChangeComplete: handleChangeComplete,
   };
-  if (value !== undefined) {
-    shortcuts.value = value;
-  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: sliderOmitKeys});
-  if (value === undefined) {
-    delete mergedProps.value;
-  }
   const wrapperClass = [nativeProps?.className, className].filter(Boolean).join(' ') || undefined;
   const wrapperStyle =
     nativeProps?.style || style
@@ -112,7 +116,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'value', type: 'any'},
-      {name: 'defaultValue', type: 'any'},
       {name: 'min', type: 'number', default: 0},
       {name: 'max', type: 'number', default: 100},
       {name: 'step', type: 'number', default: 1, min: 0},

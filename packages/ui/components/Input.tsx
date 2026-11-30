@@ -5,7 +5,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps} from '@ticlo/react';
+import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -25,7 +25,6 @@ const inputVariants = ['outlined', 'borderless', 'filled', 'underlined'] as cons
 
 const baseTextInputPropMap = {
   value: {value: UiValues.optionalString},
-  defaultValue: {value: UiValues.optionalString},
   placeholder: {value: UiValues.optionalString},
   size: {value: UiValues.optionalSelect, options: inputSizes},
   disabled: {value: UiValues.optionalBoolean},
@@ -75,7 +74,7 @@ interface DraftState {
 }
 
 /**
- * Shared controlled-value, cursor-preservation, IME composition, and Ticlo event wiring
+ * Shared binding-aware controlled/local state, cursor-preservation, IME composition, and Ticlo event wiring
  * for `Input`, `Input.TextArea`, `Input.Password`, and `Input.Search`.
  */
 function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElement>(
@@ -84,6 +83,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   getInputElement: () => El | null | undefined,
   nativeProps?: Record<string, unknown>
 ) {
+  const [controlValue, setLocalValue, isControlled] = useControlValue(block, 'value', value);
   const composingRef = useRef(false);
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
   const [draft, setDraft] = useState<DraftState | undefined>();
@@ -105,34 +105,37 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     }, 50);
   };
 
-  const activeDraft = draft && value !== undefined && draft.forValue === value ? draft.text : undefined;
-  const controlledValue = value !== undefined ? (activeDraft ?? value) : undefined;
+  const boundKey = value ?? '';
+  const activeDraft = isControlled && draft && draft.forValue === boundKey ? draft.text : undefined;
+  const renderedValue = isControlled ? (activeDraft ?? value ?? '') : (controlValue ?? '');
 
   useLayoutEffect(() => {
     const pending = pendingSelectionRef.current;
     const inputEl = getInputElement();
     if (!pending || !inputEl) return;
-    if (controlledValue === pending.value) {
+    if (renderedValue === pending.value) {
       if (document.activeElement === inputEl && pending.start !== null && pending.end !== null) {
         inputEl.setSelectionRange(pending.start, pending.end, pending.direction ?? undefined);
       }
-      if (value === pending.value) {
+      if (!isControlled || boundKey === pending.value) {
         pendingSelectionRef.current = null;
       }
     }
-  }, [controlledValue, value, getInputElement]);
+  }, [renderedValue, boundKey, isControlled, getInputElement]);
 
   const handleChange = (event: React.ChangeEvent<El>) => {
     const nextValue = event.target.value;
-    if (value !== undefined) {
-      pendingSelectionRef.current = {
-        value: nextValue,
-        start: event.target.selectionStart,
-        end: event.target.selectionEnd,
-        direction: event.target.selectionDirection,
-      };
-      setDraft({forValue: value, text: nextValue});
+    pendingSelectionRef.current = {
+      value: nextValue,
+      start: event.target.selectionStart,
+      end: event.target.selectionEnd,
+      direction: event.target.selectionDirection,
+    };
+    if (isControlled) {
+      setDraft({forValue: boundKey, text: nextValue});
       if (!composingRef.current) scheduleDraftCleanup();
+    } else {
+      setLocalValue(nextValue);
     }
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
@@ -158,15 +161,17 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   const handleCompositionEnd = (event: React.CompositionEvent<El>) => {
     composingRef.current = false;
     const nextValue = event.currentTarget.value;
-    if (value !== undefined) {
-      pendingSelectionRef.current = {
-        value: nextValue,
-        start: event.currentTarget.selectionStart,
-        end: event.currentTarget.selectionEnd,
-        direction: event.currentTarget.selectionDirection,
-      };
-      setDraft({forValue: value, text: nextValue});
+    pendingSelectionRef.current = {
+      value: nextValue,
+      start: event.currentTarget.selectionStart,
+      end: event.currentTarget.selectionEnd,
+      direction: event.currentTarget.selectionDirection,
+    };
+    if (isControlled) {
+      setDraft({forValue: boundKey, text: nextValue});
       scheduleDraftCleanup();
+    } else {
+      setLocalValue(nextValue);
     }
     if (typeof nativeProps?.onCompositionEnd === 'function') {
       nativeProps.onCompositionEnd(event);
@@ -184,7 +189,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   };
 
   return {
-    controlledValue,
+    controlledValue: renderedValue,
     handlers: {
       onChange: handleChange,
       onCompositionStart: handleCompositionStart,
@@ -196,7 +201,6 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
 
 function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaElement>(
   props: {
-    defaultValue?: string;
     placeholder?: string;
     size?: string;
     disabled?: boolean;
@@ -207,12 +211,12 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
     showCount?: boolean;
     readOnly?: boolean;
   },
-  controlledValue: string | undefined,
+  controlledValue: string,
   handlers: ReturnType<typeof useControlledTextInput<El>>['handlers'],
   extra?: Record<string, unknown>
 ) {
-  const shortcuts: Record<string, unknown> = {
-    defaultValue: props.defaultValue,
+  return {
+    value: controlledValue,
     placeholder: props.placeholder,
     size: props.size as SizeType | undefined,
     disabled: props.disabled,
@@ -225,10 +229,6 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
     ...extra,
     ...handlers,
   };
-  if (controlledValue !== undefined) {
-    shortcuts.value = controlledValue;
-  }
-  return shortcuts;
 }
 
 export function UiInput({block}: {block: Block}) {
@@ -249,9 +249,6 @@ export function UiInput({block}: {block: Block}) {
     suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
-  if (controlledValue === undefined) {
-    delete mergedProps.value;
-  }
 
   return wrap(<Input ref={ref} {...mergedProps} />);
 }
@@ -274,9 +271,6 @@ export function UiTextArea({block}: {block: Block}) {
     autoSize: props.autoSize,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
-  if (controlledValue === undefined) {
-    delete mergedProps.value;
-  }
 
   return wrap(<Input.TextArea ref={ref} {...mergedProps} />);
 }
@@ -300,9 +294,6 @@ export function UiInputPassword({block}: {block: Block}) {
     suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
-  if (controlledValue === undefined) {
-    delete mergedProps.value;
-  }
 
   return wrap(<Input.Password ref={ref} {...mergedProps} />);
 }
@@ -354,16 +345,12 @@ export function UiInputSearch({block}: {block: Block}) {
     onSearch: handleSearch,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
-  if (controlledValue === undefined) {
-    delete mergedProps.value;
-  }
 
   return wrap(<Input.Search ref={ref} {...mergedProps} />);
 }
 
 const commonTextInputProperties: PropDesc[] = [
   {name: 'value', type: 'string'},
-  {name: 'defaultValue', type: 'string'},
   {name: 'placeholder', type: 'string'},
   {name: 'size', type: 'select', options: inputSizes},
   {name: 'disabled', type: 'toggle'},
@@ -462,7 +449,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'value', type: 'string'},
-      {name: 'defaultValue', type: 'string'},
       {name: 'placeholder', type: 'string'},
       {name: 'enterButton', type: 'any'},
       {name: 'loading', type: 'toggle'},

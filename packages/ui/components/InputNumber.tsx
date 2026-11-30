@@ -4,7 +4,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps} from '@ticlo/react';
+import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -24,7 +24,6 @@ const inputNumberVariants = ['outlined', 'borderless', 'filled', 'underlined'] a
 
 const inputNumberPropMap = {
   value: {value: UiValues.any},
-  defaultValue: {value: UiValues.any},
   min: {value: UiValues.any},
   max: {value: UiValues.any},
   step: {value: UiValues.any},
@@ -55,7 +54,6 @@ export function UiInputNumber({block}: {block: Block}) {
   });
   const {
     value,
-    defaultValue,
     min,
     max,
     step,
@@ -71,8 +69,10 @@ export function UiInputNumber({block}: {block: Block}) {
     prefix,
     suffix,
   } = useBlockProps(block, inputNumberPropMap);
+  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: string | number | null) => {
+    setLocalValue(nextValue);
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
@@ -99,7 +99,7 @@ export function UiInputNumber({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
-    defaultValue,
+    value: controlValue ?? null,
     min,
     max,
     step,
@@ -118,14 +118,8 @@ export function UiInputNumber({block}: {block: Block}) {
     onStep: handleStep,
     onPressEnter: handlePressEnter,
   };
-  if (value !== undefined) {
-    shortcuts.value = value;
-  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputNumberOmitKeys});
-  if (value === undefined) {
-    delete mergedProps.value;
-  }
 
   return wrap(<InputNumber ref={ref as React.Ref<any>} {...(mergedProps as InputNumberProps)} />);
 }
@@ -158,7 +152,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'value', type: 'any', types: ['number', 'string']},
-      {name: 'defaultValue', type: 'any', types: ['number', 'string']},
       {name: 'min', type: 'any', types: ['number', 'string']},
       {name: 'max', type: 'any', types: ['number', 'string']},
       {name: 'step', type: 'any', types: ['number', 'string'], default: 1},

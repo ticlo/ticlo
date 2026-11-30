@@ -4,7 +4,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -26,7 +26,6 @@ const selectVariants = ['outlined', 'borderless', 'filled', 'underlined'] as con
 const selectPropMap = {
   options: {value: UiValues.any},
   value: {value: UiValues.any},
-  defaultValue: {value: UiValues.any},
   mode: {value: UiValues.optionalSelect, options: selectModes},
   placeholder: {value: UiValues.optionalString},
   allowClear: {value: UiValues.optionalBoolean},
@@ -37,7 +36,6 @@ const selectPropMap = {
   variant: {value: UiValues.optionalSelect, options: selectVariants},
   showSearch: {value: UiValues.optionalBoolean},
   open: {value: UiValues.optionalBoolean},
-  defaultOpen: {value: UiValues.optionalBoolean},
 };
 
 const selectOmitKeys = new Set(['children', 'ref']);
@@ -82,7 +80,6 @@ export function UiSelect({block}: {block: Block}) {
   const {
     options: rawOptions,
     value,
-    defaultValue,
     mode,
     placeholder,
     allowClear,
@@ -93,12 +90,14 @@ export function UiSelect({block}: {block: Block}) {
     variant,
     showSearch,
     open,
-    defaultOpen,
   } = useBlockProps(block, selectPropMap);
 
+  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (nextValue: unknown, option: unknown) => {
+    setLocalValue(nextValue);
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, option);
@@ -130,15 +129,17 @@ export function UiSelect({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
+    setLocalOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
     emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
   };
 
+  const isMultiMode = mode === 'multiple' || mode === 'tags';
   const shortcuts: Record<string, unknown> = {
     options: options as SelectProps['options'],
-    defaultValue,
+    value: controlValue !== undefined ? controlValue : isMultiMode ? [] : null,
     mode: mode as SelectProps['mode'],
     placeholder,
     allowClear,
@@ -148,18 +149,14 @@ export function UiSelect({block}: {block: Block}) {
     status: status as InputStatus | undefined,
     variant: variant as Variant | undefined,
     showSearch,
-    defaultOpen,
+    open: Boolean(controlOpen),
     onChange: handleChange,
     onSelect: handleSelect,
     onDeselect: handleDeselect,
     onOpenChange: handleOpenChange,
   };
-  if (value !== undefined) shortcuts.value = value;
-  if (open !== undefined) shortcuts.open = open;
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: selectOmitKeys});
-  if (value === undefined) delete mergedProps.value;
-  if (open === undefined) delete mergedProps.open;
 
   return wrap(<Select ref={ref} {...mergedProps} />);
 }
@@ -170,7 +167,6 @@ const selectOptional: Record<string, PropDesc> = {
   variant: {name: 'variant', type: 'select', options: selectVariants},
   showSearch: {name: 'showSearch', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
-  defaultOpen: {name: 'defaultOpen', type: 'toggle'},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onSelect: {name: 'onSelect', type: 'event', readonly: true},
   onDeselect: {name: 'onDeselect', type: 'event', readonly: true},
@@ -190,7 +186,6 @@ globalFunctions.addFactory(
     properties: [
       selectOptionsProperty,
       {name: 'value', type: 'any'},
-      {name: 'defaultValue', type: 'any'},
       {name: 'mode', type: 'select', options: selectModes},
       {name: 'placeholder', type: 'string'},
       {name: 'allowClear', type: 'toggle'},

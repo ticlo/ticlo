@@ -1,8 +1,35 @@
 import React, {act} from 'react';
-import {Flow, globalFunctions, type PropDesc} from '@ticlo/core';
+import {vi} from 'vitest';
+import {Flow, globalFunctions, Root, type DataMap, type PropDesc} from '@ticlo/core';
 import {TicloComp} from '../../comp/Component.tsx';
 import {creatReactRoot, type ReactRoot} from '../../functions/__spec__/render.ts';
 import '../../index.ts';
+
+function setInputDOMValue(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, value);
+  el.dispatchEvent(new Event('input', {bubbles: true}));
+}
+
+function makeWorkerInputData(): DataMap {
+  return {
+    '#is': 'worker',
+    '#use': {
+      '#is': {
+        '#is': '',
+        '#inputs': {'#is': '', '#custom': [{name: 'value', type: 'string'}]},
+        '#main': {
+          '#is': 'react:input',
+          '~value': '##.#inputs.value',
+        },
+        '#outputs': {
+          '#is': '',
+          '~#return': '##.#main',
+        },
+      },
+    },
+  };
+}
 
 describe('react input and select elements', function () {
   let root: ReactRoot;
@@ -58,12 +85,15 @@ describe('react input and select elements', function () {
   });
 
   it('updates output on change for input, textarea, and single/multiple select without leaking output to DOM', async function () {
+    expect(globalFunctions.getDesc('react:input').properties?.some((p) => p.name === 'defaultValue')).toBe(false);
+    expect(globalFunctions.getDesc('react:input').optional?.defaultChecked).toBeUndefined();
+
     const flow = new Flow();
 
     const inputBlock = flow.createBlock('inp');
     inputBlock.setValue('#is', 'react:input');
     inputBlock.setValue('#optional', ['output', 'onChange']);
-    inputBlock.setValue('defaultValue', 'init');
+    inputBlock.setValue('value', 'init');
 
     const textareaBlock = flow.createBlock('txt');
     textareaBlock.setValue('#is', 'react:textarea');
@@ -120,5 +150,111 @@ describe('react input and select elements', function () {
       selectEl.dispatchEvent(new Event('change', {bubbles: true}));
     });
     expect(selectBlock.getValue('output')).toEqual(['a', 'c']);
+  });
+
+  it('distinguishes bound (controlled) vs unbound (local-sync) inputs, checkboxes, file inputs, and #inputs forwarding', async function () {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const flow = new Flow();
+      const src = flow.createBlock('src');
+      src.setValue('text', 'bound-a');
+      src.setValue('flag', true);
+
+      const textInput = flow.createBlock('txt');
+      textInput.setValue('#is', 'react:input');
+      textInput.setValue('value', 'init');
+
+      const checkboxInput = flow.createBlock('cb');
+      checkboxInput.setValue('#is', 'react:input');
+      checkboxInput.setValue('type', 'checkbox');
+      checkboxInput.setValue('checked', true);
+
+      const fileInput = flow.createBlock('file');
+      fileInput.setValue('#is', 'react:input');
+      fileInput.setValue('type', 'file');
+      fileInput.setValue('value', 'ignored.txt');
+
+      const boundWorker = flow.createBlock('wBound');
+      boundWorker._load(makeWorkerInputData());
+      boundWorker.setBinding('value', '##.src.text');
+
+      await root.waitRender(
+        <div>
+          <TicloComp block={textInput} />
+          <TicloComp block={checkboxInput} />
+          <TicloComp block={fileInput} />
+          <TicloComp block={boundWorker} />
+        </div>
+      );
+      await act(async () => {
+        Root.run();
+      });
+
+      const [textEl, cbEl, fileEl, boundWorkerEl] = Array.from(
+        root.div.querySelectorAll('input')
+      ) as HTMLInputElement[];
+
+      expect(fileEl.getAttribute('value')).toBeNull();
+      expect(textEl.value).toBe('init');
+      expect(textInput.getValue('output')).toBe('init');
+      expect(cbEl.checked).toBe(true);
+      expect(checkboxInput.getValue('output')).toBe(true);
+      expect(boundWorkerEl.value).toBe('bound-a');
+
+      // Unbound input edits locally, writes output, preserves static value, and syncs external changes.
+      await act(async () => {
+        setInputDOMValue(textEl, 'typed');
+        cbEl.click();
+      });
+      expect(textEl.value).toBe('typed');
+      expect(textInput.getValue('output')).toBe('typed');
+      expect(textInput.getValue('value')).toBe('init');
+      expect(cbEl.checked).toBe(false);
+      expect(checkboxInput.getValue('output')).toBe(false);
+
+      textInput.setValue('value', 'external');
+      await root.waitRender();
+      expect(textEl.value).toBe('external');
+      expect(textInput.getValue('output')).toBe('external');
+
+      // Dynamic binding attach enters controlled mode; bound worker is also controlled by its ~#inputs source.
+      textInput.setBinding('value', '##.src.text');
+      checkboxInput.setBinding('checked', '##.src.flag');
+      await root.waitRender();
+      expect(textEl.value).toBe('bound-a');
+      expect(cbEl.checked).toBe(true);
+
+      await act(async () => {
+        setInputDOMValue(textEl, 'rejected');
+        cbEl.click();
+        setInputDOMValue(boundWorkerEl, 'rejected-worker');
+      });
+      expect(textEl.value).toBe('bound-a');
+      expect(cbEl.checked).toBe(true);
+      expect(boundWorkerEl.value).toBe('bound-a');
+
+      src.setValue('text', 'bound-b');
+      src.setValue('flag', false);
+      await root.waitRender();
+      expect(textEl.value).toBe('bound-b');
+      expect(cbEl.checked).toBe(false);
+      expect(boundWorkerEl.value).toBe('bound-b');
+
+      // Detaching binding returns to local-sync without React controlled/uncontrolled warnings.
+      textInput.setValue('value', 'detached');
+      await root.waitRender();
+      expect(textEl.value).toBe('detached');
+      await act(async () => {
+        setInputDOMValue(textEl, 'free-again');
+      });
+      expect(textEl.value).toBe('free-again');
+
+      const warningMessages = errorSpy.mock.calls.map((args) => args.join(' '));
+      expect(
+        warningMessages.some((msg) => msg.includes('changing an uncontrolled') || msg.includes('changing a controlled'))
+      ).toBe(false);
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

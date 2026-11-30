@@ -2,7 +2,7 @@ import React, {type ReactElement} from 'react';
 import {Tooltip, type TooltipProps} from 'antd';
 import type {TooltipPlacement} from 'antd/es/tooltip/index.js';
 import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
-import {useBlockProps} from '@ticlo/react';
+import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey} from '../util/addons.tsx';
@@ -31,7 +31,6 @@ const tooltipPropMap = {
   trigger: {value: UiValues.any},
   color: {value: UiValues.optionalString},
   open: {value: UiValues.optionalBoolean},
-  defaultOpen: {value: UiValues.optionalBoolean},
   arrow: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
   nativeProps: {value: UiValues.optionalObject, name: 'props'},
@@ -40,12 +39,14 @@ const tooltipPropMap = {
 const tooltipOmitKeys = new Set(['children', 'ref']);
 
 export function TooltipAddon({block, children}: {block: Block; children: ReactElement}) {
-  const {title, placement, trigger, color, open, defaultOpen, arrow, destroyOnHidden, nativeProps} = useBlockProps(
+  const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
     block,
     tooltipPropMap
   );
+  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: 'output'});
 
   const handleOpenChange = (nextOpen: boolean) => {
+    setLocalOpen(nextOpen);
     block.updateValue('output', nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
@@ -65,20 +66,14 @@ export function TooltipAddon({block, children}: {block: Block; children: ReactEl
     placement: placement as TooltipPlacement | undefined,
     trigger: trigger as TooltipProps['trigger'],
     color,
-    defaultOpen,
+    open: Boolean(controlOpen),
     arrow,
     destroyOnHidden,
     onOpenChange: handleOpenChange,
     afterOpenChange: handleAfterOpenChange,
   };
-  if (open !== undefined) {
-    shortcuts.open = open;
-  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: tooltipOmitKeys});
-  if (open === undefined) {
-    delete mergedProps.open;
-  }
 
   return <Tooltip {...mergedProps}>{children}</Tooltip>;
 }
@@ -104,7 +99,6 @@ globalFunctions.addFactory(
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: tooltipTriggers},
       {name: 'color', type: 'color'},
       {name: 'open', type: 'toggle'},
-      {name: 'defaultOpen', type: 'toggle'},
       {name: 'output', type: 'toggle', readonly: true},
     ],
     optional: tooltipOptional,

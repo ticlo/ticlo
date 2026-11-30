@@ -2,7 +2,7 @@ import React from 'react';
 import {Rate, type RateProps} from 'antd';
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps} from '@ticlo/react';
+import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -20,7 +20,6 @@ const rateSizes = ['small', 'medium', 'large'] as const;
 
 const ratePropMap = {
   value: {value: UiValues.optionalNumber},
-  defaultValue: {value: UiValues.optionalNumber},
   count: {value: UiValues.optionalNumber},
   allowHalf: {value: UiValues.optionalBoolean},
   allowClear: {value: UiValues.optionalBoolean},
@@ -33,12 +32,11 @@ const rateOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 
 export function UiRate({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
-  const {value, defaultValue, count, allowHalf, allowClear, disabled, size, character} = useBlockProps(
-    block,
-    ratePropMap
-  );
+  const {value, count, allowHalf, allowClear, disabled, size, character} = useBlockProps(block, ratePropMap);
+  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: number) => {
+    setLocalValue(nextValue);
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
@@ -54,7 +52,7 @@ export function UiRate({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
-    defaultValue,
+    value: typeof controlValue === 'number' ? controlValue : 0,
     count,
     allowHalf,
     allowClear,
@@ -64,14 +62,8 @@ export function UiRate({block}: {block: Block}) {
     onChange: handleChange,
     onHoverChange: handleHoverChange,
   };
-  if (value !== undefined) {
-    shortcuts.value = value;
-  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: rateOmitKeys});
-  if (value === undefined) {
-    delete mergedProps.value;
-  }
   const wrapperClass = [nativeProps?.className, className].filter(Boolean).join(' ') || undefined;
   const wrapperStyle: React.CSSProperties = {
     display: 'inline-block',
@@ -104,8 +96,7 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'number'},
-      {name: 'defaultValue', type: 'number', default: 0},
+      {name: 'value', type: 'number', default: 0},
       {name: 'count', type: 'number', default: 5, min: 1, step: 1},
       {name: 'allowHalf', type: 'toggle'},
       {name: 'allowClear', type: 'toggle', default: true},

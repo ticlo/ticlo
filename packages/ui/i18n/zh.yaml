@@ -15,8 +15,6 @@
     '@name': 附加包装器 # translated from: Addons
   value:
     '@name': 值 # translated from: Value
-  defaultValue:
-    '@name': 默认值 # translated from: Default Value
   placeholder:
     '@name': 占位提示 # translated from: Placeholder
   disabled:
@@ -134,8 +132,6 @@ input:
   '@name': 输入框 # translated from: Input
   value:
     '@name': 值 # translated from: Value
-  defaultValue:
-    '@name': 默认值 # translated from: Default Value
   placeholder:
     '@name': 占位提示 # translated from: Placeholder
   disabled:
@@ -173,8 +169,6 @@ switch:
   '@name': 开关 # translated from: Switch
   checked:
     '@name': 选中 # translated from: Checked
-  defaultChecked:
-    '@name': 默认选中 # translated from: Default Checked
   disabled:
     '@name': 禁用 # translated from: Disabled
   loading:
@@ -194,8 +188,6 @@ select:
     '@name': 选项 # translated from: Options
   value:
     '@name': 值 # translated from: Value
-  defaultValue:
-    '@name': 默认值 # translated from: Default Value
   mode:
     '@name': 模式 # translated from: Mode
     '@options':
@@ -225,8 +217,6 @@ select:
     '@name': 可搜索 # translated from: Show Search
   open:
     '@name': 展开 # translated from: Open
-  defaultOpen:
-    '@name': 默认展开 # translated from: Default Open
   onChange:
     '@name': 变更事件 # translated from: On Change
   onSelect:
@@ -289,8 +279,6 @@ tooltip:
     '@name': 颜色 # translated from: Color
   open:
     '@name': 展开 # translated from: Open
-  defaultOpen:
-    '@name': 默认展开 # translated from: Default Open
   arrow:
     '@name': 箭头 # translated from: Arrow
   destroyOnHidden:
@@ -359,8 +347,6 @@ checkbox:
   '@name': 多选框 # translated from: Checkbox
   checked:
     '@name': 选中 # translated from: Checked
-  defaultChecked:
-    '@name': 默认选中 # translated from: Default Checked
   indeterminate:
     '@name': 半选 # translated from: Indeterminate
 

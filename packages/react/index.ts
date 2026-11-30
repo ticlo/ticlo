@@ -1,4 +1,5 @@
 export {useBlockProps} from './hooks/useBlockProps.tsx';
+export {useControlValue, useIsPropertyBound, type UseControlValueOptions} from './hooks/useControlValue.ts';
 export {useBlockValue} from './hooks/useBlockValue.ts';
 export {useValue} from './hooks/useValue.ts';
 export {ComponentContext} from './ComponentContext.ts';

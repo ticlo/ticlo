@@ -2,7 +2,7 @@ import React from 'react';
 import {Switch} from 'antd';
 import type {SwitchSize} from 'antd/es/switch/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps} from '@ticlo/react';
+import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -20,7 +20,6 @@ const switchSizes = ['small', 'medium'] as const;
 
 const switchPropMap = {
   checked: {value: UiValues.optionalBoolean},
-  defaultChecked: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   loading: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: switchSizes},
@@ -32,12 +31,11 @@ const switchOmitKeys = new Set(['children', 'ref']);
 
 export function UiSwitch({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLButtonElement>(block, {noChildren: true});
-  const {checked, defaultChecked, disabled, loading, size, checkedChildren, unCheckedChildren} = useBlockProps(
-    block,
-    switchPropMap
-  );
+  const {checked, disabled, loading, size, checkedChildren, unCheckedChildren} = useBlockProps(block, switchPropMap);
+  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (nextChecked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
+    setLocalChecked(nextChecked);
     block.updateValue('output', nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked, event);
@@ -59,7 +57,7 @@ export function UiSwitch({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
-    defaultChecked,
+    checked: Boolean(controlChecked),
     disabled,
     loading,
     size: size as SwitchSize | undefined,
@@ -68,14 +66,8 @@ export function UiSwitch({block}: {block: Block}) {
     onChange: handleChange,
     onClick: handleClick,
   };
-  if (checked !== undefined) {
-    shortcuts.checked = checked;
-  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: switchOmitKeys});
-  if (checked === undefined) {
-    delete mergedProps.checked;
-  }
 
   return wrap(<Switch ref={ref} {...mergedProps} />);
 }
@@ -99,7 +91,6 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'checked', type: 'toggle'},
-      {name: 'defaultChecked', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: switchSizes},

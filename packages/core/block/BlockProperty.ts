@@ -158,6 +158,13 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     }
     this._bindingSource = source;
     source.listen(this);
+    if (this._subscribers) {
+      this.addEvent({bind: null});
+    }
+  }
+
+  isBound(): boolean {
+    return this._bindingPath != null || Boolean(this._bindingSource);
   }
 
   setEmbeddedBlockSlot(prop: EmbeddedBlockSlot) {

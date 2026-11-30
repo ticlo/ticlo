@@ -2,7 +2,7 @@ import React, {useMemo} from 'react';
 import {Radio, type RadioChangeEvent, type RadioGroupProps} from 'antd';
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -24,7 +24,6 @@ const radioOrientations = ['horizontal', 'vertical'] as const;
 const radioGroupPropMap = {
   options: {value: UiValues.any},
   value: {value: UiValues.any},
-  defaultValue: {value: UiValues.any},
   optionType: {value: UiValues.optionalSelect, options: radioOptionTypes},
   buttonStyle: {value: UiValues.optionalSelect, options: radioButtonStyles},
   size: {value: UiValues.optionalSelect, options: radioSizes},
@@ -40,7 +39,6 @@ export function UiRadioGroup({block}: {block: Block}) {
   const {
     options: rawOptions,
     value,
-    defaultValue,
     optionType,
     buttonStyle,
     size,
@@ -48,10 +46,12 @@ export function UiRadioGroup({block}: {block: Block}) {
     block: isBlock,
     orientation,
   } = useBlockProps(block, radioGroupPropMap);
+  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (event: RadioChangeEvent) => {
     const nextValue = event.target.value;
+    setLocalValue(nextValue);
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
@@ -64,7 +64,7 @@ export function UiRadioGroup({block}: {block: Block}) {
 
   const shortcuts: Record<string, unknown> = {
     options: options as RadioGroupProps['options'],
-    defaultValue,
+    value: controlValue ?? null,
     optionType: optionType as RadioGroupProps['optionType'],
     buttonStyle: buttonStyle as RadioGroupProps['buttonStyle'],
     size: size as SizeType | undefined,
@@ -73,14 +73,8 @@ export function UiRadioGroup({block}: {block: Block}) {
     orientation: orientation as RadioGroupProps['orientation'],
     onChange: handleChange,
   };
-  if (value !== undefined) {
-    shortcuts.value = value;
-  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: radioOmitKeys});
-  if (value === undefined) {
-    delete mergedProps.value;
-  }
 
   return wrap(<Radio.Group ref={ref} {...(mergedProps as RadioGroupProps)} />);
 }
@@ -106,7 +100,6 @@ globalFunctions.addFactory(
     properties: [
       selectOptionsProperty,
       {name: 'value', type: 'any'},
-      {name: 'defaultValue', type: 'any'},
       {name: 'optionType', type: 'select', options: radioOptionTypes},
       {name: 'disabled', type: 'toggle'},
       {name: 'output', type: 'any', readonly: true, pinned: true},

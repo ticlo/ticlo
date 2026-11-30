@@ -127,16 +127,16 @@ describe('ui batch 1 components', () => {
 
     const ta = flow.createBlock('ta');
     ta.setValue('#is', 'ui:textarea');
-    ta.setValue('defaultValue', 'hello');
+    ta.setValue('value', 'hello');
     ta.setValue('rows', 3);
 
     const pwd = flow.createBlock('pwd');
     pwd.setValue('#is', 'ui:input-password');
-    pwd.setValue('defaultValue', 'secret');
+    pwd.setValue('value', 'secret');
 
     const search = flow.createBlock('search');
     search.setValue('#is', 'ui:input-search');
-    search.setValue('defaultValue', 'ticlo');
+    search.setValue('value', 'ticlo');
     search.setValue('allowClear', true);
 
     const searchEvents: unknown[] = [];
@@ -193,7 +193,7 @@ describe('ui batch 1 components', () => {
 
     const cb = flow.createBlock('cb');
     cb.setValue('#is', 'ui:checkbox');
-    cb.setValue('defaultChecked', true);
+    cb.setValue('checked', true);
     cb.setValue('#order', ['lbl']);
     const cbLabel = cb.createBlock('lbl');
     cbLabel.setValue('#is', 'react:span');
@@ -202,7 +202,7 @@ describe('ui batch 1 components', () => {
     const cbg = flow.createBlock('cbg');
     cbg.setValue('#is', 'ui:checkbox-group');
     cbg.setValue('options', 'a, b, c');
-    cbg.setValue('defaultValue', ['a']);
+    cbg.setValue('value', ['a']);
 
     const rg = flow.createBlock('rg');
     rg.setValue('#is', 'ui:radio-group');
@@ -210,12 +210,12 @@ describe('ui batch 1 components', () => {
       {value: 1, label: 'One'},
       {value: 2, label: 'Two'},
     ]);
-    rg.setValue('defaultValue', 1);
+    rg.setValue('value', 1);
 
     const seg = flow.createBlock('seg');
     seg.setValue('#is', 'ui:segmented');
     seg.setValue('options', 'Day, Week, Month');
-    seg.setValue('defaultValue', 'Day');
+    seg.setValue('value', 'Day');
 
     await root.waitRender(
       <ComponentContext.Provider
@@ -268,17 +268,19 @@ describe('ui batch 1 components', () => {
     const num = flow.createBlock('num');
     num.setValue('#is', 'ui:input-number');
     num.setValue('stringMode', true);
-    num.setValue('defaultValue', '9007199254740993.123');
+    num.setValue('value', '9007199254740993.123');
 
+    const srcSlider = flow.createBlock('src');
+    srcSlider.setValue('v', 40);
     const slider = flow.createBlock('slider');
     slider.setValue('#is', 'ui:slider');
     slider.setValue('min', 0);
     slider.setValue('max', 100);
-    slider.setValue('value', 40);
+    slider.setBinding('value', '##.src.v');
 
     const rate = flow.createBlock('rate');
     rate.setValue('#is', 'ui:rate');
-    rate.setValue('defaultValue', 2);
+    rate.setValue('value', 2);
 
     await root.waitRender(
       <ComponentContext.Provider

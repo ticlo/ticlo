@@ -15,8 +15,6 @@
     '@name': Addons
   value:
     '@name': Value
-  defaultValue:
-    '@name': Default Value
   placeholder:
     '@name': Placeholder
   disabled:
@@ -134,8 +132,6 @@ input:
   '@name': Input
   value:
     '@name': Value
-  defaultValue:
-    '@name': Default Value
   placeholder:
     '@name': Placeholder
   disabled:
@@ -173,8 +169,6 @@ switch:
   '@name': Switch
   checked:
     '@name': Checked
-  defaultChecked:
-    '@name': Default Checked
   disabled:
     '@name': Disabled
   loading:
@@ -194,8 +188,6 @@ select:
     '@name': Options
   value:
     '@name': Value
-  defaultValue:
-    '@name': Default Value
   mode:
     '@name': Mode
     '@options':
@@ -225,8 +217,6 @@ select:
     '@name': Show Search
   open:
     '@name': Open
-  defaultOpen:
-    '@name': Default Open
   onChange:
     '@name': On Change
   onSelect:
@@ -289,8 +279,6 @@ tooltip:
     '@name': Color
   open:
     '@name': Open
-  defaultOpen:
-    '@name': Default Open
   arrow:
     '@name': Arrow
   destroyOnHidden:
@@ -359,8 +347,6 @@ checkbox:
   '@name': Checkbox
   checked:
     '@name': Checked
-  defaultChecked:
-    '@name': Default Checked
   indeterminate:
     '@name': Indeterminate
 

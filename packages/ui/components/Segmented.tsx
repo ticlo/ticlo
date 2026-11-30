@@ -2,7 +2,7 @@ import React, {useMemo} from 'react';
 import {Segmented, type SegmentedProps} from 'antd';
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -23,7 +23,6 @@ const segmentedShapes = ['default', 'round'] as const;
 const segmentedPropMap = {
   options: {value: UiValues.any},
   value: {value: UiValues.any},
-  defaultValue: {value: UiValues.any},
   size: {value: UiValues.optionalSelect, options: segmentedSizes},
   block: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
@@ -38,16 +37,20 @@ export function UiSegmented({block}: {block: Block}) {
   const {
     options: rawOptions,
     value,
-    defaultValue,
     size,
     block: isBlock,
     disabled,
     orientation,
     shape,
   } = useBlockProps(block, segmentedPropMap);
+  const [controlValue, setLocalValue, isControlled] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
+  const firstOpt = options?.[0];
+  const firstOptionValue =
+    firstOpt && typeof firstOpt === 'object' ? (firstOpt as {value?: string | number}).value : firstOpt;
 
   const handleChange = (nextValue: string | number) => {
+    setLocalValue(nextValue);
     block.updateValue('output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
@@ -55,9 +58,10 @@ export function UiSegmented({block}: {block: Block}) {
     emitUiEvent(block, 'onChange', 'change', {value: nextValue});
   };
 
+  const resolvedValue = controlValue !== undefined ? controlValue : !isControlled ? firstOptionValue : undefined;
+
   const shortcuts: Record<string, unknown> = {
     options: (options ?? []) as SegmentedProps['options'],
-    defaultValue,
     size: size as SizeType | undefined,
     block: isBlock,
     disabled,
@@ -65,12 +69,12 @@ export function UiSegmented({block}: {block: Block}) {
     shape: shape as SegmentedProps['shape'],
     onChange: handleChange,
   };
-  if (value !== undefined) {
-    shortcuts.value = value;
+  if (resolvedValue !== undefined) {
+    shortcuts.value = resolvedValue;
   }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: segmentedOmitKeys});
-  if (value === undefined) {
+  if (resolvedValue === undefined) {
     delete mergedProps.value;
   }
 
@@ -97,7 +101,6 @@ globalFunctions.addFactory(
     properties: [
       selectOptionsProperty,
       {name: 'value', type: 'any'},
-      {name: 'defaultValue', type: 'any'},
       {name: 'size', type: 'select', options: segmentedSizes},
       {name: 'disabled', type: 'toggle'},
       {name: 'output', type: 'any', readonly: true, pinned: true},

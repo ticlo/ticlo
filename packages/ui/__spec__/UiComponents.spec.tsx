@@ -112,9 +112,11 @@ describe('ui components MVP', () => {
   it('registers ui:input outer nativeElement, writes output before onChange, preserves controlled cursor, and emits onPressEnter', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
+    const src = flow.createBlock('src');
+    src.setValue('v', 'ab');
     const input = flow.createBlock('inp');
     input.setValue('#is', 'ui:input');
-    input.setValue('defaultValue', 'abc');
+    input.setValue('value', 'abc');
     const prefix = input.createBlock('prefix');
     prefix.setValue('#is', 'react:span');
     prefix.setValue('content', '$');
@@ -151,14 +153,21 @@ describe('ui components MVP', () => {
     expect(htmlInput.value).toBe('abc');
     expect(outerEl.getBoundingClientRect().width).toBeGreaterThanOrEqual(htmlInput.getBoundingClientRect().width);
 
-    // Uncontrolled typing updates output before onChange triggers.
+    // Unbound editing updates output before onChange triggers without mutating value._saved.
     await act(async () => {
       const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
       descriptor.set.call(htmlInput, 'abcd');
       htmlInput.dispatchEvent(new Event('input', {bubbles: true}));
     });
     expect(input.getValue('output')).toBe('abcd');
+    expect(input.getValue('value')).toBe('abc');
     expect(observedOutput).toBe('abcd');
+
+    // External static value update syncs local display and output.
+    input.setValue('value', 'sync');
+    await root.waitRender();
+    expect(htmlInput.value).toBe('sync');
+    expect(input.getValue('output')).toBe('sync');
 
     // Enter emits onPressEnter UiEvent.
     await act(async () => {
@@ -167,10 +176,10 @@ describe('ui components MVP', () => {
     const enterEvent = input.getValue('onPressEnter') as UiEvent;
     expect(enterEvent).toBeInstanceOf(UiEvent);
     expect(enterEvent.type).toBe('pressEnter');
-    expect(enterEvent.data.value).toBe('abcd');
+    expect(enterEvent.data.value).toBe('sync');
 
-    // Controlled mode with asynchronous value echo preserves middle cursor position.
-    input.setValue('value', 'ab');
+    // Binding value enters controlled mode with asynchronous value echo preserving cursor position.
+    input.setBinding('value', '##.src.v');
     await root.waitRender();
     expect(htmlInput.value).toBe('ab');
 
@@ -190,7 +199,7 @@ describe('ui components MVP', () => {
     // Asynchronous upstream echo arrives on next microtask.
     await act(async () => {
       await Promise.resolve();
-      input.setValue('value', input.getValue('output'));
+      src.setValue('v', input.getValue('output'));
       Root.run();
       await new Promise((resolve) => setTimeout(resolve));
     });
@@ -199,25 +208,44 @@ describe('ui components MVP', () => {
     expect(htmlInput.selectionEnd).toBe(2);
   });
 
-  it('handles ui:switch uncontrolled defaultChecked and emits false output + UiEvent', async () => {
+  it('handles ui:switch unbound vs bound checked and emits false output + UiEvent', async () => {
     const flow = new Flow();
+    const src = flow.createBlock('src');
+    src.setValue('on', true);
     const sw = flow.createBlock('sw');
     sw.setValue('#is', 'ui:switch');
-    sw.setValue('defaultChecked', true);
+    sw.setValue('checked', true);
 
     await root.waitRender(<TicloComp block={sw} />);
     const switchEl = root.div.querySelector('button[role="switch"]') as HTMLButtonElement;
     expect(switchEl).toBeInstanceOf(HTMLButtonElement);
     expect(switchEl.getAttribute('aria-checked')).toBe('true');
+    expect(sw.getValue('output')).toBe(true);
 
+    // Unbound switch toggles locally without altering stored checked value.
     await act(async () => {
       switchEl.click();
     });
     expect(sw.getValue('output')).toBe(false);
+    expect(sw.getValue('checked')).toBe(true);
+    expect(switchEl.getAttribute('aria-checked')).toBe('false');
     const changeEvent = sw.getValue('onChange') as UiEvent;
     expect(changeEvent).toBeInstanceOf(UiEvent);
     expect(changeEvent.data.checked).toBe(false);
     expect(encodeDisplay(changeEvent)).toContain('"checked":false');
+
+    // Binding checked switches to strictly controlled mode.
+    sw.setBinding('checked', '##.src.on');
+    await root.waitRender();
+    expect(switchEl.getAttribute('aria-checked')).toBe('true');
+    await act(async () => {
+      switchEl.click();
+    });
+    expect(sw.getValue('output')).toBe(false);
+    expect(switchEl.getAttribute('aria-checked')).toBe('true');
+    src.setValue('on', false);
+    await root.waitRender();
+    expect(switchEl.getAttribute('aria-checked')).toBe('false');
   });
 
   it('handles ui:select options, outer ElementMap ref, and DTO-safe option projection', async () => {
@@ -229,7 +257,7 @@ describe('ui components MVP', () => {
       {value: 'a', label: 'Alpha'},
       {value: 'b', label: <span>BetaNode</span>},
     ]);
-    sel.setValue('defaultOpen', false);
+    sel.setValue('open', false);
 
     await root.waitRender(
       <ComponentContext.Provider
@@ -349,6 +377,24 @@ describe('ui components MVP', () => {
     const openEvent = tip.getValue('onOpenChange') as UiEvent;
     expect(openEvent).toBeInstanceOf(UiEvent);
     expect(openEvent.data.open).toBe(true);
+
+    // Binding open enters controlled mode on tooltip addon.
+    const src = flow.createBlock('src');
+    src.setValue('open', false);
+    tip.setBinding('open', '##.##.src.open');
+    await root.waitRender();
+    await vi.waitFor(() => expect(tip.getValue('output')).toBe(false));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.ant-tooltip-hidden') || !document.querySelector('.ant-tooltip')).toBeTruthy()
+    );
+    await act(async () => {
+      btnEl.click();
+    });
+    expect(document.querySelector('.ant-tooltip-hidden') || !document.querySelector('.ant-tooltip')).toBeTruthy();
+    src.setValue('open', true);
+    await root.waitRender();
+    await vi.waitFor(() => expect(tip.getValue('output')).toBe(true));
+    await vi.waitFor(() => expect(document.querySelector('.ant-tooltip:not(.ant-tooltip-hidden)')).not.toBeNull());
   });
 
   it('isolates subscriptions so unrelated property or output updates do not re-render ui components', async () => {
