@@ -42,7 +42,7 @@ export function UiSlider({block}: {block: Block}) {
 
   const handleChange = (nextValue: number | number[]) => {
     setLocalValue(nextValue);
-    block.updateValue('output', nextValue);
+    block.updateValue('#output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -120,13 +120,12 @@ globalFunctions.addFactory(
       {name: 'max', type: 'number', default: 100},
       {name: 'step', type: 'number', default: 1, min: 0},
       {name: 'disabled', type: 'toggle'},
-      {name: 'output', type: 'any', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: sliderOptional,
     optionalSuggestions: ['range', 'marks', 'onChange', 'onChangeComplete', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,

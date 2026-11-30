@@ -39,10 +39,28 @@ const badgeRibbonPropMap = {
 
 const badgeOmitKeys = new Set(['children', 'ref']);
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function mergeRootStyles(nativeStyles: unknown, rootStyle: Record<string, unknown> | undefined) {
+  if (!rootStyle) return undefined;
+  const baseStyles = isPlainObject(nativeStyles) ? nativeStyles : undefined;
+  const nativeRootStyle = isPlainObject(baseStyles?.root) ? baseStyles.root : undefined;
+  return {
+    ...baseStyles,
+    root: {
+      ...nativeRootStyle,
+      ...rootStyle,
+    },
+  };
+}
+
 export function UiBadge({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
   const {count, showZero, overflowCount, dot, status, color, text, title, size} = useBlockProps(block, badgePropMap);
 
+  const rootStyle = isPlainObject(style) ? style : undefined;
   const shortcuts: Record<string, unknown> = {
     count: count !== undefined ? (typeof count === 'number' ? count : renderUiNode(count)) : undefined,
     showZero,
@@ -53,9 +71,10 @@ export function UiBadge({block}: {block: Block}) {
     text: text !== undefined ? renderUiNode(text) : undefined,
     title,
     size: size as BadgeProps['size'],
+    styles: mergeRootStyles(nativeProps?.styles, rootStyle),
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: badgeOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {className, omitKeys: badgeOmitKeys});
 
   return wrap(
     <Badge ref={ref} {...(mergedProps as BadgeProps)}>
@@ -68,13 +87,21 @@ export function UiBadgeRibbon({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<RibbonRef>(block);
   const {text, color, placement} = useBlockProps(block, badgeRibbonPropMap);
 
+  const blockStyle = isPlainObject(style) ? style : undefined;
+  const rootStyle = children.length === 0 ? {minWidth: 80, minHeight: 36, ...blockStyle} : blockStyle;
+  const nativeRootClass =
+    typeof nativeProps?.rootClassName === 'string' && nativeProps.rootClassName ? nativeProps.rootClassName : undefined;
+  const rootClassName = [nativeRootClass, className].filter(Boolean).join(' ') || undefined;
+
   const shortcuts: Record<string, unknown> = {
     text: text !== undefined ? renderUiNode(text) : undefined,
     color,
     placement: placement as RibbonProps['placement'],
+    styles: mergeRootStyles(nativeProps?.styles, rootStyle),
+    rootClassName,
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: badgeOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: badgeOmitKeys});
 
   return wrap(
     <Badge.Ribbon ref={ref} {...(mergedProps as RibbonProps)}>
@@ -98,6 +125,7 @@ globalFunctions.addFactory(
     name: 'badge',
     icon: 'antd:bell',
     tags: ['react-comp'],
+    childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
@@ -111,7 +139,7 @@ globalFunctions.addFactory(
     ],
     optional: badgeOptional,
     optionalSuggestions: ['overflowCount', 'text', 'size', 'addons'],
-    init: {'@d-seal': true},
+    init: {count: 5},
   },
   'ui',
   undefined,
@@ -129,6 +157,7 @@ globalFunctions.addFactory(
     name: 'badge-ribbon',
     icon: 'antd:tag',
     tags: ['react-comp'],
+    childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
@@ -140,7 +169,7 @@ globalFunctions.addFactory(
     ],
     optional: badgeRibbonOptional,
     optionalSuggestions: ['addons'],
-    init: {'@d-seal': true},
+    init: {text: 'Ribbon'},
   },
   'ui',
   undefined,

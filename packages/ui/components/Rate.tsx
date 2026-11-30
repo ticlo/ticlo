@@ -37,7 +37,7 @@ export function UiRate({block}: {block: Block}) {
 
   const handleChange = (nextValue: number) => {
     setLocalValue(nextValue);
-    block.updateValue('output', nextValue);
+    block.updateValue('#output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -101,13 +101,12 @@ globalFunctions.addFactory(
       {name: 'allowHalf', type: 'toggle'},
       {name: 'allowClear', type: 'toggle', default: true},
       {name: 'disabled', type: 'toggle'},
-      {name: 'output', type: 'number', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
     optional: rateOptional,
     optionalSuggestions: ['size', 'character', 'onChange', 'onHoverChange', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,

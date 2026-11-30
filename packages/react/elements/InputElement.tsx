@@ -10,7 +10,6 @@ import {elementAttributes, elementClassProperty, elementConfigs, elementStylePro
 import {parseSelectOptions, selectOptionsProperty} from '../comp/Options.ts';
 
 const optional: {[key: string]: PropDesc} = {
-  output: {name: 'output', type: 'any', types: ['number', 'string'], readonly: true, pinned: true},
   accept: {name: 'accept', type: 'string'},
   alt: {name: 'alt', type: 'string'},
   autoComplete: {name: 'autoComplete', type: 'string'},
@@ -48,12 +47,7 @@ const inputOptions = {
 };
 
 function splitOptionalHandlers<E>(optionalHandlers: Record<string, unknown>) {
-  const {
-    output: _output,
-    onChange: optionalOnChange,
-    ...restHandlers
-  } = optionalHandlers as {
-    output?: unknown;
+  const {onChange: optionalOnChange, ...restHandlers} = optionalHandlers as {
     onChange?: (event: E) => void;
     [key: string]: unknown;
   };
@@ -100,20 +94,10 @@ const inputElementDesc: FunctionDesc = {
     },
     elementClassProperty,
     elementStyleProperty,
+    {name: '#output', type: 'any', types: ['number', 'string', 'toggle'], readonly: true, pinned: true},
   ],
   optional,
-  optionalSuggestions: [
-    'output',
-    'placeholder',
-    'disabled',
-    'checked',
-    'onChange',
-    'required',
-    'name',
-    'min',
-    'max',
-    'step',
-  ],
+  optionalSuggestions: ['placeholder', 'disabled', 'checked', 'onChange', 'required', 'name', 'min', 'max', 'step'],
   category: 'react:elements',
 };
 const inputPropMap = {
@@ -129,10 +113,10 @@ function InputElement({block}: {block: Block}) {
   const isFile = type === 'file';
   const isButton = type === 'button' || type === 'submit' || type === 'reset' || type === 'image';
   const [controlValue, setLocalValue] = useControlValue(block, 'value', value, {
-    outputName: !isCheckable && !isFile && !isButton ? 'output' : false,
+    outputName: !isCheckable && !isFile && !isButton ? '#output' : false,
   });
   const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked, {
-    outputName: isCheckable ? 'output' : false,
+    outputName: isCheckable ? '#output' : false,
   });
   const hasOptionalSrc = 'src' in restHandlers;
   const resolvedSrc = useResolvedFilePath(
@@ -150,12 +134,12 @@ function InputElement({block}: {block: Block}) {
       onChange={(event) => {
         if (isCheckable) {
           setLocalChecked(event.target.checked);
-          block.updateValue('output', event.target.checked);
+          block.updateValue('#output', event.target.checked);
         } else {
           if (!isFile && !isButton) {
             setLocalValue(event.target.value);
           }
-          block.updateValue('output', event.target.value);
+          block.updateValue('#output', event.target.value);
         }
         if (typeof optionalOnChange === 'function') optionalOnChange(event);
       }}
@@ -168,7 +152,6 @@ globalFunctions.addFactory(null, inputElementDesc, 'react', undefined, {
 });
 
 const textareaOptional: {[key: string]: PropDesc} = {
-  output: {name: 'output', type: 'any', types: ['string'], readonly: true, pinned: true},
   autoComplete: {name: 'autoComplete', type: 'string'},
   autoFocus: {name: 'autoFocus', type: 'toggle'},
   cols: {name: 'cols', type: 'number'},
@@ -195,19 +178,14 @@ const textareaElementDesc: FunctionDesc = {
   attributes: elementAttributes,
   tags: ['react-comp'],
   childrenTags: ['react-comp'],
-  properties: [{name: 'value', type: 'string'}, elementClassProperty, elementStyleProperty],
-  optional: textareaOptional,
-  optionalSuggestions: [
-    'output',
-    'placeholder',
-    'disabled',
-    'rows',
-    'cols',
-    'onChange',
-    'required',
-    'maxLength',
-    'name',
+  properties: [
+    {name: 'value', type: 'string'},
+    elementClassProperty,
+    elementStyleProperty,
+    {name: '#output', type: 'string', readonly: true, pinned: true},
   ],
+  optional: textareaOptional,
+  optionalSuggestions: ['placeholder', 'disabled', 'rows', 'cols', 'onChange', 'required', 'maxLength', 'name'],
   category: 'react:elements',
 };
 
@@ -225,7 +203,7 @@ function TextareaElement({block}: {block: Block}) {
       {...restHandlers}
       onChange={(event) => {
         setLocalValue(event.target.value);
-        block.updateValue('output', event.target.value);
+        block.updateValue('#output', event.target.value);
         if (typeof optionalOnChange === 'function') optionalOnChange(event);
       }}
     >
@@ -238,7 +216,6 @@ globalFunctions.addFactory(null, textareaElementDesc, 'react', undefined, {
 });
 
 const selectOptional: {[key: string]: PropDesc} = {
-  output: {name: 'output', type: 'any', types: ['string', 'number', 'array'], readonly: true, pinned: true},
   autoComplete: {name: 'autoComplete', type: 'string'},
   autoFocus: {name: 'autoFocus', type: 'toggle'},
   disabled: {name: 'disabled', type: 'toggle'},
@@ -262,9 +239,15 @@ const selectElementDesc: FunctionDesc = {
   attributes: elementAttributes,
   tags: ['react-comp'],
   childrenTags: ['react-comp'],
-  properties: [selectOptionsProperty, {name: 'value', type: 'any'}, elementClassProperty, elementStyleProperty],
+  properties: [
+    selectOptionsProperty,
+    {name: 'value', type: 'any'},
+    elementClassProperty,
+    elementStyleProperty,
+    {name: '#output', type: 'any', types: ['string', 'number', 'array'], readonly: true, pinned: true},
+  ],
   optional: selectOptional,
-  optionalSuggestions: ['output', 'disabled', 'multiple', 'onChange', 'required', 'name', 'size'],
+  optionalSuggestions: ['disabled', 'multiple', 'onChange', 'required', 'name', 'size'],
   category: 'react:elements',
 };
 
@@ -295,10 +278,10 @@ function SelectElement({block}: {block: Block}) {
         if (event.target.multiple) {
           const val = Array.from(event.target.selectedOptions, (option) => option.value);
           setLocalValue(val);
-          block.updateValue('output', val);
+          block.updateValue('#output', val);
         } else {
           setLocalValue(event.target.value);
-          block.updateValue('output', event.target.value);
+          block.updateValue('#output', event.target.value);
         }
         if (typeof optionalOnChange === 'function') optionalOnChange(event);
       }}

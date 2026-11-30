@@ -1,6 +1,6 @@
 import React, {act} from 'react';
 import {vi} from 'vitest';
-import {Flow, globalFunctions, Root, type DataMap, type PropDesc} from '@ticlo/core';
+import {Flow, getOutputDesc, globalFunctions, Root, type DataMap, type PropDesc} from '@ticlo/core';
 import {TicloComp} from '../../comp/Component.tsx';
 import {creatReactRoot, type ReactRoot} from '../../functions/__spec__/render.ts';
 import '../../index.ts';
@@ -84,24 +84,27 @@ describe('react input and select elements', function () {
     ]);
   });
 
-  it('updates output on change for input, textarea, and single/multiple select without leaking output to DOM', async function () {
+  it('updates #output on change for input, textarea, and single/multiple select without leaking #output to DOM', async function () {
     expect(globalFunctions.getDesc('react:input').properties?.some((p) => p.name === 'defaultValue')).toBe(false);
     expect(globalFunctions.getDesc('react:input').optional?.defaultChecked).toBeUndefined();
+    for (const id of ['react:input', 'react:textarea', 'react:select']) {
+      expect(getOutputDesc(globalFunctions.getDesc(id))?.name, id).toBe('#output');
+    }
 
     const flow = new Flow();
 
     const inputBlock = flow.createBlock('inp');
     inputBlock.setValue('#is', 'react:input');
-    inputBlock.setValue('#optional', ['output', 'onChange']);
+    inputBlock.setValue('#optional', ['onChange']);
     inputBlock.setValue('value', 'init');
 
     const textareaBlock = flow.createBlock('txt');
     textareaBlock.setValue('#is', 'react:textarea');
-    textareaBlock.setValue('#optional', ['output', 'onChange']);
+    textareaBlock.setValue('#optional', ['onChange']);
 
     const selectBlock = flow.createBlock('sel');
     selectBlock.setValue('#is', 'react:select');
-    selectBlock.setValue('#optional', ['output', 'onChange']);
+    selectBlock.setValue('#optional', ['onChange']);
     selectBlock.setValue('options', 'a, b, c');
 
     await root.waitRender(
@@ -116,29 +119,29 @@ describe('react input and select elements', function () {
     const textareaEl = root.div.querySelector('textarea');
     const selectEl = root.div.querySelector('select');
 
-    expect(inputEl.getAttribute('output')).toBeNull();
-    expect(textareaEl.getAttribute('output')).toBeNull();
-    expect(selectEl.getAttribute('output')).toBeNull();
+    expect(inputEl.getAttribute('#output')).toBeNull();
+    expect(textareaEl.getAttribute('#output')).toBeNull();
+    expect(selectEl.getAttribute('#output')).toBeNull();
 
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inputEl, 'hello');
       inputEl.dispatchEvent(new Event('input', {bubbles: true}));
     });
-    expect(inputBlock.getValue('output')).toBe('hello');
+    expect(inputBlock.getValue('#output')).toBe('hello');
     expect((inputBlock.getValue('onChange') as {type?: string})?.type).toBe('change');
 
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(textareaEl, 'world');
       textareaEl.dispatchEvent(new Event('input', {bubbles: true}));
     });
-    expect(textareaBlock.getValue('output')).toBe('world');
+    expect(textareaBlock.getValue('#output')).toBe('world');
     expect((textareaBlock.getValue('onChange') as {type?: string})?.type).toBe('change');
 
     await act(async () => {
       selectEl.value = 'b';
       selectEl.dispatchEvent(new Event('change', {bubbles: true}));
     });
-    expect(selectBlock.getValue('output')).toBe('b');
+    expect(selectBlock.getValue('#output')).toBe('b');
     expect((selectBlock.getValue('onChange') as {type?: string})?.type).toBe('change');
 
     selectBlock.setValue('multiple', true);
@@ -149,7 +152,7 @@ describe('react input and select elements', function () {
       selectEl.options[2].selected = true;
       selectEl.dispatchEvent(new Event('change', {bubbles: true}));
     });
-    expect(selectBlock.getValue('output')).toEqual(['a', 'c']);
+    expect(selectBlock.getValue('#output')).toEqual(['a', 'c']);
   });
 
   it('distinguishes bound (controlled) vs unbound (local-sync) inputs, checkboxes, file inputs, and #inputs forwarding', async function () {
@@ -196,9 +199,9 @@ describe('react input and select elements', function () {
 
       expect(fileEl.getAttribute('value')).toBeNull();
       expect(textEl.value).toBe('init');
-      expect(textInput.getValue('output')).toBe('init');
+      expect(textInput.getValue('#output')).toBe('init');
       expect(cbEl.checked).toBe(true);
-      expect(checkboxInput.getValue('output')).toBe(true);
+      expect(checkboxInput.getValue('#output')).toBe(true);
       expect(boundWorkerEl.value).toBe('bound-a');
 
       // Unbound input edits locally, writes output, preserves static value, and syncs external changes.
@@ -207,15 +210,29 @@ describe('react input and select elements', function () {
         cbEl.click();
       });
       expect(textEl.value).toBe('typed');
-      expect(textInput.getValue('output')).toBe('typed');
+      expect(textInput.getValue('#output')).toBe('typed');
       expect(textInput.getValue('value')).toBe('init');
       expect(cbEl.checked).toBe(false);
-      expect(checkboxInput.getValue('output')).toBe(false);
+      expect(checkboxInput.getValue('#output')).toBe(false);
+
+      // Re-setting an unbound control prop through another value and back must override stale local state.
+      checkboxInput.setValue('checked', false);
+      await root.waitRender();
+      expect(cbEl.checked).toBe(false);
+      checkboxInput.setValue('checked', true);
+      await root.waitRender();
+      expect(cbEl.checked).toBe(true);
+      expect(checkboxInput.getValue('#output')).toBe(true);
 
       textInput.setValue('value', 'external');
       await root.waitRender();
       expect(textEl.value).toBe('external');
-      expect(textInput.getValue('output')).toBe('external');
+      expect(textInput.getValue('#output')).toBe('external');
+
+      textInput.setValue('value', 'init');
+      await root.waitRender();
+      expect(textEl.value).toBe('init');
+      expect(textInput.getValue('#output')).toBe('init');
 
       // Dynamic binding attach enters controlled mode; bound worker is also controlled by its ~#inputs source.
       textInput.setBinding('value', '##.src.text');

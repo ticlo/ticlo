@@ -98,7 +98,7 @@ export function UiSelect({block}: {block: Block}) {
 
   const handleChange = (nextValue: unknown, option: unknown) => {
     setLocalValue(nextValue);
-    block.updateValue('output', nextValue);
+    block.updateValue('#output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, option);
     }
@@ -191,13 +191,12 @@ globalFunctions.addFactory(
       {name: 'allowClear', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
       {name: 'size', type: 'select', options: selectSizes},
-      {name: 'output', type: 'any', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: selectOptional,
     optionalSuggestions: ['onChange', 'showSearch', 'status', 'loading', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,

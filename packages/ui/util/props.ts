@@ -51,7 +51,7 @@ export function mergeUiProps(
 
   if (nativeProps) {
     for (const [key, value] of Object.entries(nativeProps)) {
-      if (unsafeKeys.has(key) || key.startsWith('#') || key.startsWith('@') || key === 'output' || omitKeys?.has(key)) {
+      if (unsafeKeys.has(key) || key.startsWith('#') || key.startsWith('@') || omitKeys?.has(key)) {
         continue;
       }
       if (value !== undefined) result[key] = value;

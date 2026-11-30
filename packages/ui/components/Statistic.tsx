@@ -1,8 +1,10 @@
 import React from 'react';
 import {Statistic, type StatisticProps} from 'antd';
+import type {StatisticTimerProps, TimerType} from 'antd/es/statistic/Timer.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiAddonsProperty,
@@ -77,9 +79,105 @@ globalFunctions.addFactory(
     ],
     optional: statisticOptional,
     optionalSuggestions: ['precision', 'prefix', 'suffix', 'loading', 'addons'],
-    init: {'@d-seal': true},
+    init: {title: 'Statistic', value: 0},
   },
   'ui',
   undefined,
   {meta: {[metaKey]: UiStatistic}}
+);
+
+const timerTypes = ['countdown', 'countup'] as const;
+
+const statisticTimerPropMap = {
+  type: {value: UiValues.optionalSelect, options: timerTypes},
+  title: {value: UiValues.any},
+  value: {value: UiValues.any},
+  format: {value: UiValues.optionalString},
+  prefix: {value: UiValues.any},
+  suffix: {value: UiValues.any},
+};
+
+const timerOmitKeys = new Set(['children', 'ref', 'style', 'className']);
+
+function resolveTimerValue(value: unknown): number | string | undefined {
+  if (typeof value === 'number' || typeof value === 'string') return value;
+  if (value && typeof value === 'object' && typeof (value as {toMillis?: () => number}).toMillis === 'function') {
+    return (value as {toMillis: () => number}).toMillis();
+  }
+  return undefined;
+}
+
+export function UiStatisticTimer({block}: {block: Block}) {
+  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {type, title, value, format, prefix, suffix} = useBlockProps(block, statisticTimerPropMap);
+
+  const handleFinish = () => {
+    if (typeof nativeProps?.onFinish === 'function') {
+      nativeProps.onFinish();
+    }
+    emitUiEvent(block, 'onFinish', 'finish', {});
+  };
+
+  const handleChange = (nextValue?: string | number) => {
+    if (typeof nativeProps?.onChange === 'function') {
+      nativeProps.onChange(nextValue);
+    }
+    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+  };
+
+  const shortcuts: Record<string, unknown> = {
+    type: (type as TimerType | undefined) ?? 'countdown',
+    title: title !== undefined ? renderUiNode(title) : undefined,
+    value: resolveTimerValue(value),
+    format,
+    prefix: prefix !== undefined ? renderUiNode(prefix) : undefined,
+    suffix: suffix !== undefined ? renderUiNode(suffix) : undefined,
+    onFinish: handleFinish,
+    onChange: handleChange,
+  };
+
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: timerOmitKeys});
+  const wrapperClass = [nativeProps?.className, className].filter(Boolean).join(' ') || undefined;
+  const wrapperStyle =
+    nativeProps?.style || style
+      ? ({...(nativeProps?.style as React.CSSProperties), ...(style as React.CSSProperties)} as React.CSSProperties)
+      : undefined;
+
+  return wrap(
+    <div ref={ref} style={wrapperStyle} className={wrapperClass}>
+      <Statistic.Timer {...(mergedProps as unknown as StatisticTimerProps)} />
+    </div>
+  );
+}
+
+globalFunctions.addFactory(
+  null,
+  {
+    name: 'statistic-timer',
+    icon: '^:tmr',
+    tags: ['react-comp'],
+    configs: uiLeafConfigs,
+    attributes: uiCommonAttributes,
+    properties: [
+      {name: 'type', type: 'select', options: timerTypes, default: 'countdown'},
+      {name: 'title', type: 'any'},
+      {name: 'value', type: 'any', types: ['number', 'string', 'date']},
+      {name: 'format', type: 'string'},
+      uiStyleProperty,
+      uiClassProperty,
+    ],
+    optional: {
+      prefix: {name: 'prefix', type: 'any'},
+      suffix: {name: 'suffix', type: 'any'},
+      onFinish: {name: 'onFinish', type: 'event', readonly: true},
+      onChange: {name: 'onChange', type: 'event', readonly: true},
+      props: uiNativePropsProperty,
+      addons: uiAddonsProperty,
+    },
+    optionalSuggestions: ['prefix', 'suffix', 'onFinish', 'onChange', 'addons'],
+    init: {title: 'Timer'},
+  },
+  'ui',
+  undefined,
+  {meta: {[metaKey]: UiStatisticTimer}}
 );

@@ -1,5 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {Input, type InputRef} from 'antd';
+import type {OTPRef, OTPProps} from 'antd/es/input/OTP/index.js';
 import type {TextAreaRef} from 'antd/es/input/TextArea.js';
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
@@ -57,6 +58,17 @@ const inputSearchPropMap = {
   ...inputWithAffixesPropMap,
   enterButton: {value: UiValues.any},
   loading: {value: UiValues.optionalBoolean},
+};
+
+const inputOtpPropMap = {
+  value: {value: UiValues.optionalString},
+  length: {value: UiValues.optionalNumber},
+  mask: {value: UiValues.any},
+  size: {value: UiValues.optionalSelect, options: inputSizes},
+  disabled: {value: UiValues.optionalBoolean},
+  status: {value: UiValues.optionalSelect, options: inputStatuses},
+  variant: {value: UiValues.optionalSelect, options: inputVariants},
+  separator: {value: UiValues.any},
 };
 
 const inputOmitKeys = new Set(['children', 'ref']);
@@ -137,7 +149,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     } else {
       setLocalValue(nextValue);
     }
-    block.updateValue('output', nextValue);
+    block.updateValue('#output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
@@ -349,15 +361,56 @@ export function UiInputSearch({block}: {block: Block}) {
   return wrap(<Input.Search ref={ref} {...mergedProps} />);
 }
 
+export function UiInputOTP({block}: {block: Block}) {
+  const {style, className, nativeProps, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
+  const props = useBlockProps(block, inputOtpPropMap);
+  const [controlValue, setLocalValue] = useControlValue(block, 'value', props.value);
+
+  const handleInput = (values: string[]) => {
+    const joined = values.join('');
+    setLocalValue(joined);
+    block.updateValue('#output', joined);
+    if (typeof nativeProps?.onInput === 'function') {
+      nativeProps.onInput(values);
+    }
+    emitUiEvent(block, 'onInput', 'input', {values});
+  };
+
+  const handleChange = (nextValue: string) => {
+    setLocalValue(nextValue);
+    block.updateValue('#output', nextValue);
+    if (typeof nativeProps?.onChange === 'function') {
+      nativeProps.onChange(nextValue);
+    }
+    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+  };
+
+  const shortcuts: Record<string, unknown> = {
+    value: controlValue ?? '',
+    length: props.length,
+    mask: props.mask as OTPProps['mask'],
+    size: props.size as SizeType | undefined,
+    disabled: props.disabled,
+    status: props.status as InputStatus | undefined,
+    variant: props.variant as Variant | undefined,
+    separator: props.separator !== undefined ? renderUiNode(props.separator) : undefined,
+    onInput: handleInput,
+    onChange: handleChange,
+  };
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
+
+  return wrap(<Input.OTP ref={ref} {...(mergedProps as OTPProps)} />);
+}
+
 const commonTextInputProperties: PropDesc[] = [
   {name: 'value', type: 'string'},
   {name: 'placeholder', type: 'string'},
   {name: 'size', type: 'select', options: inputSizes},
   {name: 'disabled', type: 'toggle'},
   {name: 'allowClear', type: 'toggle'},
-  {name: 'output', type: 'string', readonly: true, pinned: true},
   uiStyleProperty,
   uiClassProperty,
+  {name: '#output', type: 'string', readonly: true, pinned: true},
 ];
 
 const commonTextInputOptional: Record<string, PropDesc> = {
@@ -389,7 +442,6 @@ globalFunctions.addFactory(
     properties: commonTextInputProperties,
     optional: affixOptional,
     optionalSuggestions: ['onChange', 'onPressEnter', 'prefix', 'suffix', 'status', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,
@@ -411,7 +463,6 @@ globalFunctions.addFactory(
       autoSize: {name: 'autoSize', type: 'any'},
     },
     optionalSuggestions: ['rows', 'autoSize', 'onChange', 'onPressEnter', 'status', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,
@@ -432,7 +483,6 @@ globalFunctions.addFactory(
       visibilityToggle: {name: 'visibilityToggle', type: 'toggle', default: true},
     },
     optionalSuggestions: ['visibilityToggle', 'onChange', 'onPressEnter', 'prefix', 'status', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,
@@ -455,18 +505,51 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: inputSizes},
       {name: 'disabled', type: 'toggle'},
       {name: 'allowClear', type: 'toggle'},
-      {name: 'output', type: 'string', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: {
       ...affixOptional,
       onSearch: {name: 'onSearch', type: 'event', readonly: true},
     },
     optionalSuggestions: ['onSearch', 'onChange', 'enterButton', 'loading', 'status', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,
   {meta: {[metaKey]: UiInputSearch}}
+);
+
+globalFunctions.addFactory(
+  null,
+  {
+    name: 'input-otp',
+    icon: '^:otp',
+    tags: ['react-comp'],
+    configs: uiLeafConfigs,
+    attributes: uiCommonAttributes,
+    properties: [
+      {name: 'value', type: 'string'},
+      {name: 'length', type: 'number', default: 6, min: 1, step: 1},
+      {name: 'mask', type: 'any', types: ['toggle', 'string']},
+      {name: 'size', type: 'select', options: inputSizes},
+      {name: 'disabled', type: 'toggle'},
+      uiStyleProperty,
+      uiClassProperty,
+      {name: '#output', type: 'string', readonly: true, pinned: true},
+    ],
+    optional: {
+      status: {name: 'status', type: 'select', options: inputStatuses},
+      variant: {name: 'variant', type: 'select', options: inputVariants},
+      separator: {name: 'separator', type: 'any'},
+      onChange: {name: 'onChange', type: 'event', readonly: true},
+      onInput: {name: 'onInput', type: 'event', readonly: true},
+      props: uiNativePropsProperty,
+      addons: uiAddonsProperty,
+    },
+    optionalSuggestions: ['onChange', 'onInput', 'separator', 'status', 'addons'],
+  },
+  'ui',
+  undefined,
+  {meta: {[metaKey]: UiInputOTP}}
 );

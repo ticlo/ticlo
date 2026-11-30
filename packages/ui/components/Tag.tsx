@@ -1,7 +1,8 @@
 import React from 'react';
 import {Tag, type TagProps} from 'antd';
+import type {CheckableTagProps} from 'antd/es/tag/CheckableTag.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
+import {metaKey, renderChildren, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -67,6 +68,52 @@ const tagOptional: Record<string, PropDesc> = {
   addons: uiAddonsProperty,
 };
 
+const checkableTagPropMap = {
+  checked: {value: UiValues.optionalBoolean},
+  icon: {value: UiValues.any},
+  disabled: {value: UiValues.optionalBoolean},
+};
+
+export function UiCheckableTag({block}: {block: Block}) {
+  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
+  const {checked, icon, disabled} = useBlockProps(block, checkableTagPropMap);
+  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked);
+
+  const handleChange = (nextChecked: boolean) => {
+    setLocalChecked(nextChecked);
+    block.updateValue('#output', nextChecked);
+    if (typeof nativeProps?.onChange === 'function') {
+      nativeProps.onChange(nextChecked);
+    }
+    emitUiEvent(block, 'onChange', 'change', {checked: nextChecked});
+  };
+
+  const handleClick = (event: React.MouseEvent<HTMLSpanElement>) => {
+    if (typeof nativeProps?.onClick === 'function') {
+      nativeProps.onClick(event);
+    }
+    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+  };
+
+  const mergedProps = mergeUiProps(
+    nativeProps,
+    {
+      checked: Boolean(controlChecked),
+      icon: icon !== undefined ? renderUiNode(icon) : undefined,
+      disabled,
+      onChange: handleChange,
+      onClick: handleClick,
+    },
+    {style, className, omitKeys: tagOmitKeys}
+  );
+
+  return wrap(
+    <Tag.CheckableTag ref={ref} {...(mergedProps as unknown as CheckableTagProps)}>
+      {children.length ? renderChildren(children) : undefined}
+    </Tag.CheckableTag>
+  );
+}
+
 globalFunctions.addFactory(
   null,
   {
@@ -91,4 +138,36 @@ globalFunctions.addFactory(
   'ui',
   undefined,
   {meta: {[metaKey]: UiTag}}
+);
+
+globalFunctions.addFactory(
+  null,
+  {
+    name: 'checkable-tag',
+    icon: 'antd:tag',
+    tags: ['react-comp'],
+    childrenTags: ['react-comp'],
+    configs: uiCommonConfigs,
+    attributes: uiCommonAttributes,
+    properties: [
+      {name: 'content', type: 'any'},
+      {name: 'checked', type: 'toggle'},
+      {name: 'disabled', type: 'toggle'},
+      uiStyleProperty,
+      uiClassProperty,
+      {name: '#output', type: 'toggle', readonly: true, pinned: true},
+    ],
+    optional: {
+      icon: {name: 'icon', type: 'any'},
+      onChange: {name: 'onChange', type: 'event', readonly: true},
+      onClick: {name: 'onClick', type: 'event', readonly: true},
+      props: uiNativePropsProperty,
+      addons: uiAddonsProperty,
+    },
+    optionalSuggestions: ['icon', 'onChange', 'onClick', 'addons'],
+    init: {'content': 'Tag', '@d-seal': true},
+  },
+  'ui',
+  undefined,
+  {meta: {[metaKey]: UiCheckableTag}}
 );

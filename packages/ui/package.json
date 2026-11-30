@@ -8,6 +8,7 @@
   "module": "./index.ts",
   "types": "./index.ts",
   "dependencies": {
+    "@ant-design/icons": "^6.3.4",
     "@ticlo/core": "workspace:^",
     "@ticlo/react": "workspace:^"
   },

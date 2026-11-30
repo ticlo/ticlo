@@ -43,11 +43,11 @@ export function TooltipAddon({block, children}: {block: Block; children: ReactEl
     block,
     tooltipPropMap
   );
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: 'output'});
+  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setLocalOpen(nextOpen);
-    block.updateValue('output', nextOpen);
+    block.updateValue('#output', nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -99,7 +99,7 @@ globalFunctions.addFactory(
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: tooltipTriggers},
       {name: 'color', type: 'color'},
       {name: 'open', type: 'toggle'},
-      {name: 'output', type: 'toggle', readonly: true},
+      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: tooltipOptional,
     optionalSuggestions: ['onOpenChange', 'afterOpenChange', 'arrow', 'props'],

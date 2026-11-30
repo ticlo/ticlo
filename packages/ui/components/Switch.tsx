@@ -36,7 +36,7 @@ export function UiSwitch({block}: {block: Block}) {
 
   const handleChange = (nextChecked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
     setLocalChecked(nextChecked);
-    block.updateValue('output', nextChecked);
+    block.updateValue('#output', nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked, event);
     }
@@ -94,13 +94,12 @@ globalFunctions.addFactory(
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: switchSizes},
-      {name: 'output', type: 'toggle', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: switchOptional,
     optionalSuggestions: ['onChange', 'checkedChildren', 'unCheckedChildren', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,

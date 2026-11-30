@@ -75,6 +75,8 @@
     '@name': Italic
   ellipsis:
     '@name': Ellipsis
+  content:
+    '@name': Content
 
 button:
   '@name': Button
@@ -352,6 +354,11 @@ checkbox:
 
 checkbox-group:
   '@name': Checkbox Group
+
+radio:
+  '@name': Radio
+  checked:
+    '@name': Checked
 
 radio-group:
   '@name': Radio Group
@@ -659,3 +666,169 @@ statistic:
     '@name': Group Separator
   decimalSeparator:
     '@name': Decimal Separator
+
+statistic-timer:
+  '@name': Statistic Timer
+  type:
+    '@name': Type
+    '@options':
+      countdown: Countdown
+      countup: Countup
+  format:
+    '@name': Format
+  onFinish:
+    '@name': On Finish
+
+icon:
+  '@name': Icon
+  name:
+    '@name': Name
+  spin:
+    '@name': Spin
+  rotate:
+    '@name': Rotate
+
+skeleton:
+  '@name': Skeleton
+  active:
+    '@name': Active
+  avatar:
+    '@name': Avatar
+  paragraph:
+    '@name': Paragraph
+  round:
+    '@name': Round
+
+skeleton-avatar:
+  '@name': Skeleton Avatar
+  active:
+    '@name': Active
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+
+skeleton-button:
+  '@name': Skeleton Button
+  active:
+    '@name': Active
+  shape:
+    '@name': Shape
+    '@options':
+      default: Default
+      circle: Circle
+      round: Round
+      square: Square
+
+skeleton-input:
+  '@name': Skeleton Input
+  active:
+    '@name': Active
+
+skeleton-image:
+  '@name': Skeleton Image
+  active:
+    '@name': Active
+
+skeleton-node:
+  '@name': Skeleton Node
+  active:
+    '@name': Active
+
+qrcode:
+  '@name': QRCode
+  type:
+    '@name': Type
+    '@options':
+      canvas: Canvas
+      svg: SVG
+  status:
+    '@name': Status
+    '@options':
+      active: Active
+      expired: Expired
+      loading: Loading
+      scanned: Scanned
+  iconSize:
+    '@name': Icon Size
+  bgColor:
+    '@name': Background Color
+  bordered:
+    '@name': Bordered
+  errorLevel:
+    '@name': Error Level
+  onRefresh:
+    '@name': On Refresh
+
+pagination:
+  '@name': Pagination
+  current:
+    '@name': Current
+  pageSize:
+    '@name': Page Size
+  total:
+    '@name': Total
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+  align:
+    '@name': Align
+    '@options':
+      start: Start
+      center: Center
+      end: End
+  showSizeChanger:
+    '@name': Show Size Changer
+  showQuickJumper:
+    '@name': Show Quick Jumper
+  simple:
+    '@name': Simple
+  hideOnSinglePage:
+    '@name': Hide On Single Page
+  pageSizeOptions:
+    '@name': Page Size Options
+  pageSizeOutput:
+    '@name': Page Size Output
+  onShowSizeChange:
+    '@name': On Show Size Change
+
+input-otp:
+  '@name': OTP Input
+  length:
+    '@name': Length
+  mask:
+    '@name': Mask
+  separator:
+    '@name': Separator
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  onInput:
+    '@name': On Input
+
+checkable-tag:
+  '@name': Checkable Tag
+  checked:
+    '@name': Checked
+
+avatar-group:
+  '@name': Avatar Group
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  maxCount:
+    '@name': Max Count

@@ -66,6 +66,7 @@ globalFunctions.addFactory(
     name: 'spin',
     icon: 'antd:loading',
     tags: ['react-comp'],
+    childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
@@ -77,7 +78,7 @@ globalFunctions.addFactory(
     ],
     optional: spinOptional,
     optionalSuggestions: ['delay', 'percent', 'fullscreen', 'indicator', 'addons'],
-    init: {'@d-seal': true},
+    init: {},
   },
   'ui',
   undefined,

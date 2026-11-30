@@ -75,6 +75,8 @@
     '@name': 斜体 # translated from: Italic
   ellipsis:
     '@name': 省略 # translated from: Ellipsis
+  content:
+    '@name': 内容 # translated from: Content
 
 button:
   '@name': 按钮 # translated from: Button
@@ -352,6 +354,11 @@ checkbox:
 
 checkbox-group:
   '@name': 多选框组 # translated from: Checkbox Group
+
+radio:
+  '@name': 单选框 # translated from: Radio
+  checked:
+    '@name': 选中 # translated from: Checked
 
 radio-group:
   '@name': 单选框组 # translated from: Radio Group
@@ -659,3 +666,169 @@ statistic:
     '@name': 千分位分隔符 # translated from: Group Separator
   decimalSeparator:
     '@name': 小数点分隔符 # translated from: Decimal Separator
+
+statistic-timer:
+  '@name': 计时统计 # translated from: Statistic Timer
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      countdown: 倒计时 # translated from: Countdown
+      countup: 正计时 # translated from: Countup
+  format:
+    '@name': 格式 # translated from: Format
+  onFinish:
+    '@name': 完成事件 # translated from: On Finish
+
+icon:
+  '@name': 图标 # translated from: Icon
+  name:
+    '@name': 名称 # translated from: Name
+  spin:
+    '@name': 旋转动画 # translated from: Spin
+  rotate:
+    '@name': 旋转角度 # translated from: Rotate
+
+skeleton:
+  '@name': 骨架屏 # translated from: Skeleton
+  active:
+    '@name': 动画效果 # translated from: Active
+  avatar:
+    '@name': 头像占位 # translated from: Avatar
+  paragraph:
+    '@name': 段落占位 # translated from: Paragraph
+  round:
+    '@name': 圆角 # translated from: Round
+
+skeleton-avatar:
+  '@name': 骨架头像 # translated from: Skeleton Avatar
+  active:
+    '@name': 动画效果 # translated from: Active
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+
+skeleton-button:
+  '@name': 骨架按钮 # translated from: Skeleton Button
+  active:
+    '@name': 动画效果 # translated from: Active
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      default: 默认 # translated from: Default
+      circle: 圆形 # translated from: Circle
+      round: 圆角 # translated from: Round
+      square: 方形 # translated from: Square
+
+skeleton-input:
+  '@name': 骨架输入框 # translated from: Skeleton Input
+  active:
+    '@name': 动画效果 # translated from: Active
+
+skeleton-image:
+  '@name': 骨架图片 # translated from: Skeleton Image
+  active:
+    '@name': 动画效果 # translated from: Active
+
+skeleton-node:
+  '@name': 骨架节点 # translated from: Skeleton Node
+  active:
+    '@name': 动画效果 # translated from: Active
+
+qrcode:
+  '@name': 二维码 # translated from: QRCode
+  type:
+    '@name': 渲染类型 # translated from: Type
+    '@options':
+      canvas: Canvas # translated from: Canvas
+      svg: SVG # translated from: SVG
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      active: 正常 # translated from: Active
+      expired: 已过期 # translated from: Expired
+      loading: 加载中 # translated from: Loading
+      scanned: 已扫描 # translated from: Scanned
+  iconSize:
+    '@name': 图标尺寸 # translated from: Icon Size
+  bgColor:
+    '@name': 背景色 # translated from: Background Color
+  bordered:
+    '@name': 显示边框 # translated from: Bordered
+  errorLevel:
+    '@name': 纠错等级 # translated from: Error Level
+  onRefresh:
+    '@name': 刷新事件 # translated from: On Refresh
+
+pagination:
+  '@name': 分页 # translated from: Pagination
+  current:
+    '@name': 当前页 # translated from: Current
+  pageSize:
+    '@name': 每页条数 # translated from: Page Size
+  total:
+    '@name': 总数 # translated from: Total
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+  align:
+    '@name': 对齐方式 # translated from: Align
+    '@options':
+      start: 起始 # translated from: Start
+      center: 居中 # translated from: Center
+      end: 末尾 # translated from: End
+  showSizeChanger:
+    '@name': 每页条数切换器 # translated from: Show Size Changer
+  showQuickJumper:
+    '@name': 快速跳转 # translated from: Show Quick Jumper
+  simple:
+    '@name': 简洁模式 # translated from: Simple
+  hideOnSinglePage:
+    '@name': 单页隐藏 # translated from: Hide On Single Page
+  pageSizeOptions:
+    '@name': 每页条数选项 # translated from: Page Size Options
+  pageSizeOutput:
+    '@name': 每页条数输出 # translated from: Page Size Output
+  onShowSizeChange:
+    '@name': 条数变更事件 # translated from: On Show Size Change
+
+input-otp:
+  '@name': 一次性密码框 # translated from: OTP Input
+  length:
+    '@name': 长度 # translated from: Length
+  mask:
+    '@name': 掩码 # translated from: Mask
+  separator:
+    '@name': 分隔符 # translated from: Separator
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  onInput:
+    '@name': 输入事件 # translated from: On Input
+
+checkable-tag:
+  '@name': 可选中标签 # translated from: Checkable Tag
+  checked:
+    '@name': 选中 # translated from: Checked
+
+avatar-group:
+  '@name': 头像组 # translated from: Avatar Group
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  maxCount:
+    '@name': 最大展示数 # translated from: Max Count

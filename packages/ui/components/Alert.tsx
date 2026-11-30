@@ -117,7 +117,7 @@ globalFunctions.addFactory(
     ],
     optional: alertOptional,
     optionalSuggestions: ['showIcon', 'closable', 'action', 'onClose', 'addons'],
-    init: {'@d-seal': true},
+    init: {title: 'Alert'},
   },
   'ui',
   undefined,

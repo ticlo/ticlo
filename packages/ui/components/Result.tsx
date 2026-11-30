@@ -60,6 +60,7 @@ globalFunctions.addFactory(
     name: 'result',
     icon: 'antd:check-circle',
     tags: ['react-comp'],
+    childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
@@ -71,7 +72,7 @@ globalFunctions.addFactory(
     ],
     optional: resultOptional,
     optionalSuggestions: ['icon', 'extra', 'addons'],
-    init: {'@d-seal': true},
+    init: {title: 'Result'},
   },
   'ui',
   undefined,

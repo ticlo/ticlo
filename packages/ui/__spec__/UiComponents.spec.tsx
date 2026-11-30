@@ -66,7 +66,7 @@ describe('ui components MVP', () => {
       'className': 'native-btn',
       'style': {paddingLeft: '4px', marginTop: '8px'},
       'onClick': nativeClick,
-      'output': 'ignored-output',
+      '#output': 'ignored-output',
       '#internal': 'ignored-internal',
     });
 
@@ -88,7 +88,7 @@ describe('ui components MVP', () => {
     expect(btnEl.className).toContain('custom-btn');
     expect(btnEl.style.paddingLeft).toBe('12px');
     expect(btnEl.style.marginTop).toBe('8px');
-    expect(btnEl.getAttribute('output')).toBeNull();
+    expect(btnEl.getAttribute('#output')).toBeNull();
     expect(elementMap.getElements(button)).toEqual([btnEl]);
     expect(elementMap.getBlock(btnEl)).toBe(button);
 
@@ -124,13 +124,13 @@ describe('ui components MVP', () => {
 
     const recorder = flow.createBlock('rec');
     recorder.setValue('#is', 'add');
-    recorder.setBinding('0', '##.inp.output');
+    recorder.setBinding('0', '##.inp.#output');
     recorder.setBinding('#call', '##.inp.onChange');
     let observedOutput: unknown;
     input.getProperty('onChange').listen({
       onChange(val) {
         if (val instanceof UiEvent) {
-          observedOutput = input.getValue('output');
+          observedOutput = input.getValue('#output');
         }
       },
     });
@@ -159,7 +159,7 @@ describe('ui components MVP', () => {
       descriptor.set.call(htmlInput, 'abcd');
       htmlInput.dispatchEvent(new Event('input', {bubbles: true}));
     });
-    expect(input.getValue('output')).toBe('abcd');
+    expect(input.getValue('#output')).toBe('abcd');
     expect(input.getValue('value')).toBe('abc');
     expect(observedOutput).toBe('abcd');
 
@@ -167,7 +167,7 @@ describe('ui components MVP', () => {
     input.setValue('value', 'sync');
     await root.waitRender();
     expect(htmlInput.value).toBe('sync');
-    expect(input.getValue('output')).toBe('sync');
+    expect(input.getValue('#output')).toBe('sync');
 
     // Enter emits onPressEnter UiEvent.
     await act(async () => {
@@ -192,14 +192,14 @@ describe('ui components MVP', () => {
       htmlInput.setSelectionRange(2, 2);
       htmlInput.dispatchEvent(new Event('input', {bubbles: true}));
     });
-    expect(input.getValue('output')).toBe('axb');
+    expect(input.getValue('#output')).toBe('axb');
     expect(htmlInput.value).toBe('axb');
     expect(htmlInput.selectionStart).toBe(2);
 
     // Asynchronous upstream echo arrives on next microtask.
     await act(async () => {
       await Promise.resolve();
-      src.setValue('v', input.getValue('output'));
+      src.setValue('v', input.getValue('#output'));
       Root.run();
       await new Promise((resolve) => setTimeout(resolve));
     });
@@ -220,13 +220,13 @@ describe('ui components MVP', () => {
     const switchEl = root.div.querySelector('button[role="switch"]') as HTMLButtonElement;
     expect(switchEl).toBeInstanceOf(HTMLButtonElement);
     expect(switchEl.getAttribute('aria-checked')).toBe('true');
-    expect(sw.getValue('output')).toBe(true);
+    expect(sw.getValue('#output')).toBe(true);
 
     // Unbound switch toggles locally without altering stored checked value.
     await act(async () => {
       switchEl.click();
     });
-    expect(sw.getValue('output')).toBe(false);
+    expect(sw.getValue('#output')).toBe(false);
     expect(sw.getValue('checked')).toBe(true);
     expect(switchEl.getAttribute('aria-checked')).toBe('false');
     const changeEvent = sw.getValue('onChange') as UiEvent;
@@ -241,7 +241,7 @@ describe('ui components MVP', () => {
     await act(async () => {
       switchEl.click();
     });
-    expect(sw.getValue('output')).toBe(false);
+    expect(sw.getValue('#output')).toBe(false);
     expect(switchEl.getAttribute('aria-checked')).toBe('true');
     src.setValue('on', false);
     await root.waitRender();
@@ -283,7 +283,7 @@ describe('ui components MVP', () => {
       options[1].click();
     });
 
-    expect(sel.getValue('output')).toBe('b');
+    expect(sel.getValue('#output')).toBe('b');
     const event = sel.getValue('onChange') as UiEvent;
     expect(event).toBeInstanceOf(UiEvent);
     expect(event.data.value).toBe('b');
@@ -319,7 +319,7 @@ describe('ui components MVP', () => {
     await act(async () => {
       items[2].click();
     });
-    expect(sel.getValue('output')).toBe('Cherry');
+    expect(sel.getValue('#output')).toBe('Cherry');
   });
 
   it('renders ui:tag and emits onClose UiEvent', async () => {
@@ -373,7 +373,7 @@ describe('ui components MVP', () => {
       btnEl.click();
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain('Helpful Tip'));
-    expect(tip.getValue('output')).toBe(true);
+    expect(tip.getValue('#output')).toBe(true);
     const openEvent = tip.getValue('onOpenChange') as UiEvent;
     expect(openEvent).toBeInstanceOf(UiEvent);
     expect(openEvent.data.open).toBe(true);
@@ -383,7 +383,7 @@ describe('ui components MVP', () => {
     src.setValue('open', false);
     tip.setBinding('open', '##.##.src.open');
     await root.waitRender();
-    await vi.waitFor(() => expect(tip.getValue('output')).toBe(false));
+    await vi.waitFor(() => expect(tip.getValue('#output')).toBe(false));
     await vi.waitFor(() =>
       expect(document.querySelector('.ant-tooltip-hidden') || !document.querySelector('.ant-tooltip')).toBeTruthy()
     );
@@ -393,7 +393,7 @@ describe('ui components MVP', () => {
     expect(document.querySelector('.ant-tooltip-hidden') || !document.querySelector('.ant-tooltip')).toBeTruthy();
     src.setValue('open', true);
     await root.waitRender();
-    await vi.waitFor(() => expect(tip.getValue('output')).toBe(true));
+    await vi.waitFor(() => expect(tip.getValue('#output')).toBe(true));
     await vi.waitFor(() => expect(document.querySelector('.ant-tooltip:not(.ant-tooltip-hidden)')).not.toBeNull());
   });
 
@@ -433,7 +433,7 @@ describe('ui components MVP', () => {
     const initialLeafRenders = leafRenders;
 
     await act(async () => {
-      button.updateValue('output', 'ignored');
+      button.updateValue('#output', 'ignored');
       button.setValue('unrelatedField', 123);
       Root.run();
       await new Promise((resolve) => setTimeout(resolve));

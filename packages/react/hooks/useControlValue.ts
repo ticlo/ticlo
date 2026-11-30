@@ -34,28 +34,31 @@ export function useControlValue<T>(
   externalValue: T,
   options?: UseControlValueOptions
 ): readonly [T, (nextValue: T) => void, boolean] {
-  const outputName = options?.outputName === undefined ? 'output' : options.outputName;
+  const outputName = options?.outputName === undefined ? '#output' : options.outputName;
   const isControlled = useIsPropertyBound(block, propName);
 
-  const [local, setLocal] = useState<{block: Block; external: T; value: T}>();
-  const currentValue =
-    !isControlled && local && local.block === block && Object.is(local.external, externalValue)
-      ? local.value
-      : externalValue;
+  const prevRef = useRef({block, externalValue, isControlled, version: 0});
+  const prev = prevRef.current;
+  const version =
+    prev.block !== block || prev.isControlled !== isControlled || !Object.is(prev.externalValue, externalValue)
+      ? prev.version + 1
+      : prev.version;
+  if (version !== prev.version) {
+    prevRef.current = {block, externalValue, isControlled, version};
+  }
 
-  const stateRef = useRef({block, externalValue, isControlled});
-  stateRef.current = {block, externalValue, isControlled};
+  const [local, setLocal] = useState<{version: number; value: T}>();
+  const currentValue = !isControlled && local && local.version === version ? local.value : externalValue;
+
+  const stateRef = useRef({version, isControlled});
+  stateRef.current = {version, isControlled};
 
   const setLocalValue = useCallback((nextValue: T) => {
-    const {block: b, externalValue: ext, isControlled: ctrl} = stateRef.current;
+    const {version: v, isControlled: ctrl} = stateRef.current;
     if (!ctrl) {
-      setLocal({block: b, external: ext, value: nextValue});
+      setLocal({version: v, value: nextValue});
     }
   }, []);
-
-  useEffect(() => {
-    if (isControlled) setLocal(undefined);
-  }, [isControlled]);
 
   const syncedRef = useRef<{block: Block; name: string | false; value: unknown} | undefined>(undefined);
   useEffect(() => {

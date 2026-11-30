@@ -51,7 +51,7 @@ export function UiSegmented({block}: {block: Block}) {
 
   const handleChange = (nextValue: string | number) => {
     setLocalValue(nextValue);
-    block.updateValue('output', nextValue);
+    block.updateValue('#output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -103,13 +103,13 @@ globalFunctions.addFactory(
       {name: 'value', type: 'any'},
       {name: 'size', type: 'select', options: segmentedSizes},
       {name: 'disabled', type: 'toggle'},
-      {name: 'output', type: 'any', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: segmentedOptional,
     optionalSuggestions: ['block', 'shape', 'orientation', 'onChange', 'addons'],
-    init: {'@d-seal': true},
+    init: {options: ['Option 1', 'Option 2']},
   },
   'ui',
   undefined,

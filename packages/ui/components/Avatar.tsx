@@ -1,5 +1,6 @@
 import React from 'react';
 import {Avatar, type AvatarProps} from 'antd';
+import type {AvatarGroupProps, AvatarGroupRef} from 'antd/es/avatar/AvatarGroup.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps, useResolvedFilePath} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
@@ -66,9 +67,11 @@ globalFunctions.addFactory(
     name: 'avatar',
     icon: 'antd:user',
     tags: ['react-comp'],
+    childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
+      {name: 'content', type: 'any'},
       {name: 'src', type: 'file-path'},
       {name: 'icon', type: 'any'},
       {name: 'size', type: 'any', types: ['number', 'string', 'object']},
@@ -78,9 +81,83 @@ globalFunctions.addFactory(
     ],
     optional: avatarOptional,
     optionalSuggestions: ['alt', 'gap', 'addons'],
-    init: {'@d-seal': true},
+    init: {'content': 'U', '@d-seal': true},
   },
   'ui',
   undefined,
   {meta: {[metaKey]: UiAvatar}}
+);
+
+const avatarGroupPropMap = {
+  size: {value: UiValues.any},
+  shape: {value: UiValues.optionalSelect, options: avatarShapes},
+  maxCount: {value: UiValues.optionalNumber},
+};
+
+export function UiAvatarGroup({block}: {block: Block}) {
+  const {style, className, nativeProps, children, ref, wrap} = useUiComp<AvatarGroupRef>(block);
+  const {size, shape, maxCount} = useBlockProps(block, avatarGroupPropMap);
+
+  const maxConfig =
+    maxCount !== undefined
+      ? {
+          ...(nativeProps?.max && typeof nativeProps.max === 'object' ? (nativeProps.max as object) : undefined),
+          count: maxCount,
+        }
+      : undefined;
+
+  const groupStyle =
+    children.length === 0
+      ? {minWidth: 32, minHeight: 32, ...(style && typeof style === 'object' ? (style as object) : undefined)}
+      : style;
+
+  const shortcuts: Record<string, unknown> = {
+    size: size as AvatarGroupProps['size'],
+    shape: shape as AvatarGroupProps['shape'],
+    max: maxConfig,
+  };
+
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {
+    style: groupStyle,
+    className,
+    omitKeys: avatarOmitKeys,
+  });
+
+  return wrap(
+    <Avatar.Group ref={ref} {...(mergedProps as AvatarGroupProps)}>
+      {children.length ? renderChildren(children) : undefined}
+    </Avatar.Group>
+  );
+}
+
+globalFunctions.addFactory(
+  null,
+  {
+    name: 'avatar-group',
+    icon: 'antd:user',
+    tags: ['react-comp'],
+    childrenTags: ['react-comp'],
+    configs: uiCommonConfigs,
+    attributes: uiCommonAttributes,
+    properties: [
+      {name: 'size', type: 'any', types: ['number', 'string', 'object']},
+      {name: 'shape', type: 'select', options: avatarShapes, default: 'circle'},
+      {name: 'maxCount', type: 'number', min: 1, step: 1},
+      uiStyleProperty,
+      uiClassProperty,
+    ],
+    optional: {
+      props: uiNativePropsProperty,
+      addons: uiAddonsProperty,
+    },
+    optionalSuggestions: ['addons'],
+    init: {
+      '#order': ['avatar1', 'avatar2'],
+      'avatar1': {'#is': 'ui:avatar', 'content': 'A', '@d-seal': true},
+      'avatar2': {'#is': 'ui:avatar', 'content': 'B', '@d-seal': true},
+    },
+  },
+  'ui',
+  undefined,
+  {meta: {[metaKey]: UiAvatarGroup}}
 );

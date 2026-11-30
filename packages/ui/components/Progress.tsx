@@ -85,7 +85,6 @@ globalFunctions.addFactory(
     ],
     optional: progressOptional,
     optionalSuggestions: ['strokeColor', 'railColor', 'size', 'steps', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,

@@ -73,7 +73,7 @@ export function UiInputNumber({block}: {block: Block}) {
 
   const handleChange = (nextValue: string | number | null) => {
     setLocalValue(nextValue);
-    block.updateValue('output', nextValue);
+    block.updateValue('#output', nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -156,13 +156,12 @@ globalFunctions.addFactory(
       {name: 'max', type: 'any', types: ['number', 'string']},
       {name: 'step', type: 'any', types: ['number', 'string'], default: 1},
       {name: 'disabled', type: 'toggle'},
-      {name: 'output', type: 'any', readonly: true, pinned: true},
       uiStyleProperty,
       uiClassProperty,
+      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: inputNumberOptional,
     optionalSuggestions: ['precision', 'stringMode', 'onChange', 'onStep', 'addons'],
-    init: {'@d-seal': true},
   },
   'ui',
   undefined,
