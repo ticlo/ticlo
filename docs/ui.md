@@ -33,16 +33,18 @@ For custom worker components (`TicloPage` returning `#return`), `#addon` blocks 
 - **Theme merging order**: `props.theme` -> `themeConfig` (JSON `ThemeConfig`) -> explicit shortcuts (`algorithm`, `colorPrimary`, `borderRadius`, `token`, `components`, `inherit`, `hashed`, `cssVar`, `zeroRuntime`). String/array algorithm names (`'default'`, `'dark'`, `'compact'`) resolve both at top level and inside `components.<Name>.algorithm` without mutating input JSON.
 - **Global behavior props**: `componentSize`, `componentDisabled`, `variant`, `direction`, `locale` (`'en_US'`, `'zh_CN'`, registered names, or inline `Locale` objects), `virtual`, `popupMatchSelectWidth`, `popupOverflow`, `wave`, `renderEmpty`, `popupContainer` (`'body'`, `'parent'`, `'trigger'`, or CSS selector), `prefixCls`, `iconPrefixCls`, `csp`, plus full component-level config passthrough via `props`.
 
+`ui:table` and `ui:table-column` follow a similar composition pattern: `ui:table` normalizes both object-array and matrix (`{columns, rows}`) data sources, manages `#order`-ed `ui:table-column` definitions (anonymous or ID-mapped), and isolates custom cell/expanded-row worker instances per visible row.
+
 ## Implemented components and addons
 
-`@ticlo/ui` currently registers **72** `ui:*` Blocks (63 `react-comp` components and 9 `ui-addon` addons):
+`@ticlo/ui` currently registers **74** `ui:*` Blocks (64 `react-comp` components, 1 `ui-table-column` config block, and 9 `ui-addon` addons):
 
 | Category | Registered `ui:*` Blocks | Notes |
 | --- | --- | --- |
 | **General** | `ui:button`, `ui:icon`, `ui:float-button`, `ui:float-button-group`, `ui:back-top`, `ui:text`, `ui:title`, `ui:paragraph`, `ui:link` | `Typography` static variants; `Icon` registry via `registerUiIcons`; `BackTop` syncs `ElementMap` on initial CSSMotion mount when `visibilityHeight` is `0` |
 | **Navigation** | `ui:pagination` | Unbound dual `page`/`pageSize` sync before `onChange` |
 | **Data Entry** | `ui:auto-complete`, `ui:cascader`, `ui:checkbox`, `ui:checkbox-group`, `ui:color-picker`, `ui:date-picker`, `ui:date-range-picker`, `ui:input`, `ui:textarea`, `ui:input-password`, `ui:input-search`, `ui:input-otp`, `ui:input-number`, `ui:mentions`, `ui:radio`, `ui:radio-group`, `ui:rate`, `ui:select`, `ui:slider`, `ui:switch`, `ui:time-picker`, `ui:time-range-picker`, `ui:transfer`, `ui:tree-select` | Static/JSON options, Luxon dates (`date*`/`time*`), pure CSS/scalar values |
-| **Data Display** | `ui:avatar`, `ui:avatar-group`, `ui:calendar`, `ui:card`, `ui:card-meta`, `ui:carousel`, `ui:empty`, `ui:image`, `ui:progress`, `ui:qrcode`, `ui:segmented`, `ui:statistic`, `ui:statistic-timer`, `ui:tag`, `ui:checkable-tag`, `ui:tree`, `ui:directory-tree` | `Tree`/`DirectoryTree` static treeData & key outputs; `Calendar` uses Luxon adapter |
+| **Data Display** | `ui:avatar`, `ui:avatar-group`, `ui:calendar`, `ui:card`, `ui:card-meta`, `ui:carousel`, `ui:empty`, `ui:image`, `ui:progress`, `ui:qrcode`, `ui:segmented`, `ui:statistic`, `ui:statistic-timer`, `ui:table`, `ui:table-column`, `ui:tag`, `ui:checkable-tag`, `ui:tree`, `ui:directory-tree` | `Tree`/`DirectoryTree` static treeData & key outputs; `Calendar` uses Luxon adapter; `Table` supports object-array & matrix data, `#order` `ui:table-column` blocks, built-in/worker renderers, and `callbackRefs` |
 | **Feedback & Portals** | `ui:alert`, `ui:drawer`, `ui:modal`, `ui:result`, `ui:skeleton`, `ui:skeleton-avatar`, `ui:skeleton-button`, `ui:skeleton-input`, `ui:skeleton-image`, `ui:skeleton-node`, `ui:spin`, `ui:watermark` | Declarative `<Modal />` and `<Drawer />` portals with `panelRef` tracking and explicit flow control |
 | **Addons (`#addon`)** | `ui:badge`, `ui:ribbon`, `ui:tooltip`, `ui:popover`, `ui:popconfirm`, `ui:dropdown`, `ui:error-boundary`, `ui:image-preview-group`, `ui:theme` | Attached via host `#addon`; includes `Alert.ErrorBoundary`, `Image.PreviewGroup`, and `ConfigProvider` |
 
@@ -55,9 +57,9 @@ Common contract: preserve native `items` object arrays with stable `key` values,
 - **Navigation (5)**: `Anchor`, `Breadcrumb`, `Menu`, `Steps`, `Tabs`
 - **Data Display (3)**: `Collapse`, `Descriptions`, `Timeline`
 
-### 2. Planned: Data, templates, forms, and upload (5 families)
+### 2. Planned: Data, templates, forms, and upload (4 families)
 
-- **`Table`** and **`Listy`** (`Listy` replaces deprecated `List` in Ant Design `6.6.3`): Start with static `dataSource`/`items` + synchronous callback registry (`callbackRefs` using JSON Pointer paths and `unregister`), then add named worker cell/item templates powered by `MultiWorkerFunction`. Template adapters must subscribe per stable `rowKey`/`itemKey` (+ `columnKey`) rather than subscribing the whole table/list to `worker.#output`.
+- **`Listy`** (`Listy` replaces deprecated `List` in Ant Design `6.6.3`): Start with static `items` + synchronous callback registry (`callbackRefs` using JSON Pointer paths and `unregister`), then add named worker item templates powered by `MultiWorkerFunction`. Template adapters must subscribe per stable `itemKey` rather than subscribing the whole list to `worker.#output`.
 - **`Form`** (`Form`, `Form.Item`, `Form.List`): Reconcile Form store field ownership vs flow bindings, built-in validation rules, clone-injection into child controls, dynamic lists, and async validators.
 - **`Upload`** (including `Dragger`): Standard action-based upload metadata output (`File` objects stay browser-local and are never persisted in flow JSON) and explicit `Task` cancellation/progress handling for `customRequest`.
 - **`Tour`**: Multi-target stage highlighting built on stage-scoped `ElementMap` lookups, handling unmounted/dynamic targets and step navigation state.

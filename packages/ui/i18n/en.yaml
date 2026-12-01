@@ -1769,3 +1769,191 @@ theme:
     '@name': Icon Prefix
   csp:
     '@name': CSP Config
+
+table:
+  '@name': Table
+  dataSource:
+    '@name': Data Source
+  rowKey:
+    '@name': Row Key
+  columnMode:
+    '@name': Column Mode
+    '@options':
+      after: After Default
+      before: Before Default
+      replace: Replace Default
+  bordered:
+    '@name': Bordered
+  visibleColumns:
+    '@name': Visible Columns
+  rowAsObject:
+    '@name': Row As Object
+  showHeader:
+    '@name': Show Header
+  tableLayout:
+    '@name': Table Layout
+    '@options':
+      auto: Auto
+      fixed: Fixed
+  pagination:
+    '@name': Pagination
+  page:
+    '@name': Page
+  pageSize:
+    '@name': Page Size
+  total:
+    '@name': Total
+  pageSizeOutput:
+    '@name': Page Size Output
+  scroll:
+    '@name': Scroll
+  sticky:
+    '@name': Sticky Header
+  virtual:
+    '@name': Virtual Scroll
+  selectionType:
+    '@name': Selection Type
+    '@options':
+      none: None
+      checkbox: Checkbox
+      radio: Radio
+  selectedRowKeys:
+    '@name': Selected Row Keys
+  selectedRows:
+    '@name': Selected Rows
+  rowSelection:
+    '@name': Row Selection
+  expandedRowKeys:
+    '@name': Expanded Row Keys
+  expandedRowKeysOutput:
+    '@name': Expanded Row Keys Output
+  expandable:
+    '@name': Expandable
+  expandedRowWorker:
+    '@name': Expanded Row Worker
+  footer:
+    '@name': Footer
+  emptyText:
+    '@name': Empty Text
+  sortDirections:
+    '@name': Sort Directions
+  showSorterTooltip:
+    '@name': Sorter Tooltip
+  sorterOutput:
+    '@name': Sorter Output
+  filtersOutput:
+    '@name': Filters Output
+  onRowClick:
+    '@name': On Row Click
+  onRowDoubleClick:
+    '@name': On Row Double Click
+  onSelectChange:
+    '@name': On Select Change
+  onExpand:
+    '@name': On Expand
+  callbackRefs:
+    '@name': Callback Refs
+
+table-column:
+  '@name': Table Column
+  id:
+    '@name': Column ID
+  column:
+    '@name': Column
+  renderType:
+    '@name': Render Type
+    '@options':
+      auto: Auto
+      text: Text
+      number: Number
+      boolean: Boolean
+      date: Date
+      tag: Tag
+      link: Link
+      image: Image
+      progress: Progress
+      color: Color
+      json: JSON
+      worker: Worker
+  worker:
+    '@name': Renderer Worker
+  width:
+    '@name': Width
+  rowAsObject:
+    '@name': Row As Object
+  dataIndex:
+    '@name': Data Index
+  renderOptions:
+    '@name': Render Options
+  align:
+    '@name': Align
+    '@options':
+      left: Left
+      center: Center
+      right: Right
+  fixed:
+    '@name': Fixed
+    '@options':
+      left: Left
+      right: Right
+      start: Start
+      end: End
+  hidden:
+    '@name': Hidden
+  minWidth:
+    '@name': Min Width
+  colSpan:
+    '@name': Col Span
+  responsive:
+    '@name': Responsive
+  className:
+    '@name': Class Name
+  sorter:
+    '@name': Sorter
+    '@options':
+      none: None
+      auto: Auto
+      string: String
+      number: Number
+      date: Date
+      server: Server
+  sortOrder:
+    '@name': Sort Order
+    '@options':
+      ascend: Ascending
+      descend: Descending
+  defaultSortOrder:
+    '@name': Default Sort Order
+    '@options':
+      ascend: Ascending
+      descend: Descending
+  sortDirections:
+    '@name': Sort Directions
+  sorterMultiple:
+    '@name': Multi-Sort Priority
+  filters:
+    '@name': Filters
+  autoFilters:
+    '@name': Auto Filters
+  filterMatch:
+    '@name': Filter Match
+    '@options':
+      equals: Equals
+      includes: Includes
+      startsWith: Starts With
+      server: Server
+  filterMode:
+    '@name': Filter Mode
+    '@options':
+      menu: Menu
+      tree: Tree
+  filterMultiple:
+    '@name': Filter Multiple
+  filterSearch:
+    '@name': Filter Search
+  filteredValue:
+    '@name': Filtered Value
+  defaultFilteredValue:
+    '@name': Default Filtered Value
+  callbackRefs:
+    '@name': Callback Refs

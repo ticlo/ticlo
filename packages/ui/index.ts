@@ -36,6 +36,7 @@ import './components/Slider.tsx';
 import './components/Spin.tsx';
 import './components/Statistic.tsx';
 import './components/Switch.tsx';
+import './components/Table.tsx';
 import './components/Tag.tsx';
 import './components/Theme.tsx';
 import './components/TimePicker.tsx';
@@ -90,6 +91,7 @@ export {UiSlider} from './components/Slider.tsx';
 export {UiSpin} from './components/Spin.tsx';
 export {UiStatistic, UiStatisticTimer} from './components/Statistic.tsx';
 export {UiSwitch} from './components/Switch.tsx';
+export {UiTable} from './components/Table.tsx';
 export {UiCheckableTag, UiTag} from './components/Tag.tsx';
 export {ThemeAddon, getUiLocaleNames, registerUiLocales, unregisterUiLocales} from './components/Theme.tsx';
 export {UiTimePicker, UiTimeRangePicker} from './components/TimePicker.tsx';
@@ -102,6 +104,15 @@ export {UiWatermark} from './components/Watermark.tsx';
 
 export {useUiChildren, useUiComp, resolveDefaultElement, type UseUiCompOptions} from './util/useUiComp.tsx';
 export {UiValues, renderUiNode} from './util/UiValues.ts';
+export {
+  normalizeTableData,
+  composeTableColumns,
+  readCellValue,
+  type NormalizedTableData,
+  type TableColumnSpec,
+  type TableRenderType,
+} from './util/tableData.tsx';
+export {registerUiCallback, unregisterUiCallback, getUiCallback, applyUiCallbackRefs} from './util/callbacks.ts';
 export {UiEvent, emitUiEvent, snapshotEvent, type ScalarEventSnapshot} from './util/UiEvent.ts';
 export {
   luxonGenerateConfig,

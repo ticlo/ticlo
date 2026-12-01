@@ -1769,3 +1769,191 @@ theme:
     '@name': 图标前缀 # translated from: Icon Prefix
   csp:
     '@name': CSP 配置 # translated from: CSP Config
+
+table:
+  '@name': 表格 # translated from: Table
+  dataSource:
+    '@name': 数据源 # translated from: Data Source
+  rowKey:
+    '@name': 行主键 # translated from: Row Key
+  columnMode:
+    '@name': 列组合模式 # translated from: Column Mode
+    '@options':
+      after: 默认列之后 # translated from: After Default
+      before: 默认列之前 # translated from: Before Default
+      replace: 替换默认列 # translated from: Replace Default
+  bordered:
+    '@name': 边框 # translated from: Bordered
+  visibleColumns:
+    '@name': 可见列 # translated from: Visible Columns
+  rowAsObject:
+    '@name': 行转为对象 # translated from: Row As Object
+  showHeader:
+    '@name': 显示表头 # translated from: Show Header
+  tableLayout:
+    '@name': 表格布局 # translated from: Table Layout
+    '@options':
+      auto: 自动 # translated from: Auto
+      fixed: 固定 # translated from: Fixed
+  pagination:
+    '@name': 分页 # translated from: Pagination
+  page:
+    '@name': 页码 # translated from: Page
+  pageSize:
+    '@name': 每页条数 # translated from: Page Size
+  total:
+    '@name': 总数 # translated from: Total
+  pageSizeOutput:
+    '@name': 每页条数输出 # translated from: Page Size Output
+  scroll:
+    '@name': 滚动配置 # translated from: Scroll
+  sticky:
+    '@name': 吸顶表头 # translated from: Sticky Header
+  virtual:
+    '@name': 虚拟滚动 # translated from: Virtual Scroll
+  selectionType:
+    '@name': 选择模式 # translated from: Selection Type
+    '@options':
+      none: 无 # translated from: None
+      checkbox: 多选框 # translated from: Checkbox
+      radio: 单选框 # translated from: Radio
+  selectedRowKeys:
+    '@name': 选中行键 # translated from: Selected Row Keys
+  selectedRows:
+    '@name': 选中行数据 # translated from: Selected Rows
+  rowSelection:
+    '@name': 行选择配置 # translated from: Row Selection
+  expandedRowKeys:
+    '@name': 展开行键 # translated from: Expanded Row Keys
+  expandedRowKeysOutput:
+    '@name': 展开行键输出 # translated from: Expanded Row Keys Output
+  expandable:
+    '@name': 展开配置 # translated from: Expandable
+  expandedRowWorker:
+    '@name': 展开行渲染器 # translated from: Expanded Row Worker
+  footer:
+    '@name': 页脚 # translated from: Footer
+  emptyText:
+    '@name': 空状态内容 # translated from: Empty Text
+  sortDirections:
+    '@name': 排序方向 # translated from: Sort Directions
+  showSorterTooltip:
+    '@name': 排序提示 # translated from: Sorter Tooltip
+  sorterOutput:
+    '@name': 排序输出 # translated from: Sorter Output
+  filtersOutput:
+    '@name': 筛选输出 # translated from: Filters Output
+  onRowClick:
+    '@name': 行点击事件 # translated from: On Row Click
+  onRowDoubleClick:
+    '@name': 行双击事件 # translated from: On Row Double Click
+  onSelectChange:
+    '@name': 选择变更事件 # translated from: On Select Change
+  onExpand:
+    '@name': 行展开事件 # translated from: On Expand
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+table-column:
+  '@name': 表格列 # translated from: Table Column
+  id:
+    '@name': 列 ID # translated from: Column ID
+  column:
+    '@name': 列名 # translated from: Column
+  renderType:
+    '@name': 渲染类型 # translated from: Render Type
+    '@options':
+      auto: 自动 # translated from: Auto
+      text: 文本 # translated from: Text
+      number: 数字 # translated from: Number
+      boolean: 布尔 # translated from: Boolean
+      date: 日期 # translated from: Date
+      tag: 标签 # translated from: Tag
+      link: 链接 # translated from: Link
+      image: 图片 # translated from: Image
+      progress: 进度条 # translated from: Progress
+      color: 颜色 # translated from: Color
+      json: JSON # translated from: JSON
+      worker: Worker 渲染 # translated from: Worker
+  worker:
+    '@name': 渲染 Worker # translated from: Renderer Worker
+  width:
+    '@name': 宽度 # translated from: Width
+  rowAsObject:
+    '@name': 行转为对象 # translated from: Row As Object
+  dataIndex:
+    '@name': 数据路径 # translated from: Data Index
+  renderOptions:
+    '@name': 渲染选项 # translated from: Render Options
+  align:
+    '@name': 对齐方式 # translated from: Align
+    '@options':
+      left: 左对齐 # translated from: Left
+      center: 居中 # translated from: Center
+      right: 右对齐 # translated from: Right
+  fixed:
+    '@name': 固定列 # translated from: Fixed
+    '@options':
+      left: 左侧 # translated from: Left
+      right: 右侧 # translated from: Right
+      start: 起始端 # translated from: Start
+      end: 结束端 # translated from: End
+  hidden:
+    '@name': 隐藏 # translated from: Hidden
+  minWidth:
+    '@name': 最小宽度 # translated from: Min Width
+  colSpan:
+    '@name': 列合并 # translated from: Col Span
+  responsive:
+    '@name': 响应式断点 # translated from: Responsive
+  className:
+    '@name': 类名 # translated from: Class Name
+  sorter:
+    '@name': 排序 # translated from: Sorter
+    '@options':
+      none: 无 # translated from: None
+      auto: 自动 # translated from: Auto
+      string: 字符串 # translated from: String
+      number: 数字 # translated from: Number
+      date: 日期 # translated from: Date
+      server: 服务端 # translated from: Server
+  sortOrder:
+    '@name': 排序状态 # translated from: Sort Order
+    '@options':
+      ascend: 升序 # translated from: Ascending
+      descend: 降序 # translated from: Descending
+  defaultSortOrder:
+    '@name': 默认排序 # translated from: Default Sort Order
+    '@options':
+      ascend: 升序 # translated from: Ascending
+      descend: 降序 # translated from: Descending
+  sortDirections:
+    '@name': 排序方向 # translated from: Sort Directions
+  sorterMultiple:
+    '@name': 多列排序权重 # translated from: Multi-Sort Priority
+  filters:
+    '@name': 筛选项 # translated from: Filters
+  autoFilters:
+    '@name': 自动筛选项 # translated from: Auto Filters
+  filterMatch:
+    '@name': 筛选匹配 # translated from: Filter Match
+    '@options':
+      equals: 精确匹配 # translated from: Equals
+      includes: 包含 # translated from: Includes
+      startsWith: 前缀匹配 # translated from: Starts With
+      server: 服务端 # translated from: Server
+  filterMode:
+    '@name': 筛选模式 # translated from: Filter Mode
+    '@options':
+      menu: 菜单 # translated from: Menu
+      tree: 树形 # translated from: Tree
+  filterMultiple:
+    '@name': 多选筛选 # translated from: Filter Multiple
+  filterSearch:
+    '@name': 筛选搜索 # translated from: Filter Search
+  filteredValue:
+    '@name': 当前筛选值 # translated from: Filtered Value
+  defaultFilteredValue:
+    '@name': 默认筛选值 # translated from: Default Filtered Value
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs

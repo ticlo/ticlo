@@ -952,6 +952,8 @@ describe('DesignerStage', () => {
       await shouldHappen(() => context?.activeStage?.kind === 'designer');
       expect(context.activeStage.functionTreeTags).toContain('ui-addon');
       expect(context.activeStage.nodeTreeTags).toContain('ui-addon');
+      expect(context.activeStage.functionTreeTags).toContain('ui-table-column');
+      expect(context.activeStage.nodeTreeTags).toContain('ui-table-column');
     } finally {
       globalFunctions.delete(uiAddonId);
     }
