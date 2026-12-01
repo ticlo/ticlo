@@ -518,9 +518,17 @@ describe('designer stage drops', () => {
       const {main, conn, replacePolicy, element, outline, begin, dragTo, getStage} = await mount(
         {
           '#order': ['leaf', 'sealedWrap'],
-          'leaf': {'#is': 'react:div', 'style': {width: 80, height: 40}, '@d-seal': true},
+          'leaf': {
+            '#is': 'react:div',
+            '#optional': ['id'],
+            'id': 'leaf',
+            'style': {width: 80, height: 40},
+            '@d-seal': true,
+          },
           'sealedWrap': {
             '#is': 'react:div',
+            '#optional': ['id'],
+            'id': 'sealedWrap',
             'style': {width: 120, height: 60},
             '@d-seal': true,
             '#order': ['innerChild'],

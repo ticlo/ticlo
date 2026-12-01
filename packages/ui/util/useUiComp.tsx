@@ -29,8 +29,15 @@ const childrenConfigMap = {
   'content': {value: UiValues.any},
 };
 
-function useUiChildren(block: Block, enabled: boolean): (ReactNode | Block)[] {
-  const {'#order': orderList, content} = useBlockProps(block, enabled ? childrenConfigMap : emptyPropMap);
+const orderOnlyConfigMap = {
+  '#order': {value: UiValues.any},
+};
+
+export function useUiChildren(block: Block, enabled: boolean, ignoreContent = false): (ReactNode | Block)[] {
+  const {'#order': orderList, content} = useBlockProps(
+    block,
+    enabled ? (ignoreContent ? (orderOnlyConfigMap as typeof childrenConfigMap) : childrenConfigMap) : emptyPropMap
+  );
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -38,7 +45,9 @@ function useUiChildren(block: Block, enabled: boolean): (ReactNode | Block)[] {
     const source = getBlockOrder(block, orderList);
     if (!source) return;
     const owner = source.owner instanceof Block ? source.owner : block;
-    const names = [...new Set(source.order.filter((name) => name !== 'content' || owner !== block))];
+    const names = [
+      ...new Set(source.order.filter((name) => name !== 'content' || (owner !== block && !ignoreContent))),
+    ];
     if (!names.length) return;
     let mounted = true;
     let subscribing = true;
@@ -57,13 +66,13 @@ function useUiChildren(block: Block, enabled: boolean): (ReactNode | Block)[] {
       mounted = false;
       for (const property of properties) property.unlisten(listener);
     };
-  }, [block, enabled, orderList]);
+  }, [block, enabled, orderList, ignoreContent]);
 
   return useMemo(() => {
     void version;
     if (!enabled) return emptyChildren;
-    return getChildren(block, orderList, content);
-  }, [block, enabled, orderList, content, version]);
+    return getChildren(block, orderList, ignoreContent ? undefined : content);
+  }, [block, enabled, orderList, content, ignoreContent, version]);
 }
 
 const emptyPropMap: Record<string, never> = {};
@@ -71,6 +80,7 @@ const emptyChildren: (ReactNode | Block)[] = [];
 
 export interface UseUiCompOptions<RefType = Element> {
   noChildren?: boolean;
+  ignoreContent?: boolean;
   ref?: Ref<RefType>;
   resolveElement?: (instance: RefType | null) => Element | null;
 }
@@ -81,11 +91,11 @@ export interface UseUiCompOptions<RefType = Element> {
  */
 export function useUiComp<RefType = Element>(
   block: Block,
-  {noChildren = false, ref: localRef, resolveElement}: UseUiCompOptions<RefType> = {}
+  {noChildren = false, ignoreContent = false, ref: localRef, resolveElement}: UseUiCompOptions<RefType> = {}
 ) {
   const {elementMap} = useContext(ComponentContext);
   const {style, className, nativeProps, '#addon': rawAddons} = useBlockProps(block, basePropMap);
-  const children = useUiChildren(block, !noChildren);
+  const children = useUiChildren(block, !noChildren, ignoreContent);
   const {addons, wrapperIndex} = useUiAddonState(block, rawAddons);
   const hasWrapper = wrapperIndex >= 0;
 

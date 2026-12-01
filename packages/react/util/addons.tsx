@@ -3,12 +3,14 @@ import React, {
   type CSSProperties,
   type ReactElement,
   type Ref,
+  useContext,
   useMemo,
   useSyncExternalStore,
 } from 'react';
 import {Block} from '@ticlo/core';
 import type {PropDispatcher, PropListener} from '@ticlo/core/block/Dispatcher.ts';
 import {Library} from '@ticlo/core/block/Library.ts';
+import {ComponentRenderContext} from '../ComponentContext.ts';
 
 export const addonMetaKey = 'ui:addon';
 export const addonWrapperMetaKey = 'ui:addon-wrapper';
@@ -251,7 +253,9 @@ export function cloneWithAddonProps(element: ReactElement, extra: Record<string,
     if (val === undefined) continue;
     hasPatch = true;
     const orig = origProps[key];
-    if (typeof val === 'function' && typeof orig === 'function') {
+    if (key === 'ref') {
+      patched[key] = orig ? mergeAddonRefs(orig as Ref<unknown> | undefined, val as Ref<unknown> | undefined) : val;
+    } else if (typeof val === 'function' && typeof orig === 'function') {
       patched[key] = composeCallbacks(orig, val);
     } else if (key === 'className' && typeof orig === 'string' && typeof val === 'string') {
       patched[key] = orig && val ? `${orig} ${val}` : orig || val;
@@ -386,14 +390,51 @@ export function resolveAddons(block: Block, raw: unknown): Block[] {
   return result;
 }
 
+/** Combine inner (own) and outer (delegated host) UI addon states while keeping zero-allocation fast paths. */
+export function mergeUiAddonStates(inner: UiAddonState, outer?: UiAddonState): UiAddonState {
+  if (!outer || outer.addons.length === 0) return inner;
+  if (inner.addons.length === 0) return outer;
+
+  let hasDuplicate = false;
+  for (const addon of outer.addons) {
+    if (inner.addons.includes(addon)) {
+      hasDuplicate = true;
+      break;
+    }
+  }
+  if (!hasDuplicate) {
+    return {
+      addons: [...inner.addons, ...outer.addons],
+      wrapperIndex: outer.wrapperIndex >= 0 ? inner.addons.length + outer.wrapperIndex : inner.wrapperIndex,
+    };
+  }
+
+  const merged = [...inner.addons];
+  for (const addon of outer.addons) {
+    if (!merged.includes(addon)) merged.push(addon);
+  }
+  let wrapperIndex = -1;
+  for (let i = 0; i < merged.length; i++) {
+    if (getAddonFactoryDispatcher(merged[i])?.getValue()?.getMeta(addonWrapperMetaKey)) {
+      wrapperIndex = i;
+    }
+  }
+  return {addons: merged, wrapperIndex};
+}
+
 /**
  * Subscribe to resolved addon blocks and filter to addons that provide UI renderer metadata.
  * Returns a shared static store when `rawAddons` is empty to keep the no-addon hot path allocation-free.
  */
-export function useUiAddonState(block: Block, rawAddons: unknown): UiAddonState {
+export function useUiAddonState(
+  block: Block | null | undefined,
+  rawAddons: unknown,
+  inheritDelegated = true
+): UiAddonState {
+  const renderContext = useContext(ComponentRenderContext);
   const store = useMemo(() => {
     const hasBlock = rawAddons instanceof Block;
-    if (!hasBlock && (!Array.isArray(rawAddons) || rawAddons.length === 0)) {
+    if (!block || (!hasBlock && (!Array.isArray(rawAddons) || rawAddons.length === 0))) {
       return emptyAddonStore;
     }
 
@@ -435,10 +476,7 @@ export function useUiAddonState(block: Block, rawAddons: unknown): UiAddonState 
       getSnapshot: () => snapshot,
       subscribe: (onChange: () => void) => {
         let subscribing = true;
-        const metaSubscriptions: Array<{
-          isProp: ReturnType<Block['getProperty']>;
-          dispatcher?: PropDispatcher<unknown>;
-        }> = [];
+        const listenedTargets = new Set<PropDispatcher<unknown>>();
 
         const onAddonChange: PropListener<unknown> = {
           onChange() {
@@ -454,21 +492,30 @@ export function useUiAddonState(block: Block, rawAddons: unknown): UiAddonState 
         };
 
         function clearMetaListeners() {
-          for (const sub of metaSubscriptions) {
-            sub.isProp.unlisten(onAddonChange);
-            sub.dispatcher?.unlisten(onAddonChange);
+          for (const target of listenedTargets) {
+            target.unlisten(onAddonChange);
           }
-          metaSubscriptions.length = 0;
+          listenedTargets.clear();
         }
 
         function syncMetaListeners() {
-          clearMetaListeners();
+          const desired = new Set<PropDispatcher<unknown>>();
           for (const addon of resolvedBlocks) {
-            const isProp = addon.getProperty('#is', true);
+            desired.add(addon.getProperty('#is', true) as unknown as PropDispatcher<unknown>);
             const dispatcher = getAddonFactoryDispatcher(addon) as PropDispatcher<unknown> | undefined;
-            isProp.listen(onAddonChange);
-            dispatcher?.listen(onAddonChange);
-            metaSubscriptions.push({isProp, dispatcher});
+            if (dispatcher) desired.add(dispatcher);
+          }
+          for (const target of listenedTargets) {
+            if (!desired.has(target)) {
+              target.unlisten(onAddonChange);
+              listenedTargets.delete(target);
+            }
+          }
+          for (const target of desired) {
+            if (!listenedTargets.has(target)) {
+              target.listen(onAddonChange);
+              listenedTargets.add(target);
+            }
           }
         }
 
@@ -490,7 +537,9 @@ export function useUiAddonState(block: Block, rawAddons: unknown): UiAddonState 
     };
   }, [block, rawAddons]);
 
-  return useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const ownState = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const delegated = inheritDelegated && block && block === renderContext?.main ? renderContext.addons : undefined;
+  return useMemo(() => mergeUiAddonStates(ownState, delegated), [ownState, delegated]);
 }
 
 /** Subscribe only to UI addon blocks attached to `block` and keep unchanged array snapshots stable. */

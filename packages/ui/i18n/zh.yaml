@@ -1321,3 +1321,451 @@ transfer:
     '@name': 选中变化事件 # translated from: On Select Change
   onSearch:
     '@name': 搜索事件 # translated from: On Search
+
+popover:
+  '@name': 气泡卡片 # translated from: Popover
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      hover: 悬停 # translated from: Hover
+      focus: 聚焦 # translated from: Focus
+      click: 点击 # translated from: Click
+      contextMenu: 右键菜单 # translated from: Context Menu
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+
+popconfirm:
+  '@name': 气泡确认框 # translated from: Popconfirm
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+      focus: 聚焦 # translated from: Focus
+      contextMenu: 右键菜单 # translated from: Context Menu
+  okText:
+    '@name': 确认文案 # translated from: OK Text
+  cancelText:
+    '@name': 取消文案 # translated from: Cancel Text
+  okType:
+    '@name': 确认按钮类型 # translated from: OK Type
+    '@options':
+      primary: 主按钮 # translated from: Primary
+      default: 默认 # translated from: Default
+      dashed: 虚线 # translated from: Dashed
+      link: 链接 # translated from: Link
+      text: 文本 # translated from: Text
+  showCancel:
+    '@name': 显示取消按钮 # translated from: Show Cancel
+  icon:
+    '@name': 图标 # translated from: Icon
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  onConfirm:
+    '@name': 确认事件 # translated from: On Confirm
+  onCancel:
+    '@name': 取消事件 # translated from: On Cancel
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+
+dropdown:
+  '@name': 下拉菜单 # translated from: Dropdown
+  items:
+    '@name': 菜单项 # translated from: Items
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+      contextMenu: 右键菜单 # translated from: Context Menu
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  autoFocus:
+    '@name': 自动聚焦 # translated from: Auto Focus
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  selectable:
+    '@name': 可选中 # translated from: Selectable
+  selectedKeys:
+    '@name': 选中项 # translated from: Selected Keys
+  clickedKey:
+    '@name': 点击项 # translated from: Clicked Key
+  onMenuClick:
+    '@name': 菜单点击事件 # translated from: On Menu Click
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+error-boundary:
+  '@name': 错误边界 # translated from: Error Boundary
+  id:
+    '@name': ID # translated from: ID
+
+image:
+  '@name': 图片 # translated from: Image
+  src:
+    '@name': 图片地址 # translated from: Source
+  alt:
+    '@name': 替代文本 # translated from: Alt Text
+  width:
+    '@name': 宽度 # translated from: Width
+  height:
+    '@name': 高度 # translated from: Height
+  fallback:
+    '@name': 容错图 # translated from: Fallback
+  preview:
+    '@name': 预览 # translated from: Preview
+  previewOpen:
+    '@name': 预览展开 # translated from: Preview Open
+  onPreviewOpenChange:
+    '@name': 预览展开变更事件 # translated from: On Preview Open Change
+  onLoad:
+    '@name': 加载完成事件 # translated from: On Load
+  onError:
+    '@name': 加载失败事件 # translated from: On Error
+
+image-preview-group:
+  '@name': 图片预览组 # translated from: Image Preview Group
+  items:
+    '@name': 图片列表 # translated from: Items
+  fallback:
+    '@name': 容错图 # translated from: Fallback
+  preview:
+    '@name': 预览 # translated from: Preview
+  open:
+    '@name': 展开 # translated from: Open
+  current:
+    '@name': 当前索引 # translated from: Current Index
+  currentOutput:
+    '@name': 当前索引输出 # translated from: Current Index Output
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+modal:
+  '@name': 对话框 # translated from: Modal
+  open:
+    '@name': 打开 # translated from: Open
+  width:
+    '@name': 宽度 # translated from: Width
+  centered:
+    '@name': 垂直居中 # translated from: Centered
+  confirmLoading:
+    '@name': 确定加载中 # translated from: Confirm Loading
+  footer:
+    '@name': 底部 # translated from: Footer
+  okText:
+    '@name': 确定文案 # translated from: OK Text
+  cancelText:
+    '@name': 取消文案 # translated from: Cancel Text
+  okType:
+    '@name': 确定按钮类型 # translated from: OK Type
+    '@options':
+      primary: 主按钮 # translated from: Primary
+      default: 默认 # translated from: Default
+      dashed: 虚线 # translated from: Dashed
+      link: 链接 # translated from: Link
+      text: 文本 # translated from: Text
+  closable:
+    '@name': 显示关闭 # translated from: Closable
+  mask:
+    '@name': 遮罩层 # translated from: Mask
+  keyboard:
+    '@name': 键盘退出 # translated from: Keyboard Close
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  forceRender:
+    '@name': 强制渲染 # translated from: Force Render
+  zIndex:
+    '@name': 层级 # translated from: Z-Index
+  getContainer:
+    '@name': 挂载容器 # translated from: Container
+  onOk:
+    '@name': 确定事件 # translated from: On OK
+  onCancel:
+    '@name': 取消事件 # translated from: On Cancel
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+  afterClose:
+    '@name': 关闭完成事件 # translated from: After Close
+
+drawer:
+  '@name': 抽屉 # translated from: Drawer
+  open:
+    '@name': 打开 # translated from: Open
+  placement:
+    '@name': 弹出方向 # translated from: Placement
+    '@options':
+      top: 上 # translated from: Top
+      right: 右 # translated from: Right
+      bottom: 下 # translated from: Bottom
+      left: 左 # translated from: Left
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      default: 默认 # translated from: Default
+      large: 大 # translated from: Large
+  extra:
+    '@name': 操作区 # translated from: Extra
+  footer:
+    '@name': 底部 # translated from: Footer
+  closable:
+    '@name': 显示关闭 # translated from: Closable
+  mask:
+    '@name': 遮罩层 # translated from: Mask
+  keyboard:
+    '@name': 键盘退出 # translated from: Keyboard Close
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  forceRender:
+    '@name': 强制渲染 # translated from: Force Render
+  zIndex:
+    '@name': 层级 # translated from: Z-Index
+  getContainer:
+    '@name': 挂载容器 # translated from: Container
+  onClose:
+    '@name': 关闭事件 # translated from: On Close
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+
+float-button:
+  '@name': 悬浮按钮 # translated from: Float Button
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主按钮 # translated from: Primary
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  tooltip:
+    '@name': 气泡提示 # translated from: Tooltip
+  href:
+    '@name': 链接地址 # translated from: Href
+  target:
+    '@name': 链接目标 # translated from: Target
+  badge:
+    '@name': 徽标 # translated from: Badge
+  htmlType:
+    '@name': HTML 类型 # translated from: HTML Type
+    '@options':
+      button: 按钮 # translated from: Button
+      submit: 提交 # translated from: Submit
+      reset: 重置 # translated from: Reset
+
+float-button-group:
+  '@name': 悬浮按钮组 # translated from: Float Button Group
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主按钮 # translated from: Primary
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+  placement:
+    '@name': 展开方向 # translated from: Placement
+    '@options':
+      top: 上 # translated from: Top
+      left: 左 # translated from: Left
+      right: 右 # translated from: Right
+      bottom: 下 # translated from: Bottom
+  open:
+    '@name': 展开 # translated from: Open
+  closeIcon:
+    '@name': 关闭图标 # translated from: Close Icon
+  tooltip:
+    '@name': 气泡提示 # translated from: Tooltip
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+back-top:
+  '@name': 回到顶部 # translated from: Back Top
+  visibilityHeight:
+    '@name': 显示高度 # translated from: Visibility Height
+  duration:
+    '@name': 滚动耗时 # translated from: Duration
+  showProgress:
+    '@name': 显示进度 # translated from: Show Progress
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主按钮 # translated from: Primary
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  tooltip:
+    '@name': 气泡提示 # translated from: Tooltip
+  target:
+    '@name': 滚动目标 # translated from: Scroll Target
+
+watermark:
+  '@name': 水印 # translated from: Watermark
+  image:
+    '@name': 图片 # translated from: Image
+  width:
+    '@name': 宽度 # translated from: Width
+  height:
+    '@name': 高度 # translated from: Height
+  rotate:
+    '@name': 旋转角度 # translated from: Rotate
+  zIndex:
+    '@name': 层级 # translated from: Z-Index
+  font:
+    '@name': 字体样式 # translated from: Font
+  gap:
+    '@name': 间距 # translated from: Gap
+  offset:
+    '@name': 偏移量 # translated from: Offset
+  inherit:
+    '@name': 继承传递 # translated from: Inherit
+  onRemove:
+    '@name': 防篡改删除事件 # translated from: On Remove
+
+carousel:
+  '@name': 走马灯 # translated from: Carousel
+  current:
+    '@name': 当前页 # translated from: Current Slide
+  autoplay:
+    '@name': 自动切换 # translated from: Autoplay
+  dots:
+    '@name': 指示点 # translated from: Dots
+  dotPlacement:
+    '@name': 指示点位置 # translated from: Dot Placement
+    '@options':
+      top: 上 # translated from: Top
+      bottom: 下 # translated from: Bottom
+      start: 起始侧 # translated from: Start
+      end: 结束侧 # translated from: End
+  effect:
+    '@name': 动画效果 # translated from: Effect
+    '@options':
+      scrollx: 滑动 # translated from: Scroll X
+      fade: 渐显 # translated from: Fade
+  autoplaySpeed:
+    '@name': 自动切换间隔 # translated from: Autoplay Speed
+  arrows:
+    '@name': 切换箭头 # translated from: Arrows
+  infinite:
+    '@name': 无限循环 # translated from: Infinite
+  speed:
+    '@name': 切换耗时 # translated from: Speed
+  draggable:
+    '@name': 可拖拽 # translated from: Draggable
+  waitForAnimate:
+    '@name': 等待动画 # translated from: Wait For Animate
+  beforeChange:
+    '@name': 切换前事件 # translated from: Before Change
+  afterChange:
+    '@name': 切换后事件 # translated from: After Change
+
+theme:
+  '@name': 主题与配置 # translated from: Theme
+  algorithm:
+    '@name': 主题算法 # translated from: Algorithm
+    '@options':
+      default: 默认 # translated from: Default
+      dark: 暗黑 # translated from: Dark
+      compact: 紧凑 # translated from: Compact
+  colorPrimary:
+    '@name': 主题主色 # translated from: Primary Color
+  themeConfig:
+    '@name': 主题配置 # translated from: Theme Config
+  borderRadius:
+    '@name': 圆角大小 # translated from: Border Radius
+  token:
+    '@name': 设计变量 # translated from: Design Token
+  components:
+    '@name': 组件变量 # translated from: Component Tokens
+  inherit:
+    '@name': 继承主题 # translated from: Inherit
+  hashed:
+    '@name': 样式哈希 # translated from: Hashed Style
+  cssVar:
+    '@name': CSS 变量 # translated from: CSS Variables
+  zeroRuntime:
+    '@name': 零运行时样式 # translated from: Zero Runtime
+  componentSize:
+    '@name': 组件尺寸 # translated from: Component Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  componentDisabled:
+    '@name': 组件禁用 # translated from: Component Disabled
+  variant:
+    '@name': 形态变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  direction:
+    '@name': 文本方向 # translated from: Direction
+    '@options':
+      ltr: 从左到右 # translated from: LTR
+      rtl: 从右到左 # translated from: RTL
+  locale:
+    '@name': 语言包 # translated from: Locale
+    '@options':
+      en_US: English # translated from: English
+      zh_CN: 简体中文 # translated from: Simplified Chinese
+  virtual:
+    '@name': 虚拟滚动 # translated from: Virtual Scroll
+  popupMatchSelectWidth:
+    '@name': 弹层同宽 # translated from: Match Select Width
+  popupOverflow:
+    '@name': 弹层溢出处理 # translated from: Popup Overflow
+    '@options':
+      viewport: 视口 # translated from: Viewport
+      scroll: 滚动 # translated from: Scroll
+  wave:
+    '@name': 水波纹效果 # translated from: Wave Effect
+  renderEmpty:
+    '@name': 空状态渲染 # translated from: Empty Renderer
+  popupContainer:
+    '@name': 弹层挂载容器 # translated from: Popup Container
+    '@options':
+      body: Body # translated from: Body
+      parent: 父元素 # translated from: Parent
+      trigger: 触发元素 # translated from: Trigger
+  prefixCls:
+    '@name': 类名前缀 # translated from: Class Prefix
+  iconPrefixCls:
+    '@name': 图标前缀 # translated from: Icon Prefix
+  csp:
+    '@name': CSP 配置 # translated from: CSP Config

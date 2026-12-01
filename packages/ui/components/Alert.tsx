@@ -1,9 +1,11 @@
 import React from 'react';
 import {Alert, type AlertProps} from 'antd';
-import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
+import type {ErrorBoundaryProps} from 'antd/es/alert/ErrorBoundary.js';
+import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -120,4 +122,54 @@ globalFunctions.addFactory(
   'ui',
   undefined,
   {meta: {[metaKey]: UiAlert}}
+);
+
+const errorBoundaryPropMap = {
+  title: {value: UiValues.any},
+  description: {value: UiValues.any},
+  id: {value: UiValues.optionalString},
+  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+};
+
+export function ErrorBoundaryAddon({block, children, ref: _externalRef, ...rest}: UiAddonProps) {
+  const {title, description, id, nativeProps} = useBlockProps(block, errorBoundaryPropMap);
+
+  const shortcuts: Record<string, unknown> = {
+    title: title !== undefined ? renderUiNode(title) : undefined,
+    description: description !== undefined ? renderUiNode(description) : undefined,
+    id,
+  };
+
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: alertOmitKeys});
+
+  return (
+    <Alert.ErrorBoundary {...(mergedProps as ErrorBoundaryProps)}>
+      {cloneWithAddonProps(children, rest)}
+    </Alert.ErrorBoundary>
+  );
+}
+
+const errorBoundaryOptional: Record<string, PropDesc> = {
+  id: {name: 'id', type: 'string'},
+  props: uiNativePropsProperty,
+};
+
+globalFunctions.addFactory(
+  null,
+  {
+    name: 'error-boundary',
+    icon: 'antd:warning',
+    tags: ['ui-addon'],
+    configs: defaultConfigs,
+    properties: [
+      {name: 'title', type: 'any'},
+      {name: 'description', type: 'any'},
+    ],
+    optional: errorBoundaryOptional,
+    optionalSuggestions: ['id', 'props'],
+    init: {},
+  },
+  'ui',
+  undefined,
+  {meta: {[addonMetaKey]: ErrorBoundaryAddon}}
 );

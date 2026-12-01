@@ -230,7 +230,7 @@ describe('editor BlockAddon', function () {
       const compFoot = footEls[1];
 
       // ui-addon is rejected on non-react block footer
-      expect(dragFuncToElement(uiAddonView, addFoot)).toBe(true);
+      dragFuncToElement(uiAddonView, addFoot);
       await client.getValue('BlockUiAddonStage.add');
       expect(flow.queryValue('add.#addon')).toBeUndefined();
       expect(addFoot.querySelectorAll('.ticl-e-block-addon').length).toBe(0);

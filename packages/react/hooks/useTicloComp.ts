@@ -205,23 +205,21 @@ export function useTicloComp(
     optionalHandler,
     designMode
   );
-  const domMapRef = useComponentRef(block, elementMap, undefined, undefined);
   const handlerRef = optionalHandlers?.ref as Ref<Element> | undefined;
+  const componentRef = useComponentRef(block, elementMap, ref, handlerRef);
+  const domMapRef = useComponentRef(block, elementMap, undefined, undefined);
 
-  const hostRefController = useMemo(() => {
-    if (hasWrapper && !ref && !handlerRef) return undefined;
-    return createRefController<Element>((instance) => {
-      const cleanupDom = !hasWrapper ? domMapRef(instance) : undefined;
-      const cleanupLocal = attachRef(ref, instance);
-      const cleanupOptional = handlerRef && handlerRef !== ref ? attachRef(handlerRef, instance) : undefined;
-      if (!cleanupDom && !cleanupLocal && !cleanupOptional) return undefined;
+  const hostRef = useMemo(() => {
+    if (!hasWrapper) return componentRef;
+    if (!ref && !handlerRef) return undefined;
+    const targets = [...new Set([ref, handlerRef])];
+    return (element: Element | null) => {
+      const cleanups = targets.map((target) => attachRef(target, element));
       return () => {
-        cleanupDom?.();
-        cleanupLocal?.();
-        cleanupOptional?.();
+        for (const cleanup of cleanups) cleanup?.();
       };
-    });
-  }, [domMapRef, ref, handlerRef, hasWrapper]);
+    };
+  }, [componentRef, hasWrapper, ref, handlerRef]);
 
   const wrapperRefController = useMemo(() => {
     if (!hasWrapper) return undefined;
@@ -231,12 +229,11 @@ export function useTicloComp(
     });
   }, [domMapRef, hasWrapper]);
 
-  useEffect(() => () => hostRefController?.dispose(), [hostRefController]);
   useEffect(() => () => wrapperRefController?.dispose(), [wrapperRefController]);
 
   const handlers = useMemo<Record<string, unknown>>(
-    () => ({...optionalHandlers, ref: hostRefController?.ref}),
-    [optionalHandlers, hostRefController]
+    () => ({...optionalHandlers, ref: hostRef}),
+    [optionalHandlers, hostRef]
   );
 
   const wrap = useMemo(

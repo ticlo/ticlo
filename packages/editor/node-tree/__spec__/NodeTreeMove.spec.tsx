@@ -300,7 +300,9 @@ describe('node tree ordered drag/drop', () => {
       target.setValue('#order', ['x', 'y', 'btn']);
 
       await render([], flowPath, false, true);
-      await shouldHappen(() => row('btn'));
+      await shouldHappen(() => row('btn')?.classList.contains('drag-initiator'));
+      await shouldHappen(() => tree.list.find((item) => item.name === 'btn')?.desc.id === reactCompId);
+      await shouldHappen(() => functionRow(uiAddonId)?.classList.contains('drag-initiator'));
 
       // Drop ui-addon onto the edge (offset 0.1) of ordered react-comp row -> still attaches as #-test-tree-ui-addon inside btn.
       await dragFunction(uiAddonId, 'btn', 0.1);

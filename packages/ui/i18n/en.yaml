@@ -1321,3 +1321,451 @@ transfer:
     '@name': On Select Change
   onSearch:
     '@name': On Search
+
+popover:
+  '@name': Popover
+  placement:
+    '@name': Placement
+  trigger:
+    '@name': Trigger
+    '@options':
+      hover: Hover
+      focus: Focus
+      click: Click
+      contextMenu: Context Menu
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+
+popconfirm:
+  '@name': Popconfirm
+  placement:
+    '@name': Placement
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+      focus: Focus
+      contextMenu: Context Menu
+  okText:
+    '@name': OK Text
+  cancelText:
+    '@name': Cancel Text
+  okType:
+    '@name': OK Type
+    '@options':
+      primary: Primary
+      default: Default
+      dashed: Dashed
+      link: Link
+      text: Text
+  showCancel:
+    '@name': Show Cancel
+  icon:
+    '@name': Icon
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  onConfirm:
+    '@name': On Confirm
+  onCancel:
+    '@name': On Cancel
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+
+dropdown:
+  '@name': Dropdown
+  items:
+    '@name': Items
+  placement:
+    '@name': Placement
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+      contextMenu: Context Menu
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  autoFocus:
+    '@name': Auto Focus
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  selectable:
+    '@name': Selectable
+  selectedKeys:
+    '@name': Selected Keys
+  clickedKey:
+    '@name': Clicked Key
+  onMenuClick:
+    '@name': On Menu Click
+  onOpenChange:
+    '@name': On Open Change
+
+error-boundary:
+  '@name': Error Boundary
+  id:
+    '@name': ID
+
+image:
+  '@name': Image
+  src:
+    '@name': Source
+  alt:
+    '@name': Alt Text
+  width:
+    '@name': Width
+  height:
+    '@name': Height
+  fallback:
+    '@name': Fallback
+  preview:
+    '@name': Preview
+  previewOpen:
+    '@name': Preview Open
+  onPreviewOpenChange:
+    '@name': On Preview Open Change
+  onLoad:
+    '@name': On Load
+  onError:
+    '@name': On Error
+
+image-preview-group:
+  '@name': Image Preview Group
+  items:
+    '@name': Items
+  fallback:
+    '@name': Fallback
+  preview:
+    '@name': Preview
+  open:
+    '@name': Open
+  current:
+    '@name': Current Index
+  currentOutput:
+    '@name': Current Index Output
+  onOpenChange:
+    '@name': On Open Change
+
+modal:
+  '@name': Modal
+  open:
+    '@name': Open
+  width:
+    '@name': Width
+  centered:
+    '@name': Centered
+  confirmLoading:
+    '@name': Confirm Loading
+  footer:
+    '@name': Footer
+  okText:
+    '@name': OK Text
+  cancelText:
+    '@name': Cancel Text
+  okType:
+    '@name': OK Type
+    '@options':
+      primary: Primary
+      default: Default
+      dashed: Dashed
+      link: Link
+      text: Text
+  closable:
+    '@name': Closable
+  mask:
+    '@name': Mask
+  keyboard:
+    '@name': Keyboard Close
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  forceRender:
+    '@name': Force Render
+  zIndex:
+    '@name': Z-Index
+  getContainer:
+    '@name': Container
+  onOk:
+    '@name': On OK
+  onCancel:
+    '@name': On Cancel
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+  afterClose:
+    '@name': After Close
+
+drawer:
+  '@name': Drawer
+  open:
+    '@name': Open
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      right: Right
+      bottom: Bottom
+      left: Left
+  size:
+    '@name': Size
+    '@options':
+      default: Default
+      large: Large
+  extra:
+    '@name': Extra
+  footer:
+    '@name': Footer
+  closable:
+    '@name': Closable
+  mask:
+    '@name': Mask
+  keyboard:
+    '@name': Keyboard Close
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  forceRender:
+    '@name': Force Render
+  zIndex:
+    '@name': Z-Index
+  getContainer:
+    '@name': Container
+  onClose:
+    '@name': On Close
+  afterOpenChange:
+    '@name': After Open Change
+
+float-button:
+  '@name': Float Button
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  tooltip:
+    '@name': Tooltip
+  href:
+    '@name': Href
+  target:
+    '@name': Target
+  badge:
+    '@name': Badge
+  htmlType:
+    '@name': HTML Type
+    '@options':
+      button: Button
+      submit: Submit
+      reset: Reset
+
+float-button-group:
+  '@name': Float Button Group
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      left: Left
+      right: Right
+      bottom: Bottom
+  open:
+    '@name': Open
+  closeIcon:
+    '@name': Close Icon
+  tooltip:
+    '@name': Tooltip
+  onOpenChange:
+    '@name': On Open Change
+
+back-top:
+  '@name': Back Top
+  visibilityHeight:
+    '@name': Visibility Height
+  duration:
+    '@name': Duration
+  showProgress:
+    '@name': Show Progress
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  tooltip:
+    '@name': Tooltip
+  target:
+    '@name': Scroll Target
+
+watermark:
+  '@name': Watermark
+  image:
+    '@name': Image
+  width:
+    '@name': Width
+  height:
+    '@name': Height
+  rotate:
+    '@name': Rotate
+  zIndex:
+    '@name': Z-Index
+  font:
+    '@name': Font
+  gap:
+    '@name': Gap
+  offset:
+    '@name': Offset
+  inherit:
+    '@name': Inherit
+  onRemove:
+    '@name': On Remove
+
+carousel:
+  '@name': Carousel
+  current:
+    '@name': Current Slide
+  autoplay:
+    '@name': Autoplay
+  dots:
+    '@name': Dots
+  dotPlacement:
+    '@name': Dot Placement
+    '@options':
+      top: Top
+      bottom: Bottom
+      start: Start
+      end: End
+  effect:
+    '@name': Effect
+    '@options':
+      scrollx: Scroll X
+      fade: Fade
+  autoplaySpeed:
+    '@name': Autoplay Speed
+  arrows:
+    '@name': Arrows
+  infinite:
+    '@name': Infinite
+  speed:
+    '@name': Speed
+  draggable:
+    '@name': Draggable
+  waitForAnimate:
+    '@name': Wait For Animate
+  beforeChange:
+    '@name': Before Change
+  afterChange:
+    '@name': After Change
+
+theme:
+  '@name': Theme
+  algorithm:
+    '@name': Algorithm
+    '@options':
+      default: Default
+      dark: Dark
+      compact: Compact
+  colorPrimary:
+    '@name': Primary Color
+  themeConfig:
+    '@name': Theme Config
+  borderRadius:
+    '@name': Border Radius
+  token:
+    '@name': Design Token
+  components:
+    '@name': Component Tokens
+  inherit:
+    '@name': Inherit
+  hashed:
+    '@name': Hashed Style
+  cssVar:
+    '@name': CSS Variables
+  zeroRuntime:
+    '@name': Zero Runtime
+  componentSize:
+    '@name': Component Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  componentDisabled:
+    '@name': Component Disabled
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  direction:
+    '@name': Direction
+    '@options':
+      ltr: LTR
+      rtl: RTL
+  locale:
+    '@name': Locale
+    '@options':
+      en_US: English
+      zh_CN: Simplified Chinese
+  virtual:
+    '@name': Virtual Scroll
+  popupMatchSelectWidth:
+    '@name': Match Select Width
+  popupOverflow:
+    '@name': Popup Overflow
+    '@options':
+      viewport: Viewport
+      scroll: Scroll
+  wave:
+    '@name': Wave Effect
+  renderEmpty:
+    '@name': Empty Renderer
+  popupContainer:
+    '@name': Popup Container
+    '@options':
+      body: Body
+      parent: Parent
+      trigger: Trigger
+  prefixCls:
+    '@name': Class Prefix
+  iconPrefixCls:
+    '@name': Icon Prefix
+  csp:
+    '@name': CSP Config

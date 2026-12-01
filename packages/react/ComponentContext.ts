@@ -1,6 +1,7 @@
 import {createContext} from 'react';
 import type {Block, Flow} from '@ticlo/core';
 import type {ElementMap} from './util/ElementMap.ts';
+import type {UiAddonState} from './util/addons.tsx';
 
 /** Component-facing state and stable selection commands; panel state stays in the designer. */
 export interface ComponentContextValue<Item = string> {
@@ -25,4 +26,5 @@ export const ComponentRenderContext = createContext<{
   context: ComponentContextValue<Block | string>;
   main: Block | undefined;
   owner: Block | undefined;
+  addons?: UiAddonState;
 } | null>(null);

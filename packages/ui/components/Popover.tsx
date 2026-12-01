@@ -1,0 +1,127 @@
+import React, {type Ref} from 'react';
+import {Popover, type PopoverProps} from 'antd';
+import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
+import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
+import {renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
+import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
+import {mergeUiProps, uiCommonConfigs, uiNativePropsProperty} from '../util/props.ts';
+import {useUiChildren} from '../util/useUiComp.tsx';
+
+const popoverPlacements = [
+  'top',
+  'left',
+  'right',
+  'bottom',
+  'topLeft',
+  'topRight',
+  'bottomLeft',
+  'bottomRight',
+  'leftTop',
+  'leftBottom',
+  'rightTop',
+  'rightBottom',
+] as const;
+
+const popoverTriggers = ['hover', 'focus', 'click', 'contextMenu'] as const;
+
+const popoverPropMap = {
+  title: {value: UiValues.any},
+  placement: {value: UiValues.optionalSelect, options: popoverPlacements},
+  trigger: {value: UiValues.any},
+  color: {value: UiValues.optionalString},
+  open: {value: UiValues.optionalBoolean},
+  arrow: {value: UiValues.optionalBoolean},
+  destroyOnHidden: {value: UiValues.optionalBoolean},
+  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+};
+
+const popoverOmitKeys = new Set(['children', 'ref']);
+
+export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
+  const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
+    block,
+    popoverPropMap
+  );
+  const popupChildren = useUiChildren(block, true);
+  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setLocalOpen(nextOpen);
+    block.updateValue('#output', nextOpen);
+    if (typeof nativeProps?.onOpenChange === 'function') {
+      nativeProps.onOpenChange(nextOpen);
+    }
+    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+  };
+
+  const handleAfterOpenChange = (nextOpen: boolean) => {
+    if (typeof nativeProps?.afterOpenChange === 'function') {
+      nativeProps.afterOpenChange(nextOpen);
+    }
+    emitUiEvent(block, 'afterOpenChange', 'afterOpenChange', {open: nextOpen});
+  };
+
+  const shortcuts: Record<string, unknown> = {
+    title: title !== undefined ? renderUiNode(title) : undefined,
+    content: popupChildren.length ? renderChildren(popupChildren) : undefined,
+    placement: placement as TooltipPlacement | undefined,
+    trigger: trigger as PopoverProps['trigger'],
+    color,
+    open: controlOpen !== undefined ? Boolean(controlOpen) : isControlled ? false : undefined,
+    arrow,
+    destroyOnHidden,
+    onOpenChange: handleOpenChange,
+    afterOpenChange: handleAfterOpenChange,
+  };
+
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: popoverOmitKeys});
+
+  return (
+    <Popover {...rest} ref={externalRef as Ref<TooltipRef> | undefined} {...(mergedProps as PopoverProps)}>
+      {children}
+    </Popover>
+  );
+}
+
+const popoverOptional: Record<string, PropDesc> = {
+  color: {name: 'color', type: 'color'},
+  arrow: {name: 'arrow', type: 'toggle'},
+  destroyOnHidden: {name: 'destroyOnHidden', type: 'toggle'},
+  onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
+  afterOpenChange: {name: 'afterOpenChange', type: 'event', readonly: true},
+  props: uiNativePropsProperty,
+};
+
+globalFunctions.addFactory(
+  null,
+  {
+    name: 'popover',
+    icon: 'antd:message',
+    tags: ['ui-addon'],
+    childrenTags: ['react-comp'],
+    configs: uiCommonConfigs,
+    properties: [
+      {name: 'title', type: 'any'},
+      {name: 'content', type: 'any'},
+      {name: 'placement', type: 'select', options: popoverPlacements},
+      {name: 'trigger', type: 'any', types: ['select', 'array'], options: popoverTriggers},
+      {name: 'open', type: 'toggle'},
+      {name: '#output', type: 'toggle', readonly: true},
+    ],
+    optional: popoverOptional,
+    optionalSuggestions: ['color', 'arrow', 'onOpenChange', 'props'],
+    init: {title: 'Popover', content: 'Content'},
+  },
+  'ui',
+  undefined,
+  {
+    meta: {
+      [addonMetaKey]: PopoverAddon,
+      [revealChildMetaKey](block: Block) {
+        block.updateValue('open', true);
+      },
+    },
+  }
+);

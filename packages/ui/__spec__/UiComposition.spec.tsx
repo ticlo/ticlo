@@ -889,4 +889,118 @@ describe('ui container composition and designer usability', () => {
     expect(cbInput.checked).toBe(true);
     expect(cb.getValue('#output')).toBe(true);
   });
+
+  it('applies ui:badge, ui:tooltip, and ui:ribbon addons attached to custom worker components', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+
+    const makeStyledWorker = (main: DataMap, extra: DataMap): DataMap => ({
+      '#is': 'worker',
+      '#use': {
+        '#is': {
+          '#is': '',
+          '#inputs': {
+            '#is': '',
+            '#custom': [
+              {name: '#order', type: 'array'},
+              {name: 'style', type: 'object'},
+            ],
+          },
+          '#main': main,
+          '#outputs': {
+            '#is': '',
+            '~#return': '##.#main',
+          },
+        },
+      },
+      ...extra,
+    });
+
+    flow.load({
+      btnWorker: makeStyledWorker(
+        {'#is': 'ui:button', 'content': 'WorkerBtn', '~style': '##.#inputs.style'},
+        {
+          'style': {
+            position: 'absolute',
+            left: '30px',
+            top: '20px',
+            width: '140px',
+            height: '44px',
+            backgroundColor: 'rgb(20, 40, 60)',
+          },
+          '#addon': ['#-bdg', '#-tip'],
+          '#-bdg': {'#is': 'ui:badge', 'count': 8},
+          '#-tip': {'#is': 'ui:tooltip', 'title': 'Worker Tip'},
+        }
+      ),
+      divWorker: makeStyledWorker(
+        {'#is': 'react:div', 'content': 'WorkerDiv', '~style': '##.#inputs.style'},
+        {
+          'style': {
+            position: 'absolute',
+            left: '200px',
+            top: '20px',
+            width: '160px',
+            height: '60px',
+            color: 'rgb(15, 25, 35)',
+          },
+          '#addon': ['#-rib'],
+          '#-rib': {'#is': 'ui:ribbon', 'text': 'New'},
+        }
+      ),
+    });
+    Root.run();
+
+    const btnWorker = flow.getValue('btnWorker') as Block;
+    const divWorker = flow.getValue('divWorker') as Block;
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <div style={{position: 'relative', width: '420px', height: '160px'}}>
+          <TicloComp block={btnWorker} />
+          <TicloComp block={divWorker} />
+        </div>
+      </ComponentContext.Provider>
+    );
+
+    const badgeRoot = elementMap.getElements(btnWorker)[0] as HTMLElement;
+    expect(badgeRoot.classList.contains('ant-badge')).toBe(true);
+    expect(elementMap.getBlock(badgeRoot)).toBe(btnWorker);
+    expect(badgeRoot.style.position).toBe('absolute');
+    expect(badgeRoot.style.left).toBe('30px');
+    expect(badgeRoot.style.top).toBe('20px');
+    expect(badgeRoot.style.width).toBe('140px');
+    expect(badgeRoot.style.height).toBe('44px');
+    expect(badgeRoot.querySelector('.ant-badge-count')?.textContent).toContain('8');
+
+    const innerBtn = badgeRoot.querySelector('button') as HTMLButtonElement;
+    expect(innerBtn.style.position).toBe('');
+    expect(innerBtn.style.width).toBe('100%');
+    expect(innerBtn.style.height).toBe('100%');
+    expect(innerBtn.style.backgroundColor).toBe('rgb(20, 40, 60)');
+
+    await act(async () => {
+      badgeRoot.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+    });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Worker Tip'));
+
+    const ribbonRoot = elementMap.getElements(divWorker)[0] as HTMLElement;
+    expect(ribbonRoot.classList.contains('ant-ribbon-wrapper')).toBe(true);
+    expect(elementMap.getBlock(ribbonRoot)).toBe(divWorker);
+    expect(ribbonRoot.style.position).toBe('absolute');
+    expect(ribbonRoot.style.left).toBe('200px');
+    expect(ribbonRoot.style.width).toBe('160px');
+    expect(ribbonRoot.style.height).toBe('60px');
+    expect(ribbonRoot.querySelector('.ant-ribbon')?.textContent).toContain('New');
+
+    const innerDiv = ribbonRoot.firstElementChild as HTMLElement;
+    expect(innerDiv.style.position).toBe('');
+    expect(innerDiv.style.width).toBe('100%');
+    expect(innerDiv.style.height).toBe('100%');
+    expect(innerDiv.style.color).toBe('rgb(15, 25, 35)');
+
+    flow.destroy();
+  });
 });
