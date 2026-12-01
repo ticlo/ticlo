@@ -1,0 +1,169 @@
+{
+  "#is": "",
+  "regionOptions": [
+    {
+      "value": "us",
+      "label": "United States",
+      "children": [
+        {
+          "value": "ca",
+          "label": "California",
+          "children": [
+            {
+              "value": "sf",
+              "label": "San Francisco"
+            },
+            {
+              "value": "sj",
+              "label": "San Jose"
+            }
+          ]
+        },
+        {
+          "value": "ny",
+          "label": "New York",
+          "children": [
+            {
+              "value": "nyc",
+              "label": "New York City"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "value": "cn",
+      "label": "China",
+      "children": [
+        {
+          "value": "zj",
+          "label": "Zhejiang",
+          "children": [
+            {
+              "value": "hz",
+              "label": "Hangzhou"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Cascader (ui:cascader)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Hierarchical selection with search, hover expand, change-on-select, and multiple mode."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Single, Hover & Multiple",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "basic",
+              "hoverAny",
+              "multi"
+            ],
+            "style": {
+              "gap": 12,
+              "flexWrap": "wrap"
+            },
+            "basic": {
+              "#is": "ui:cascader",
+              "~options": "##.##.##.##.##.##.regionOptions",
+              "value": [
+                "us",
+                "ca",
+                "sf"
+              ],
+              "showSearch": true,
+              "placeholder": "Please select",
+              "style": {
+                "width": 240
+              }
+            },
+            "hoverAny": {
+              "#is": "ui:cascader",
+              "~options": "##.##.##.##.##.##.regionOptions",
+              "expandTrigger": "hover",
+              "changeOnSelect": true,
+              "placeholder": "Hover / select any level",
+              "style": {
+                "width": 240
+              }
+            },
+            "multi": {
+              "#is": "ui:cascader",
+              "~options": "##.##.##.##.##.##.regionOptions",
+              "multiple": true,
+              "placeholder": "Multiple paths",
+              "style": {
+                "width": 280
+              }
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Path: ",
+              "~1": {
+                "#is": "join",
+                "separator": " / ",
+                "~0": "##.##.##.row.basic.value"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

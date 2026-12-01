@@ -1,0 +1,163 @@
+{
+  "#is": "",
+  "sampleNodes": [
+    {
+      "key": "0-0",
+      "title": "packages",
+      "children": [
+        {
+          "key": "0-0-0",
+          "title": "core",
+          "children": [
+            {
+              "key": "0-0-0-0",
+              "title": "Block.ts",
+              "isLeaf": true
+            },
+            {
+              "key": "0-0-0-1",
+              "title": "Flow.ts",
+              "isLeaf": true
+            }
+          ]
+        },
+        {
+          "key": "0-0-1",
+          "title": "ui",
+          "children": [
+            {
+              "key": "0-0-1-0",
+              "title": "Table.tsx",
+              "isLeaf": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "row"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Tree & DirectoryTree (ui:tree, ui:directory-tree)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Checkable tree with connecting lines, directory tree, and selected/checked key outputs."
+        }
+      },
+      "row": {
+        "#is": "react:horizontal",
+        "#order": [
+          "treeCard",
+          "dirCard"
+        ],
+        "style": {
+          "gap": 16,
+          "alignItems": "stretch"
+        },
+        "treeCard": {
+          "#is": "ui:card",
+          "title": "Checkable Tree",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "col"
+          ],
+          "col": {
+            "#is": "react:vertical",
+            "#order": [
+              "tree",
+              "readout"
+            ],
+            "style": {
+              "gap": 10
+            },
+            "tree": {
+              "#is": "ui:tree",
+              "~treeData": "##.##.##.##.##.##.sampleNodes",
+              "checkable": true,
+              "showLine": true,
+              "expandedKeys": [
+                "0-0",
+                "0-0-0"
+              ],
+              "checkedKeys": [
+                "0-0-0-0"
+              ],
+              "selectedKeys": [
+                "0-0-1-0"
+              ]
+            },
+            "readout": {
+              "#is": "ui:text",
+              "type": "secondary",
+              "~content": {
+                "#is": "join",
+                "0": "Checked: ",
+                "~1": {
+                  "#is": "join",
+                  "separator": ", ",
+                  "~0": "##.##.##.tree.checkedKeysOutput"
+                }
+              }
+            }
+          }
+        },
+        "dirCard": {
+          "#is": "ui:card",
+          "title": "DirectoryTree",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "dir"
+          ],
+          "dir": {
+            "#is": "ui:directory-tree",
+            "~treeData": "##.##.##.##.##.sampleNodes",
+            "multiple": true,
+            "expandedKeys": [
+              "0-0",
+              "0-0-1"
+            ],
+            "selectedKeys": [
+              "0-0-1-0"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

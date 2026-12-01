@@ -1,0 +1,123 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "singleCard",
+        "rangeCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "TimePicker & TimeRangePicker (ui:time-picker, ui:time-range-picker)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "24-hour/12-hour time selection, custom formats, step intervals, and time ranges."
+        }
+      },
+      "singleCard": {
+        "#is": "ui:card",
+        "title": "TimePickers",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "basic",
+              "twelveHr",
+              "steps",
+              "shortFmt"
+            ],
+            "style": {
+              "gap": 10,
+              "flexWrap": "wrap"
+            },
+            "basic": {
+              "#is": "ui:time-picker",
+              "value": "2026-01-01T09:30:00",
+              "placeholder": "Select time"
+            },
+            "twelveHr": {
+              "#is": "ui:time-picker",
+              "use12Hours": true,
+              "format": "hh:mm:ss a",
+              "placeholder": "12-hour"
+            },
+            "steps": {
+              "#is": "ui:time-picker",
+              "minuteStep": 15,
+              "secondStep": 10,
+              "placeholder": "15m / 10s steps"
+            },
+            "shortFmt": {
+              "#is": "ui:time-picker",
+              "format": "HH:mm",
+              "placeholder": "HH:mm"
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Selected time: ",
+              "~1": "##.##.row.basic.textOutput"
+            }
+          }
+        }
+      },
+      "rangeCard": {
+        "#is": "ui:card",
+        "title": "Time Range Picker",
+        "#order": [
+          "range"
+        ],
+        "range": {
+          "#is": "ui:time-range-picker",
+          "value": [
+            "2026-01-01T09:00:00",
+            "2026-01-01T17:30:00"
+          ],
+          "format": "HH:mm"
+        }
+      }
+    }
+  }
+}

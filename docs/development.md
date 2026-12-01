@@ -12,9 +12,11 @@ to edit its runtime. Browser projects use the separate `proj` scope described in
 [storage routing](remote-storage.md#paths-and-scopes).
 For static-only hosting, see [static storage](static-storage.md).
 
-The browser project at `app/server/files/proj/examples` links to the bundled
-examples. Edits to that project on port 8010 update the bundled files. The Node.js
-runtime keeps its own `app/server/files/serv/examples` project, which includes
+The browser project at `app/server/files/proj/examples` links to the tracked
+examples under `examples/browser` (also linked at `app/static-storage/proj/examples`).
+Edits to that project on port 8010 update the tracked files. The Node.js
+runtime keeps its own `app/server/files/serv/examples` project (seeded from
+`examples/node`, linked at `app/server/examples`), which includes
 the 100,000-row `+examples.large-table` Flow and the
 [Google Drive OAuth example](oauth.md#nodejs-google-drive-example).
 

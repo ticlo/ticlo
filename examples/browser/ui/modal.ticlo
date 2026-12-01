@@ -1,0 +1,157 @@
+{
+  "#is": "",
+  "lastResult": "No dialog action yet",
+  "openBasic": {
+    "#is": "set-state",
+    "~#call": "##.#main.page.demoCard.row.openBasicBtn.onClick",
+    "~input0": "##.#main.basicModal.open",
+    "target0": true
+  },
+  "closeBasicOk": {
+    "#is": "set-state",
+    "[]": 2,
+    "~#call": "##.#main.basicModal.onOk",
+    "~input0": "##.#main.basicModal.open",
+    "target0": false,
+    "~input1": "##.lastResult",
+    "target1": "Basic Modal: Confirmed (OK)"
+  },
+  "recordBasicCancel": {
+    "#is": "set-state",
+    "~#call": "##.#main.basicModal.onCancel",
+    "~input0": "##.lastResult",
+    "target0": "Basic Modal: Cancelled"
+  },
+  "openCentered": {
+    "#is": "set-state",
+    "~#call": "##.#main.page.demoCard.row.openCenteredBtn.onClick",
+    "~input0": "##.#main.centeredModal.open",
+    "target0": true
+  },
+  "closeCenteredOk": {
+    "#is": "set-state",
+    "[]": 2,
+    "~#call": "##.#main.centeredModal.onOk",
+    "~input0": "##.#main.centeredModal.open",
+    "target0": false,
+    "~input1": "##.lastResult",
+    "target1": "Centered Modal: Saved"
+  },
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page",
+      "basicModal",
+      "centeredModal"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "demoCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Modal (ui:modal)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Portal dialogs triggered by buttons and closed via onOk / onCancel bindings."
+        }
+      },
+      "demoCard": {
+        "#is": "ui:card",
+        "title": "Open Modals",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "openBasicBtn",
+            "openCenteredBtn",
+            "status"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "openBasicBtn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Open Basic Modal"
+          },
+          "openCenteredBtn": {
+            "#is": "ui:button",
+            "content": "Open Centered Modal"
+          },
+          "status": {
+            "#is": "ui:tag",
+            "color": "blue",
+            "~content": "##.##.##.##.##.lastResult"
+          }
+        }
+      }
+    },
+    "basicModal": {
+      "#is": "ui:modal",
+      "open": false,
+      "title": "Basic Modal",
+      "okText": "Confirm",
+      "cancelText": "Cancel",
+      "#order": [
+        "p1",
+        "p2"
+      ],
+      "p1": {
+        "#is": "ui:paragraph",
+        "content": "Some contents inside ui:modal..."
+      },
+      "p2": {
+        "#is": "ui:paragraph",
+        "content": "Click Confirm or Cancel to update the status tag.",
+        "style": {
+          "margin": 0
+        }
+      }
+    },
+    "centeredModal": {
+      "#is": "ui:modal",
+      "open": false,
+      "centered": true,
+      "width": 480,
+      "title": "Centered Settings Dialog",
+      "okText": "Save",
+      "okType": "primary",
+      "#order": [
+        "note"
+      ],
+      "note": {
+        "#is": "ui:text",
+        "content": "Vertically centered dialog with custom width."
+      }
+    }
+  }
+}

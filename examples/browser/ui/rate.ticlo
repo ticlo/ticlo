@@ -1,0 +1,119 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Rate (ui:rate)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Star ratings with half stars, custom characters, sizes, and live value display."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Interactive Rating",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "stars",
+            "readout"
+          ],
+          "style": {
+            "gap": 16,
+            "alignItems": "center"
+          },
+          "stars": {
+            "#is": "ui:rate",
+            "value": 3.5,
+            "allowHalf": true
+          },
+          "readout": {
+            "#is": "ui:text",
+            "strong": true,
+            "~content": {
+              "#is": "join",
+              "0": "Score: ",
+              "~1": "##.##.stars.value"
+            }
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Custom Count, Character & Read-Only",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "hearts",
+            "tenStars",
+            "readonly"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "hearts": {
+            "#is": "ui:rate",
+            "value": 4,
+            "character": {
+              "#is": "ui:icon",
+              "name": "heart"
+            },
+            "style": {
+              "color": "#eb2f96"
+            }
+          },
+          "tenStars": {
+            "#is": "ui:rate",
+            "count": 8,
+            "value": 5,
+            "size": "large"
+          },
+          "readonly": {
+            "#is": "ui:rate",
+            "value": 4,
+            "disabled": true
+          }
+        }
+      }
+    }
+  }
+}

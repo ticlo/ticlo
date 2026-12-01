@@ -1,0 +1,134 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "typesCard",
+        "boundaryCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Alert & ErrorBoundary (ui:alert, ui:error-boundary)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Alert banners with icons, descriptions, close buttons, actions, and ErrorBoundary addon."
+        }
+      },
+      "typesCard": {
+        "#is": "ui:card",
+        "title": "Types, Descriptions & Banner",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "banner",
+            "suc",
+            "info",
+            "warn",
+            "err"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "banner": {
+            "#is": "ui:alert",
+            "banner": true,
+            "type": "info",
+            "title": "Maintenance scheduled for Sunday 02:00 UTC."
+          },
+          "suc": {
+            "#is": "ui:alert",
+            "type": "success",
+            "showIcon": true,
+            "closable": true,
+            "title": "Deployment succeeded",
+            "description": "All 12 checks passed and artifacts are published."
+          },
+          "info": {
+            "#is": "ui:alert",
+            "type": "info",
+            "showIcon": true,
+            "title": "Informational Notice",
+            "action": {
+              "#is": "ui:button",
+              "size": "small",
+              "type": "primary",
+              "content": "Details"
+            }
+          },
+          "warn": {
+            "#is": "ui:alert",
+            "type": "warning",
+            "showIcon": true,
+            "title": "Warning: quota usage above 85%"
+          },
+          "err": {
+            "#is": "ui:alert",
+            "type": "error",
+            "showIcon": true,
+            "closable": true,
+            "title": "Connection Error",
+            "description": "Unable to reach upstream telemetry endpoint."
+          }
+        }
+      },
+      "boundaryCard": {
+        "#is": "ui:card",
+        "title": "ErrorBoundary Addon",
+        "#order": [
+          "guarded"
+        ],
+        "guarded": {
+          "#is": "ui:card",
+          "size": "small",
+          "title": "Protected Subtree",
+          "#addon": [
+            "#-boundary"
+          ],
+          "#-boundary": {
+            "#is": "ui:error-boundary",
+            "title": "Component Crashed",
+            "description": "Caught by ui:error-boundary addon."
+          },
+          "#order": [
+            "msg"
+          ],
+          "msg": {
+            "#is": "ui:text",
+            "content": "This card is wrapped by ui:error-boundary via #addon."
+          }
+        }
+      }
+    }
+  }
+}

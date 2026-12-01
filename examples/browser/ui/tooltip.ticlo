@@ -1,0 +1,169 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "placementsCard",
+        "colorsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Tooltip Addon (ui:tooltip)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Hover or click tooltips with custom placements and colors."
+        }
+      },
+      "placementsCard": {
+        "#is": "ui:card",
+        "title": "Placements (Hover)",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "top",
+            "left",
+            "right",
+            "bottom"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "top": {
+            "#is": "ui:button",
+            "content": "Top",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Top tooltip",
+              "placement": "top"
+            }
+          },
+          "left": {
+            "#is": "ui:button",
+            "content": "Left",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Left tooltip",
+              "placement": "left"
+            }
+          },
+          "right": {
+            "#is": "ui:button",
+            "content": "Right",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Right tooltip",
+              "placement": "right"
+            }
+          },
+          "bottom": {
+            "#is": "ui:button",
+            "content": "Bottom",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Bottom tooltip",
+              "placement": "bottom"
+            }
+          }
+        }
+      },
+      "colorsCard": {
+        "#is": "ui:card",
+        "title": "Custom Colors & Click Trigger",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "cyan",
+            "purple",
+            "clickTip"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "cyan": {
+            "#is": "ui:button",
+            "content": "Cyan",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Cyan prompt",
+              "color": "cyan"
+            }
+          },
+          "purple": {
+            "#is": "ui:button",
+            "content": "Purple",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Purple prompt",
+              "color": "purple"
+            }
+          },
+          "clickTip": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Click Me",
+            "#addon": [
+              "#-tip"
+            ],
+            "#-tip": {
+              "#is": "ui:tooltip",
+              "title": "Opened by click!",
+              "trigger": "click"
+            }
+          }
+        }
+      }
+    }
+  }
+}

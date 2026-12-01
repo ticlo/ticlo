@@ -1,0 +1,154 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "customCard",
+        "darkCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Theme Addon (ui:theme / ConfigProvider)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Scoped Ant Design ConfigProvider overriding primary color, border radius, algorithm, size, and disabled state."
+        }
+      },
+      "customCard": {
+        "#is": "ui:card",
+        "title": "Custom Primary Color, Radius & Compact Algorithm",
+        "#addon": [
+          "#-theme"
+        ],
+        "#-theme": {
+          "#is": "ui:theme",
+          "colorPrimary": "#00b96b",
+          "borderRadius": 12,
+          "algorithm": "compact",
+          "componentSize": "small"
+        },
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "btn",
+            "sw",
+            "inp",
+            "prog"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "btn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Green Compact"
+          },
+          "sw": {
+            "#is": "ui:switch",
+            "checked": true
+          },
+          "inp": {
+            "#is": "ui:input",
+            "placeholder": "Rounded small input",
+            "style": {
+              "width": 180
+            }
+          },
+          "prog": {
+            "#is": "ui:progress",
+            "percent": 70,
+            "style": {
+              "width": 180
+            }
+          }
+        }
+      },
+      "darkCard": {
+        "#is": "ui:card",
+        "title": "Scoped Dark Theme & Disabled Mode",
+        "#addon": [
+          "#-dark"
+        ],
+        "#-dark": {
+          "#is": "ui:theme",
+          "algorithm": "dark",
+          "colorPrimary": "#722ed1"
+        },
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "btn",
+            "sel",
+            "disabledScope"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "btn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Dark Purple"
+          },
+          "sel": {
+            "#is": "ui:select",
+            "value": "Dark",
+            "options": "Dark, Light",
+            "style": {
+              "width": 140
+            }
+          },
+          "disabledScope": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Disabled by Theme",
+            "#addon": [
+              "#-dis"
+            ],
+            "#-dis": {
+              "#is": "ui:theme",
+              "componentDisabled": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

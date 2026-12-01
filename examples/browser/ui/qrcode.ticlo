@@ -1,0 +1,136 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "liveCard",
+        "statesCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "QRCode (ui:qrcode)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Live input-bound QR code, custom colors, error correction levels, and status overlays."
+        }
+      },
+      "liveCard": {
+        "#is": "ui:card",
+        "title": "Interactive QRCode & Custom Colors",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "left",
+            "colored"
+          ],
+          "style": {
+            "gap": 24,
+            "alignItems": "center"
+          },
+          "left": {
+            "#is": "react:vertical",
+            "#order": [
+              "qr",
+              "urlInput"
+            ],
+            "style": {
+              "gap": 10,
+              "alignItems": "center"
+            },
+            "qr": {
+              "#is": "ui:qrcode",
+              "~value": "##.urlInput.value",
+              "size": 140
+            },
+            "urlInput": {
+              "#is": "ui:input",
+              "value": "https://ticlo.org",
+              "placeholder": "Enter URL or text",
+              "style": {
+                "width": 220
+              }
+            }
+          },
+          "colored": {
+            "#is": "ui:qrcode",
+            "value": "https://ant.design",
+            "type": "svg",
+            "size": 140,
+            "color": "#1677ff",
+            "bgColor": "#f0f5ff",
+            "bordered": false,
+            "errorLevel": "H"
+          }
+        }
+      },
+      "statesCard": {
+        "#is": "ui:card",
+        "title": "Status Overlays",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "expired",
+            "loading",
+            "scanned"
+          ],
+          "style": {
+            "gap": 20,
+            "flexWrap": "wrap"
+          },
+          "expired": {
+            "#is": "ui:qrcode",
+            "value": "https://ticlo.org/expired",
+            "size": 130,
+            "status": "expired"
+          },
+          "loading": {
+            "#is": "ui:qrcode",
+            "value": "https://ticlo.org/loading",
+            "size": 130,
+            "status": "loading"
+          },
+          "scanned": {
+            "#is": "ui:qrcode",
+            "value": "https://ticlo.org/scanned",
+            "size": 130,
+            "status": "scanned"
+          }
+        }
+      }
+    }
+  }
+}

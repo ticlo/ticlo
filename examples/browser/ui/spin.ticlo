@@ -1,0 +1,133 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "sizesCard",
+        "containerCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Spin (ui:spin)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Standalone spinners in multiple sizes and container overlay spinning controlled by a switch."
+        }
+      },
+      "sizesCard": {
+        "#is": "ui:card",
+        "title": "Sizes & Percent",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "sm",
+            "md",
+            "lg",
+            "pct"
+          ],
+          "style": {
+            "gap": 24,
+            "alignItems": "center"
+          },
+          "sm": {
+            "#is": "ui:spin",
+            "size": "small"
+          },
+          "md": {
+            "#is": "ui:spin",
+            "size": "medium"
+          },
+          "lg": {
+            "#is": "ui:spin",
+            "size": "large"
+          },
+          "pct": {
+            "#is": "ui:spin",
+            "percent": 75
+          }
+        }
+      },
+      "containerCard": {
+        "#is": "ui:card",
+        "title": "Container Loading Overlay",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "ctrl",
+            "spinBox"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "ctrl": {
+            "#is": "react:horizontal",
+            "#order": [
+              "lbl",
+              "sw"
+            ],
+            "style": {
+              "gap": 8,
+              "alignItems": "center"
+            },
+            "lbl": {
+              "#is": "ui:text",
+              "content": "Spinning:"
+            },
+            "sw": {
+              "#is": "ui:switch",
+              "checked": true
+            }
+          },
+          "spinBox": {
+            "#is": "ui:spin",
+            "~spinning": "##.ctrl.sw.checked",
+            "description": "Loading data...",
+            "#order": [
+              "alert"
+            ],
+            "alert": {
+              "#is": "ui:alert",
+              "type": "info",
+              "title": "Alert message title",
+              "description": "Further details about the context of this alert."
+            }
+          }
+        }
+      }
+    }
+  }
+}

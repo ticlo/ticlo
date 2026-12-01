@@ -1,0 +1,116 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "singleCard",
+        "groupCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Image & PreviewGroup (ui:image, ui:image-preview-group)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Previewable images and multi-image gallery wrapped by the ui:image-preview-group addon."
+        }
+      },
+      "singleCard": {
+        "#is": "ui:card",
+        "title": "Single Image (Preview & Static)",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "previewImg",
+            "staticImg"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "previewImg": {
+            "#is": "ui:image",
+            "width": 160,
+            "alt": "Previewable SVG",
+            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect width='200' height='150' rx='10' fill='%231677ff'/%3E%3Ccircle cx='65' cy='60' r='22' fill='%23ffd666'/%3E%3Cpath d='M20 130 L85 75 L130 110 L160 85 L185 130 Z' fill='%2369c0ff'/%3E%3C/svg%3E"
+          },
+          "staticImg": {
+            "#is": "ui:image",
+            "width": 160,
+            "preview": false,
+            "alt": "Static SVG",
+            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect width='200' height='150' rx='10' fill='%2352c41a'/%3E%3Ctext x='100' y='82' font-family='sans-serif' font-size='18' fill='white' text-anchor='middle'%3ENo Preview%3C/text%3E%3C/svg%3E"
+          }
+        }
+      },
+      "groupCard": {
+        "#is": "ui:card",
+        "title": "Image Preview Group Addon",
+        "#order": [
+          "gallery"
+        ],
+        "gallery": {
+          "#is": "react:horizontal",
+          "#addon": [
+            "#-previewGroup"
+          ],
+          "#-previewGroup": {
+            "#is": "ui:image-preview-group"
+          },
+          "style": {
+            "gap": 12
+          },
+          "#order": [
+            "img1",
+            "img2",
+            "img3"
+          ],
+          "img1": {
+            "#is": "ui:image",
+            "width": 120,
+            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Crect width='160' height='120' fill='%23ff7875'/%3E%3Ctext x='80' y='66' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle'%3EPhoto 1%3C/text%3E%3C/svg%3E"
+          },
+          "img2": {
+            "#is": "ui:image",
+            "width": 120,
+            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Crect width='160' height='120' fill='%23597ef7'/%3E%3Ctext x='80' y='66' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle'%3EPhoto 2%3C/text%3E%3C/svg%3E"
+          },
+          "img3": {
+            "#is": "ui:image",
+            "width": 120,
+            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Crect width='160' height='120' fill='%239254de'/%3E%3Ctext x='80' y='66' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle'%3EPhoto 3%3C/text%3E%3C/svg%3E"
+          }
+        }
+      }
+    }
+  }
+}

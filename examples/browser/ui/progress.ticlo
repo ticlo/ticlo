@@ -1,0 +1,144 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "lineCard",
+        "circleCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Progress (ui:progress)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Line, step, circle, and dashboard progress indicators with live slider control."
+        }
+      },
+      "lineCard": {
+        "#is": "ui:card",
+        "title": "Line, Status & Steps",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "normal",
+            "active",
+            "exception",
+            "success",
+            "steps"
+          ],
+          "style": {
+            "gap": 8,
+            "width": 460
+          },
+          "normal": {
+            "#is": "ui:progress",
+            "percent": 30
+          },
+          "active": {
+            "#is": "ui:progress",
+            "percent": 50,
+            "status": "active"
+          },
+          "exception": {
+            "#is": "ui:progress",
+            "percent": 70,
+            "status": "exception"
+          },
+          "success": {
+            "#is": "ui:progress",
+            "percent": 100
+          },
+          "steps": {
+            "#is": "ui:progress",
+            "percent": 60,
+            "steps": 5,
+            "strokeColor": "#52c41a"
+          }
+        }
+      },
+      "circleCard": {
+        "#is": "ui:card",
+        "title": "Interactive Circle & Dashboard",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "slider",
+            "row"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "slider": {
+            "#is": "ui:slider",
+            "value": 68,
+            "style": {
+              "width": 320
+            }
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "circle",
+              "dashboard",
+              "smallCircle"
+            ],
+            "style": {
+              "gap": 24,
+              "alignItems": "center"
+            },
+            "circle": {
+              "#is": "ui:progress",
+              "type": "circle",
+              "~percent": "##.##.slider.value"
+            },
+            "dashboard": {
+              "#is": "ui:progress",
+              "type": "dashboard",
+              "~percent": "##.##.slider.value"
+            },
+            "smallCircle": {
+              "#is": "ui:progress",
+              "type": "circle",
+              "percent": 100,
+              "size": 80
+            }
+          }
+        }
+      }
+    }
+  }
+}

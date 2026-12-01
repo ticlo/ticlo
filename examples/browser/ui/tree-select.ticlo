@@ -1,0 +1,141 @@
+{
+  "#is": "",
+  "treeNodes": [
+    {
+      "value": "parent-1",
+      "title": "parent 1",
+      "children": [
+        {
+          "value": "parent-1-0",
+          "title": "parent 1-0",
+          "children": [
+            {
+              "value": "leaf1",
+              "title": "leaf1"
+            },
+            {
+              "value": "leaf2",
+              "title": "leaf2"
+            }
+          ]
+        },
+        {
+          "value": "parent-1-1",
+          "title": "parent 1-1",
+          "children": [
+            {
+              "value": "leaf3",
+              "title": "leaf3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "TreeSelect (ui:tree-select)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Hierarchical dropdown selector with search, checkable multi-select, and label output."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Single & Checkable TreeSelect",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "single",
+              "checkable"
+            ],
+            "style": {
+              "gap": 16,
+              "flexWrap": "wrap"
+            },
+            "single": {
+              "#is": "ui:tree-select",
+              "~treeData": "##.##.##.##.##.##.treeNodes",
+              "value": "leaf1",
+              "showSearch": true,
+              "allowClear": true,
+              "treeDefaultExpandAll": true,
+              "placeholder": "Select a node",
+              "style": {
+                "width": 280
+              }
+            },
+            "checkable": {
+              "#is": "ui:tree-select",
+              "~treeData": "##.##.##.##.##.##.treeNodes",
+              "value": [
+                "leaf1",
+                "leaf3"
+              ],
+              "treeCheckable": true,
+              "treeDefaultExpandAll": true,
+              "placeholder": "Check nodes",
+              "style": {
+                "width": 320
+              }
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Selected single value: ",
+              "~1": "##.##.row.single.value"
+            }
+          }
+        }
+      }
+    }
+  }
+}

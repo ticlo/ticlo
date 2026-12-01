@@ -1,0 +1,155 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "singleCard",
+        "groupCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Checkbox & Group (ui:checkbox, ui:checkbox-group)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Standalone checkboxes, indeterminate state, and checkbox groups via options or child blocks."
+        }
+      },
+      "singleCard": {
+        "#is": "ui:card",
+        "title": "Standalone & States",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "basic",
+            "indeterminate",
+            "disabledOff",
+            "disabledOn"
+          ],
+          "style": {
+            "gap": 16,
+            "flexWrap": "wrap"
+          },
+          "basic": {
+            "#is": "ui:checkbox",
+            "checked": true,
+            "content": "Remember me"
+          },
+          "indeterminate": {
+            "#is": "ui:checkbox",
+            "indeterminate": true,
+            "content": "Indeterminate"
+          },
+          "disabledOff": {
+            "#is": "ui:checkbox",
+            "disabled": true,
+            "checked": false,
+            "content": "Disabled unchecked"
+          },
+          "disabledOn": {
+            "#is": "ui:checkbox",
+            "disabled": true,
+            "checked": true,
+            "content": "Disabled checked"
+          }
+        }
+      },
+      "groupCard": {
+        "#is": "ui:card",
+        "title": "Checkbox Groups",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "optGroup",
+            "childGroup",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "optGroup": {
+            "#is": "ui:checkbox-group",
+            "options": "Apple, Pear, Orange",
+            "value": [
+              "Apple",
+              "Orange"
+            ]
+          },
+          "childGroup": {
+            "#is": "ui:checkbox-group",
+            "value": [
+              "design"
+            ],
+            "#order": [
+              "cb1",
+              "cb2",
+              "cb3"
+            ],
+            "cb1": {
+              "#is": "ui:checkbox",
+              "value": "design",
+              "content": "Design"
+            },
+            "cb2": {
+              "#is": "ui:checkbox",
+              "value": "runtime",
+              "content": "Runtime"
+            },
+            "cb3": {
+              "#is": "ui:checkbox",
+              "value": "docs",
+              "content": "Docs",
+              "disabled": true
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Options group selected: ",
+              "~1": {
+                "#is": "join",
+                "separator": ", ",
+                "~0": "##.##.##.optGroup.value"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

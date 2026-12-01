@@ -1,0 +1,143 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "syncedCard",
+        "marksCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Slider (ui:slider)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Single/range sliders, custom marks, stepped dots, and live progress synchronization."
+        }
+      },
+      "syncedCard": {
+        "#is": "ui:card",
+        "title": "Single Slider Synced with Progress & Range Slider",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "rangeSlider"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "slider",
+              "progress"
+            ],
+            "style": {
+              "gap": 16,
+              "alignItems": "center"
+            },
+            "slider": {
+              "#is": "ui:slider",
+              "value": 45,
+              "min": 0,
+              "max": 100,
+              "style": {
+                "width": 360
+              }
+            },
+            "progress": {
+              "#is": "ui:progress",
+              "~percent": "##.slider.value",
+              "style": {
+                "width": 260
+              }
+            }
+          },
+          "rangeSlider": {
+            "#is": "ui:slider",
+            "range": true,
+            "value": [
+              20,
+              65
+            ],
+            "style": {
+              "width": 360
+            }
+          }
+        }
+      },
+      "marksCard": {
+        "#is": "ui:card",
+        "title": "Marks, Steps & Vertical",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "marksSlider",
+            "verticalSlider"
+          ],
+          "style": {
+            "gap": 48,
+            "alignItems": "flex-start"
+          },
+          "marksSlider": {
+            "#is": "ui:slider",
+            "value": 37,
+            "dots": true,
+            "step": 10,
+            "marks": {
+              "0": "0°C",
+              "26": "26°C",
+              "37": "37°C",
+              "100": "100°C"
+            },
+            "style": {
+              "width": 420
+            }
+          },
+          "verticalSlider": {
+            "#is": "ui:slider",
+            "vertical": true,
+            "value": 60,
+            "style": {
+              "height": 140
+            }
+          }
+        }
+      }
+    }
+  }
+}

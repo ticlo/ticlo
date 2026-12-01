@@ -1,0 +1,168 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "singleCard",
+        "rangeCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "DatePicker & RangePicker (ui:date-picker, ui:date-range-picker)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Luxon-backed date, week, month, quarter, year, and date-time range pickers."
+        }
+      },
+      "singleCard": {
+        "#is": "ui:card",
+        "title": "Single Date & Picker Modes",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row1",
+            "row2",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "row1": {
+            "#is": "react:horizontal",
+            "#order": [
+              "basic",
+              "withTime",
+              "filled",
+              "error"
+            ],
+            "style": {
+              "gap": 10,
+              "flexWrap": "wrap"
+            },
+            "basic": {
+              "#is": "ui:date-picker",
+              "value": "2026-06-15",
+              "placeholder": "Select date"
+            },
+            "withTime": {
+              "#is": "ui:date-picker",
+              "showTime": true,
+              "placeholder": "Select date & time"
+            },
+            "filled": {
+              "#is": "ui:date-picker",
+              "variant": "filled",
+              "placeholder": "Filled"
+            },
+            "error": {
+              "#is": "ui:date-picker",
+              "status": "error",
+              "placeholder": "Error"
+            }
+          },
+          "row2": {
+            "#is": "react:horizontal",
+            "#order": [
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
+            "style": {
+              "gap": 10,
+              "flexWrap": "wrap"
+            },
+            "week": {
+              "#is": "ui:date-picker",
+              "picker": "week",
+              "placeholder": "Select week"
+            },
+            "month": {
+              "#is": "ui:date-picker",
+              "picker": "month",
+              "placeholder": "Select month"
+            },
+            "quarter": {
+              "#is": "ui:date-picker",
+              "picker": "quarter",
+              "placeholder": "Select quarter"
+            },
+            "year": {
+              "#is": "ui:date-picker",
+              "picker": "year",
+              "placeholder": "Select year"
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Selected text: ",
+              "~1": "##.##.row1.basic.textOutput"
+            }
+          }
+        }
+      },
+      "rangeCard": {
+        "#is": "ui:card",
+        "title": "Date Range Pickers",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "dateRange",
+            "dateTimeRange"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "dateRange": {
+            "#is": "ui:date-range-picker",
+            "value": [
+              "2026-06-01",
+              "2026-06-15"
+            ]
+          },
+          "dateTimeRange": {
+            "#is": "ui:date-range-picker",
+            "showTime": true
+          }
+        }
+      }
+    }
+  }
+}

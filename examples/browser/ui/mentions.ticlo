@@ -1,0 +1,112 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Mentions (ui:mentions)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Mention input supporting single or multi-prefix triggers, autosize, and clear button."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Mentions & Multi-Prefix",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "basic",
+            "multiPrefix",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "basic": {
+            "#is": "ui:mentions",
+            "value": "@alice please review ",
+            "allowClear": true,
+            "options": [
+              {
+                "value": "alice",
+                "label": "Alice"
+              },
+              {
+                "value": "bob",
+                "label": "Bob"
+              },
+              {
+                "value": "carol",
+                "label": "Carol"
+              }
+            ],
+            "placeholder": "Type @ to mention someone",
+            "style": {
+              "width": 460
+            }
+          },
+          "multiPrefix": {
+            "#is": "ui:mentions",
+            "prefix": [
+              "@",
+              "#"
+            ],
+            "autoSize": {
+              "minRows": 2,
+              "maxRows": 4
+            },
+            "options": "alice, bob, urgent, ui-table",
+            "placeholder": "Type @ or # to trigger suggestions",
+            "style": {
+              "width": 460
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Text: ",
+              "~1": "##.##.basic.value"
+            }
+          }
+        }
+      }
+    }
+  }
+}

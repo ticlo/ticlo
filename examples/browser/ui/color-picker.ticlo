@@ -1,0 +1,133 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "presetsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "ColorPicker (ui:color-picker)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Color picker with hex/rgb/hsb formats, presets, alpha control, and live preview swatch."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Interactive Swatch & Sizes",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "mainPicker",
+            "swatch",
+            "smallPicker",
+            "largePicker",
+            "noAlpha"
+          ],
+          "style": {
+            "gap": 14,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "mainPicker": {
+            "#is": "ui:color-picker",
+            "value": "#1677ff",
+            "showText": true,
+            "allowClear": true
+          },
+          "swatch": {
+            "#is": "react:div",
+            "style": {
+              "width": 120,
+              "height": 32,
+              "borderRadius": 6,
+              "border": "1px solid #d9d9d9",
+              "display": "flex",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "color": "#ffffff",
+              "fontWeight": 600,
+              "~backgroundColor": "##.##.mainPicker.value"
+            },
+            "~content": "##.mainPicker.value"
+          },
+          "smallPicker": {
+            "#is": "ui:color-picker",
+            "size": "small",
+            "value": "#52c41a"
+          },
+          "largePicker": {
+            "#is": "ui:color-picker",
+            "size": "large",
+            "value": "#722ed1"
+          },
+          "noAlpha": {
+            "#is": "ui:color-picker",
+            "disabledAlpha": true,
+            "showText": true,
+            "value": "#fa541c"
+          }
+        }
+      },
+      "presetsCard": {
+        "#is": "ui:card",
+        "title": "Preset Palettes & RGB Format",
+        "#order": [
+          "presetPicker"
+        ],
+        "presetPicker": {
+          "#is": "ui:color-picker",
+          "value": "rgb(22, 119, 255)",
+          "format": "rgb",
+          "showText": true,
+          "presets": [
+            {
+              "label": "Recommended",
+              "colors": [
+                "#1677ff",
+                "#52c41a",
+                "#faad14",
+                "#ff4d4f",
+                "#722ed1",
+                "#13c2c2"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

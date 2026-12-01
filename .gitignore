@@ -22,6 +22,7 @@ build
 !/app/static-storage/**/*.ticlo
 !/app/server/examples/**/*.ticlo
 /app/static-storage/**/.list.json
+/examples/**/.list.json
 /app/public/storage/**/*.json
 /app/server/files/
 /css/*.css

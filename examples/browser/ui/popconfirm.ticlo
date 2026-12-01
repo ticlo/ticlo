@@ -1,0 +1,98 @@
+{
+  "#is": "",
+  "status": "Waiting for confirmation",
+  "onConfirmed": {
+    "#is": "set-state",
+    "~#call": "##.#main.page.demoCard.row.delBtn.#-confirm.onConfirm",
+    "~input0": "##.status",
+    "target0": "Confirmed deletion!"
+  },
+  "onCancelled": {
+    "#is": "set-state",
+    "~#call": "##.#main.page.demoCard.row.delBtn.#-confirm.onCancel",
+    "~input0": "##.status",
+    "target0": "Cancelled deletion"
+  },
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "demoCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Popconfirm Addon (ui:popconfirm)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Lightweight confirmation popover with onConfirm / onCancel events."
+        }
+      },
+      "demoCard": {
+        "#is": "ui:card",
+        "title": "Delete Confirmation",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "delBtn",
+            "readout"
+          ],
+          "style": {
+            "gap": 16,
+            "alignItems": "center"
+          },
+          "delBtn": {
+            "#is": "ui:button",
+            "danger": true,
+            "content": "Delete Item",
+            "#addon": [
+              "#-confirm"
+            ],
+            "#-confirm": {
+              "#is": "ui:popconfirm",
+              "title": "Delete the task?",
+              "description": "Are you sure you want to delete this task?",
+              "okText": "Yes",
+              "cancelText": "No",
+              "okType": "primary"
+            }
+          },
+          "readout": {
+            "#is": "ui:tag",
+            "color": "blue",
+            "~content": "##.##.##.##.##.status"
+          }
+        }
+      }
+    }
+  }
+}

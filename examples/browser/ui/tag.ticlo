@@ -1,0 +1,212 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "colorsCard",
+        "checkableCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Tag & CheckableTag (ui:tag, ui:checkable-tag)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Status tags, variants, icons, closable tags, and interactive checkable tags."
+        }
+      },
+      "colorsCard": {
+        "#is": "ui:card",
+        "title": "Colors, Variants & Icons",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row1",
+            "row2"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "row1": {
+            "#is": "react:horizontal",
+            "#order": [
+              "def",
+              "suc",
+              "proc",
+              "warn",
+              "err",
+              "closable"
+            ],
+            "style": {
+              "gap": 8,
+              "flexWrap": "wrap"
+            },
+            "def": {
+              "#is": "ui:tag",
+              "content": "Default"
+            },
+            "suc": {
+              "#is": "ui:tag",
+              "color": "success",
+              "content": "Success",
+              "icon": {
+                "#is": "ui:icon",
+                "name": "check-circle"
+              }
+            },
+            "proc": {
+              "#is": "ui:tag",
+              "color": "processing",
+              "content": "Processing",
+              "icon": {
+                "#is": "ui:icon",
+                "name": "loading",
+                "spin": true
+              }
+            },
+            "warn": {
+              "#is": "ui:tag",
+              "color": "warning",
+              "content": "Warning"
+            },
+            "err": {
+              "#is": "ui:tag",
+              "color": "error",
+              "content": "Error"
+            },
+            "closable": {
+              "#is": "ui:tag",
+              "color": "blue",
+              "closable": true,
+              "content": "Closable"
+            }
+          },
+          "row2": {
+            "#is": "react:horizontal",
+            "#order": [
+              "solid",
+              "filled",
+              "outlined",
+              "customHex"
+            ],
+            "style": {
+              "gap": 8,
+              "flexWrap": "wrap"
+            },
+            "solid": {
+              "#is": "ui:tag",
+              "color": "magenta",
+              "variant": "solid",
+              "content": "Magenta Solid"
+            },
+            "filled": {
+              "#is": "ui:tag",
+              "color": "cyan",
+              "variant": "filled",
+              "content": "Cyan Filled"
+            },
+            "outlined": {
+              "#is": "ui:tag",
+              "color": "purple",
+              "variant": "outlined",
+              "content": "Purple Outlined"
+            },
+            "customHex": {
+              "#is": "ui:tag",
+              "color": "#108ee9",
+              "content": "#108ee9"
+            }
+          }
+        }
+      },
+      "checkableCard": {
+        "#is": "ui:card",
+        "title": "Checkable Tags",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "movies",
+              "books",
+              "music",
+              "sports"
+            ],
+            "style": {
+              "gap": 8
+            },
+            "movies": {
+              "#is": "ui:checkable-tag",
+              "checked": true,
+              "content": "Movies"
+            },
+            "books": {
+              "#is": "ui:checkable-tag",
+              "checked": false,
+              "content": "Books"
+            },
+            "music": {
+              "#is": "ui:checkable-tag",
+              "checked": true,
+              "content": "Music"
+            },
+            "sports": {
+              "#is": "ui:checkable-tag",
+              "checked": false,
+              "content": "Sports"
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Movies checked: ",
+              "~1": "##.##.row.movies.checked"
+            }
+          }
+        }
+      }
+    }
+  }
+}

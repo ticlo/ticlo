@@ -1,0 +1,194 @@
+import React, {act} from 'react';
+import {vi} from 'vitest';
+import {Flow, globalFunctions, Root, type DataMap} from '@ticlo/core';
+import {ComponentContext, ElementMap, TicloPage} from '@ticlo/react';
+import '../../react/style/index.css';
+import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
+import '../index.ts';
+
+const layoutModules = import.meta.glob<string>('../../../examples/browser/layout/*.ticlo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const uiModules = import.meta.glob<string>('../../../examples/browser/ui/*.ticlo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function collectUiBlockIds(node: unknown, out: Set<string>): void {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectUiBlockIds(item, out);
+    return;
+  }
+  const obj = node as Record<string, unknown>;
+  if (typeof obj['#is'] === 'string' && obj['#is'].startsWith('ui:')) {
+    out.add(obj['#is']);
+  }
+  for (const value of Object.values(obj)) {
+    collectUiBlockIds(value, out);
+  }
+}
+
+describe('browser examples (layout & ui)', () => {
+  let root: ReactRoot;
+  let previousActEnv: boolean | undefined;
+
+  beforeEach(() => {
+    const env = globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean};
+    previousActEnv = env.IS_REACT_ACT_ENVIRONMENT;
+    env.IS_REACT_ACT_ENVIRONMENT = true;
+    root = creatReactRoot();
+    document.body.append(root.div);
+  });
+
+  afterEach(() => {
+    act(() => root.remove());
+    (globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = previousActEnv;
+  });
+
+  it('uses react:absolute as #main in every layout and ui example and covers all registered ui:* blocks', () => {
+    const layoutEntries = Object.entries(layoutModules);
+    const uiEntries = Object.entries(uiModules);
+    expect(layoutEntries.length).toBe(5);
+    expect(uiEntries.length).toBe(47);
+
+    const usedIds = new Set<string>();
+    for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
+      const data = JSON.parse(raw) as DataMap;
+      const main = data['#main'] as DataMap | undefined;
+      expect(main?.['#is'], `${path} #main.#is`).toBe('react:absolute');
+      if (path.includes('/ui/')) {
+        collectUiBlockIds(data, usedIds);
+      }
+    }
+
+    const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
+    expect(registeredUiIds.length).toBe(74);
+    for (const id of registeredUiIds) {
+      expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
+    }
+    for (const id of usedIds) {
+      expect(globalFunctions.getDesc(id), `Unknown block id ${id}`).toBeDefined();
+    }
+  });
+
+  it('mounts and renders every layout and ui example without errors', async () => {
+    const elementMap = new ElementMap();
+    const allEntries = [...Object.entries(layoutModules), ...Object.entries(uiModules)];
+
+    for (const [path, raw] of allEntries) {
+      const data = JSON.parse(raw) as DataMap;
+      const flow = new Flow();
+      flow.load(data);
+      Root.run();
+      await root.waitRender(
+        <ComponentContext.Provider
+          value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+        >
+          <TicloPage block={flow} key={flow._blockId} />
+        </ComponentContext.Provider>
+      );
+      const absEl = root.div.querySelector('.ticl-absolute');
+      expect(absEl, `${path} .ticl-absolute`).toBeInstanceOf(HTMLElement);
+      expect(absEl?.children.length, `${path} rendered children`).toBeGreaterThan(0);
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+  }, 30_000);
+
+  it('supports interactive flows in multi-worker-repeat, button, modal, badge, and table examples', async () => {
+    // 1. layout/multi-worker-repeat
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(layoutModules['../../../examples/browser/layout/multi-worker-repeat.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      await vi.waitFor(() => {
+        expect(root.div.textContent).toContain('Apples');
+        expect(root.div.textContent).toContain('Oranges');
+        expect(root.div.textContent).toContain('Pears');
+      });
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 2. ui/button click counter
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/button.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      expect(root.div.textContent).toContain('Clicks: 0');
+      const clickBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Click Me'));
+      expect(clickBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        clickBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(root.div.textContent).toContain('Clicks: 1');
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 3. ui/modal open and confirm
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/modal.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const openBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open Basic Modal'));
+      expect(openBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        openBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Some contents inside ui:modal...'));
+      const okBtn = [...document.body.querySelectorAll('.ant-modal-footer button')].find((b) =>
+        b.textContent?.includes('Confirm')
+      );
+      expect(okBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        (okBtn as HTMLButtonElement).click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => expect(root.div.textContent).toContain('Basic Modal: Confirmed (OK)'));
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 4. ui/badge status text check
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/badge.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      expect(root.div.textContent).toContain('Running');
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 5. ui/table object + matrix worker cell rendering
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/table.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      await vi.waitFor(() => {
+        expect(root.div.textContent).toContain('Gateway API');
+        expect(root.div.textContent).toContain('$12,800.50');
+        expect(root.div.textContent).toContain('Auth · Healthy');
+        expect(root.div.textContent).toContain('Storage · Degraded');
+      });
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+  });
+});

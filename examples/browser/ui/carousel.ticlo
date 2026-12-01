@@ -1,0 +1,145 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "arrowsCard",
+        "fadeCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Carousel (ui:carousel)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Slide carousel with navigation arrows, fade transitions, and dot placement."
+        }
+      },
+      "arrowsCard": {
+        "#is": "ui:card",
+        "title": "Scroll Carousel with Arrows",
+        "#order": [
+          "carousel"
+        ],
+        "carousel": {
+          "#is": "ui:carousel",
+          "arrows": true,
+          "dots": true,
+          "dotPlacement": "bottom",
+          "#order": [
+            "s1",
+            "s2",
+            "s3"
+          ],
+          "s1": {
+            "#is": "react:div",
+            "content": "1",
+            "style": {
+              "height": 160,
+              "lineHeight": "160px",
+              "textAlign": "center",
+              "background": "#364d79",
+              "color": "#fff",
+              "fontSize": 24,
+              "fontWeight": 600
+            }
+          },
+          "s2": {
+            "#is": "react:div",
+            "content": "2",
+            "style": {
+              "height": 160,
+              "lineHeight": "160px",
+              "textAlign": "center",
+              "background": "#2b5876",
+              "color": "#fff",
+              "fontSize": 24,
+              "fontWeight": 600
+            }
+          },
+          "s3": {
+            "#is": "react:div",
+            "content": "3",
+            "style": {
+              "height": 160,
+              "lineHeight": "160px",
+              "textAlign": "center",
+              "background": "#4e4376",
+              "color": "#fff",
+              "fontSize": 24,
+              "fontWeight": 600
+            }
+          }
+        }
+      },
+      "fadeCard": {
+        "#is": "ui:card",
+        "title": "Fade Effect & Top Dots",
+        "#order": [
+          "carousel"
+        ],
+        "carousel": {
+          "#is": "ui:carousel",
+          "effect": "fade",
+          "dotPlacement": "top",
+          "arrows": true,
+          "#order": [
+            "f1",
+            "f2"
+          ],
+          "f1": {
+            "#is": "react:div",
+            "content": "Fade Slide A",
+            "style": {
+              "height": 120,
+              "lineHeight": "120px",
+              "textAlign": "center",
+              "background": "#1677ff",
+              "color": "#fff",
+              "fontSize": 18
+            }
+          },
+          "f2": {
+            "#is": "react:div",
+            "content": "Fade Slide B",
+            "style": {
+              "height": 120,
+              "lineHeight": "120px",
+              "textAlign": "center",
+              "background": "#13c2c2",
+              "color": "#fff",
+              "fontSize": 18
+            }
+          }
+        }
+      }
+    }
+  }
+}

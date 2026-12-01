@@ -1,0 +1,141 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "row1",
+        "row2"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Result (ui:result)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Feedback pages for success, info, warning, and HTTP status codes."
+        }
+      },
+      "row1": {
+        "#is": "react:horizontal",
+        "#order": [
+          "successCard",
+          "infoCard"
+        ],
+        "style": {
+          "gap": 16,
+          "alignItems": "stretch"
+        },
+        "successCard": {
+          "#is": "ui:card",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "res"
+          ],
+          "res": {
+            "#is": "ui:result",
+            "status": "success",
+            "title": "Successfully Purchased!",
+            "subTitle": "Order number: 2017182818828182881",
+            "extra": {
+              "#is": "ui:button",
+              "type": "primary",
+              "content": "Go Console"
+            }
+          }
+        },
+        "infoCard": {
+          "#is": "ui:card",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "res"
+          ],
+          "res": {
+            "#is": "ui:result",
+            "status": "info",
+            "title": "Your operation has been executed",
+            "extra": {
+              "#is": "ui:button",
+              "content": "View Details"
+            }
+          }
+        }
+      },
+      "row2": {
+        "#is": "react:horizontal",
+        "#order": [
+          "warnCard",
+          "notFoundCard"
+        ],
+        "style": {
+          "gap": 16,
+          "alignItems": "stretch"
+        },
+        "warnCard": {
+          "#is": "ui:card",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "res"
+          ],
+          "res": {
+            "#is": "ui:result",
+            "status": "warning",
+            "title": "There are some problems with your operation."
+          }
+        },
+        "notFoundCard": {
+          "#is": "ui:card",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "res"
+          ],
+          "res": {
+            "#is": "ui:result",
+            "status": "404",
+            "title": "404",
+            "subTitle": "Sorry, the page you visited does not exist.",
+            "extra": {
+              "#is": "ui:button",
+              "type": "primary",
+              "content": "Back Home"
+            }
+          }
+        }
+      }
+    }
+  }
+}

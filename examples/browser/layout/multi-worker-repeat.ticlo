@@ -78,19 +78,27 @@
     }
   ],
   "#main": {
-    "#is": "react:vertical",
-    "~content": {
-      "#is": "multi-worker",
-      "~input": "##.##.items",
-      "key": "id",
-      "use": ":item"
-    },
-    "style": {
-      "width": 400,
-      "gap": 10,
-      "padding": 20,
-      "border": "1px solid #ddd",
-      "borderRadius": 10
+    "#is": "react:absolute",
+    "#order": [
+      "list"
+    ],
+    "list": {
+      "#is": "react:vertical",
+      "~content": {
+        "#is": "multi-worker",
+        "~input": "##.##.##.items",
+        "key": "id",
+        "use": ":item"
+      },
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 400,
+        "gap": 10,
+        "padding": 20,
+        "border": "1px solid #ddd",
+        "borderRadius": 10
+      }
     }
   }
 }
