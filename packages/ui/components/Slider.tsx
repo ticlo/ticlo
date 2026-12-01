@@ -37,11 +37,10 @@ export function UiSlider({block}: {block: Block}) {
     block,
     sliderPropMap
   );
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: number | number[]) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -113,14 +112,13 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'any'},
+      {name: 'value', type: 'any', pinned: true},
       {name: 'min', type: 'number', default: 0},
       {name: 'max', type: 'number', default: 100},
       {name: 'step', type: 'number', default: 1, min: 0},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: sliderOptional,
     optionalSuggestions: ['range', 'marks', 'onChange', 'onChangeComplete'],

@@ -51,12 +51,12 @@ describe('ui stage 2 batch B3 components', () => {
     (globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = previousActEnv;
   });
 
-  it('registers all 13 B3 components with react-comp, #output, and unsealed init', () => {
+  it('registers all 13 B3 components with react-comp and unsealed init', () => {
     for (const id of stage2B3Ids) {
       const {desc, factory} = getRegistered(id);
       expect(desc?.tags, id).toContain('react-comp');
       expect(factory?.getMeta(metaKey), id).toBeTruthy();
-      expect(getOutputDesc(desc)?.name, `${id} #output`).toBe('#output');
+      expect(getOutputDesc(desc), id).toBeNull();
       expect((desc?.init as DataMap | undefined)?.['@d-seal'], `${id} @d-seal`).toBeUndefined();
     }
   });
@@ -154,21 +154,21 @@ describe('ui stage 2 batch B3 components', () => {
     const dpEl = elementMap.getElements(dp)[0] as HTMLElement;
     const dpInput = dpEl.querySelector('input') as HTMLInputElement;
     expect(dpInput.value).toBe('2026-03-15');
-    expect(DateTime.isDateTime(dp.getValue('#output'))).toBe(true);
+    expect(DateTime.isDateTime(dp.getValue('value'))).toBe(true);
 
-    // Clear date picker via UI clear icon -> emits null #output and empty textOutput with serializable UiEvent.
+    // Clear date picker via UI clear icon -> emits null value and empty textOutput with serializable UiEvent.
     const clearBtn = dpEl.querySelector('.ant-picker-clear') as HTMLElement;
     await act(async () => {
       clearBtn.dispatchEvent(new MouseEvent('click', {bubbles: true}));
     });
-    expect(dp.getValue('#output')).toBeNull();
+    expect(dp.getValue('value')).toBeNull();
     expect(dp.getValue('textOutput')).toBe('');
     const dpChange = dp.getValue('onChange') as UiEvent;
     expect(dpChange).toBeInstanceOf(UiEvent);
     expect(() => encode(dpChange)).not.toThrow();
 
     // Range picker preserves null end endpoint when allowEmpty is enabled.
-    const rangeOut = drp.getValue('#output') as [DateTime | null, DateTime | null];
+    const rangeOut = drp.getValue('value') as [DateTime | null, DateTime | null];
     expect(DateTime.isDateTime(rangeOut[0])).toBe(true);
     expect(rangeOut[1]).toBeNull();
 
@@ -176,15 +176,15 @@ describe('ui stage 2 batch B3 components', () => {
     const tpEl = elementMap.getElements(tp)[0] as HTMLElement;
     const tpInput = tpEl.querySelector('input') as HTMLInputElement;
     expect(tpInput.value).toBeTruthy();
-    expect(DateTime.isDateTime(tp.getValue('#output'))).toBe(true);
+    expect(DateTime.isDateTime(tp.getValue('value'))).toBe(true);
 
-    // Calendar date selection updates #output and switching mode updates modeOutput & onPanelChange.
+    // Calendar date selection updates value and switching mode updates modeOutput & onPanelChange.
     const calEl = elementMap.getElements(cal)[0] as HTMLElement;
     const dayCell = calEl.querySelector('td[title="2026-04-20"]') as HTMLElement;
     await act(async () => {
       dayCell.click();
     });
-    const selectedDt = cal.getValue('#output') as DateTime;
+    const selectedDt = cal.getValue('value') as DateTime;
     expect(DateTime.isDateTime(selectedDt)).toBe(true);
     expect(selectedDt.day).toBe(20);
     expect((cal.getValue('onSelect') as UiEvent).type).toBe('select');
@@ -215,13 +215,13 @@ describe('ui stage 2 batch B3 components', () => {
       </ComponentContext.Provider>
     );
 
-    expect(cp.getValue('#output')).toBe('#1677ff');
+    expect(cp.getValue('value')).toBe('#1677ff');
     await vi.waitFor(() => expect(document.querySelector('.ant-color-picker-clear')).not.toBeNull());
     const clearBtn = document.querySelector('.ant-color-picker-clear') as HTMLElement;
     await act(async () => {
       clearBtn.click();
     });
-    expect(cp.getValue('#output')).toBeNull();
+    expect(cp.getValue('value')).toBeNull();
     expect((cp.getValue('onClear') as UiEvent).type).toBe('clear');
   });
 
@@ -264,7 +264,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       setNativeInputValue(acInput, 'Ap');
     });
-    expect(ac.getValue('#output')).toBe('Ap');
+    expect(ac.getValue('value')).toBe('Ap');
     expect((ac.getValue('onSearch') as UiEvent).data.text).toBe('Ap');
 
     await vi.waitFor(() => expect(document.querySelectorAll('.ant-select-item-option').length).toBeGreaterThan(0));
@@ -274,7 +274,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       apricotOpt.click();
     });
-    expect(ac.getValue('#output')).toBe('Apricot');
+    expect(ac.getValue('value')).toBe('Apricot');
     expect(() => encode(ac.getValue('onSelect') as UiEvent)).not.toThrow();
 
     // Cascader path selection
@@ -298,7 +298,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       secondLevel.click();
     });
-    expect(cas.getValue('#output')).toEqual(['zhejiang', 'hangzhou']);
+    expect(cas.getValue('value')).toEqual(['zhejiang', 'hangzhou']);
     expect((cas.getValue('selectedOptionsOutput') as Array<{value: string}>).map((o) => o.value)).toEqual([
       'zhejiang',
       'hangzhou',
@@ -314,7 +314,7 @@ describe('ui stage 2 batch B3 components', () => {
       mntTextarea.setSelectionRange(7, 7);
       mntTextarea.dispatchEvent(new KeyboardEvent('keyup', {key: 'c', bubbles: true}));
     });
-    expect(mnt.getValue('#output')).toBe('hi @afc');
+    expect(mnt.getValue('value')).toBe('hi @afc');
     expect((mnt.getValue('onSearch') as UiEvent).data).toMatchObject({text: 'afc', prefix: '@'});
     await vi.waitFor(() => expect(document.querySelector('.ant-mentions-dropdown-menu-item')).not.toBeNull());
     const mentionItem = Array.from(document.querySelectorAll<HTMLElement>('.ant-mentions-dropdown-menu-item')).find(
@@ -323,7 +323,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       mentionItem.click();
     });
-    expect(mnt.getValue('#output')).toContain('@afc163');
+    expect(mnt.getValue('value')).toContain('@afc163');
     expect((mnt.getValue('onSelect') as UiEvent).data).toMatchObject({prefix: '@'});
     expect(() => encode(mnt.getValue('onSelect') as UiEvent)).not.toThrow();
   });
@@ -382,7 +382,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       child1Title.click();
     });
-    expect(tr.getValue('#output')).toEqual(['c1']);
+    expect(tr.getValue('selectedKeys')).toEqual(['c1']);
     expect(() => encode(tr.getValue('onSelect') as UiEvent)).not.toThrow();
 
     const child1Checkbox = trEl.querySelectorAll<HTMLElement>('.ant-tree-checkbox')[1];
@@ -400,7 +400,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       tsNode.click();
     });
-    expect(ts.getValue('#output')).toBe('c2');
+    expect(ts.getValue('value')).toBe('c2');
     expect(ts.getValue('labelOutput')).toEqual(['Child 2']);
     expect(() => encode(ts.getValue('onChange') as UiEvent)).not.toThrow();
 
@@ -418,7 +418,7 @@ describe('ui stage 2 batch B3 components', () => {
     await act(async () => {
       moveRightBtn.click();
     });
-    expect(trf.getValue('#output')).toEqual(['a']);
+    expect(trf.getValue('targetKeys')).toEqual(['a']);
     expect((trf.getValue('onChange') as UiEvent).data).toMatchObject({targetKeys: ['a'], direction: 'right'});
   });
 });

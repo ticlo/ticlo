@@ -60,8 +60,8 @@ export function UiTransfer({block}: {block: Block}) {
     rowKeyField,
   } = useBlockProps(block, transferPropMap);
 
-  const [controlTargetKeys, setLocalTargetKeys] = useControlValue(block, 'targetKeys', targetKeys);
-  const [controlSelectedKeys, setLocalSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys, {
+  const [controlTargetKeys, setTargetKeys] = useControlValue(block, 'targetKeys', targetKeys);
+  const [controlSelectedKeys, setSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys, {
     outputName: 'selectedKeysOutput',
   });
 
@@ -85,8 +85,7 @@ export function UiTransfer({block}: {block: Block}) {
   );
 
   const handleChange = (nextTargetKeys: TransferKey[], direction: TransferDirection, moveKeys: TransferKey[]) => {
-    setLocalTargetKeys(nextTargetKeys);
-    block.updateValue('#output', nextTargetKeys);
+    setTargetKeys(nextTargetKeys);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextTargetKeys, direction, moveKeys);
     }
@@ -99,7 +98,7 @@ export function UiTransfer({block}: {block: Block}) {
 
   const handleSelectChange = (sourceSelectedKeys: TransferKey[], targetSelectedKeys: TransferKey[]) => {
     const combined = [...sourceSelectedKeys, ...targetSelectedKeys];
-    setLocalSelectedKeys(combined);
+    setSelectedKeys(combined);
     block.updateValue('selectedKeysOutput', combined);
     if (typeof nativeProps?.onSelectChange === 'function') {
       nativeProps.onSelectChange(sourceSelectedKeys, targetSelectedKeys);
@@ -164,14 +163,13 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'dataSource', type: 'array'},
-      {name: 'targetKeys', type: 'array'},
+      {name: 'targetKeys', type: 'array', pinned: true},
       {name: 'selectedKeys', type: 'array'},
       {name: 'titles', type: 'array'},
       {name: 'showSearch', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'array', readonly: true, pinned: true},
     ],
     optional: transferOptional,
     optionalSuggestions: ['selectedKeysOutput', 'oneWay', 'onChange', 'onSelectChange'],

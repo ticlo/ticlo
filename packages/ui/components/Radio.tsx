@@ -57,12 +57,11 @@ export function UiRadio({block}: {block: Block}) {
     resolveElement: resolveRadioElement,
   });
   const {value, checked, disabled} = useBlockProps(block, radioPropMap);
-  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked);
+  const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (event: RadioChangeEvent) => {
     const nextChecked = event.target.checked;
-    setLocalChecked(nextChecked);
-    block.updateValue('#output', nextChecked);
+    setChecked(nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
@@ -100,13 +99,12 @@ export function UiRadioGroup({block}: {block: Block}) {
     block: isBlock,
     orientation,
   } = useBlockProps(block, radioGroupPropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (event: RadioChangeEvent) => {
     const nextValue = event.target.value;
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
@@ -163,11 +161,10 @@ globalFunctions.addFactory(
     properties: [
       {name: 'content', type: 'any'},
       {name: 'value', type: 'any'},
-      {name: 'checked', type: 'toggle'},
+      {name: 'checked', type: 'toggle', pinned: true},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: radioOptional,
     optionalSuggestions: ['onChange'],
@@ -198,12 +195,11 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       selectOptionsProperty,
-      {name: 'value', type: 'any'},
+      {name: 'value', type: 'any', pinned: true},
       {name: 'optionType', type: 'select', options: radioOptionTypes},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: radioGroupOptional,
     optionalSuggestions: ['buttonStyle', 'size', 'orientation', 'onChange'],

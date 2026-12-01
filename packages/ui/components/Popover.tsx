@@ -45,11 +45,10 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     popoverPropMap
   );
   const popupChildren = useUiChildren(block, true);
-  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
-    block.updateValue('#output', nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -108,7 +107,6 @@ globalFunctions.addFactory(
       {name: 'placement', type: 'select', options: popoverPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: popoverTriggers},
       {name: 'open', type: 'toggle'},
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: popoverOptional,
     optionalSuggestions: ['color', 'arrow', 'onOpenChange', 'props'],

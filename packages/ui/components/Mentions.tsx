@@ -64,7 +64,7 @@ export function UiMentions({block}: {block: Block}) {
     loading,
   } = useBlockProps(block, mentionsPropMap);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo<MentionsOptionProps[] | undefined>(() => {
     const parsed = parseSelectOptions(rawOptions);
     return parsed?.map((item) => ({
@@ -75,8 +75,7 @@ export function UiMentions({block}: {block: Block}) {
   }, [rawOptions]);
 
   const handleChange = (nextValue: string) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -151,7 +150,7 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       selectOptionsProperty,
-      {name: 'value', type: 'string'},
+      {name: 'value', type: 'string', pinned: true},
       {name: 'prefix', type: 'any', types: ['string', 'array'], default: '@'},
       {name: 'split', type: 'string', default: ' '},
       {name: 'placeholder', type: 'string'},
@@ -159,7 +158,6 @@ globalFunctions.addFactory(
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: mentionsOptional,
     optionalSuggestions: ['onChange', 'onSelect', 'onSearch', 'status'],

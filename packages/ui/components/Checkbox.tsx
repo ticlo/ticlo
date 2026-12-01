@@ -48,12 +48,11 @@ export function UiCheckbox({block}: {block: Block}) {
     resolveElement: resolveCheckboxElement,
   });
   const {value, checked, indeterminate, disabled} = useBlockProps(block, checkboxPropMap);
-  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked);
+  const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (event: CheckboxChangeEvent) => {
     const nextChecked = event.target.checked;
-    setLocalChecked(nextChecked);
-    block.updateValue('#output', nextChecked);
+    setChecked(nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
@@ -83,12 +82,11 @@ export function UiCheckbox({block}: {block: Block}) {
 export function UiCheckboxGroup({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
   const {options: rawOptions, value, disabled} = useBlockProps(block, checkboxGroupPropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (checkedValues: unknown[]) => {
-    setLocalValue(checkedValues);
-    block.updateValue('#output', checkedValues);
+    setValue(checkedValues);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(checkedValues);
     }
@@ -138,11 +136,10 @@ globalFunctions.addFactory(
     properties: [
       {name: 'content', type: 'any'},
       {name: 'value', type: 'any'},
-      {name: 'checked', type: 'toggle'},
+      {name: 'checked', type: 'toggle', pinned: true},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: checkboxOptional,
     optionalSuggestions: ['indeterminate', 'onChange'],
@@ -169,11 +166,10 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       selectOptionsProperty,
-      {name: 'value', type: 'array'},
+      {name: 'value', type: 'array', pinned: true},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'array', readonly: true, pinned: true},
     ],
     optional: checkboxGroupOptional,
     optionalSuggestions: ['onChange'],

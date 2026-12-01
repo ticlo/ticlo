@@ -43,11 +43,10 @@ export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAdd
     block,
     tooltipPropMap
   );
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
-    block.updateValue('#output', nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -103,7 +102,6 @@ globalFunctions.addFactory(
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: tooltipTriggers},
       {name: 'color', type: 'color'},
       {name: 'open', type: 'toggle'},
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: tooltipOptional,
     optionalSuggestions: ['onOpenChange', 'afterOpenChange', 'arrow', 'props'],

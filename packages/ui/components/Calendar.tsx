@@ -37,12 +37,11 @@ export function UiCalendar({block}: {block: Block}) {
     return pair && pair[0] && pair[1] ? ([pair[0], pair[1]] as [DateTime, DateTime]) : undefined;
   }, [rawValidRange]);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', parsedValue);
-  const [controlMode, setLocalMode] = useControlValue(block, 'mode', mode, {outputName: 'modeOutput'});
+  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
+  const [controlMode, setMode] = useControlValue(block, 'mode', mode, {outputName: 'modeOutput'});
 
   const handleChange = (date: DateTime) => {
-    setLocalValue(date);
-    block.updateValue('#output', date);
+    setValue(date);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date);
     }
@@ -50,7 +49,7 @@ export function UiCalendar({block}: {block: Block}) {
   };
 
   const handleSelect = (date: DateTime, info: SelectInfo) => {
-    block.updateValue('#output', date);
+    setValue(date);
     if (typeof nativeProps?.onSelect === 'function') {
       nativeProps.onSelect(date, info);
     }
@@ -58,9 +57,8 @@ export function UiCalendar({block}: {block: Block}) {
   };
 
   const handlePanelChange = (date: DateTime, nextMode: CalendarMode) => {
-    setLocalValue(date);
-    setLocalMode(nextMode);
-    block.updateValue('#output', date);
+    setValue(date);
+    setMode(nextMode);
     block.updateValue('modeOutput', nextMode);
     if (typeof nativeProps?.onPanelChange === 'function') {
       nativeProps.onPanelChange(date, nextMode);
@@ -103,12 +101,11 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'date'},
+      {name: 'value', type: 'date', pinned: true},
       {name: 'mode', type: 'select', options: calendarModes, default: 'month'},
       {name: 'fullscreen', type: 'toggle', default: true},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'date', readonly: true, pinned: true},
     ],
     optional: calendarOptional,
     optionalSuggestions: ['validRange', 'modeOutput', 'onChange', 'onSelect', 'onPanelChange'],

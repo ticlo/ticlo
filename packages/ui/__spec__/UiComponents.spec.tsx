@@ -122,7 +122,7 @@ describe('ui components MVP', () => {
     expect(elementMap.getBlock(btnEl)).toBeUndefined();
   });
 
-  it('registers ui:input outer nativeElement, writes output before onChange, preserves controlled cursor, and emits onPressEnter', async () => {
+  it('registers ui:input outer nativeElement, publishes value before onChange, preserves controlled cursor, and emits onPressEnter', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
     const src = flow.createBlock('src');
@@ -137,21 +137,19 @@ describe('ui components MVP', () => {
 
     const recorder = flow.createBlock('rec');
     recorder.setValue('#is', 'add');
-    recorder.setBinding('0', '##.inp.#output');
+    recorder.setBinding('0', '##.inp.value');
     recorder.setBinding('#call', '##.inp.onChange');
-    let observedOutput: unknown;
+    let observedValue: unknown;
     input.getProperty('onChange').listen({
       onChange(val) {
         if (val instanceof UiEvent) {
-          observedOutput = input.getValue('#output');
+          observedValue = recorder.getValue('0');
         }
       },
     });
 
     await root.waitRender(
-      <ComponentContext.Provider
-        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
-      >
+      <ComponentContext.Provider value={{designMode: true, elementMap, select: () => false, addSelection: () => false}}>
         <TicloComp block={input} />
       </ComponentContext.Provider>
     );
@@ -166,21 +164,21 @@ describe('ui components MVP', () => {
     expect(htmlInput.value).toBe('abc');
     expect(outerEl.getBoundingClientRect().width).toBeGreaterThanOrEqual(htmlInput.getBoundingClientRect().width);
 
-    // Unbound editing updates output before onChange triggers without mutating value._saved.
+    // The downstream binding sees the edit before onChange.
     await act(async () => {
       const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
       descriptor.set.call(htmlInput, 'abcd');
       htmlInput.dispatchEvent(new Event('input', {bubbles: true}));
     });
-    expect(input.getValue('#output')).toBe('abcd');
-    expect(input.getValue('value')).toBe('abc');
-    expect(observedOutput).toBe('abcd');
+    expect(input.getValue('value')).toBe('abcd');
+    expect(flow.save().inp).toMatchObject({value: 'abc'});
+    expect(observedValue).toBe('abcd');
 
-    // External static value update syncs local display and output.
+    // An external configuration edit replaces the runtime value.
     input.setValue('value', 'sync');
     await root.waitRender();
     expect(htmlInput.value).toBe('sync');
-    expect(input.getValue('#output')).toBe('sync');
+    expect(input.getValue('value')).toBe('sync');
 
     // Enter emits onPressEnter UiEvent.
     await act(async () => {
@@ -205,14 +203,16 @@ describe('ui components MVP', () => {
       htmlInput.setSelectionRange(2, 2);
       htmlInput.dispatchEvent(new Event('input', {bubbles: true}));
     });
-    expect(input.getValue('#output')).toBe('axb');
+    expect(input.getValue('value')).toBe('ab');
+    const requestedValue = (input.getValue('onChange') as UiEvent).data.value;
+    expect(requestedValue).toBe('axb');
     expect(htmlInput.value).toBe('axb');
     expect(htmlInput.selectionStart).toBe(2);
 
     // Asynchronous upstream echo arrives on next microtask.
     await act(async () => {
       await Promise.resolve();
-      src.setValue('v', input.getValue('#output'));
+      src.setValue('v', requestedValue);
       Root.run();
       await new Promise((resolve) => setTimeout(resolve));
     });
@@ -233,14 +233,14 @@ describe('ui components MVP', () => {
     const switchEl = root.div.querySelector('button[role="switch"]') as HTMLButtonElement;
     expect(switchEl).toBeInstanceOf(HTMLButtonElement);
     expect(switchEl.getAttribute('aria-checked')).toBe('true');
-    expect(sw.getValue('#output')).toBe(true);
+    expect(sw.getValue('checked')).toBe(true);
 
     // Unbound switch toggles locally without altering stored checked value.
     await act(async () => {
       switchEl.click();
     });
-    expect(sw.getValue('#output')).toBe(false);
-    expect(sw.getValue('checked')).toBe(true);
+    expect(sw.getValue('checked')).toBe(false);
+    expect(flow.save().sw).toMatchObject({checked: true});
     expect(switchEl.getAttribute('aria-checked')).toBe('false');
     const changeEvent = sw.getValue('onChange') as UiEvent;
     expect(changeEvent).toBeInstanceOf(UiEvent);
@@ -254,7 +254,8 @@ describe('ui components MVP', () => {
     await act(async () => {
       switchEl.click();
     });
-    expect(sw.getValue('#output')).toBe(false);
+    expect(sw.getValue('checked')).toBe(true);
+    expect((sw.getValue('onChange') as UiEvent).data.checked).toBe(false);
     expect(switchEl.getAttribute('aria-checked')).toBe('true');
     src.setValue('on', false);
     await root.waitRender();
@@ -296,7 +297,7 @@ describe('ui components MVP', () => {
       options[1].click();
     });
 
-    expect(sel.getValue('#output')).toBe('b');
+    expect(sel.getValue('value')).toBe('b');
     const event = sel.getValue('onChange') as UiEvent;
     expect(event).toBeInstanceOf(UiEvent);
     expect(event.data.value).toBe('b');
@@ -332,7 +333,7 @@ describe('ui components MVP', () => {
     await act(async () => {
       items[2].click();
     });
-    expect(sel.getValue('#output')).toBe('Cherry');
+    expect(sel.getValue('value')).toBe('Cherry');
   });
 
   it('renders ui:tag and emits onClose UiEvent', async () => {
@@ -386,7 +387,7 @@ describe('ui components MVP', () => {
       btnEl.click();
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain('Helpful Tip'));
-    expect(tip.getValue('#output')).toBe(true);
+    expect(tip.getValue('open')).toBe(true);
     const openEvent = tip.getValue('onOpenChange') as UiEvent;
     expect(openEvent).toBeInstanceOf(UiEvent);
     expect(openEvent.data.open).toBe(true);
@@ -396,7 +397,7 @@ describe('ui components MVP', () => {
     src.setValue('open', false);
     tip.setBinding('open', '##.##.src.open');
     await root.waitRender();
-    await vi.waitFor(() => expect(tip.getValue('#output')).toBe(false));
+    await vi.waitFor(() => expect(tip.getValue('open')).toBe(false));
     await vi.waitFor(() =>
       expect(document.querySelector('.ant-tooltip-hidden') || !document.querySelector('.ant-tooltip')).toBeTruthy()
     );
@@ -406,7 +407,7 @@ describe('ui components MVP', () => {
     expect(document.querySelector('.ant-tooltip-hidden') || !document.querySelector('.ant-tooltip')).toBeTruthy();
     src.setValue('open', true);
     await root.waitRender();
-    await vi.waitFor(() => expect(tip.getValue('#output')).toBe(true));
+    await vi.waitFor(() => expect(tip.getValue('open')).toBe(true));
     await vi.waitFor(() => expect(document.querySelector('.ant-tooltip:not(.ant-tooltip-hidden)')).not.toBeNull());
   });
 

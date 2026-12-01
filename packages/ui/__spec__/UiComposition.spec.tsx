@@ -57,7 +57,7 @@ const pureLeafControls = [
   'ui:skeleton-image',
 ];
 
-const standardOutputControls = [
+const formControls = [
   'ui:input',
   'ui:textarea',
   'ui:input-password',
@@ -127,8 +127,8 @@ describe('ui container composition and designer usability', () => {
       expect((desc.init as DataMap | undefined)?.['@d-seal'], `${id} leaf @d-seal`).toBeUndefined();
     }
 
-    for (const id of standardOutputControls) {
-      expect(getOutputDesc(getDesc(id))?.name, `${id} #output`).toBe('#output');
+    for (const id of formControls) {
+      expect(getOutputDesc(getDesc(id)), id).toBeNull();
     }
   });
 
@@ -582,7 +582,7 @@ describe('ui container composition and designer usability', () => {
       singleBtn.click();
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain('Single Tip Text'));
-    expect(singleTipAddon.getValue('#output')).toBe(true);
+    expect(singleTipAddon.getValue('open')).toBe(true);
 
     // 2. Stacked non-wrapper addons preserve ElementMap and chain click + hover triggers alongside host onClick.
     const multiBtn = elementMap.getElements(multiTip)[0] as HTMLButtonElement;
@@ -593,14 +593,14 @@ describe('ui container composition and designer usability', () => {
       multiBtn.click();
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain('Click Tip Text'));
-    expect(tipClick.getValue('#output')).toBe(true);
+    expect(tipClick.getValue('open')).toBe(true);
     expect(multiTip.getValue('onClick')).toBeInstanceOf(UiEvent);
 
     await act(async () => {
       multiBtn.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain('Hover Tip Text'));
-    expect(tipHover.getValue('#output')).toBe(true);
+    expect(tipHover.getValue('open')).toBe(true);
 
     // 3a. addons: ['tip', 'bdg'] (Badge outside Tooltip)
     const badgeOuter = elementMap.getElements(tipInBadge)[0] as HTMLElement;
@@ -636,7 +636,7 @@ describe('ui container composition and designer usability', () => {
       ribTipBtn.click();
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain('Tooltip Around Ribbon'));
-    expect((ribbonInTip.getValue('#-tip') as Block).getValue('#output')).toBe(true);
+    expect((ribbonInTip.getValue('#-tip') as Block).getValue('open')).toBe(true);
     expect(ribbonInTip.getValue('onClick')).toBeInstanceOf(UiEvent);
   });
 
@@ -762,7 +762,8 @@ describe('ui container composition and designer usability', () => {
     await act(async () => {
       cbgInputs[1].click();
     });
-    expect(cbg.getValue('#output')).toEqual(['alpha', 'cb2']);
+    expect(cbg.getValue('value')).toEqual(['alpha']);
+    expect((cbg.getValue('onChange') as UiEvent).data.value).toEqual(['alpha', 'cb2']);
 
     src.setValue('vals', ['cb2']);
     await root.waitRender();
@@ -823,7 +824,7 @@ describe('ui container composition and designer usability', () => {
     await act(async () => {
       singleInput.click();
     });
-    expect(single.getValue('#output')).toBe(true);
+    expect(single.getValue('checked')).toBe(true);
 
     const r1El = elementMap.getElements(r1)[0] as HTMLElement;
     expect(r1El.classList.contains('ant-radio-button-wrapper')).toBe(true);
@@ -838,7 +839,8 @@ describe('ui container composition and designer usability', () => {
     await act(async () => {
       rgInputs[1].click();
     });
-    expect(rg.getValue('#output')).toBe('r2');
+    expect(rg.getValue('value')).toBe('first');
+    expect((rg.getValue('onChange') as UiEvent).data.value).toBe('r2');
 
     src.setValue('choice', 'r2');
     await root.waitRender();
@@ -871,23 +873,23 @@ describe('ui container composition and designer usability', () => {
     const cbEl = elementMap.getElements(cb)[0] as HTMLElement;
     const cbInput = cbEl.querySelector('input[type="checkbox"]') as HTMLInputElement;
     expect(cbInput.checked).toBe(true);
-    expect(cb.getValue('#output')).toBe(true);
+    expect(cb.getValue('checked')).toBe(true);
 
     await act(async () => {
       cbInput.click();
     });
     expect(cbInput.checked).toBe(false);
-    expect(cb.getValue('#output')).toBe(false);
+    expect(cb.getValue('checked')).toBe(false);
 
     cb.setValue('checked', false);
     await root.waitRender();
     expect(cbInput.checked).toBe(false);
-    expect(cb.getValue('#output')).toBe(false);
+    expect(cb.getValue('checked')).toBe(false);
 
     cb.setValue('checked', true);
     await root.waitRender();
     expect(cbInput.checked).toBe(true);
-    expect(cb.getValue('#output')).toBe(true);
+    expect(cb.getValue('checked')).toBe(true);
   });
 
   it('applies ui:badge, ui:tooltip, and ui:ribbon addons attached to custom worker components', async () => {

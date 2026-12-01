@@ -54,14 +54,13 @@ export function UiAutoComplete({block}: {block: Block}) {
     open,
   } = useBlockProps(block, autoCompletePropMap);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (nextValue: string) => {
     const normalized = nextValue ?? '';
-    setLocalValue(normalized);
-    block.updateValue('#output', normalized);
+    setValue(normalized);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -88,7 +87,7 @@ export function UiAutoComplete({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -148,14 +147,13 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       selectOptionsProperty,
-      {name: 'value', type: 'string'},
+      {name: 'value', type: 'string', pinned: true},
       {name: 'placeholder', type: 'string'},
       {name: 'allowClear', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
       {name: 'size', type: 'select', options: autoCompleteSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: autoCompleteOptional,
     optionalSuggestions: ['onChange', 'onSelect', 'onSearch', 'status'],

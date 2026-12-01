@@ -86,14 +86,13 @@ export function UiDatePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonDate(rawValue) : undefined), [rawValue]);
   const minDate = useMemo(() => parseLuxonDate(rawMinDate) ?? undefined, [rawMinDate]);
   const maxDate = useMemo(() => parseLuxonDate(rawMaxDate) ?? undefined, [rawMaxDate]);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', parsedValue);
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
   const handleChange = (date: DateTime | null, dateString: string | string[]) => {
     const nextDate = date && DateTime.isDateTime(date) && date.isValid ? date : null;
     const nextText = typeof dateString === 'string' ? dateString : (dateString?.[0] ?? '');
-    setLocalValue(nextDate);
-    block.updateValue('#output', nextDate);
+    setValue(nextDate);
     block.updateValue('textOutput', nextText);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date, dateString);
@@ -102,7 +101,7 @@ export function UiDatePicker({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -178,14 +177,13 @@ export function UiDateRangePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonRange(rawValue) : undefined), [rawValue]);
   const minDate = useMemo(() => parseLuxonDate(rawMinDate) ?? undefined, [rawMinDate]);
   const maxDate = useMemo(() => parseLuxonDate(rawMaxDate) ?? undefined, [rawMaxDate]);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', parsedValue);
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
   const handleChange = (dates: [DateTime | null, DateTime | null] | null, dateStrings: [string, string]) => {
     const nextRange = normalizeRangeTuple(dates);
     const nextText = Array.isArray(dateStrings) ? dateStrings : ['', ''];
-    setLocalValue(nextRange);
-    block.updateValue('#output', nextRange);
+    setValue(nextRange);
     block.updateValue('textOutput', nextText);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(dates, dateStrings);
@@ -209,7 +207,7 @@ export function UiDateRangePicker({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -278,7 +276,7 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'date'},
+      {name: 'value', type: 'date', pinned: true},
       {name: 'picker', type: 'select', options: pickerKinds, default: 'date'},
       {name: 'showTime', type: 'any', types: ['toggle', 'object']},
       {name: 'format', type: 'string'},
@@ -288,7 +286,6 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: pickerSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'date', readonly: true, pinned: true},
     ],
     optional: {
       ...commonDatePickerOptional,
@@ -310,7 +307,7 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'date-range'},
+      {name: 'value', type: 'date-range', pinned: true},
       {name: 'picker', type: 'select', options: pickerKinds, default: 'date'},
       {name: 'showTime', type: 'any', types: ['toggle', 'object']},
       {name: 'format', type: 'string'},
@@ -319,7 +316,6 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: pickerSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'date-range', readonly: true, pinned: true},
     ],
     optional: {
       ...commonDatePickerOptional,

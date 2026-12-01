@@ -75,11 +75,10 @@ const checkableTagPropMap = {
 export function UiCheckableTag({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
   const {checked, icon, disabled} = useBlockProps(block, checkableTagPropMap);
-  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked);
+  const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (nextChecked: boolean) => {
-    setLocalChecked(nextChecked);
-    block.updateValue('#output', nextChecked);
+    setChecked(nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked);
     }
@@ -149,11 +148,10 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'content', type: 'any'},
-      {name: 'checked', type: 'toggle'},
+      {name: 'checked', type: 'toggle', pinned: true},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: {
       icon: {name: 'icon', type: 'any'},

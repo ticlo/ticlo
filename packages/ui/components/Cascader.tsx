@@ -68,14 +68,13 @@ export function UiCascader({block}: {block: Block}) {
     open,
   } = useBlockProps(block, cascaderPropMap);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
   const handleChange = (nextValue: unknown, selectedOptions: unknown) => {
     const normalized = Array.isArray(nextValue) ? nextValue : [];
     const projectedOptions = selectedOptions ? (projectScalarObject(selectedOptions) as unknown[]) : [];
-    setLocalValue(normalized);
-    block.updateValue('#output', normalized);
+    setValue(normalized);
     block.updateValue('selectedOptionsOutput', projectedOptions);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, selectedOptions);
@@ -87,7 +86,7 @@ export function UiCascader({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -153,7 +152,7 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'options', type: 'array'},
-      {name: 'value', type: 'array'},
+      {name: 'value', type: 'array', pinned: true},
       {name: 'placeholder', type: 'string'},
       {name: 'multiple', type: 'toggle'},
       {name: 'allowClear', type: 'toggle', default: true},
@@ -161,7 +160,6 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: cascaderSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'array', readonly: true, pinned: true},
     ],
     optional: cascaderOptional,
     optionalSuggestions: ['selectedOptionsOutput', 'showSearch', 'changeOnSelect', 'onChange'],

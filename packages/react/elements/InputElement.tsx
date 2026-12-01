@@ -1,5 +1,5 @@
 import {Block, DataMap, FunctionDesc, globalFunctions, PropDesc} from '@ticlo/core';
-import {useTicloComp} from '../hooks/useTicloComp.ts';
+import {useTicloComp, type FormChangeData} from '../hooks/useTicloComp.ts';
 import {useControlValue} from '../hooks/useControlValue.ts';
 import {Values} from '../comp/Values.ts';
 import {useBlockConfigs} from '../hooks/useBlockConfigs.ts';
@@ -48,7 +48,7 @@ const inputOptions = {
 
 function splitOptionalHandlers<E>(optionalHandlers: Record<string, unknown>) {
   const {onChange: optionalOnChange, ...restHandlers} = optionalHandlers as {
-    onChange?: (event: E) => void;
+    onChange?: (event: E, change: FormChangeData) => void;
     [key: string]: unknown;
   };
   return {optionalOnChange, restHandlers};
@@ -65,6 +65,7 @@ const inputElementDesc: FunctionDesc = {
       name: 'value',
       type: 'any',
       types: ['string', 'number'],
+      pinned: true,
     },
     {
       name: 'type',
@@ -94,7 +95,6 @@ const inputElementDesc: FunctionDesc = {
     },
     elementClassProperty,
     elementStyleProperty,
-    {name: '#output', type: 'any', types: ['number', 'string', 'toggle'], readonly: true, pinned: true},
   ],
   optional,
   optionalSuggestions: ['placeholder', 'disabled', 'checked', 'onChange', 'required', 'name', 'min', 'max', 'step'],
@@ -112,12 +112,8 @@ function InputElement({block}: {block: Block}) {
   const isCheckable = type === 'checkbox' || type === 'radio';
   const isFile = type === 'file';
   const isButton = type === 'button' || type === 'submit' || type === 'reset' || type === 'image';
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value, {
-    outputName: !isCheckable && !isFile && !isButton ? '#output' : false,
-  });
-  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked, {
-    outputName: isCheckable ? '#output' : false,
-  });
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
   const hasOptionalSrc = 'src' in restHandlers;
   const resolvedSrc = useResolvedFilePath(
     block,
@@ -125,23 +121,21 @@ function InputElement({block}: {block: Block}) {
   );
   return wrap(
     <input
+      {...restHandlers}
       {...(isFile ? undefined : isButton || isCheckable ? {value} : {value: controlValue ?? ''})}
       {...(isCheckable ? {checked: Boolean(controlChecked)} : undefined)}
       type={type}
       style={style}
       className={className}
-      {...restHandlers}
       onChange={(event) => {
+        const {value, checked} = event.target;
         if (isCheckable) {
-          setLocalChecked(event.target.checked);
-          block.updateValue('#output', event.target.checked);
+          setChecked(checked);
+          optionalOnChange?.(event, {value, checked});
         } else {
-          if (!isFile && !isButton) {
-            setLocalValue(event.target.value);
-          }
-          block.updateValue('#output', event.target.value);
+          setValue(value);
+          optionalOnChange?.(event, {value});
         }
-        if (typeof optionalOnChange === 'function') optionalOnChange(event);
       }}
       {...(hasOptionalSrc ? {src: resolvedSrc} : undefined)}
     />
@@ -178,12 +172,7 @@ const textareaElementDesc: FunctionDesc = {
   attributes: elementAttributes,
   tags: ['react-comp'],
   childrenTags: ['react-comp'],
-  properties: [
-    {name: 'value', type: 'string'},
-    elementClassProperty,
-    elementStyleProperty,
-    {name: '#output', type: 'string', readonly: true, pinned: true},
-  ],
+  properties: [{name: 'value', type: 'string', pinned: true}, elementClassProperty, elementStyleProperty],
   optional: textareaOptional,
   optionalSuggestions: ['placeholder', 'disabled', 'rows', 'cols', 'onChange', 'required', 'maxLength', 'name'],
   category: 'react:elements',
@@ -192,7 +181,7 @@ const textareaElementDesc: FunctionDesc = {
 function TextareaElement({block}: {block: Block}) {
   const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
   const {value} = useBlockConfigs(block, textareaPropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
   const {optionalOnChange, restHandlers} =
     splitOptionalHandlers<React.ChangeEvent<HTMLTextAreaElement>>(optionalHandlers);
   return wrap(
@@ -202,9 +191,9 @@ function TextareaElement({block}: {block: Block}) {
       className={className}
       {...restHandlers}
       onChange={(event) => {
-        setLocalValue(event.target.value);
-        block.updateValue('#output', event.target.value);
-        if (typeof optionalOnChange === 'function') optionalOnChange(event);
+        const {value} = event.target;
+        setValue(value);
+        optionalOnChange?.(event, {value});
       }}
     >
       {renderChildren(children)}
@@ -241,10 +230,9 @@ const selectElementDesc: FunctionDesc = {
   childrenTags: ['react-comp'],
   properties: [
     selectOptionsProperty,
-    {name: 'value', type: 'any'},
+    {name: 'value', type: 'any', pinned: true},
     elementClassProperty,
     elementStyleProperty,
-    {name: '#output', type: 'any', types: ['string', 'number', 'array'], readonly: true, pinned: true},
   ],
   optional: selectOptional,
   optionalSuggestions: ['disabled', 'multiple', 'onChange', 'required', 'name', 'size'],
@@ -254,7 +242,7 @@ const selectElementDesc: FunctionDesc = {
 function SelectElement({block}: {block: Block}) {
   const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
   const {options, value, multiple} = useBlockConfigs(block, selectPropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
   const parsedOptions = useMemo(() => parseSelectOptions(options), [options]);
   const {optionalOnChange, restHandlers} =
     splitOptionalHandlers<React.ChangeEvent<HTMLSelectElement>>(optionalHandlers);
@@ -275,15 +263,10 @@ function SelectElement({block}: {block: Block}) {
       className={className}
       {...restHandlers}
       onChange={(event) => {
-        if (event.target.multiple) {
-          const val = Array.from(event.target.selectedOptions, (option) => option.value);
-          setLocalValue(val);
-          block.updateValue('#output', val);
-        } else {
-          setLocalValue(event.target.value);
-          block.updateValue('#output', event.target.value);
-        }
-        if (typeof optionalOnChange === 'function') optionalOnChange(event);
+        const {multiple, selectedOptions, value} = event.target;
+        const nextValue = multiple ? Array.from(selectedOptions, (option) => option.value) : value;
+        setValue(nextValue);
+        optionalOnChange?.(event, {value: nextValue});
       }}
     >
       {parsedOptions?.map((option, index) => {

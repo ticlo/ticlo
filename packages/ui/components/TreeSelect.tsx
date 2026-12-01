@@ -72,15 +72,14 @@ export function UiTreeSelect({block}: {block: Block}) {
     open,
   } = useBlockProps(block, treeSelectPropMap);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
   const isMultiMode = Boolean(multiple || treeCheckable);
 
   const handleChange: NonNullable<TreeSelectProps['onChange']> = (nextValue, labelList, extra) => {
     const normalizedValue = nextValue === undefined ? (isMultiMode ? [] : null) : projectScalarObject(nextValue);
     const projectedLabels = Array.isArray(labelList) ? (projectScalarObject(labelList) as unknown[]) : [];
-    setLocalValue(normalizedValue);
-    block.updateValue('#output', normalizedValue);
+    setValue(normalizedValue);
     block.updateValue('labelOutput', projectedLabels);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, labelList, extra);
@@ -118,7 +117,7 @@ export function UiTreeSelect({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -199,7 +198,7 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'treeData', type: 'array'},
-      {name: 'value', type: 'any'},
+      {name: 'value', type: 'any', pinned: true},
       {name: 'placeholder', type: 'string'},
       {name: 'multiple', type: 'toggle'},
       {name: 'treeCheckable', type: 'toggle'},
@@ -208,7 +207,6 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: treeSelectSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: treeSelectOptional,
     optionalSuggestions: ['labelOutput', 'showSearch', 'treeDefaultExpandAll', 'onChange'],

@@ -91,13 +91,12 @@ export function UiSelect({block}: {block: Block}) {
     open,
   } = useBlockProps(block, selectPropMap);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (nextValue: unknown, option: unknown) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, option);
     }
@@ -128,7 +127,7 @@ export function UiSelect({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -183,7 +182,7 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       selectOptionsProperty,
-      {name: 'value', type: 'any'},
+      {name: 'value', type: 'any', pinned: true},
       {name: 'mode', type: 'select', options: selectModes},
       {name: 'placeholder', type: 'string'},
       {name: 'allowClear', type: 'toggle'},
@@ -191,7 +190,6 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: selectSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: selectOptional,
     optionalSuggestions: ['onChange', 'showSearch', 'status', 'loading'],

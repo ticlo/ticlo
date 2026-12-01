@@ -140,7 +140,7 @@ describe('ui batch 1 components', () => {
         if (val instanceof UiEvent) {
           searchEvents.push({
             payload: val.data,
-            output: search.getValue('#output'),
+            output: search.getValue('value'),
           });
         }
       },
@@ -161,7 +161,7 @@ describe('ui batch 1 components', () => {
     await act(async () => {
       setNativeValue(taEl, 'updated');
     });
-    expect(ta.getValue('#output')).toBe('updated');
+    expect(ta.getValue('value')).toBe('updated');
 
     const pwdInput = findSelfOrDescendant(elementMap.getElements(pwd)[0], 'input');
     expect(pwdInput.type).toBe('password');
@@ -178,7 +178,7 @@ describe('ui batch 1 components', () => {
     await act(async () => {
       clearBtn.click();
     });
-    expect(search.getValue('#output')).toBe('');
+    expect(search.getValue('value')).toBe('');
     expect(searchEvents[1]).toMatchObject({payload: {value: '', source: 'clear'}});
   });
 
@@ -230,7 +230,7 @@ describe('ui batch 1 components', () => {
     await act(async () => {
       cbInput.click();
     });
-    expect(cb.getValue('#output')).toBe(false);
+    expect(cb.getValue('checked')).toBe(false);
 
     const cbgEl = elementMap.getElements(cbg)[0] as HTMLElement;
     const cbgInputs = cbgEl.querySelectorAll('input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
@@ -239,21 +239,21 @@ describe('ui batch 1 components', () => {
     await act(async () => {
       cbgInputs[1].click();
     });
-    expect(cbg.getValue('#output')).toEqual(['a', 'b']);
+    expect(cbg.getValue('value')).toEqual(['a', 'b']);
 
     const rgEl = elementMap.getElements(rg)[0] as HTMLElement;
     const rgInputs = rgEl.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
     await act(async () => {
       rgInputs[1].click();
     });
-    expect(rg.getValue('#output')).toBe(2);
+    expect(rg.getValue('value')).toBe(2);
 
     const segEl = elementMap.getElements(seg)[0] as HTMLElement;
     const segItems = segEl.querySelectorAll('.ant-segmented-item');
     await act(async () => {
       (segItems[2] as HTMLElement).click();
     });
-    expect(seg.getValue('#output')).toBe('Month');
+    expect(seg.getValue('value')).toBe('Month');
   });
 
   it('preserves stringMode precision and null clear on ui:input-number, and interacts with ui:slider & ui:rate', async () => {
@@ -292,12 +292,12 @@ describe('ui batch 1 components', () => {
     await act(async () => {
       setNativeValue(numInput, '9007199254740993.456');
     });
-    expect(num.getValue('#output')).toBe('9007199254740993.456');
+    expect(num.getValue('value')).toBe('9007199254740993.456');
 
     await act(async () => {
       setNativeValue(numInput, '');
     });
-    expect(num.getValue('#output')).toBeNull();
+    expect(num.getValue('value')).toBeNull();
 
     const sliderWrap = elementMap.getElements(slider)[0] as HTMLElement;
     expect(sliderWrap.querySelector('[role="slider"]')?.getAttribute('aria-valuenow')).toBe('40');
@@ -307,7 +307,7 @@ describe('ui batch 1 components', () => {
     await act(async () => {
       fourthStar.click();
     });
-    expect(rate.getValue('#output')).toBe(4);
+    expect(rate.getValue('value')).toBe(4);
   });
 
   it('renders ui:badge count 0, resolves ui:avatar file-path, builds ui:card slots, and handles ui:empty & ui:alert', async () => {

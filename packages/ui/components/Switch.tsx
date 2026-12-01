@@ -31,11 +31,10 @@ const switchOmitKeys = new Set(['children', 'ref']);
 export function UiSwitch({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLButtonElement>(block, {noChildren: true});
   const {checked, disabled, loading, size, checkedChildren, unCheckedChildren} = useBlockProps(block, switchPropMap);
-  const [controlChecked, setLocalChecked] = useControlValue(block, 'checked', checked);
+  const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (nextChecked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
-    setLocalChecked(nextChecked);
-    block.updateValue('#output', nextChecked);
+    setChecked(nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked, event);
     }
@@ -88,13 +87,12 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'checked', type: 'toggle'},
+      {name: 'checked', type: 'toggle', pinned: true},
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: switchSizes},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true, pinned: true},
     ],
     optional: switchOptional,
     optionalSuggestions: ['onChange', 'checkedChildren', 'unCheckedChildren'],

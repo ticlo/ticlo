@@ -48,15 +48,14 @@ export function UiPagination({block}: {block: Block}) {
     hideOnSinglePage,
     pageSizeOptions,
   } = useBlockProps(block, paginationPropMap);
-  const [controlCurrent, setLocalCurrent] = useControlValue(block, 'current', current);
-  const [controlPageSize, setLocalPageSize] = useControlValue(block, 'pageSize', pageSize, {
+  const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
+  const [controlPageSize, setPageSize] = useControlValue(block, 'pageSize', pageSize, {
     outputName: 'pageSizeOutput',
   });
 
   const handleChange = (nextPage: number, nextPageSize: number) => {
-    setLocalCurrent(nextPage);
-    setLocalPageSize(nextPageSize);
-    block.updateValue('#output', nextPage);
+    setCurrent(nextPage);
+    setPageSize(nextPageSize);
     block.updateValue('pageSizeOutput', nextPageSize);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextPage, nextPageSize);
@@ -130,13 +129,12 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'current', type: 'number', min: 1, step: 1},
+      {name: 'current', type: 'number', min: 1, step: 1, pinned: true},
       {name: 'pageSize', type: 'number', min: 1, step: 1},
       {name: 'total', type: 'number', default: 0, min: 0, step: 1},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
     optional: paginationOptional,
     optionalSuggestions: ['showSizeChanger', 'showQuickJumper', 'pageSizeOutput', 'onChange'],

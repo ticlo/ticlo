@@ -68,11 +68,10 @@ export function UiInputNumber({block}: {block: Block}) {
     prefix,
     suffix,
   } = useBlockProps(block, inputNumberPropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: string | number | null) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -149,14 +148,13 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'any', types: ['number', 'string']},
+      {name: 'value', type: 'any', types: ['number', 'string'], pinned: true},
       {name: 'min', type: 'any', types: ['number', 'string']},
       {name: 'max', type: 'any', types: ['number', 'string']},
       {name: 'step', type: 'any', types: ['number', 'string'], default: 1},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: inputNumberOptional,
     optionalSuggestions: ['precision', 'stringMode', 'onChange', 'onStep'],

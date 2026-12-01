@@ -50,7 +50,7 @@ export function UiCarousel({block}: {block: Block}) {
     draggable,
     waitForAnimate,
   } = useBlockProps(block, carouselPropMap);
-  const [controlCurrent, setLocalCurrent] = useControlValue(block, 'current', current);
+  const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
   const lastSlideRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -65,6 +65,7 @@ export function UiCarousel({block}: {block: Block}) {
   }, [controlCurrent]);
 
   const handleBeforeChange = (curr: number, next: number) => {
+    if (curr !== next) lastSlideRef.current = next;
     if (typeof nativeProps?.beforeChange === 'function') {
       nativeProps.beforeChange(curr, next);
     }
@@ -72,13 +73,18 @@ export function UiCarousel({block}: {block: Block}) {
   };
 
   const handleAfterChange = (curr: number) => {
-    lastSlideRef.current = curr;
-    setLocalCurrent(curr);
-    block.updateValue('#output', curr);
+    // Slick can finish an interrupted animation after announcing its replacement.
+    if (curr === lastSlideRef.current) setCurrent(curr);
     if (typeof nativeProps?.afterChange === 'function') {
       nativeProps.afterChange(curr);
     }
     emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
+    if (curr === lastSlideRef.current && block.getProperty('current').isBound()) {
+      const boundSlide = block.getValue('current') ?? 0;
+      if (typeof boundSlide === 'number' && boundSlide >= 0 && boundSlide < children.length && curr !== boundSlide) {
+        carouselRef.current?.goTo(boundSlide, true);
+      }
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -134,7 +140,6 @@ globalFunctions.addFactory(
       {name: 'effect', type: 'select', options: carouselEffects, default: 'scrollx'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'number', readonly: true},
     ],
     optional: carouselOptional,
     optionalSuggestions: ['arrows', 'autoplaySpeed', 'beforeChange', 'afterChange', 'props'],

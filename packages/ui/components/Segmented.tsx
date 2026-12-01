@@ -42,15 +42,14 @@ export function UiSegmented({block}: {block: Block}) {
     orientation,
     shape,
   } = useBlockProps(block, segmentedPropMap);
-  const [controlValue, setLocalValue, isControlled] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, isControlled] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
   const firstOpt = options?.[0];
   const firstOptionValue =
     firstOpt && typeof firstOpt === 'object' ? (firstOpt as {value?: string | number}).value : firstOpt;
 
   const handleChange = (nextValue: string | number) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -98,12 +97,11 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       selectOptionsProperty,
-      {name: 'value', type: 'any'},
+      {name: 'value', type: 'any', pinned: true},
       {name: 'size', type: 'select', options: segmentedSizes},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'any', readonly: true, pinned: true},
     ],
     optional: segmentedOptional,
     optionalSuggestions: ['block', 'shape', 'orientation', 'onChange'],

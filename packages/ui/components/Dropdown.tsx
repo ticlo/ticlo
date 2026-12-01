@@ -90,7 +90,7 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
     selectedKeys,
     nativeProps,
   } = useBlockProps(block, dropdownPropMap);
-  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const normalizedItems = useMemo(
     () => (items ? items.map(normalizeMenuItem).filter((entry): entry is ItemType => entry !== undefined) : undefined),
@@ -100,8 +100,7 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
   const normalizedTrigger = useMemo(() => normalizeTrigger(trigger), [trigger]);
 
   const handleOpenChange: NonNullable<DropdownProps['onOpenChange']> = (nextOpen, info) => {
-    setLocalOpen(nextOpen);
-    block.updateValue('#output', nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen, info);
     }
@@ -176,7 +175,6 @@ globalFunctions.addFactory(
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: dropdownTriggers},
       {name: 'open', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: dropdownOptional,
     optionalSuggestions: ['clickedKey', 'onMenuClick', 'onOpenChange', 'arrow', 'props'],

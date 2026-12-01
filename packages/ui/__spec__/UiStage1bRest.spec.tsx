@@ -258,7 +258,7 @@ describe('ui stage 1b remaining components', () => {
     pg.getProperty('onChange').listen({
       onChange(val) {
         if (val instanceof UiEvent) {
-          observedPage = pg.getValue('#output');
+          observedPage = pg.getValue('current');
           observedPageSize = pg.getValue('pageSizeOutput');
         }
       },
@@ -279,7 +279,7 @@ describe('ui stage 1b remaining components', () => {
     });
     expect(observedPage).toBe(2);
     expect(observedPageSize).toBe(10);
-    expect(pg.getValue('#output')).toBe(2);
+    expect(pg.getValue('current')).toBe(2);
     expect(pg.getValue('pageSizeOutput')).toBe(10);
     expect(pgEl.querySelector('.ant-pagination-item-active')?.textContent).toBe('2');
 
@@ -290,7 +290,8 @@ describe('ui stage 1b remaining components', () => {
     await act(async () => {
       (pgEl.querySelector('.ant-pagination-item-3') as HTMLElement).click();
     });
-    expect(pg.getValue('#output')).toBe(3);
+    expect(pg.getValue('current')).toBe(1);
+    expect((pg.getValue('onChange') as UiEvent).data.page).toBe(3);
     expect(pgEl.querySelector('.ant-pagination-item-active')?.textContent).toBe('1');
     src.setValue('page', 3);
     await root.waitRender();
@@ -354,7 +355,7 @@ describe('ui stage 1b remaining components', () => {
       setNativeInputValue(otpInputs[2], '3');
       setNativeInputValue(otpInputs[3], '4');
     });
-    expect(otp.getValue('#output')).toBe('1234');
+    expect(otp.getValue('value')).toBe('1234');
     expect((otp.getValue('onInput') as UiEvent).type).toBe('input');
     expect((otp.getValue('onChange') as UiEvent).data.value).toBe('1234');
 
@@ -363,7 +364,7 @@ describe('ui stage 1b remaining components', () => {
     await act(async () => {
       ctagEl.click();
     });
-    expect(ctag.getValue('#output')).toBe(true);
+    expect(ctag.getValue('checked')).toBe(true);
     expect(ctagEl.classList.contains('ant-tag-checkable-checked')).toBe(true);
 
     ctag.setBinding('checked', '##.tsrc.checked');

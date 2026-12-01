@@ -81,16 +81,15 @@ export function UiColorPicker({block}: {block: Block}) {
     presets,
   } = useBlockProps(block, colorPickerPropMap);
 
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
-  const [controlFormat, setLocalFormat] = useControlValue(block, 'format', format, {outputName: false});
-  const [controlOpen, setLocalOpen] = useControlValue(block, 'open', open, {outputName: false});
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlFormat, setFormat] = useControlValue(block, 'format', format);
+  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
   const activeFormat = (controlFormat as ColorFormatType | undefined) ?? 'hex';
 
   const handleChange = (color: AggregationColor, css: string) => {
     const nextColor = formatColorString(color, activeFormat, css);
-    setLocalValue(nextColor);
-    block.updateValue('#output', nextColor);
+    setValue(nextColor);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(color, css);
     }
@@ -106,8 +105,7 @@ export function UiColorPicker({block}: {block: Block}) {
   };
 
   const handleClear = () => {
-    setLocalValue(null);
-    block.updateValue('#output', null);
+    setValue(null);
     if (typeof nativeProps?.onClear === 'function') {
       nativeProps.onClear();
     }
@@ -115,7 +113,7 @@ export function UiColorPicker({block}: {block: Block}) {
   };
 
   const handleFormatChange = (nextFormat?: ColorFormatType) => {
-    setLocalFormat(nextFormat);
+    setFormat(nextFormat);
     if (typeof nativeProps?.onFormatChange === 'function') {
       nativeProps.onFormatChange(nextFormat);
     }
@@ -123,7 +121,7 @@ export function UiColorPicker({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -190,7 +188,7 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'color'},
+      {name: 'value', type: 'color', pinned: true},
       {name: 'format', type: 'select', options: colorFormats, default: 'hex'},
       {name: 'size', type: 'select', options: colorSizes},
       {name: 'showText', type: 'toggle'},
@@ -199,7 +197,6 @@ globalFunctions.addFactory(
       {name: 'disabledAlpha', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'color', readonly: true, pinned: true},
     ],
     optional: colorPickerOptional,
     optionalSuggestions: ['presets', 'onChange', 'onChangeComplete', 'onClear'],

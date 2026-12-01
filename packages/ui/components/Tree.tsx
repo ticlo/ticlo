@@ -93,17 +93,16 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
     return undefined;
   }, [rawCheckedKeys]);
 
-  const [controlSelectedKeys, setLocalSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys);
-  const [controlCheckedKeys, setLocalCheckedKeys] = useControlValue(block, 'checkedKeys', normalizedCheckedInput, {
+  const [controlSelectedKeys, setSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys);
+  const [controlCheckedKeys, setCheckedKeys] = useControlValue(block, 'checkedKeys', normalizedCheckedInput, {
     outputName: 'checkedKeysOutput',
   });
-  const [controlExpandedKeys, setLocalExpandedKeys] = useControlValue(block, 'expandedKeys', expandedKeys, {
+  const [controlExpandedKeys, setExpandedKeys] = useControlValue(block, 'expandedKeys', expandedKeys, {
     outputName: 'expandedKeysOutput',
   });
 
   const handleSelect: NonNullable<TreeProps['onSelect']> = (nextSelectedKeys, info) => {
-    setLocalSelectedKeys(nextSelectedKeys as unknown[]);
-    block.updateValue('#output', nextSelectedKeys);
+    setSelectedKeys(nextSelectedKeys as unknown[]);
     if (typeof nativeProps?.onSelect === 'function') {
       nativeProps.onSelect(nextSelectedKeys, info);
     }
@@ -116,7 +115,7 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
 
   const handleCheck: NonNullable<TreeProps['onCheck']> = (nextChecked, info) => {
     const projectedChecked = projectScalarObject(nextChecked);
-    setLocalCheckedKeys(nextChecked);
+    setCheckedKeys(nextChecked);
     block.updateValue('checkedKeysOutput', projectedChecked);
     if (typeof nativeProps?.onCheck === 'function') {
       nativeProps.onCheck(nextChecked, info);
@@ -130,7 +129,7 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
   };
 
   const handleExpand: NonNullable<TreeProps['onExpand']> = (nextExpandedKeys, info) => {
-    setLocalExpandedKeys(nextExpandedKeys as unknown[]);
+    setExpandedKeys(nextExpandedKeys as unknown[]);
     block.updateValue('expandedKeysOutput', nextExpandedKeys);
     if (typeof nativeProps?.onExpand === 'function') {
       nativeProps.onExpand(nextExpandedKeys, info);
@@ -199,7 +198,7 @@ export function UiDirectoryTree({block}: {block: Block}) {
 
 const commonTreeProperties: PropDesc[] = [
   {name: 'treeData', type: 'array'},
-  {name: 'selectedKeys', type: 'array'},
+  {name: 'selectedKeys', type: 'array', pinned: true},
   {name: 'checkedKeys', type: 'any', types: ['array', 'object']},
   {name: 'expandedKeys', type: 'array'},
   {name: 'checkable', type: 'toggle'},
@@ -207,7 +206,6 @@ const commonTreeProperties: PropDesc[] = [
   {name: 'disabled', type: 'toggle'},
   uiStyleProperty,
   uiClassProperty,
-  {name: '#output', type: 'array', readonly: true, pinned: true},
 ];
 
 const commonTreeOptional: Record<string, PropDesc> = {

@@ -40,11 +40,7 @@ export function UiImage({block}: {block: Block}) {
   const {src, alt, width, height, fallback, placeholder, preview, previewOpen} = useBlockProps(block, imagePropMap);
   const resolvedSrc = useResolvedFilePath(block, src);
   const resolvedFallback = useResolvedFilePath(block, fallback);
-  const [controlPreviewOpen, setLocalPreviewOpen, isPreviewControlled] = useControlValue(
-    block,
-    'previewOpen',
-    previewOpen
-  );
+  const [controlPreviewOpen, setPreviewOpen, isPreviewControlled] = useControlValue(block, 'previewOpen', previewOpen);
 
   const resolvedOpen =
     controlPreviewOpen !== undefined ? Boolean(controlPreviewOpen) : isPreviewControlled ? false : undefined;
@@ -61,8 +57,7 @@ export function UiImage({block}: {block: Block}) {
       ...customPreview,
       ...(resolvedOpen !== undefined ? {open: resolvedOpen} : undefined),
       onOpenChange: (nextOpen: boolean) => {
-        setLocalPreviewOpen(nextOpen);
-        block.updateValue('#output', nextOpen);
+        setPreviewOpen(nextOpen);
         if (typeof nativePreview?.onOpenChange === 'function') {
           nativePreview.onOpenChange(nextOpen);
         }
@@ -115,16 +110,15 @@ export function UiImage({block}: {block: Block}) {
 }
 
 const imageOptional: Record<string, PropDesc> = {
-  'fallback': {name: 'fallback', type: 'file-path'},
-  'placeholder': {name: 'placeholder', type: 'any'},
-  'preview': {name: 'preview', type: 'any', types: ['toggle', 'object'], default: true},
-  'previewOpen': {name: 'previewOpen', type: 'toggle'},
-  '#output': {name: '#output', type: 'toggle', readonly: true},
-  'onPreviewOpenChange': {name: 'onPreviewOpenChange', type: 'event', readonly: true},
-  'onLoad': {name: 'onLoad', type: 'event', readonly: true},
-  'onError': {name: 'onError', type: 'event', readonly: true},
-  'onClick': {name: 'onClick', type: 'event', readonly: true},
-  'props': uiNativePropsProperty,
+  fallback: {name: 'fallback', type: 'file-path'},
+  placeholder: {name: 'placeholder', type: 'any'},
+  preview: {name: 'preview', type: 'any', types: ['toggle', 'object'], default: true},
+  previewOpen: {name: 'previewOpen', type: 'toggle'},
+  onPreviewOpenChange: {name: 'onPreviewOpenChange', type: 'event', readonly: true},
+  onLoad: {name: 'onLoad', type: 'event', readonly: true},
+  onError: {name: 'onError', type: 'event', readonly: true},
+  onClick: {name: 'onClick', type: 'event', readonly: true},
+  props: uiNativePropsProperty,
 };
 
 globalFunctions.addFactory(
@@ -166,8 +160,8 @@ const previewGroupOmitKeys = new Set(['children', 'ref']);
 export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...rest}: UiAddonProps) {
   const {items, fallback, preview, open, current, nativeProps} = useBlockProps(block, previewGroupPropMap);
   const resolvedFallback = useResolvedFilePath(block, fallback);
-  const [controlOpen, setLocalOpen, isOpenControlled] = useControlValue(block, 'open', open);
-  const [controlCurrent, setLocalCurrent] = useControlValue(block, 'current', current, {
+  const [controlOpen, setOpen, isOpenControlled] = useControlValue(block, 'open', open);
+  const [controlCurrent, setCurrent] = useControlValue(block, 'current', current, {
     outputName: 'currentOutput',
   });
 
@@ -186,10 +180,9 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
       ...(resolvedOpen !== undefined ? {open: resolvedOpen} : undefined),
       ...(controlCurrent !== undefined ? {current: controlCurrent} : undefined),
       onOpenChange: (nextOpen: boolean, info: {current: number}) => {
-        setLocalOpen(nextOpen);
-        block.updateValue('#output', nextOpen);
+        setOpen(nextOpen);
         if (typeof info?.current === 'number') {
-          setLocalCurrent(info.current);
+          setCurrent(info.current);
           block.updateValue('currentOutput', info.current);
         }
         if (typeof nativePreview?.onOpenChange === 'function') {
@@ -201,7 +194,7 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
         emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, current: info?.current});
       },
       onChange: (nextCurrent: number, prevCurrent: number) => {
-        setLocalCurrent(nextCurrent);
+        setCurrent(nextCurrent);
         block.updateValue('currentOutput', nextCurrent);
         if (typeof nativePreview?.onChange === 'function') {
           nativePreview.onChange(nextCurrent, prevCurrent);
@@ -249,7 +242,6 @@ globalFunctions.addFactory(
       {name: 'items', type: 'array'},
       {name: 'open', type: 'toggle'},
       {name: 'current', type: 'number', min: 0, step: 1},
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: previewGroupOptional,
     optionalSuggestions: ['currentOutput', 'onOpenChange', 'onChange', 'fallback', 'props'],

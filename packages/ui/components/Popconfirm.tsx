@@ -63,7 +63,7 @@ export function PopconfirmAddon({block, children, ref: externalRef, ...rest}: Ui
     destroyOnHidden,
     nativeProps,
   } = useBlockProps(block, popconfirmPropMap);
-  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleConfirm = (event?: React.MouseEvent<HTMLElement>) => {
     if (typeof nativeProps?.onConfirm === 'function') {
@@ -80,8 +80,7 @@ export function PopconfirmAddon({block, children, ref: externalRef, ...rest}: Ui
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
-    block.updateValue('#output', nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -157,7 +156,6 @@ globalFunctions.addFactory(
       {name: 'okText', type: 'any'},
       {name: 'cancelText', type: 'any'},
       {name: 'open', type: 'toggle'},
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: popconfirmOptional,
     optionalSuggestions: ['onConfirm', 'onCancel', 'onOpenChange', 'showCancel', 'props'],

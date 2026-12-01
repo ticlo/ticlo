@@ -88,13 +88,21 @@ const eventFields = [
   'deltaMode',
 ] as const;
 
+export interface FormChangeData {
+  value: string | string[];
+  checked?: boolean;
+}
+
 class ReactEvent extends Event<SyntheticEvent> {
-  constructor(event: SyntheticEvent) {
-    super(event.type || 'react', event);
+  constructor(
+    event: SyntheticEvent,
+    private readonly formChange?: FormChangeData
+  ) {
+    super(event.type || 'react', formChange ? Object.assign(event, formChange) : event);
   }
 
   toArrow() {
-    const data: Record<string, string | number | boolean> = {};
+    const data: Record<string, string | string[] | number | boolean> = {...this.formChange};
     for (const key of eventFields) {
       const value: unknown = Reflect.get(this.data, key);
       if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') data[key] = value;
@@ -136,8 +144,8 @@ function useOptionalHandlers(
         const isEvent = name.startsWith('on');
         if (isEvent) {
           // build event handlers
-          cache.current[name] = (event: SyntheticEvent) => {
-            block.updateValue(name, new ReactEvent(event));
+          cache.current[name] = (event: SyntheticEvent, formChange?: FormChangeData) => {
+            block.updateValue(name, new ReactEvent(event, formChange));
           };
           result[name] = cache.current[name];
         } else if (name === 'ref') {

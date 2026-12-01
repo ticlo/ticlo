@@ -32,11 +32,10 @@ const rateOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 export function UiRate({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {value, count, allowHalf, allowClear, disabled, size, character} = useBlockProps(block, ratePropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: number) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -94,14 +93,13 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'number', default: 0},
+      {name: 'value', type: 'number', default: 0, pinned: true},
       {name: 'count', type: 'number', default: 5, min: 1, step: 1},
       {name: 'allowHalf', type: 'toggle'},
       {name: 'allowClear', type: 'toggle', default: true},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
     optional: rateOptional,
     optionalSuggestions: ['size', 'character', 'onChange', 'onHoverChange'],

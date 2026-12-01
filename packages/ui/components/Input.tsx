@@ -85,7 +85,7 @@ interface DraftState {
 }
 
 /**
- * Shared binding-aware controlled/local state, cursor-preservation, IME composition, and Ticlo event wiring
+ * Shared text input handling for bindings, cursor position, IME composition, and Ticlo events
  * for `Input`, `Input.TextArea`, `Input.Password`, and `Input.Search`.
  */
 function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElement>(
@@ -94,7 +94,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   getInputElement: () => El | null | undefined,
   nativeProps?: Record<string, unknown>
 ) {
-  const [controlValue, setLocalValue, isControlled] = useControlValue(block, 'value', value);
+  const [, setValue, isControlled] = useControlValue(block, 'value', value);
   const composingRef = useRef(false);
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
   const [draft, setDraft] = useState<DraftState | undefined>();
@@ -118,7 +118,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
 
   const boundKey = value ?? '';
   const activeDraft = isControlled && draft && draft.forValue === boundKey ? draft.text : undefined;
-  const renderedValue = isControlled ? (activeDraft ?? value ?? '') : (controlValue ?? '');
+  const renderedValue = activeDraft ?? boundKey;
 
   useLayoutEffect(() => {
     const pending = pendingSelectionRef.current;
@@ -145,10 +145,8 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     if (isControlled) {
       setDraft({forValue: boundKey, text: nextValue});
       if (!composingRef.current) scheduleDraftCleanup();
-    } else {
-      setLocalValue(nextValue);
     }
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
@@ -181,9 +179,8 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     if (isControlled) {
       setDraft({forValue: boundKey, text: nextValue});
       scheduleDraftCleanup();
-    } else {
-      setLocalValue(nextValue);
     }
+    setValue(nextValue);
     if (typeof nativeProps?.onCompositionEnd === 'function') {
       nativeProps.onCompositionEnd(event);
     }
@@ -363,12 +360,11 @@ export function UiInputSearch({block}: {block: Block}) {
 export function UiInputOTP({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
   const props = useBlockProps(block, inputOtpPropMap);
-  const [controlValue, setLocalValue] = useControlValue(block, 'value', props.value);
+  const [controlValue, setValue] = useControlValue(block, 'value', props.value);
 
   const handleInput = (values: string[]) => {
     const joined = values.join('');
-    setLocalValue(joined);
-    block.updateValue('#output', joined);
+    setValue(joined);
     if (typeof nativeProps?.onInput === 'function') {
       nativeProps.onInput(values);
     }
@@ -376,8 +372,7 @@ export function UiInputOTP({block}: {block: Block}) {
   };
 
   const handleChange = (nextValue: string) => {
-    setLocalValue(nextValue);
-    block.updateValue('#output', nextValue);
+    setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
@@ -402,14 +397,13 @@ export function UiInputOTP({block}: {block: Block}) {
 }
 
 const commonTextInputProperties: PropDesc[] = [
-  {name: 'value', type: 'string'},
+  {name: 'value', type: 'string', pinned: true},
   {name: 'placeholder', type: 'string'},
   {name: 'size', type: 'select', options: inputSizes},
   {name: 'disabled', type: 'toggle'},
   {name: 'allowClear', type: 'toggle'},
   uiStyleProperty,
   uiClassProperty,
-  {name: '#output', type: 'string', readonly: true, pinned: true},
 ];
 
 const commonTextInputOptional: Record<string, PropDesc> = {
@@ -496,7 +490,7 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'string'},
+      {name: 'value', type: 'string', pinned: true},
       {name: 'placeholder', type: 'string'},
       {name: 'enterButton', type: 'any'},
       {name: 'loading', type: 'toggle'},
@@ -505,7 +499,6 @@ globalFunctions.addFactory(
       {name: 'allowClear', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: {
       ...affixOptional,
@@ -527,14 +520,13 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'value', type: 'string'},
+      {name: 'value', type: 'string', pinned: true},
       {name: 'length', type: 'number', default: 6, min: 1, step: 1},
       {name: 'mask', type: 'any', types: ['toggle', 'string']},
       {name: 'size', type: 'select', options: inputSizes},
       {name: 'disabled', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'string', readonly: true, pinned: true},
     ],
     optional: {
       status: {name: 'status', type: 'select', options: inputStatuses},
