@@ -2,7 +2,9 @@ import React, {act, useContext} from 'react';
 import {theme as antdTheme} from 'antd';
 import {vi} from 'vitest';
 import {Flow, globalFunctions, type DataMap} from '@ticlo/core';
+import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {ComponentContext, ElementMap, metaKey, revealChild, TicloComp} from '@ticlo/react';
+import '../../react/style/index.css';
 import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
 import {addonMetaKey, getUiLocaleNames, registerUiLocales, UiEvent, unregisterUiLocales} from '../index.ts';
 
@@ -25,6 +27,8 @@ const displayAndPortalComps = [
   'ui:watermark',
   'ui:carousel',
 ];
+
+const overlayTagComps = new Set(['ui:modal', 'ui:drawer', 'ui:float-button', 'ui:float-button-group', 'ui:back-top']);
 
 function getRegistered(id: string) {
   const dispatcher = globalFunctions.listen(id, null);
@@ -63,12 +67,17 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     for (const id of displayAndPortalComps) {
       const {desc, factory} = getRegistered(id);
       expect(desc?.tags, id).toContain('react-comp');
+      if (overlayTagComps.has(id)) {
+        expect(desc?.tags, `${id} react-overlay`).toContain('react-overlay');
+      } else {
+        expect(desc?.tags, `${id} non-overlay`).not.toContain('react-overlay');
+      }
       expect(factory?.getMeta(metaKey), id).toBeTruthy();
       expect((desc?.init as DataMap | undefined)?.['@d-seal'], `${id} @d-seal`).toBeUndefined();
     }
   });
 
-  it('ui:popover wraps host trigger, renders popup children, syncs #output, supports controlled open and revealChild', async () => {
+  it('ui:popover wraps host trigger, renders popup children, supports controlled open and revealChild', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
 
@@ -105,7 +114,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     expect(document.body.textContent).toContain('Pop Title');
     expect(document.body.textContent).toContain('Pop Body Child');
-    expect(pop.getValue('#output')).toBe(true);
+    expect(pop.getValue('open')).toBe(true);
     const openEvt = pop.getValue('onOpenChange') as UiEvent;
     expect(openEvt).toBeInstanceOf(UiEvent);
     expect(openEvt.data).toEqual({open: true});
@@ -116,7 +125,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     pop.setBinding('open', '##.##.openSource.#value');
     flow.applyChange();
     await act(async () => {});
-    expect(pop.getValue('#output')).toBe(false);
+    expect(pop.getValue('open')).toBe(false);
 
     // Trigger click while bound does not override bound false locally
     await act(async () => {
@@ -137,7 +146,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(pop.getValue('open')).toBe(true);
   });
 
-  it('ui:popconfirm emits onConfirm and onCancel and updates #output', async () => {
+  it('ui:popconfirm emits onConfirm and onCancel and updates open', async () => {
     const flow = new Flow();
     const btn = flow.createBlock('btn');
     btn.setValue('#is', 'ui:button');
@@ -160,7 +169,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     flow.applyChange();
 
     expect(document.body.textContent).toContain('Delete item?');
-    expect(pc.getValue('#output')).toBe(true);
+    expect(pc.getValue('open')).toBe(true);
 
     const cancelBtn = [...document.body.querySelectorAll('button')].find((el) =>
       el.textContent?.includes('NoCancel')
@@ -226,7 +235,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     });
     flow.applyChange();
 
-    expect(dd.getValue('#output')).toBe(true);
+    expect(dd.getValue('open')).toBe(true);
     const editItem = [...document.body.querySelectorAll('.ant-dropdown-menu-item')].find((el) =>
       el.textContent?.includes('Edit Action')
     ) as HTMLElement;
@@ -368,15 +377,15 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
       (imageWrappers[0] as HTMLElement).click();
     });
     flow.applyChange();
-    expect(pg.getValue('#output')).toBe(true);
+    expect(pg.getValue('open')).toBe(true);
     expect((pg.getValue('onOpenChange') as UiEvent).data?.open).toBe(true);
 
-    // Controlled standalone previewOpen updates #output
+    // Standalone preview uses its configured previewOpen
     standalone.setValue('preview', true);
     standalone.setValue('previewOpen', true);
     flow.applyChange();
     await act(async () => {});
-    expect(standalone.getValue('#output')).toBe(true);
+    expect(standalone.getValue('previewOpen')).toBe(true);
   });
 
   it('ui:modal respects closed default, footer: false, onOk/onCancel semantics, and revealChild', async () => {
@@ -423,7 +432,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect((modal.getValue('onOk') as UiEvent).type).toBe('ok');
     expect(document.body.querySelector('.ant-modal')).toBeTruthy();
 
-    // Clicking Cancel on unbound modal sets local closed and updates #output
+    // Clicking Cancel on unbound modal sets open to false
     const cancelBtn = [...document.body.querySelectorAll('button')].find((el) =>
       el.textContent?.includes('AbortModal')
     ) as HTMLButtonElement;
@@ -431,7 +440,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
       cancelBtn.click();
     });
     flow.applyChange();
-    expect(modal.getValue('#output')).toBe(false);
+    expect(modal.getValue('open')).toBe(false);
     expect((modal.getValue('onCancel') as UiEvent).type).toBe('cancel');
 
     // Bound open=true keeps modal open on cancel click
@@ -490,7 +499,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
       closeBtn.click();
     });
     flow.applyChange();
-    expect(drawer.getValue('#output')).toBe(false);
+    expect(drawer.getValue('open')).toBe(false);
     expect((drawer.getValue('onClose') as UiEvent).type).toBe('close');
 
     await act(async () => {
@@ -504,7 +513,10 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
 
-    const fb = flow.createBlock('fb');
+    const absContainer = flow.createBlock('abs');
+    absContainer.setValue('#is', 'react:absolute');
+    absContainer.setValue('#order', ['fb']);
+    const fb = absContainer.createBlock('fb');
     fb.setValue('#is', 'ui:float-button');
     fb.setValue('content', 'FB');
     fb.setValue('shape', 'square');
@@ -528,7 +540,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     await root.waitRender(
       <ComponentContext.Provider value={makeCtx(elementMap)}>
         <div>
-          <TicloComp block={fb} />
+          <TicloComp block={absContainer} />
           <TicloComp block={grp} />
           <TicloComp block={backTop} />
         </div>
@@ -537,6 +549,8 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const fbEl = elementMap.getElements(fb)[0] as HTMLElement;
     expect(fbEl).toBeTruthy();
+    expect(fbEl.className).toContain('ticl-overlay');
+    expect(getComputedStyle(fbEl).position).toBe('fixed');
     await act(async () => {
       fbEl.click();
     });
@@ -550,7 +564,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
       triggerEl.click();
     });
     flow.applyChange();
-    expect(grp.getValue('#output')).toBe(true);
+    expect(grp.getValue('open')).toBe(true);
 
     // revealChild opens group
     grp.setValue('open', false);
@@ -604,6 +618,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     const carousel = flow.createBlock('carousel');
     carousel.setValue('#is', 'ui:carousel');
     carousel.setValue('dotPlacement', 'top');
+    carousel.setValue('speed', 20);
     carousel.setValue('#order', ['s1', 's2']);
     const s1 = carousel.createBlock('s1');
     s1.setValue('#is', 'react:div');
@@ -631,6 +646,22 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     });
     flow.applyChange();
     expect(carousel.getValue('current')).toBe(1);
+    const dots = carouselEl.querySelectorAll<HTMLButtonElement>('.slick-dots button');
+    await vi.waitFor(() => expect(dots[1].parentElement.classList.contains('slick-active')).toBe(true));
+    await act(async () => dots[0].click());
+    await vi.waitFor(() => expect(carousel.getValue('current')).toBe(0));
+    expect(flow.save().carousel).not.toHaveProperty('current');
+
+    flow.setValue('slide', 0);
+    carousel.setBinding('current', '##.slide');
+    const requestedSlide = carousel.waitNextValue(
+      'afterChange',
+      (event) => event instanceof UiEvent && event.data.current === 1
+    );
+    await act(async () => dots[1].click());
+    await requestedSlide;
+    await vi.waitFor(() => expect(dots[0].parentElement.classList.contains('slick-active')).toBe(true));
+    expect(carousel.getValue('current')).toBe(0);
   });
 
   it('ui:theme configures ConfigProvider token/algorithm/size/disabled/variant/direction/locale/renderEmpty/popupContainer/props and avoids unnecessary child renders', async () => {
@@ -808,5 +839,17 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     flow.applyChange();
     await act(async () => {});
     expect(capturedToken.colorPrimary).toBe('#722ed1');
+  });
+
+  it('custom worker returning ui:modal inherits react-overlay tag', () => {
+    const workerFlow = new Flow();
+    workerFlow.load({
+      'modal': {'#is': 'ui:modal'},
+      '#outputs': {'#is': '', '~#return': '##.modal'},
+    });
+    const saved = WorkerFunctionGen.applyChangeToFunc(workerFlow, 'test:modal-worker') as DataMap | null;
+    const desc = saved?.['#desc'] as {tags?: string[]} | undefined;
+    expect(desc?.tags).toContain('react-comp');
+    expect(desc?.tags).toContain('react-overlay');
   });
 });

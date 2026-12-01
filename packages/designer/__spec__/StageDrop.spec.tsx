@@ -576,4 +576,76 @@ describe('designer stage drops', () => {
       globalFunctions.delete(addonId);
     }
   });
+
+  it('skips absolute coordinates when dropping react-overlay blocks into react:absolute', async () => {
+    const overlayId = 'test-stage-react-overlay';
+    globalFunctions.addFactory(null, {
+      id: overlayId,
+      name: 'overlay',
+      tags: ['react-comp', 'react-overlay'],
+      properties: [],
+    });
+    try {
+      const {main, page, outline, begin, dragTo} = await mount(
+        {
+          '#is': 'react:absolute',
+        },
+        {},
+        {
+          '#is': overlayId,
+          'style': {width: 80, height: 40},
+        }
+      );
+
+      begin();
+      const finish = dragTo(page, 120, 90);
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.getValue('overlay') instanceof Block);
+      const savedStyle = (main.getValue('overlay') as Block).getValue('style') as DataMap;
+      expect(savedStyle.left).toBeUndefined();
+      expect(savedStyle.top).toBeUndefined();
+      expect(savedStyle.width).toBe(80);
+      expect(savedStyle.height).toBe(40);
+      expect(main.getValue('#order')).toEqual(['overlay']);
+    } finally {
+      globalFunctions.delete(overlayId);
+    }
+  });
+
+  it('skips react-overlay siblings when dropping into flex containers', async () => {
+    const overlayId = 'test-stage-react-overlay-flex';
+    globalFunctions.addFactory(null, {
+      id: overlayId,
+      name: 'overlay',
+      tags: ['react-comp', 'react-overlay'],
+      properties: [],
+    });
+    try {
+      const {main, element, outline, begin, dragTo} = await mount(
+        {
+          '#is': 'react:horizontal',
+          'style': {width: 300, height: 100},
+          '#order': ['ov', 'first'],
+          'ov': {
+            '#is': overlayId,
+            '#optional': ['id'],
+            'id': 'ov-el',
+            'style': {position: 'fixed', left: 0, top: 0, width: 40, height: 40},
+          },
+          'first': child('first', {width: 60, height: 40}),
+        },
+        {},
+        'react:div'
+      );
+      begin();
+      const finish = dragTo(element('first'), 5, 10);
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.getValue('div') instanceof Block);
+      expect(main.getValue('#order')).toEqual(['ov', 'div', 'first']);
+    } finally {
+      globalFunctions.delete(overlayId);
+    }
+  });
 });

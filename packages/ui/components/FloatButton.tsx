@@ -95,7 +95,11 @@ export function UiFloatButton({block}: {block: Block}) {
     onClick,
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: floatButtonOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {
+    style,
+    className: className ? `${className} ticl-overlay` : 'ticl-overlay',
+    omitKeys: floatButtonOmitKeys,
+  });
 
   return wrap(<FloatButton ref={ref} {...(mergedProps as FloatButtonProps)} />);
 }
@@ -115,7 +119,7 @@ globalFunctions.addFactory(
   {
     name: 'float-button',
     icon: '13^:btn',
-    tags: ['react-comp'],
+    tags: ['react-comp', 'react-overlay'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [
@@ -154,11 +158,10 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
     block,
     floatButtonGroupPropMap
   );
-  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setLocalOpen(nextOpen);
-    block.updateValue('#output', nextOpen);
+    setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
@@ -183,7 +186,11 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
     onClick,
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: floatButtonOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {
+    style,
+    className: className ? `${className} ticl-overlay` : 'ticl-overlay',
+    omitKeys: floatButtonOmitKeys,
+  });
 
   return wrap(
     <FloatButton.Group ref={ref} {...(mergedProps as unknown as FloatButtonGroupProps)}>
@@ -207,7 +214,7 @@ globalFunctions.addFactory(
   {
     name: 'float-button-group',
     icon: '13^:btn',
-    tags: ['react-comp'],
+    tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
@@ -219,7 +226,6 @@ globalFunctions.addFactory(
       {name: 'open', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: floatButtonGroupOptional,
     optionalSuggestions: ['icon', 'closeIcon', 'onOpenChange', 'onClick'],
@@ -298,7 +304,11 @@ export function UiBackTop({block}: {block: Block}) {
     onClick,
   };
 
-  const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: floatButtonOmitKeys});
+  const mergedProps = mergeUiProps(nativeProps, shortcuts, {
+    style,
+    className: className ? `${className} ticl-overlay` : 'ticl-overlay',
+    omitKeys: floatButtonOmitKeys,
+  });
 
   return wrap(<FloatButton.BackTop ref={ref} {...(mergedProps as BackTopProps)} />);
 }
@@ -317,7 +327,7 @@ globalFunctions.addFactory(
   {
     name: 'back-top',
     icon: 'antd:vertical-align-top',
-    tags: ['react-comp'],
+    tags: ['react-comp', 'react-overlay'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
     properties: [

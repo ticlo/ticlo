@@ -61,7 +61,7 @@ export function UiModal({block}: {block: Block}) {
     zIndex,
     getContainer,
   } = useBlockProps(block, modalPropMap);
-  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOk = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (typeof nativeProps?.onOk === 'function') {
@@ -71,12 +71,11 @@ export function UiModal({block}: {block: Block}) {
   };
 
   const handleCancel = (event: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLElement>) => {
-    setLocalOpen(false);
-    block.updateValue('#output', false);
+    setOpen(false);
     if (typeof nativeProps?.onCancel === 'function') {
       nativeProps.onCancel(event);
     }
-    emitUiEvent(block, 'onCancel', 'cancel', {event: snapshotEvent(event)});
+    emitUiEvent(block, 'onCancel', 'cancel', {open: false, event: snapshotEvent(event)});
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -156,7 +155,7 @@ globalFunctions.addFactory(
   {
     name: 'modal',
     icon: 'antd:border',
-    tags: ['react-comp'],
+    tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
@@ -167,7 +166,6 @@ globalFunctions.addFactory(
       {name: 'width', type: 'any', types: ['number', 'string', 'object'], default: 520},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: modalOptional,
     optionalSuggestions: ['onOk', 'onCancel', 'confirmLoading', 'centered', 'footer'],

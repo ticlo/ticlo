@@ -43,9 +43,13 @@ export function findStageDropTarget(stage: HTMLElement, elementMap: ElementMap, 
   return null;
 }
 
-function getDesc(block: Block) {
+export function getBlockDesc(block: Block) {
   const id = block.getValue('#is');
   return typeof id === 'string' ? Library.getFunctions(id, block._flow)?.listen(id, null)?.getValue()?.desc : null;
+}
+
+export function isOverlayBlock(block: Block) {
+  return Boolean(getBlockDesc(block)?.tags?.includes('react-overlay'));
 }
 
 function pointsForRect(matrix: DOMMatrix, left: number, top: number, width: number, height: number) {
@@ -92,8 +96,8 @@ export function getStageChildDrop(
       const block = elementMap.getBlock(element);
       if (!block) continue;
       if (block.getValue('@d-seal')) {
-        host = canAttachAddon(getDesc(block), desc) ? {block, element} : null;
-      } else if (!host && canAttachAddon(getDesc(block), desc)) {
+        host = canAttachAddon(getBlockDesc(block), desc) ? {block, element} : null;
+      } else if (!host && canAttachAddon(getBlockDesc(block), desc)) {
         host = {block, element};
       }
     }
@@ -118,7 +122,7 @@ export function getStageChildDrop(
     const block = elementMap.getBlock(element);
     if (block?.getValue('@d-seal')) {
       container = null;
-    } else if (!container && block && getDesc(block)?.childrenTags?.some((tag) => desc.tags?.includes(tag))) {
+    } else if (!container && block && getBlockDesc(block)?.childrenTags?.some((tag) => desc.tags?.includes(tag))) {
       container = {block, element};
     }
   }
@@ -130,7 +134,8 @@ export function getStageChildDrop(
   let data = source;
   let points: {x: number; y: number}[];
   const id = block.getValue('#is');
-  if (id === 'react:absolute' || id === 'react:horizontal' || id === 'react:vertical') {
+  const isOverlay = Boolean(desc.tags?.includes('react-overlay'));
+  if (!isOverlay && (id === 'react:absolute' || id === 'react:horizontal' || id === 'react:vertical')) {
     const geometry = getElementGeometry([element]).get(element);
     const inverse = geometry && getPlaneInverse(geometry.matrix);
     const local = inverse && projectPoint(inverse, x, y);
@@ -151,15 +156,14 @@ export function getStageChildDrop(
       if (!points) return null;
     } else {
       const children = getChildren(block, order, block.getValue('content')).flatMap((child) => {
+        if (!(child instanceof Block) || isOverlayBlock(child)) return [];
         const index = order.findIndex((name) => {
           const value = block.getValue(name);
           return value === child || (name === 'content' && Array.isArray(value) && value.includes(child));
         });
-        return child instanceof Block
-          ? (elementMap.getElements(child) ?? [])
-              .filter((childElement) => element.contains(childElement))
-              .map((element) => ({element, index}))
-          : [];
+        return (elementMap.getElements(child) ?? [])
+          .filter((childElement) => element.contains(childElement))
+          .map((element) => ({element, index}));
       });
       // Static flex children can have an offsetParent outside the container.
       const geometries = getElementGeometry(children.map((child) => child.element));

@@ -41,7 +41,7 @@ provider tests.
 | Change | Focused check |
 | --- | --- |
 | Core, Node, file server, remote storage, app helpers | `pnpm test <file-or-directory>` |
-| React, designer, editor, HTML, charts | `pnpm test-browser <file-or-directory>` |
+| React, UI, designer, editor, HTML, charts | `pnpm test-browser <file-or-directory>` |
 | Ticlo flow tests (`.ticlo`) | `pnpm ticlo-test` or `pnpm ticlo-test <filter>` |
 | Connector | Its `*.node.test.ts` or `*.browser.test.tsx` tests |
 | TypeScript | `pnpm exec tsgo --noEmit` |

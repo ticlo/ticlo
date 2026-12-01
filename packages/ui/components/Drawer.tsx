@@ -55,15 +55,14 @@ export function UiDrawer({block}: {block: Block}) {
     zIndex,
     getContainer,
   } = useBlockProps(block, drawerPropMap);
-  const [controlOpen, setLocalOpen, isControlled] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleClose = (event: React.MouseEvent | React.KeyboardEvent) => {
-    setLocalOpen(false);
-    block.updateValue('#output', false);
+    setOpen(false);
     if (typeof nativeProps?.onClose === 'function') {
       nativeProps.onClose(event);
     }
-    emitUiEvent(block, 'onClose', 'close', {event: snapshotEvent(event)});
+    emitUiEvent(block, 'onClose', 'close', {open: false, event: snapshotEvent(event)});
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -128,7 +127,7 @@ globalFunctions.addFactory(
   {
     name: 'drawer',
     icon: 'antd:layout',
-    tags: ['react-comp'],
+    tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
@@ -139,7 +138,6 @@ globalFunctions.addFactory(
       {name: 'placement', type: 'select', options: drawerPlacements, default: 'right'},
       uiStyleProperty,
       uiClassProperty,
-      {name: '#output', type: 'toggle', readonly: true},
     ],
     optional: drawerOptional,
     optionalSuggestions: ['size', 'extra', 'footer', 'onClose', 'afterOpenChange'],

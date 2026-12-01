@@ -1,5 +1,6 @@
 import {Block, type BlockProperty} from '@ticlo/core';
 import type {PointerEvent} from 'react';
+import {isOverlayBlock} from './StageDrop.ts';
 import {getPlaneInverse, getStageElementGeometry, projectPoint} from './StageGeometry.ts';
 
 export const resizeHandles = [
@@ -38,6 +39,7 @@ export function createStageResize(
   if (
     block._destroyed ||
     block.getValue('@d-lock') ||
+    isOverlayBlock(block) ||
     (!(element instanceof HTMLElement) && !(element instanceof SVGSVGElement)) ||
     !element.isConnected
   )
