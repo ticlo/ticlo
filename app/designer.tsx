@@ -23,7 +23,7 @@ import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
 import {createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {FunctionSelect} from '@ticlo/editor/function-selector/FunctionSelect.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
-import {BROWSER_LOCAL_LIBRARY, RemoteStorage, StaticStorage} from '@ticlo/remote-storage';
+import {RemoteStorage, StaticStorage} from '@ticlo/remote-storage';
 import type {FileEntry, ProjectFiles} from '@ticlo/core/storage/FileAccess.ts';
 import {requestCallbacks} from '@ticlo/editor/util/RequestCallbacks.ts';
 import {DockLayout, type LayoutBase, type TabDefinitions, type TabData} from 'rc-dock';
@@ -40,7 +40,6 @@ import '@ticlo/chart/style/index.css';
 import '@ticlo/test';
 import './sample-blocks.ts';
 import {StageConnectionContext, connectStageTab} from './StageConnection.tsx';
-import {designerData} from './sample-data/designer.ts';
 import {EditorWindows} from './EditorWindows.ts';
 import {fileFlowPath, pageFlowPath} from './flow-path.ts';
 import {reloadDiscardedFileFlow, resetProjectFlows, unloadDeletedFileFlows} from './file-flow-lifecycle.ts';
@@ -48,7 +47,7 @@ import {useLibrarySelection} from './useLibrarySelection.ts';
 import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectDialog.tsx';
 import {createModuleAutoLoad} from './module-auto-load.ts';
 import {initialUrlParams} from './url-state.ts';
-import {usesDesignerStage} from './designer-flow.ts';
+import {startStaticDesigner, usesDesignerStage} from './designer-flow.ts';
 
 const FileVersionContext = React.createContext(0);
 const strictMode = initialUrlParams().has('strictMode');
@@ -508,7 +507,8 @@ function DesignerWorkspace({
   let files: Props['files'];
   if (host) {
     const storage = new RemoteStorage({baseURL: host});
-    const project = selected?.ref.library ?? params.get('project') ?? '#root';
+    const requestedLib = params.get('defaultLib') || undefined;
+    const project = selected?.ref.library ?? requestedLib ?? '#root';
     files = {storage, project};
     await root.setStorage(storage);
     await root.start(
@@ -516,7 +516,7 @@ function DesignerWorkspace({
         ? {[project]: {flows: [selected.ref.name]}}
         : params.has('flow')
           ? {[project]: {flows: params.getAll('flow')}}
-          : params.has('project')
+          : requestedLib
             ? {[project]: {}}
             : undefined
     );
@@ -527,26 +527,9 @@ function DesignerWorkspace({
     }
   } else {
     const storage = new StaticStorage(new URL('./storage', location.href).href);
-    const project = selected?.ref.library ?? params.get('project') ?? BROWSER_LOCAL_LIBRARY;
-    const example = `+${BROWSER_LOCAL_LIBRARY}.designer-example`;
-    files = {storage, project};
-    await root.setStorage(storage);
-    if (selected) {
-      const sample =
-        selected.path === example &&
-        !(await root.listFlows(BROWSER_LOCAL_LIBRARY)).some(({name}) => name === 'designer-example');
-      await root.start({[selected.ref.library]: {flows: sample ? [] : [selected.ref.name]}});
-      if (sample) root.addFlow(selected.path, designerData);
-      initialFlow = selected.path;
-    } else {
-      await root.start({[project]: params.has('project') ? {} : {flows: ['**']}});
-      if (project === BROWSER_LOCAL_LIBRARY && !params.has('project')) {
-        if (!(root.queryValue(example) instanceof Flow)) {
-          root.addFlow(example, designerData);
-        }
-        initialFlow = params.get('flow') || example;
-      }
-    }
+    const started = await startStaticDesigner(root, storage, params, selected);
+    files = {storage, project: started.project};
+    initialFlow = started.initialFlow;
   }
 
   const [server, client] = makeLocalConnection(

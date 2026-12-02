@@ -397,7 +397,7 @@ function EditorWorkspace({
 
   const params = initialUrlParams();
   const initialFlow = params.get('flow') || undefined;
-  const project = params.get('project') || (initialFlow ? flowRefFromPath(initialFlow).library : '#root');
+  const project = params.get('defaultLib') || (initialFlow ? flowRefFromPath(initialFlow).library : '#root');
   const host = window.opener ? undefined : editorHostUrls(params.get('host'));
   const client = window.opener
     ? new FrameClientConnection(window.opener) // used by server-window.html

@@ -36,8 +36,9 @@ indexes. Missing or malformed indexes reject catalog reads.
 Vite serves `app/static-storage` at `/storage` and generates directory indexes
 on request. The Pages build publishes the same files and indexes. Designer and
 Dataflow Editor use this storage by default and open the editable `BrowserLocal`
-demo. Choose `examples` from the Library menu or open either app with
-`?project=examples` to browse chart and layout Flows.
+demo. Designer also keeps the `examples` library open by default; choose
+`examples` from the Library menu or open either app with
+`?defaultLib=examples` to browse chart, layout, and UI Flows.
 
 Run `pnpm static-server` and open `static-server.html` in Vite to use the
 standalone server on port 8011. It serves `proj/` and `usr/` from

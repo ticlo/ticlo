@@ -15,14 +15,14 @@ it('reads startup query and replaces later parameters without navigation or hist
 
   const initial = initialUrlParams();
   expect(initial.get('path')).toBe('main/entry');
-  replaceUrlQuery({project: 'other', path: null, flow: undefined});
+  replaceUrlQuery({defaultLib: 'other', path: null, flow: undefined});
 
   const [previous, title, next] = replaceState.mock.calls[0];
   expect(replaceState).toHaveBeenCalledTimes(1);
   expect(previous).toBe(state);
   expect(title).toBe('');
   expect(new URL(next).searchParams.get('host')).toBe('http://localhost:8010/file');
-  expect(new URL(next).searchParams.get('project')).toBe('other');
+  expect(new URL(next).searchParams.get('defaultLib')).toBe('other');
   expect(new URL(next).searchParams.has('path')).toBe(false);
   expect(new URL(next).hash).toBe('');
   expect(initial.get('path')).toBe('main/entry');

@@ -48,7 +48,7 @@ implements file and Git access for `serv`, while the server runtime uses
 Its `listProjects` and `createProject` methods use that same scope for Library
 catalog access; they do not activate the created Library.
 
-`project=<id>` selects the file tree; a qualified Flow path selects its Library.
+`defaultLib=<id>` selects the file tree; a qualified Flow path selects its Library.
 The default is `#root`. Hosts notify external writes with
 `notifyFileChange(path)`; passing a project invalidates its expanded tree.
 After Git reset, the editor reloads `listLoadedFlows(library)`, including modules

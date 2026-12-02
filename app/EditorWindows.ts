@@ -13,7 +13,7 @@ export class EditorWindows {
     const url = new URL('editor.html', location.href);
     if (path) url.searchParams.set('flow', path);
     if (this.files) {
-      url.searchParams.set('project', this.files.project);
+      url.searchParams.set('defaultLib', this.files.project);
       if (this.files.fileHost) url.searchParams.set('fileHost', this.files.fileHost);
       else if (this.files.staticStorage) url.searchParams.set('storage', 'static');
     }

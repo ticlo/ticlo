@@ -25,13 +25,14 @@ const button = document.querySelector('button');
 const status = document.getElementById('status');
 const params = initialUrlParams();
 const host = params.get('host') || 'http://127.0.0.1:8011';
-const project = params.get('project') || '#root';
+const requestedLib = params.get('defaultLib') || undefined;
+const project = requestedLib ?? '#root';
 const storage = new StaticStorage(host);
 
 (async () => {
   await Root.instance.setStorage(storage);
   await Root.instance.start(
-    params.has('project') || params.has('flow') ? {[project]: {flows: params.getAll('flow')}} : undefined
+    requestedLib || params.has('flow') ? {[project]: {flows: params.getAll('flow')}} : undefined
   );
   status.textContent = `Loaded project: ${project}`;
   button.disabled = false;
