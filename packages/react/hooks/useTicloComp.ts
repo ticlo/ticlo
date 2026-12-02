@@ -18,15 +18,7 @@ import {Values} from '../comp/Values.ts';
 import {ComponentContext} from '../ComponentContext.ts';
 import {useBlockConfigs} from './useBlockConfigs.ts';
 import {useComponentRef} from './useComponentRef.ts';
-import {
-  attachRef,
-  createRefController,
-  identityWrap,
-  resolveDefaultElement,
-  splitWrapperStyle,
-  useUiAddonState,
-  wrapWithAddons,
-} from '../util/addons.tsx';
+import {identityWrap, useUiAddons, wrapWithAddons} from '../util/addons.tsx';
 import {useMemoUpdate, useValueRef} from '../util/react-tools.ts';
 
 const configsMap: PropMap = {
@@ -187,14 +179,7 @@ export function useTicloComp(
     '#optional': optionalList,
   } = useBlockConfigs(block, noChildren ? noChildrenConfigsMap : configsMap);
 
-  const {addons, wrapperIndex} = useUiAddonState(block, rawAddons);
-  const hasWrapper = wrapperIndex >= 0;
-
-  const splitStyle = useMemo(
-    () => (hasWrapper ? splitWrapperStyle(style as Record<string, unknown> | undefined) : undefined),
-    [hasWrapper, style]
-  );
-  const hostStyle = (hasWrapper ? splitStyle?.inner : style) as CSSProperties | undefined;
+  const addons = useUiAddons(block, rawAddons);
 
   // resolve content from override children or ordered children
   const [content, setContent] = useState(needChildren ? block.getValue('content') : undefined);
@@ -215,49 +200,15 @@ export function useTicloComp(
   );
   const handlerRef = optionalHandlers?.ref as Ref<Element> | undefined;
   const componentRef = useComponentRef(block, elementMap, ref, handlerRef);
-  const domMapRef = useComponentRef(block, elementMap, undefined, undefined);
-
-  const hostRef = useMemo(() => {
-    if (!hasWrapper) return componentRef;
-    if (!ref && !handlerRef) return undefined;
-    const targets = [...new Set([ref, handlerRef])];
-    return (element: Element | null) => {
-      const cleanups = targets.map((target) => attachRef(target, element));
-      return () => {
-        for (const cleanup of cleanups) cleanup?.();
-      };
-    };
-  }, [componentRef, hasWrapper, ref, handlerRef]);
-
-  const wrapperRefController = useMemo(() => {
-    if (!hasWrapper) return undefined;
-    return createRefController<unknown>((instance) => {
-      const element = resolveDefaultElement(instance);
-      return element ? domMapRef(element) : undefined;
-    });
-  }, [domMapRef, hasWrapper]);
-
-  useEffect(() => () => wrapperRefController?.dispose(), [wrapperRefController]);
 
   const handlers = useMemo<Record<string, unknown>>(
-    () => ({...optionalHandlers, ref: hostRef}),
-    [optionalHandlers, hostRef]
+    () => ({...optionalHandlers, ref: componentRef}),
+    [optionalHandlers, componentRef]
   );
 
   const wrap = useMemo(
-    () =>
-      addons.length === 0
-        ? identityWrap
-        : (element: ReactElement) =>
-            wrapWithAddons(
-              addons,
-              element,
-              wrapperIndex,
-              splitStyle?.outer,
-              splitStyle?.fill,
-              wrapperRefController?.ref
-            ),
-    [addons, wrapperIndex, splitStyle, wrapperRefController]
+    () => (addons.length === 0 ? identityWrap : (element: ReactElement) => wrapWithAddons(addons, element)),
+    [addons]
   );
 
   const onPropertyChange = useCallback(
@@ -312,7 +263,7 @@ export function useTicloComp(
 
   return {
     className,
-    style: hostStyle,
+    style: style as CSSProperties | undefined,
     children: resolvedChildren,
     optionalHandlers: handlers,
     wrap,

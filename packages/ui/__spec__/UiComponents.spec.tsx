@@ -3,7 +3,7 @@ import {vi} from 'vitest';
 import {Block, encode, encodeDisplay, Flow, globalFunctions, Root, type PropDesc} from '@ticlo/core';
 import {ComponentContext, ElementMap, metaKey, TicloComp, useBlockProps} from '@ticlo/react';
 import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
-import {addonMetaKey, addonWrapperMetaKey, UiEvent, UiValues, useUiComp} from '../index.ts';
+import {addonMetaKey, UiEvent, UiValues, useUiComp} from '../index.ts';
 
 function getRegistered(id: string) {
   const dispatcher = globalFunctions.listen(id, null);
@@ -35,24 +35,23 @@ describe('ui components MVP', () => {
       expect(factory?.getMeta(metaKey)).toBeTruthy();
       expect(factory?.getMeta(addonMetaKey)).toBeUndefined();
     }
+    for (const containerId of ['ui:badge-box', 'ui:ribbon-box']) {
+      const {desc, factory} = getRegistered(containerId);
+      expect(desc?.tags, containerId).toContain('react-comp');
+      expect(desc?.childrenTags, containerId).toContain('react-comp');
+      expect(desc?.tags, containerId).not.toContain('ui-addon');
+      expect(factory?.getMeta(metaKey), containerId).toBeTruthy();
+      expect(factory?.getMeta(addonMetaKey), containerId).toBeUndefined();
+    }
     const tooltip = getRegistered('ui:tooltip');
     expect(tooltip.desc?.tags).toContain('ui-addon');
     expect(tooltip.desc?.tags).not.toContain('react-comp');
     expect(tooltip.factory?.getMeta(metaKey)).toBeUndefined();
     expect(tooltip.factory?.getMeta(addonMetaKey)).toBeTruthy();
-    expect(tooltip.factory?.getMeta(addonWrapperMetaKey)).toBeFalsy();
 
-    for (const addonId of ['ui:badge', 'ui:ribbon']) {
-      const addon = getRegistered(addonId);
-      expect(addon.desc?.tags, addonId).toContain('ui-addon');
-      expect(addon.desc?.tags, addonId).not.toContain('react-comp');
-      expect(addon.factory?.getMeta(metaKey), addonId).toBeUndefined();
-      expect(addon.factory?.getMeta(addonMetaKey), addonId).toBeTruthy();
-      expect(addon.factory?.getMeta(addonWrapperMetaKey), addonId).toBe(true);
+    for (const legacyId of ['ui:badge', 'ui:ribbon', 'ui:badge-ribbon']) {
+      expect(getRegistered(legacyId).factory, legacyId).toBeUndefined();
     }
-
-    const legacyRibbon = getRegistered('ui:badge-ribbon');
-    expect(legacyRibbon.factory).toBeUndefined();
   });
 
   it('renders ui:button with children, icon slot, native props merge, serializable UiEvent, and ElementMap registration', async () => {

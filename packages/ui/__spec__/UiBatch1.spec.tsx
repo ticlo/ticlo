@@ -310,7 +310,7 @@ describe('ui batch 1 components', () => {
     expect(rate.getValue('value')).toBe(4);
   });
 
-  it('renders ui:badge count 0, resolves ui:avatar file-path, builds ui:card slots, and handles ui:empty & ui:alert', async () => {
+  it('renders ui:badge-box count 0, resolves ui:avatar file-path, builds ui:card slots, and handles ui:empty & ui:alert', async () => {
     class ResolvingStorage extends MemoryFlowStorage {
       resolveFilePath(path: string) {
         return `https://cdn.example.test/${path}`;
@@ -323,13 +323,10 @@ describe('ui batch 1 components', () => {
     const elementMap = new ElementMap();
 
     const badgeHost = flow.createBlock('bdgHost');
-    badgeHost.setValue('#is', 'ui:text');
+    badgeHost.setValue('#is', 'ui:badge-box');
+    badgeHost.setValue('count', 0);
+    badgeHost.setValue('showZero', true);
     badgeHost.setValue('#order', ['sp']);
-    badgeHost.setValue('#addon', ['#-bdg']);
-    const badge = badgeHost.createBlock('#-bdg');
-    badge.setValue('#is', 'ui:badge');
-    badge.setValue('count', 0);
-    badge.setValue('showZero', true);
     const innerSpan = badgeHost.createBlock('sp');
     innerSpan.setValue('#is', 'react:span');
     innerSpan.setValue('content', 'Inbox');

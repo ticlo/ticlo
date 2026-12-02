@@ -7,10 +7,9 @@ import {
   getChildren,
   identityWrap,
   resolveDefaultElement,
-  splitWrapperStyle,
   useBlockProps,
   useComponentRef,
-  useUiAddonState,
+  useUiAddons,
   wrapWithAddons,
 } from '@ticlo/react';
 import {UiValues} from './UiValues.ts';
@@ -96,68 +95,42 @@ export function useUiComp<RefType = Element>(
   const {elementMap} = useContext(ComponentContext);
   const {style, className, nativeProps, '#addon': rawAddons} = useBlockProps(block, basePropMap);
   const children = useUiChildren(block, !noChildren, ignoreContent);
-  const {addons, wrapperIndex} = useUiAddonState(block, rawAddons);
-  const hasWrapper = wrapperIndex >= 0;
-
-  const splitStyle = useMemo(() => (hasWrapper ? splitWrapperStyle(style) : undefined), [hasWrapper, style]);
-  const hostStyle = hasWrapper ? (splitStyle?.inner as Record<string, unknown> | undefined) : style;
+  const addons = useUiAddons(block, rawAddons);
 
   const componentRef = useComponentRef(block, elementMap, undefined, undefined);
   const resolveElementRef = useRef(resolveElement);
   resolveElementRef.current = resolveElement;
 
-  const hostRefController = useMemo(() => {
-    if (hasWrapper && !localRef) return undefined;
-    return createRefController<RefType>((instance) => {
-      let cleanupDom: (() => void) | undefined;
-      if (!hasWrapper) {
+  const hostRefController = useMemo(
+    () =>
+      createRefController<RefType>((instance) => {
         const element = resolveElementRef.current
           ? resolveElementRef.current(instance)
           : resolveDefaultElement(instance);
-        cleanupDom = element ? componentRef(element) : undefined;
-      }
-      const cleanupLocal = attachRef(localRef, instance);
-      if (!cleanupDom && !cleanupLocal) return undefined;
-      return () => {
-        cleanupDom?.();
-        cleanupLocal?.();
-      };
-    });
-  }, [componentRef, localRef, hasWrapper]);
+        const cleanupDom = element ? componentRef(element) : undefined;
+        const cleanupLocal = attachRef(localRef, instance);
+        if (!cleanupDom && !cleanupLocal) return undefined;
+        return () => {
+          cleanupDom?.();
+          cleanupLocal?.();
+        };
+      }),
+    [componentRef, localRef]
+  );
 
-  const wrapperRefController = useMemo(() => {
-    if (!hasWrapper) return undefined;
-    return createRefController<unknown>((instance) => {
-      const element = resolveDefaultElement(instance);
-      return element ? componentRef(element) : undefined;
-    });
-  }, [componentRef, hasWrapper]);
-
-  useEffect(() => () => hostRefController?.dispose(), [hostRefController]);
-  useEffect(() => () => wrapperRefController?.dispose(), [wrapperRefController]);
+  useEffect(() => () => hostRefController.dispose(), [hostRefController]);
 
   const wrap = useMemo(
-    () =>
-      addons.length === 0
-        ? identityWrap
-        : (element: ReactElement) =>
-            wrapWithAddons(
-              addons,
-              element,
-              wrapperIndex,
-              splitStyle?.outer,
-              splitStyle?.fill,
-              wrapperRefController?.ref
-            ),
-    [addons, wrapperIndex, splitStyle, wrapperRefController]
+    () => (addons.length === 0 ? identityWrap : (element: ReactElement) => wrapWithAddons(addons, element)),
+    [addons]
   );
 
   return {
-    style: hostStyle,
+    style,
     className,
     nativeProps,
     children,
-    ref: hostRefController?.ref,
+    ref: hostRefController.ref,
     wrap,
   };
 }

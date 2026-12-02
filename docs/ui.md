@@ -18,11 +18,10 @@
 
 ## UI Addons (`#addon`) and `ui:theme`
 
-UI Addons register with `null` JS factory, `tags: ['ui-addon']`, and `addonMetaKey`, attaching to a host Block's `#addon` property (separate from `#order`). When `#addon` is empty, `useUiComp` takes a zero-allocation `identityWrap` fast path.
+UI Addons register with `null` JS factory, `tags: ['ui-addon']`, and `addonMetaKey`, attaching to a host Block's `#addon` property (separate from `#order`) without introducing outer layout wrapper DOM nodes. When `#addon` is empty, `useUiComp` takes a zero-allocation `identityWrap` fast path.
 
-1. **Wrapper Addons (`addonWrapperMetaKey: true`: `ui:badge`, `ui:ribbon`)**: Introduce an outer wrapper element. `useUiAddonState` and `splitWrapperStyle` hoist layout/positioning styles (`position`, `margin`, `width`/`height`, `flex`, `grid`, `zIndex`, etc.) to the outer wrapper, inject stretch fill styles on inner layers when needed, and move `ElementMap` root registration (`wrapperRef`) to the outermost wrapper.
-2. **Trigger / Overlay Addons (`ui:tooltip`, `ui:popover`, `ui:popconfirm`, `ui:dropdown`)**: Directly wrap the rendered host element so Ant Design attaches trigger events and refs natively while preserving host `ElementMap` ownership. `ui:popover` reads its popup body from its own `#order`/`content` via `useUiChildren` rather than the host's children.
-3. **Context / Boundary Addons (`ui:theme`, `ui:image-preview-group`, `ui:error-boundary`)**: Wrap descendants through React Context or Error Boundaries and forward outer Addon props/`ref` to `children` via `cloneWithAddonProps` + `mergeAddonRefs`.
+1. **Trigger / Overlay Addons (`ui:tooltip`, `ui:popover`, `ui:popconfirm`, `ui:dropdown`)**: Directly wrap the rendered host element so Ant Design attaches trigger events and refs natively while preserving host `ElementMap` ownership. `ui:popover` reads its popup body from its own `#order`/`content` via `useUiChildren` rather than the host's children.
+2. **Context / Boundary Addons (`ui:theme`, `ui:image-preview-group`, `ui:error-boundary`)**: Wrap descendants through React Context or Error Boundaries and forward outer Addon props/`ref` to `children` via `cloneWithAddonProps` + `mergeAddonRefs`.
 
 For custom worker components (`TicloPage` returning `#return`), `#addon` blocks on the outer worker Block delegate automatically through `ComponentRenderContext` to the terminal rendered root element, composing inner-to-outer across nested workers without leaking to internal sibling blocks or crossing explicit `context` boundaries (`react:page-include`).
 
@@ -37,16 +36,16 @@ For custom worker components (`TicloPage` returning `#return`), `#addon` blocks 
 
 ## Implemented components and addons
 
-`@ticlo/ui` currently registers **74** `ui:*` Blocks (64 `react-comp` components, 1 `ui-table-column` config block, and 9 `ui-addon` addons):
+`@ticlo/ui` currently registers **74** `ui:*` Blocks (66 `react-comp` components, 1 `ui-table-column` config block, and 7 `ui-addon` addons):
 
 | Category | Registered `ui:*` Blocks | Notes |
 | --- | --- | --- |
 | **General** | `ui:button`, `ui:icon`, `ui:float-button`, `ui:float-button-group`, `ui:back-top`, `ui:text`, `ui:title`, `ui:paragraph`, `ui:link` | `Typography` static variants; `Icon` registry via `registerUiIcons`; `BackTop` syncs `ElementMap` on initial CSSMotion mount when `visibilityHeight` is `0` |
 | **Navigation** | `ui:pagination` | Unbound dual `page`/`pageSize` sync before `onChange` |
 | **Data Entry** | `ui:auto-complete`, `ui:cascader`, `ui:checkbox`, `ui:checkbox-group`, `ui:color-picker`, `ui:date-picker`, `ui:date-range-picker`, `ui:input`, `ui:textarea`, `ui:input-password`, `ui:input-search`, `ui:input-otp`, `ui:input-number`, `ui:mentions`, `ui:radio`, `ui:radio-group`, `ui:rate`, `ui:select`, `ui:slider`, `ui:switch`, `ui:time-picker`, `ui:time-range-picker`, `ui:transfer`, `ui:tree-select` | Static/JSON options, Luxon dates (`date*`/`time*`), pure CSS/scalar values |
-| **Data Display** | `ui:avatar`, `ui:avatar-group`, `ui:calendar`, `ui:card`, `ui:card-meta`, `ui:carousel`, `ui:empty`, `ui:image`, `ui:progress`, `ui:qrcode`, `ui:segmented`, `ui:statistic`, `ui:statistic-timer`, `ui:table`, `ui:table-column`, `ui:tag`, `ui:checkable-tag`, `ui:tree`, `ui:directory-tree` | `Tree`/`DirectoryTree` static treeData & key outputs; `Calendar` uses Luxon adapter; `Table` supports object-array & matrix data, `#order` `ui:table-column` blocks, built-in/worker renderers, and `callbackRefs` |
+| **Data Display** | `ui:avatar`, `ui:avatar-group`, `ui:badge-box`, `ui:calendar`, `ui:card`, `ui:card-meta`, `ui:carousel`, `ui:empty`, `ui:image`, `ui:progress`, `ui:qrcode`, `ui:ribbon-box`, `ui:segmented`, `ui:statistic`, `ui:statistic-timer`, `ui:table`, `ui:table-column`, `ui:tag`, `ui:checkable-tag`, `ui:tree`, `ui:directory-tree` | `BadgeBox`/`RibbonBox` wrap `#order` children with root box `style`/`class`; `Tree`/`DirectoryTree` static treeData & key outputs; `Calendar` uses Luxon adapter; `Table` supports object-array & matrix data, `#order` `ui:table-column` blocks, built-in/worker renderers, and `callbackRefs` |
 | **Feedback & Portals** | `ui:alert`, `ui:drawer`, `ui:modal`, `ui:result`, `ui:skeleton`, `ui:skeleton-avatar`, `ui:skeleton-button`, `ui:skeleton-input`, `ui:skeleton-image`, `ui:skeleton-node`, `ui:spin`, `ui:watermark` | Declarative `<Modal />` and `<Drawer />` portals with `panelRef` tracking and explicit flow control |
-| **Addons (`#addon`)** | `ui:badge`, `ui:ribbon`, `ui:tooltip`, `ui:popover`, `ui:popconfirm`, `ui:dropdown`, `ui:error-boundary`, `ui:image-preview-group`, `ui:theme` | Attached via host `#addon`; includes `Alert.ErrorBoundary`, `Image.PreviewGroup`, and `ConfigProvider` |
+| **Addons (`#addon`)** | `ui:tooltip`, `ui:popover`, `ui:popconfirm`, `ui:dropdown`, `ui:error-boundary`, `ui:image-preview-group`, `ui:theme` | Attached via host `#addon`; includes `Alert.ErrorBoundary`, `Image.PreviewGroup`, and `ConfigProvider` |
 
 ## Unimplemented Ant Design components and roadmap
 

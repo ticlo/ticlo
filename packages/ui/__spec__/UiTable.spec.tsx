@@ -80,8 +80,8 @@ describe('ui:table and ui:table-column', () => {
     flow.load({
       tbl: {
         ...getDefaultFuncData(tableReg.desc),
-        '#addon': ['#-badge'],
-        '#-badge': {'#is': 'ui:badge', 'count': 4},
+        '#addon': ['#-tip'],
+        '#-tip': {'#is': 'ui:tooltip', 'title': 'Table Tip'},
       },
     });
     const tbl = flow.getValue('tbl') as Block;
@@ -96,7 +96,7 @@ describe('ui:table and ui:table-column', () => {
 
     const outer = elementMap.getElements(tbl)?.[0] as HTMLElement;
     expect(outer).toBeInstanceOf(HTMLElement);
-    expect(outer.classList.contains('ant-badge')).toBe(true);
+    expect(outer.classList.contains('ant-table-wrapper')).toBe(true);
     expect(outer.querySelector('.ant-table')).toBeInstanceOf(HTMLElement);
     expect(getHeaderTexts(outer)).toEqual(['key', 'name', 'age', 'status']);
     expect(getBodyRows(outer)).toHaveLength(2);

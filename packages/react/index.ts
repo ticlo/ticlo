@@ -30,7 +30,6 @@ export {revealChild, revealChildMetaKey, selectedIndexProperty, toSelectedIndex}
 export {parseSelectOptions, selectOptionsProperty, type SelectOptionItem} from './comp/Options.ts';
 export {
   addonMetaKey,
-  addonWrapperMetaKey,
   attachRef,
   cloneWithAddonProps,
   createRefController,
@@ -38,16 +37,12 @@ export {
   mergeAddonRefs,
   resolveAddons,
   resolveDefaultElement,
-  splitWrapperStyle,
   UiAddonLayer,
   useUiAddons,
-  useUiAddonState,
   wrapWithAddons,
   type RefController,
-  type SplitWrapperStyleResult,
   type UiAddonComponent,
   type UiAddonProps,
-  type UiAddonState,
 } from './util/addons.tsx';
 
 import {globalFunctions} from '@ticlo/core';

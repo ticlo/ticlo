@@ -553,8 +553,8 @@ alert:
   afterClose:
     '@name': After Close
 
-badge:
-  '@name': Badge
+badge-box:
+  '@name': Badge Box
   count:
     '@name': Count
   showZero:
@@ -579,8 +579,8 @@ badge:
       small: Small
       medium: Medium
 
-ribbon:
-  '@name': Ribbon
+ribbon-box:
+  '@name': Ribbon Box
   text:
     '@name': Text
   placement:

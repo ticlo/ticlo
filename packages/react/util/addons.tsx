@@ -1,119 +1,33 @@
-import React, {
-  type ComponentType,
-  type CSSProperties,
-  type ReactElement,
-  type Ref,
-  useContext,
-  useMemo,
-  useSyncExternalStore,
-} from 'react';
+import React, {type ComponentType, type ReactElement, type Ref, useContext, useMemo, useSyncExternalStore} from 'react';
 import {Block} from '@ticlo/core';
 import type {PropDispatcher, PropListener} from '@ticlo/core/block/Dispatcher.ts';
 import {Library} from '@ticlo/core/block/Library.ts';
 import {ComponentRenderContext} from '../ComponentContext.ts';
 
 export const addonMetaKey = 'ui:addon';
-export const addonWrapperMetaKey = 'ui:addon-wrapper';
 
 export interface UiAddonProps {
   block: Block;
   children: ReactElement;
-  wrapperStyle?: CSSProperties;
-  wrapperRef?: Ref<unknown>;
   ref?: Ref<unknown>;
   [key: string]: unknown;
 }
 
 export type UiAddonComponent = ComponentType<UiAddonProps>;
 
-export interface UiAddonState {
-  readonly addons: readonly Block[];
-  readonly wrapperIndex: number;
-}
-
 export interface RefController<T> {
   readonly ref: (instance: T | null) => (() => void) | undefined;
   readonly dispose: () => void;
 }
 
-export interface SplitWrapperStyleResult {
-  outer?: CSSProperties;
-  inner?: CSSProperties;
-  fill?: CSSProperties;
-}
-
-interface AddonMetaSnapshot {
-  readonly Component?: UiAddonComponent;
-  readonly isWrapper: boolean;
-}
-
 const emptyAddons: readonly Block[] = [];
-const emptyAddonState: UiAddonState = {addons: emptyAddons, wrapperIndex: -1};
-const emptyAddonMeta: AddonMetaSnapshot = {isWrapper: false};
 const noop = () => {};
 const emptyAddonStore = {
-  getSnapshot: () => emptyAddonState,
+  getSnapshot: () => emptyAddons,
   subscribe: () => noop,
 };
 
 export const identityWrap = (element: ReactElement) => element;
-
-const OUTER_LAYOUT_KEYS = new Set([
-  'position',
-  'top',
-  'right',
-  'bottom',
-  'left',
-  'inset',
-  'insetBlock',
-  'insetBlockStart',
-  'insetBlockEnd',
-  'insetInline',
-  'insetInlineStart',
-  'insetInlineEnd',
-  'zIndex',
-  'transform',
-  'transformOrigin',
-  'translate',
-  'rotate',
-  'scale',
-  'opacity',
-  'visibility',
-  'margin',
-  'marginTop',
-  'marginRight',
-  'marginBottom',
-  'marginLeft',
-  'marginBlock',
-  'marginBlockStart',
-  'marginBlockEnd',
-  'marginInline',
-  'marginInlineStart',
-  'marginInlineEnd',
-  'float',
-  'clear',
-  'flex',
-  'flexGrow',
-  'flexShrink',
-  'flexBasis',
-  'alignSelf',
-  'justifySelf',
-  'placeSelf',
-  'order',
-  'gridArea',
-  'gridColumn',
-  'gridColumnStart',
-  'gridColumnEnd',
-  'gridRow',
-  'gridRowStart',
-  'gridRowEnd',
-  'width',
-  'minWidth',
-  'maxWidth',
-  'height',
-  'minHeight',
-  'maxHeight',
-]);
 
 const nodeTypeGetter =
   typeof Node !== 'undefined' ? Object.getOwnPropertyDescriptor(Node.prototype, 'nodeType')?.get : undefined;
@@ -143,63 +57,6 @@ export function resolveDefaultElement(instance: unknown): Element | null {
     if (isNativeElement(obj.resizableTextArea?.textArea)) return obj.resizableTextArea.textArea;
   }
   return null;
-}
-
-/** Split layout/positioning styles for an outer DOM wrapper from inner host box styles. */
-export function splitWrapperStyle(style: Record<string, unknown> | undefined): SplitWrapperStyleResult | undefined {
-  if (!style) return undefined;
-  let outer: Record<string, unknown> | undefined;
-  let inner: Record<string, unknown> | undefined;
-  for (const key in style) {
-    if (!Object.hasOwn(style, key)) continue;
-    const value = style[key];
-    if (value === undefined) continue;
-    if (OUTER_LAYOUT_KEYS.has(key) || (key === 'display' && value === 'none')) {
-      (outer ??= {})[key] = value;
-    } else {
-      (inner ??= {})[key] = value;
-    }
-  }
-  if (!outer) {
-    return {inner: style as CSSProperties};
-  }
-  let fill: CSSProperties | undefined;
-  if (
-    outer.width !== undefined ||
-    outer.minWidth !== undefined ||
-    outer.flex !== undefined ||
-    outer.flexGrow !== undefined ||
-    outer.flexBasis !== undefined ||
-    outer.gridArea !== undefined ||
-    outer.gridColumn !== undefined ||
-    outer.alignSelf === 'stretch' ||
-    outer.justifySelf === 'stretch' ||
-    outer.placeSelf === 'stretch'
-  ) {
-    (fill ??= {}).width = '100%';
-  } else if (outer.maxWidth !== undefined) {
-    (fill ??= {}).maxWidth = '100%';
-  }
-  if (
-    outer.height !== undefined ||
-    outer.minHeight !== undefined ||
-    outer.gridArea !== undefined ||
-    outer.gridRow !== undefined ||
-    outer.alignSelf === 'stretch' ||
-    outer.placeSelf === 'stretch'
-  ) {
-    (fill ??= {}).height = '100%';
-  } else if (outer.maxHeight !== undefined) {
-    (fill ??= {}).maxHeight = '100%';
-  }
-  if (fill) {
-    inner = inner ? {...(fill as Record<string, unknown>), ...inner} : (fill as Record<string, unknown>);
-  }
-  return {
-    outer: outer as CSSProperties,
-    inner: inner as CSSProperties | undefined,
-    fill,
-  };
 }
 
 /** Create a disposable React callback ref controller with deterministic cleanup across re-attachments. */
@@ -320,19 +177,14 @@ export function mergeAddonRefs<T>(a?: Ref<T>, b?: Ref<T>): Ref<T> | undefined {
   };
 }
 
-function useAddonMeta(block: Block): AddonMetaSnapshot {
+function useAddonMeta(block: Block): UiAddonComponent | undefined {
   const store = useMemo(() => {
     const isProp = block.getProperty('#is', true);
-    let snapshot = emptyAddonMeta;
+    let snapshot: UiAddonComponent | undefined;
 
-    const readMeta = (): AddonMetaSnapshot => {
+    const readMeta = (): UiAddonComponent | undefined => {
       const factory = getAddonFactoryDispatcher(block)?.getValue();
-      const Component = factory?.getMeta(addonMetaKey) as UiAddonComponent | undefined;
-      const isWrapper = Boolean(factory?.getMeta(addonWrapperMetaKey));
-      if (snapshot.Component === Component && snapshot.isWrapper === isWrapper) {
-        return snapshot;
-      }
-      snapshot = Component || isWrapper ? {Component, isWrapper} : emptyAddonMeta;
+      snapshot = factory?.getMeta(addonMetaKey) as UiAddonComponent | undefined;
       return snapshot;
     };
 
@@ -404,47 +256,38 @@ export function resolveAddons(block: Block, raw: unknown): Block[] {
   return result;
 }
 
-/** Combine inner (own) and outer (delegated host) UI addon states while keeping zero-allocation fast paths. */
-export function mergeUiAddonStates(inner: UiAddonState, outer?: UiAddonState): UiAddonState {
-  if (!outer || outer.addons.length === 0) return inner;
-  if (inner.addons.length === 0) return outer;
+/** Combine inner (own) and outer (delegated host) UI addons while keeping zero-allocation fast paths. */
+export function mergeUiAddons(inner: readonly Block[], outer?: readonly Block[]): readonly Block[] {
+  if (!outer || outer.length === 0) return inner;
+  if (inner.length === 0) return outer;
 
   let hasDuplicate = false;
-  for (const addon of outer.addons) {
-    if (inner.addons.includes(addon)) {
+  for (const addon of outer) {
+    if (inner.includes(addon)) {
       hasDuplicate = true;
       break;
     }
   }
   if (!hasDuplicate) {
-    return {
-      addons: [...inner.addons, ...outer.addons],
-      wrapperIndex: outer.wrapperIndex >= 0 ? inner.addons.length + outer.wrapperIndex : inner.wrapperIndex,
-    };
+    return [...inner, ...outer];
   }
 
-  const merged = [...inner.addons];
-  for (const addon of outer.addons) {
+  const merged = [...inner];
+  for (const addon of outer) {
     if (!merged.includes(addon)) merged.push(addon);
   }
-  let wrapperIndex = -1;
-  for (let i = 0; i < merged.length; i++) {
-    if (getAddonFactoryDispatcher(merged[i])?.getValue()?.getMeta(addonWrapperMetaKey)) {
-      wrapperIndex = i;
-    }
-  }
-  return {addons: merged, wrapperIndex};
+  return merged;
 }
 
 /**
  * Subscribe to resolved addon blocks and filter to addons that provide UI renderer metadata.
  * Returns a shared static store when `rawAddons` is empty to keep the no-addon hot path allocation-free.
  */
-export function useUiAddonState(
+export function useUiAddons(
   block: Block | null | undefined,
   rawAddons: unknown,
   inheritDelegated = true
-): UiAddonState {
+): readonly Block[] {
   const renderContext = useContext(ComponentRenderContext);
   const store = useMemo(() => {
     const hasBlock = rawAddons instanceof Block;
@@ -458,33 +301,23 @@ export function useUiAddonState(
 
     let resolvedBlocks: Block[] = [];
 
-    const computeState = (prev?: UiAddonState): UiAddonState => {
+    const computeAddons = (prev?: readonly Block[]): readonly Block[] => {
       resolvedBlocks = resolveAddons(block, rawAddons);
-      if (resolvedBlocks.length === 0) return emptyAddonState;
+      if (resolvedBlocks.length === 0) return emptyAddons;
       let uiAddons: Block[] | undefined;
-      let wrapperIndex = -1;
       for (const addon of resolvedBlocks) {
         const factory = getAddonFactoryDispatcher(addon)?.getValue();
         if (!factory?.getMeta(addonMetaKey)) continue;
-        const idx = (uiAddons ??= []).length;
-        uiAddons.push(addon);
-        if (factory.getMeta(addonWrapperMetaKey)) {
-          wrapperIndex = idx;
-        }
+        (uiAddons ??= []).push(addon);
       }
-      if (!uiAddons) return emptyAddonState;
-      if (
-        prev &&
-        prev.wrapperIndex === wrapperIndex &&
-        prev.addons.length === uiAddons.length &&
-        uiAddons.every((item, index) => item === prev.addons[index])
-      ) {
+      if (!uiAddons) return emptyAddons;
+      if (prev && prev.length === uiAddons.length && uiAddons.every((item, index) => item === prev[index])) {
         return prev;
       }
-      return {addons: uiAddons, wrapperIndex};
+      return uiAddons;
     };
 
-    let snapshot = computeState();
+    let snapshot = computeAddons();
 
     return {
       getSnapshot: () => snapshot,
@@ -496,7 +329,7 @@ export function useUiAddonState(
           onChange() {
             if (subscribing) return;
             const prev = snapshot;
-            snapshot = computeState(prev);
+            snapshot = computeAddons(prev);
             const wasSubscribing = subscribing;
             subscribing = true;
             syncMetaListeners();
@@ -539,7 +372,7 @@ export function useUiAddonState(
           return property;
         });
 
-        snapshot = computeState(snapshot);
+        snapshot = computeAddons(snapshot);
         syncMetaListeners();
         subscribing = false;
 
@@ -551,27 +384,15 @@ export function useUiAddonState(
     };
   }, [block, rawAddons]);
 
-  const ownState = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const ownAddons = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const delegated = inheritDelegated && block && block === renderContext?.main ? renderContext.addons : undefined;
-  return useMemo(() => mergeUiAddonStates(ownState, delegated), [ownState, delegated]);
+  return useMemo(() => mergeUiAddons(ownAddons, delegated), [ownAddons, delegated]);
 }
 
-/** Subscribe only to UI addon blocks attached to `block` and keep unchanged array snapshots stable. */
-export function useUiAddons(block: Block, rawAddons: unknown): readonly Block[] {
-  return useUiAddonState(block, rawAddons).addons;
-}
-
-export function UiAddonLayer({block, children, wrapperStyle, wrapperRef, ...rest}: UiAddonProps) {
-  const {Component: Addon, isWrapper} = useAddonMeta(block);
+export function UiAddonLayer({block, children, ...rest}: UiAddonProps) {
+  const Addon = useAddonMeta(block);
   if (!Addon) {
     return cloneWithAddonProps(children, rest);
-  }
-  if (isWrapper) {
-    return (
-      <Addon block={block} wrapperStyle={wrapperStyle} wrapperRef={wrapperRef} {...rest}>
-        {children}
-      </Addon>
-    );
   }
   return (
     <Addon block={block} {...rest}>
@@ -584,36 +405,15 @@ export function UiAddonLayer({block, children, wrapperStyle, wrapperRef, ...rest
  * Reverse-wrap a rendered host element with attached addons.
  * `addons[0]` wraps `element` directly, and subsequent addons wrap outward in order.
  */
-export function wrapWithAddons(
-  addons: readonly Block[],
-  element: ReactElement,
-  wrapperIndex = -1,
-  outerStyle?: CSSProperties,
-  fillStyle?: CSSProperties,
-  outerRef?: Ref<unknown>
-): ReactElement {
+export function wrapWithAddons(addons: readonly Block[], element: ReactElement): ReactElement {
   let current = element;
   for (let i = 0; i < addons.length; i++) {
     const addon = addons[i];
-    if (i === wrapperIndex) {
-      current = (
-        <UiAddonLayer key={addon._blockId} block={addon} wrapperStyle={outerStyle} wrapperRef={outerRef}>
-          {current}
-        </UiAddonLayer>
-      );
-    } else if (wrapperIndex >= 0 && i < wrapperIndex && fillStyle) {
-      current = (
-        <UiAddonLayer key={addon._blockId} block={addon} wrapperStyle={fillStyle}>
-          {current}
-        </UiAddonLayer>
-      );
-    } else {
-      current = (
-        <UiAddonLayer key={addon._blockId} block={addon}>
-          {current}
-        </UiAddonLayer>
-      );
-    }
+    current = (
+      <UiAddonLayer key={addon._blockId} block={addon}>
+        {current}
+      </UiAddonLayer>
+    );
   }
   return current;
 }

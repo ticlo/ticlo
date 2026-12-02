@@ -50,7 +50,7 @@ import './components/Watermark.tsx';
 export {ErrorBoundaryAddon, UiAlert} from './components/Alert.tsx';
 export {UiAutoComplete} from './components/AutoComplete.tsx';
 export {UiAvatar, UiAvatarGroup} from './components/Avatar.tsx';
-export {BadgeAddon, RibbonAddon} from './components/Badge.tsx';
+export {UiBadgeBox, UiRibbonBox} from './components/Badge.tsx';
 export {UiButton} from './components/Button.tsx';
 export {UiCalendar} from './components/Calendar.tsx';
 export {UiCard, UiCardMeta} from './components/Card.tsx';
@@ -125,16 +125,13 @@ export {
 } from './util/luxonPicker.ts';
 export {
   addonMetaKey,
-  addonWrapperMetaKey,
   mergeAddonRefs,
   resolveAddons,
   useUiAddons,
-  useUiAddonState,
   UiAddonLayer,
   wrapWithAddons,
   type UiAddonComponent,
   type UiAddonProps,
-  type UiAddonState,
 } from './util/addons.tsx';
 export {
   composeCallbacks,

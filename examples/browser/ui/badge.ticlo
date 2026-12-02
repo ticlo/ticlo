@@ -31,7 +31,7 @@
         "title": {
           "#is": "ui:title",
           "level": 3,
-          "content": "Badge & Ribbon Addons (ui:badge, ui:ribbon)",
+          "content": "Badge & Ribbon Boxes (ui:badge-box, ui:ribbon-box)",
           "style": {
             "margin": 0
           }
@@ -39,12 +39,12 @@
         "desc": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Count, overflow, dot, and status badges plus corner ribbons attached via #addon."
+          "content": "Count, overflow, dot, and status badge containers plus corner ribbon containers."
         }
       },
       "badgeCard": {
         "#is": "ui:card",
-        "title": "Badge Addons",
+        "title": "Badge Box",
         "#order": [
           "row"
         ],
@@ -64,89 +64,82 @@
             "flexWrap": "wrap"
           },
           "bCount": {
-            "#is": "ui:avatar",
-            "shape": "square",
-            "size": "large",
-            "content": "A",
-            "#addon": [
-              "#-b"
+            "#is": "ui:badge-box",
+            "count": 5,
+            "#order": [
+              "avatar"
             ],
-            "#-b": {
-              "#is": "ui:badge",
-              "count": 5
+            "avatar": {
+              "#is": "ui:avatar",
+              "shape": "square",
+              "size": "large",
+              "content": "A"
             }
           },
           "bOverflow": {
-            "#is": "ui:avatar",
-            "shape": "square",
-            "size": "large",
-            "content": "B",
-            "#addon": [
-              "#-b"
+            "#is": "ui:badge-box",
+            "count": 120,
+            "overflowCount": 99,
+            "#order": [
+              "avatar"
             ],
-            "#-b": {
-              "#is": "ui:badge",
-              "count": 120,
-              "overflowCount": 99
+            "avatar": {
+              "#is": "ui:avatar",
+              "shape": "square",
+              "size": "large",
+              "content": "B"
             }
           },
           "bZero": {
-            "#is": "ui:avatar",
-            "shape": "square",
-            "size": "large",
-            "content": "0",
-            "#addon": [
-              "#-b"
+            "#is": "ui:badge-box",
+            "count": 0,
+            "showZero": true,
+            "#order": [
+              "avatar"
             ],
-            "#-b": {
-              "#is": "ui:badge",
-              "count": 0,
-              "showZero": true
+            "avatar": {
+              "#is": "ui:avatar",
+              "shape": "square",
+              "size": "large",
+              "content": "0"
             }
           },
           "bDot": {
-            "#is": "ui:icon",
-            "name": "bell",
-            "style": {
-              "fontSize": 22
-            },
-            "#addon": [
-              "#-b"
+            "#is": "ui:badge-box",
+            "dot": true,
+            "#order": [
+              "icon"
             ],
-            "#-b": {
-              "#is": "ui:badge",
-              "dot": true
+            "icon": {
+              "#is": "ui:icon",
+              "name": "bell",
+              "style": {
+                "fontSize": 22
+              }
             }
           },
           "bColor": {
-            "#is": "ui:button",
-            "content": "Custom Color",
-            "#addon": [
-              "#-b"
+            "#is": "ui:badge-box",
+            "count": 8,
+            "color": "#722ed1",
+            "#order": [
+              "btn"
             ],
-            "#-b": {
-              "#is": "ui:badge",
-              "count": 8,
-              "color": "#722ed1"
+            "btn": {
+              "#is": "ui:button",
+              "content": "Custom Color"
             }
           },
           "bStatus": {
-            "#is": "ui:text",
-            "content": "",
-            "#addon": [
-              "#-b"
-            ],
-            "#-b": {
-              "#is": "ui:badge",
-              "status": "processing",
-              "text": "Running"
-            }
+            "#is": "ui:badge-box",
+            "status": "processing",
+            "text": "Running"
           }
         }
       },
       "ribbonCard": {
         "#is": "ui:card",
-        "title": "Ribbon Addons",
+        "title": "Ribbon Box",
         "#order": [
           "row"
         ],
@@ -160,51 +153,51 @@
             "gap": 20
           },
           "endRibbon": {
-            "#is": "ui:card",
-            "size": "small",
-            "title": "Pushes open the window",
+            "#is": "ui:ribbon-box",
+            "text": "Hippies",
+            "color": "cyan",
+            "placement": "end",
             "style": {
               "width": 280
             },
-            "#addon": [
-              "#-rib"
-            ],
-            "#-rib": {
-              "#is": "ui:ribbon",
-              "text": "Hippies",
-              "color": "cyan",
-              "placement": "end"
-            },
             "#order": [
-              "body"
+              "card"
             ],
-            "body": {
-              "#is": "ui:text",
-              "content": "Ribbon on end corner."
+            "card": {
+              "#is": "ui:card",
+              "size": "small",
+              "title": "Pushes open the window",
+              "#order": [
+                "body"
+              ],
+              "body": {
+                "#is": "ui:text",
+                "content": "Ribbon on end corner."
+              }
             }
           },
           "startRibbon": {
-            "#is": "ui:card",
-            "size": "small",
-            "title": "Leading Badge",
+            "#is": "ui:ribbon-box",
+            "text": "VIP",
+            "color": "magenta",
+            "placement": "start",
             "style": {
               "width": 280
             },
-            "#addon": [
-              "#-rib"
-            ],
-            "#-rib": {
-              "#is": "ui:ribbon",
-              "text": "VIP",
-              "color": "magenta",
-              "placement": "start"
-            },
             "#order": [
-              "body"
+              "card"
             ],
-            "body": {
-              "#is": "ui:text",
-              "content": "Ribbon on start corner."
+            "card": {
+              "#is": "ui:card",
+              "size": "small",
+              "title": "Leading Badge",
+              "#order": [
+                "body"
+              ],
+              "body": {
+                "#is": "ui:text",
+                "content": "Ribbon on start corner."
+              }
             }
           }
         }

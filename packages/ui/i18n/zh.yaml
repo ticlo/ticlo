@@ -553,8 +553,8 @@ alert:
   afterClose:
     '@name': 关闭后事件 # translated from: After Close
 
-badge:
-  '@name': 徽标 # translated from: Badge
+badge-box:
+  '@name': 徽标容器 # translated from: Badge Box
   count:
     '@name': 数量 # translated from: Count
   showZero:
@@ -579,8 +579,8 @@ badge:
       small: 小 # translated from: Small
       medium: 中 # translated from: Medium
 
-ribbon:
-  '@name': 缎带 # translated from: Ribbon
+ribbon-box:
+  '@name': 缎带容器 # translated from: Ribbon Box
   text:
     '@name': 文本 # translated from: Text
   placement:
