@@ -1,6 +1,6 @@
 import React, {act} from 'react';
 import {vi} from 'vitest';
-import {Flow, globalFunctions, Root, type DataMap} from '@ticlo/core';
+import {Block, Flow, getBlockOrder, globalFunctions, Root, type DataMap} from '@ticlo/core';
 import {ComponentContext, ElementMap, TicloPage} from '@ticlo/react';
 import '../../react/style/index.css';
 import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
@@ -31,6 +31,19 @@ function collectUiBlockIds(node: unknown, out: Set<string>): void {
   for (const value of Object.values(obj)) {
     collectUiBlockIds(value, out);
   }
+}
+
+function collectOrderedBlocks(rootBlock: Block, out: Block[] = []): Block[] {
+  out.push(rootBlock);
+  const source = getBlockOrder(rootBlock);
+  if (source) {
+    const owner = source.owner instanceof Block ? source.owner : rootBlock;
+    for (const name of source.order) {
+      const child = owner.getValue(name);
+      if (child instanceof Block) collectOrderedBlocks(child, out);
+    }
+  }
+  return out;
 }
 
 describe('browser examples (layout & ui)', () => {
@@ -95,6 +108,16 @@ describe('browser examples (layout & ui)', () => {
       const absEl = root.div.querySelector('.ticl-absolute');
       expect(absEl, `${path} .ticl-absolute`).toBeInstanceOf(HTMLElement);
       expect(absEl?.children.length, `${path} rendered children`).toBeGreaterThan(0);
+
+      const mainBlock = flow.getValue('#main');
+      if (mainBlock instanceof Block) {
+        for (const block of collectOrderedBlocks(mainBlock)) {
+          for (const el of elementMap.getElements(block) ?? []) {
+            expect(() => document.contains(el), `${path} ElementMap entry must be a real DOM Node`).not.toThrow();
+            expect(document.contains(el), `${path} ElementMap entry`).toBe(true);
+          }
+        }
+      }
 
       await root.waitRender(<div />);
       flow.destroy();
@@ -175,18 +198,36 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
-    // 5. ui/table object + matrix worker cell rendering
+    // 5. ui/table object + matrix worker cell rendering + ElementMap cell hit-testing
     {
+      const elementMap = new ElementMap();
       const flow = new Flow();
       flow.load(JSON.parse(uiModules['../../../examples/browser/ui/table.ticlo']) as DataMap);
       Root.run();
-      await root.waitRender(<TicloPage block={flow} />);
+      await root.waitRender(
+        <ComponentContext.Provider
+          value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+        >
+          <TicloPage block={flow} />
+        </ComponentContext.Provider>
+      );
       await vi.waitFor(() => {
         expect(root.div.textContent).toContain('Gateway API');
         expect(root.div.textContent).toContain('$12,800.50');
         expect(root.div.textContent).toContain('Auth · Healthy');
         expect(root.div.textContent).toContain('Storage · Degraded');
       });
+      const mainBlock = flow.getValue('#main') as Block;
+      const tableBlocks = collectOrderedBlocks(mainBlock).filter((b) => b.getValue('#is') === 'ui:table');
+      expect(tableBlocks.length).toBeGreaterThan(0);
+      for (const tbl of tableBlocks) {
+        const el = elementMap.getElements(tbl)?.[0] as HTMLElement;
+        expect(el).toBeInstanceOf(HTMLElement);
+        expect(root.div.contains(el)).toBe(true);
+        const cell = el.querySelector('td') as HTMLElement;
+        expect(cell).toBeInstanceOf(HTMLElement);
+        expect(elementMap.findElementFromParent(cell, root.div)).toBe(el);
+      }
       await root.waitRender(<div />);
       flow.destroy();
     }

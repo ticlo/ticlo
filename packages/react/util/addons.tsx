@@ -115,18 +115,32 @@ const OUTER_LAYOUT_KEYS = new Set([
   'maxHeight',
 ]);
 
-/** Resolve a DOM Element from a component ref handle or raw Element instance. */
+const nodeTypeGetter =
+  typeof Node !== 'undefined' ? Object.getOwnPropertyDescriptor(Node.prototype, 'nodeType')?.get : undefined;
+
+function isNativeElement(value: unknown): value is Element {
+  if (!(value instanceof Element)) return false;
+  if (!nodeTypeGetter) return true;
+  try {
+    nodeTypeGetter.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve a real DOM Element from a component ref handle, Proxy handle, or raw Element instance. */
 export function resolveDefaultElement(instance: unknown): Element | null {
-  if (instance instanceof Element) return instance;
+  if (isNativeElement(instance)) return instance;
   if (instance && typeof instance === 'object') {
     const obj = instance as {
       nativeElement?: unknown;
       input?: unknown;
       resizableTextArea?: {textArea?: unknown};
     };
-    if (obj.nativeElement instanceof Element) return obj.nativeElement;
-    if (obj.input instanceof Element) return obj.input;
-    if (obj.resizableTextArea?.textArea instanceof Element) return obj.resizableTextArea.textArea;
+    if (isNativeElement(obj.nativeElement)) return obj.nativeElement;
+    if (isNativeElement(obj.input)) return obj.input;
+    if (isNativeElement(obj.resizableTextArea?.textArea)) return obj.resizableTextArea.textArea;
   }
   return null;
 }

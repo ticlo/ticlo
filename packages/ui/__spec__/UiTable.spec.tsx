@@ -104,6 +104,36 @@ describe('ui:table and ui:table-column', () => {
     flow.destroy();
   });
 
+  it('registers the real DOM wrapper in ElementMap for bare ui:table click hit-testing and stage contains', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+    flow.load({
+      tbl: {
+        '#is': 'ui:table',
+        'pagination': false,
+        'dataSource': [{key: '1', name: 'Alice'}],
+      },
+    });
+    const tbl = flow.getValue('tbl') as Block;
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <TicloComp block={tbl} />
+      </ComponentContext.Provider>
+    );
+
+    const el = elementMap.getElements(tbl)?.[0] as HTMLElement;
+    expect(el).toBeInstanceOf(HTMLElement);
+    expect(root.div.contains(el)).toBe(true);
+    const cell = el.querySelector('td') as HTMLElement;
+    expect(cell).toBeInstanceOf(HTMLElement);
+    expect(elementMap.findElementFromParent(cell, root.div)).toBe(el);
+    expect(elementMap.getBlock(el)).toBe(tbl);
+    flow.destroy();
+  });
+
   it('supports object arrays, matrix {columns, rows}, and legacy array rows automatically', async () => {
     const flow = new Flow();
     flow.load({
