@@ -129,10 +129,6 @@ describe('mixed browser storage', () => {
     await local.applyChange();
     const [, conn] = makeLocalConnection(root);
     try {
-      await expect(conn.setValue('+main.entry.value', 9, true)).rejects.toBe('Storage is read-only');
-      await expect(conn.editWorker('#temp.#edit-static', undefined, '+main:worker', {})).rejects.toBe(
-        'Storage is read-only'
-      );
       await conn.setValue('+BrowserLocal.editable.value', 3, true);
       await conn.setValue('+BrowserLocal.editable.worker', {'#is': '', 'value': 4}, true);
       await conn.editWorker('+BrowserLocal.editable.#edit-worker', 'worker');
@@ -147,6 +143,40 @@ describe('mixed browser storage', () => {
     const calls = vi.mocked(fetch).mock.calls;
     expect(calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
     expect(calls.every(([url]) => !String(url).includes('usr/admin'))).toBe(true);
+  });
+  it('edits a static flow, reopens its failed save, and restores the published flow on discard', async () => {
+    const path = 'main/entry.ticlo';
+    const ref = {library: 'main', kind: 'flow' as const, name: 'entry'};
+    await root.setStorage(storage);
+    await root.start({main: {flows: ['entry']}});
+    const [, conn] = makeLocalConnection(root);
+    const changed = vi.fn();
+    storage.subscribeFileChanges(changed);
+    const reopened = new StaticStorage(base);
+    try {
+      await conn.setValue('+main.entry.value', 9, true);
+      expect(root.queryValue('+main.entry.value')).toBe(9);
+      await expect(conn.applyFlowChange('+main.entry')).rejects.toContain('Static files are read-only');
+      expect(changed).toHaveBeenCalledWith(path);
+      expect(await storage.listFiles('main')).toContainEqual(expect.objectContaining({path, localBackup: true}));
+
+      root.destroy();
+      root = new Root();
+      await root.setStorage(reopened);
+      await root.start({main: {flows: ['entry']}});
+      expect(root.queryValue('+main.entry.value')).toBe(9);
+      expect(root.queryValue('+main.entry.@has-change')).toBe(true);
+      await reopened.discardLocalBackup(path);
+      await root.unloadFlow(ref, {discardChanges: true});
+      await root.loadFlow(ref);
+      expect(root.queryValue('+main.entry.value')).toBe(1);
+      expect(root.queryValue('+main.entry.@has-change')).toBeFalsy();
+      expect(await reopened.getFileInfo(path)).not.toHaveProperty('localBackup');
+    } finally {
+      conn.destroy();
+      await reopened.discardLocalBackup(path);
+      await reopened.close();
+    }
   });
   it('rejects secret entry without a primary password and saves other edits', async () => {
     const notice = vi.fn();

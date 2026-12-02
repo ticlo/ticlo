@@ -12,9 +12,13 @@ await Root.instance.setStorage(storage);
 await Root.instance.start({main: {flows: ['entry']}, BrowserLocal: {flows: ['**']}});
 ```
 
-Static project files and `usr/guest/` are read-only. `#global` loads from
-`usr/guest/#global.ticlo`. `BrowserLocal` is writable and persistent in IndexedDB.
-Copy a static file into `BrowserLocal` to edit it.
+Flows and Designer pages open for editing in place. Saving reports a read-only
+error and keeps the edited file in IndexedDB. Reopening the flow loads that
+backup. In the Files panel, right-click the file and choose **Discard Local
+Backup** to reload the published version.
+
+`#global` loads from `usr/guest/#global.ticlo`. `BrowserLocal` saves directly
+to IndexedDB.
 
 ## Directory indexes
 

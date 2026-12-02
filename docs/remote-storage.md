@@ -71,8 +71,8 @@ Copies preserve directories, including empty ones. Moves copy before removing
 the source and can partially succeed across backends. Failures do not retry or
 overwrite automatically. `StorageError.code` distinguishes not-found, conflict,
 read-only, permission, path, and I/O failures. `getCapabilities(path)` reports
-write and persistence support. Copy static files to `BrowserLocal` to edit
-them. See [static indexes](static-storage.md) for deployment requirements.
+write and persistence support. See [static storage](static-storage.md) for static
+flow editing and deployment.
 
 `subscribeFileChanges(listener)` reports successful writes through that instance
 and returns an unsubscribe function. It does not watch other tabs or external

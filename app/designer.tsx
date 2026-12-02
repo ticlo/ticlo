@@ -363,7 +363,7 @@ class App extends React.PureComponent<Props, State> {
   };
 
   private createFlowTab(path: string, onSave?: () => void) {
-    if (onSave === undefined && !stageReadonly(this.props.files?.storage, path)) {
+    if (onSave === undefined && !stageReadonly(this.props.root, path)) {
       onSave = () => this.conn.applyFlowChange(path, undefined, requestCallbacks);
     }
     return usesDesignerStage(this.props.root.queryValue(path))
@@ -384,12 +384,12 @@ class App extends React.PureComponent<Props, State> {
   private createDataflowTab(path: string, onSave?: () => void): TabData {
     return connectStageTab(
       BlockStagePane.createDockTab(path, this.conn, this.onSelect, onSave, {defaultShowPropertyList: false}),
-      stageReadonly(this.props.files?.storage, path)
+      stageReadonly(this.props.root, path)
     );
   }
 
   private createDesignerTab(path: string, onSave?: () => void): TabData {
-    const readonly = stageReadonly(this.props.files?.storage, path);
+    const readonly = stageReadonly(this.props.root, path);
     const id = `designer:${path}`;
     return connectStageTab(
       createStageTab(

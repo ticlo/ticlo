@@ -1,6 +1,5 @@
-import type {ClientConn} from '@ticlo/core';
+import type {ClientConn, Root} from '@ticlo/core';
 import {createElement} from 'react';
-import type {ProjectFiles} from '@ticlo/core/storage/FileAccess.ts';
 import type {TicloLayoutContext} from '@ticlo/editor/component/LayoutContext.ts';
 import {StagePanelFocus} from '@ticlo/editor/dock/StagePanelFocus.tsx';
 import {SchedulePane} from '@ticlo/editor/dock/schedule/SchedulePane.tsx';
@@ -11,10 +10,8 @@ import {openHistoryClientDialog} from '@ticlo/editor/popup/HistoryClientDialog.t
 import {openSqlClientDialog} from '@ticlo/editor/popup/SqlClientDialog.tsx';
 import type {DockLayout, SideColumns, TabGroup} from 'rc-dock';
 
-export function stageReadonly(storage: ProjectFiles | undefined, path: string) {
-  if (!storage || path === '#temp' || path.startsWith('#temp.')) return false;
-  if (path === '#global' || path.startsWith('#global.')) return !storage.user.getCapabilities('#global.ticlo').write;
-  return !storage.getCapabilities(path.startsWith('+') ? path.slice(1).split(/[.:]/)[0] : '#root').write;
+export function stageReadonly(root: Root, path: string) {
+  return root._storage?.canWriteFlow?.(path) === false;
 }
 
 export const sideColumns: SideColumns = {

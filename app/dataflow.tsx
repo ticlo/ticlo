@@ -130,7 +130,7 @@ class App extends React.PureComponent<Props, State> {
   };
   onFilesChange = () => this.setState(({fileVersion}) => ({fileVersion: fileVersion + 1}));
   openFlow = (path: string) => {
-    const onSave = stageReadonly(this.props.files?.storage, path)
+    const onSave = stageReadonly(Root.instance, path)
       ? null
       : () => {
           this.conn.applyFlowChange(path, undefined, requestCallbacks);
@@ -326,7 +326,7 @@ class App extends React.PureComponent<Props, State> {
   createBlockEditorTab(path: string, onSave?: () => void) {
     const conn = this.conn;
     const tab = BlockStagePane.createDockTab(path, conn, this.onSelect, onSave);
-    return connectStageTab(tab, stageReadonly(this.props.files?.storage, path));
+    return connectStageTab(tab, stageReadonly(Root.instance, path));
   }
 
   render() {

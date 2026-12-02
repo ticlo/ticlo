@@ -172,9 +172,10 @@ describe('FileManager', () => {
     await shouldHappen(() => row('demo/source/new.txt'));
   });
 
-  it('discards a local file backup from the file menu', async () => {
+  it('discards a local file backup even when the source is read-only', async () => {
     const path = 'demo/a.ticlo';
     const fixture = fixtureClient([{...file(path), localBackup: true}]);
+    fixture.client.getCapabilities = () => ({write: false, persistent: false});
     const changed = notifyFiles(fixture);
     const discardLocalBackup = vi.fn(async (filePath: string) => {
       fixture.entries.set(filePath, file(filePath));
