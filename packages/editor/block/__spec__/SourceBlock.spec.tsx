@@ -367,4 +367,158 @@ describe("editor SourceBlock (@b-view = 'source')", function () {
     const block = await shouldHappen(() => div.querySelector('.ticl-e-block-source') as HTMLElement);
     expect(block.querySelector('.ticl-e-width-drag')).toBeNull();
   });
+
+  it('renders #call input binding on the first line of @b-view = source blocks and keeps it across view toggles', async function () {
+    flow = Root.instance.addFlow('SourceBlockCallBinding', {
+      trigger: {
+        '#is': '',
+        '#custom': [{name: 'out', type: 'toggle'}],
+        'out': true,
+        '@b-xyw': [40, 100, 120],
+        '@b-p': ['out'],
+      },
+      target: {
+        '#is': '',
+        '@b-view': 'source',
+        '#custom': [
+          {name: 'a', type: 'any'},
+          {name: 'b', type: 'number'},
+          {name: 'c', type: 'number'},
+        ],
+        '~a': '##.trigger.out',
+        '~#call': '##.trigger.out',
+        '@b-xyw': [240, 100, 160],
+        '@b-p': ['a', 'b', 'c'],
+      },
+    });
+    const [, client] = makeLocalConnection(Root.instance);
+    const [, div] = loadTemplate(
+      <BlockStage conn={client} basePath="SourceBlockCallBinding" style={{width: '800px', height: '800px'}} />,
+      'editor'
+    );
+
+    const sourceBlock = await shouldHappen(() => div.querySelector('.ticl-e-block-source') as HTMLElement);
+    const slot = await shouldHappen(
+      () => sourceBlock.querySelector('.ticl-e-block-head > .ticl-e-slot.ticl-e-inbound') as HTMLElement
+    );
+    const wire = await shouldHappen(() => div.querySelector('.ticl-e-block-wire') as SVGSVGElement);
+    const firstField = await shouldHappen(() => sourceBlock.querySelector('.ticl-e-field') as HTMLElement);
+    await shouldHappen(() => sourceBlock.offsetHeight >= 72);
+    // Only #call shows a wire and slot in source mode; bound body property `a` shows its value without slot or wire.
+    expect(div.querySelectorAll('.ticl-e-block-wire').length).toBe(1);
+    expect(sourceBlock.querySelector('.ticl-e-block-body .ticl-e-slot')).toBeNull();
+    expect(firstField.querySelector('.ticl-e-field-value')?.textContent).toBe('true');
+
+    const blockRect = sourceBlock.getBoundingClientRect();
+    const firstFieldRect = firstField.getBoundingClientRect();
+    const slotRect = slot.getBoundingClientRect();
+    const wireRect = wire.getBoundingClientRect();
+
+    const slotCenterY = slotRect.top + slotRect.height / 2;
+    const firstRowCenterY = blockRect.top + 1 + 12;
+    const blockCenterY = blockRect.top + blockRect.height / 2;
+    expect(slotCenterY).toBeCloseTo(firstRowCenterY, 1);
+    expect(slotCenterY).toBeCloseTo(firstFieldRect.top + firstFieldRect.height / 2, 1);
+    expect(Math.abs(slotCenterY - blockCenterY)).toBeGreaterThan(16);
+    expect(slotRect.right).toBeCloseTo(blockRect.left + 6, 1);
+    expect(slotRect.left).toBeLessThan(blockRect.left);
+    expect(wireRect.right).toBeLessThanOrEqual(blockRect.left + 2);
+    expect(wireRect.right).toBeGreaterThanOrEqual(blockRect.left - 8);
+
+    // Move trigger block to the right -> switches to right-side inbound slot on block right edge at first line.
+    await client.setValue('SourceBlockCallBinding.trigger.@b-xyw', [500, 100, 120]);
+    const rightSlot = await shouldHappen(
+      () => sourceBlock.querySelector('.ticl-e-block-head > .ticl-e-slot.ticl-e-inbound-right') as HTMLElement
+    );
+    const rightSlotRect = rightSlot.getBoundingClientRect();
+    expect(rightSlotRect.top + rightSlotRect.height / 2).toBeCloseTo(firstRowCenterY, 1);
+    expect(rightSlotRect.left + rightSlotRect.width / 2).toBeCloseTo(blockRect.right - 1, 1);
+
+    // Toggle @b-view between default and source -> preserves #call slot and toggles body field `a`'s slot and wire.
+    await client.setValue('SourceBlockCallBinding.target.@b-view', undefined);
+    await shouldHappen(() => !div.querySelector('.ticl-e-block-source'));
+    await shouldHappen(() => div.querySelector('.ticl-e-block-head > .ticl-e-slot.ticl-e-inbound-right'));
+    await shouldHappen(() => div.querySelector('.ticl-e-block-body .ticl-e-slot.ticl-e-inbound-right'));
+    expect(div.querySelectorAll('.ticl-e-block-wire').length).toBe(2);
+
+    await client.setValue('SourceBlockCallBinding.target.@b-view', 'source');
+    await shouldHappen(() =>
+      div.querySelector('.ticl-e-block-source .ticl-e-block-head > .ticl-e-slot.ticl-e-inbound-right')
+    );
+    await shouldHappen(() => !div.querySelector('.ticl-e-block-source .ticl-e-block-body .ticl-e-slot'));
+    expect(div.querySelectorAll('.ticl-e-block-wire').length).toBe(1);
+  });
+
+  it('allows dragging a field onto source block head to bind #call and respects edit policy', async function () {
+    flow = Root.instance.addFlow('SourceBlockCallDrop', {
+      trigger: {
+        '#is': '',
+        '#custom': [{name: 'out', type: 'toggle'}],
+        'out': true,
+        '@b-xyw': [40, 100, 120],
+        '@b-p': ['out'],
+      },
+      target: {
+        '#is': '',
+        '@b-view': 'source',
+        '#custom': [{name: 'a', type: 'number'}],
+        '@b-xyw': [240, 100, 160],
+        '@b-p': ['a'],
+      },
+    });
+    const [, base] = makeLocalConnection(Root.instance);
+    const [, div] = loadTemplate(
+      <BlockStage conn={base} basePath="SourceBlockCallDrop" style={{width: '800px', height: '800px'}} />,
+      'editor'
+    );
+
+    const outField = await shouldHappen(() => querySingle("//div.ticl-e-field-name/span[text()='out']/../..", div));
+    const sourceBlock = await shouldHappen(() => div.querySelector('.ticl-e-block-source') as HTMLElement);
+    await shouldHappen(
+      () => sourceBlock.offsetLeft === 240 && querySingle("//div.ticl-e-field-name/span[text()='a']/../..", sourceBlock)
+    );
+    const sourceHead = sourceBlock.querySelector('.ticl-e-block-head') as HTMLElement;
+
+    const from = outField.getBoundingClientRect();
+    const to = sourceHead.getBoundingClientRect();
+    const move = fakeMouseEvent(to.x + to.width / 2, to.y + to.height / 2);
+    simulate(outField, 'mousedown', fakeMouseEvent(from.x + from.width / 2, from.y + from.height / 2));
+    simulate(document.body, 'mousemove', fakeMouseEvent(from.x + 20, from.y + 10));
+    simulate(sourceHead, 'mousemove', move);
+    expect(document.querySelector('.dragging-layer')).not.toBeNull();
+    expect(document.querySelector('.dragging-layer .tico-svg-play')).not.toBeNull();
+    simulate(sourceHead, 'mouseup', move);
+    await shouldHappen(() => flow.queryProperty('target.#call')?._bindingPath === '##.trigger.out');
+    await shouldHappen(() => sourceHead.querySelector('.ticl-e-slot.ticl-e-inbound'));
+
+    removeLastTemplate();
+
+    // Policy forbidding binding rejects dropping onto source block head.
+    flow.queryProperty('target.#call').setValue(undefined);
+    const readonlyClient = base.withPolicy({readonly: true});
+    const [, roDiv] = loadTemplate(
+      <EditPolicyProvider conn={readonlyClient}>
+        <BlockStage conn={readonlyClient} basePath="SourceBlockCallDrop" style={{width: '800px', height: '800px'}} />
+      </EditPolicyProvider>,
+      'editor'
+    );
+    const roOutField = await shouldHappen(() => querySingle("//div.ticl-e-field-name/span[text()='out']/../..", roDiv));
+    const roSourceBlock = await shouldHappen(() => roDiv.querySelector('.ticl-e-block-source') as HTMLElement);
+    await shouldHappen(
+      () =>
+        roSourceBlock.offsetLeft === 240 && querySingle("//div.ticl-e-field-name/span[text()='a']/../..", roSourceBlock)
+    );
+    const roSourceHead = roSourceBlock.querySelector('.ticl-e-block-head') as HTMLElement;
+    const roFrom = roOutField.getBoundingClientRect();
+    const roTo = roSourceHead.getBoundingClientRect();
+    const roMove = fakeMouseEvent(roTo.x + roTo.width / 2, roTo.y + roTo.height / 2);
+    simulate(roOutField, 'mousedown', fakeMouseEvent(roFrom.x + roFrom.width / 2, roFrom.y + roFrom.height / 2));
+    simulate(document.body, 'mousemove', fakeMouseEvent(roFrom.x + 20, roFrom.y + 10));
+    simulate(roSourceHead, 'mousemove', roMove);
+    expect(document.querySelector('.dragging-layer')).not.toBeNull();
+    expect(document.querySelector('.dragging-layer .tico-svg-play')).toBeNull();
+    simulate(roSourceHead, 'mouseup', roMove);
+    await readonlyClient.getValue('SourceBlockCallDrop.target.#call');
+    expect(flow.queryProperty('target.#call')?._bindingPath).toBeFalsy();
+  });
 });

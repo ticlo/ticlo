@@ -1,14 +1,12 @@
 import React from 'react';
 import {PureDataRenderer} from '../component/DataRenderer.ts';
 import {TIcon} from '../icon/Icon.tsx';
-import {DragDropDiv, DragDrop, DragState} from 'rc-dock';
-import {BaseBlockItem, BlockHeaderView, BlockItem, Stage, XYWRenderer} from './Field.tsx';
+import {DragDropDiv, DragState} from 'rc-dock';
+import {BaseBlockItem, BlockHeaderView, BlockItem, FieldItem, Stage, XYWRenderer} from './Field.tsx';
 import {LazyUpdateSubscriber} from '../component/LazyUpdateComponent.tsx';
 import {BlockWidget, BlockWidgetProps} from './view/BlockWidget.ts';
 import {getFuncStyleFromDesc} from '../util/BlockColors.ts';
-import {canAttachAddon, DataMap, FunctionDesc, getDisplayName, getFuncDefaultName} from '@ticlo/core/editor.ts';
-import {Tooltip} from 'antd';
-import {BlockDropdown} from '../popup/BlockDropdown.tsx';
+import {canAttachAddon, DataMap, FunctionDesc, getFuncDefaultName} from '@ticlo/core/editor.ts';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
 import {BlockStatus} from './BlockStatus.tsx';
 import {BlockAddons} from './BlockAddons.tsx';
@@ -381,31 +379,21 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
     );
   }
 
-  renderIconHead(icon: string, headClasses: string) {
+  renderHead(icon: string, callField: FieldItem, iconOnly?: boolean) {
     const {item} = this.props;
     return (
-      <BlockDropdown
-        checkPolicy
-        functionId={item.desc.id}
-        conn={item.conn}
-        path={item.path}
+      <BlockHeaderView
+        item={callField}
+        isStatic={item.isStatic}
+        iconOnly={iconOnly}
+        onDoubleClick={this.expandBlock}
+        onDragStartT={this.selectAndDrag}
+        onDragMoveT={this.onDragMove}
+        onDragEndT={this.onDragEnd}
+        blockItem={item}
+        icon={icon}
         displayName={this.displayName.value}
-        canApply={false}
-        funcModule={item.stage.getFuncModule()}
-      >
-        <Tooltip title={getDisplayName(item.name, this.displayName.value)} mouseEnterDelay={0}>
-          <DragDrop
-            className={headClasses}
-            directDragT={true}
-            onDoubleClick={this.expandBlock}
-            onDragStartT={this.selectAndDrag}
-            onDragMoveT={this.onDragMove}
-            onDragEndT={this.onDragEnd}
-          >
-            <TIcon icon={icon} />
-          </DragDrop>
-        </Tooltip>
-      </BlockDropdown>
+      />
     );
   }
 
@@ -468,10 +456,6 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
           icon = dynamicIcon;
         }
       }
-      let headClasses = 'ticl-e-block-head';
-      if (item.isStatic) {
-        headClasses = `${headClasses} ticl-e-block-head-static`;
-      }
       if (item.w) {
         // not minimized
         let widget: React.ReactNode;
@@ -500,7 +484,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
           classNames.push('ticl-e-block-source');
           return (
             <div ref={this.getRef} className={classNames.join(' ')} style={blockStyle}>
-              {this.renderIconHead(icon, headClasses)}
+              {this.renderHead(icon, item.getHeaderCallField(), true)}
               <div className="ticl-e-block-source-body">
                 {widget}
                 <div className="ticl-e-block-body" onMouseDownCapture={this.onBodyMouseDownCapture}>
@@ -514,17 +498,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
         }
         return (
           <div ref={this.getRef} className={classNames.join(' ')} style={blockStyle}>
-            <BlockHeaderView
-              item={item.getHeaderCallField()}
-              isStatic={item.isStatic}
-              onDoubleClick={this.expandBlock}
-              onDragStartT={this.selectAndDrag}
-              onDragMoveT={this.onDragMove}
-              onDragEndT={this.onDragEnd}
-              blockItem={item}
-              icon={icon}
-              displayName={this.displayName.value}
-            />
+            {this.renderHead(icon, item.getHeaderCallField())}
             {widget}
             <div className="ticl-e-block-body" onMouseDownCapture={this.onBodyMouseDownCapture}>
               {item.renderFields()}
@@ -556,7 +530,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
         return (
           <div ref={this.getRef} className={classNames.join(' ')} style={{...colorStyle, top: item.y, left: item.x}}>
             <div className="ticl-e-block-min-bound" />
-            {this.renderIconHead(icon, headClasses)}
+            {this.renderHead(icon, null, true)}
             <BlockStatus conn={item.conn} path={item.path} />
           </div>
         );
