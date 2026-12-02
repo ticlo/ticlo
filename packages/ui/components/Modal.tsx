@@ -64,6 +64,7 @@ export function UiModal({block}: {block: Block}) {
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOk = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setOpen(false);
     if (typeof nativeProps?.onOk === 'function') {
       nativeProps.onOk(event);
     }
@@ -75,7 +76,7 @@ export function UiModal({block}: {block: Block}) {
     if (typeof nativeProps?.onCancel === 'function') {
       nativeProps.onCancel(event);
     }
-    emitUiEvent(block, 'onCancel', 'cancel', {open: false, event: snapshotEvent(event)});
+    emitUiEvent(block, 'onCancel', 'cancel', {event: snapshotEvent(event)});
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {

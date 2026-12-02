@@ -421,7 +421,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(document.body.textContent).toContain('Inner Modal Body');
     expect(elementMap.getElements(modal)[0]).toBeTruthy();
 
-    // Clicking OK emits onOk without auto-closing
+    // Clicking OK on unbound modal sets open to false and emits onOk
     const okBtn = [...document.body.querySelectorAll('button')].find((el) =>
       el.textContent?.includes('ProceedModal')
     ) as HTMLButtonElement;
@@ -429,8 +429,14 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
       okBtn.click();
     });
     flow.applyChange();
-    expect((modal.getValue('onOk') as UiEvent).type).toBe('ok');
-    expect(document.body.querySelector('.ant-modal')).toBeTruthy();
+    const firstOk = modal.getValue('onOk');
+    expect(modal.getValue('open')).toBe(false);
+    expect((firstOk as UiEvent).type).toBe('ok');
+
+    // Re-open modal before testing Cancel
+    modal.setValue('open', true);
+    flow.applyChange();
+    await act(async () => {});
 
     // Clicking Cancel on unbound modal sets open to false
     const cancelBtn = [...document.body.querySelectorAll('button')].find((el) =>
@@ -443,12 +449,24 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(modal.getValue('open')).toBe(false);
     expect((modal.getValue('onCancel') as UiEvent).type).toBe('cancel');
 
-    // Bound open=true keeps modal open on cancel click
+    // Bound open=true keeps modal open on OK and cancel click
     const openSrc = flow.createBlock('openSrc');
     openSrc.setValue('#value', true);
     modal.setBinding('open', '##.openSrc.#value');
     flow.applyChange();
     await act(async () => {});
+    const okBtn2 = [...document.body.querySelectorAll('button')].find((el) =>
+      el.textContent?.includes('ProceedModal')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      okBtn2.click();
+    });
+    flow.applyChange();
+    expect(modal.getValue('open')).toBe(true);
+    expect(document.body.querySelector('.ant-modal')).toBeTruthy();
+    expect(modal.getValue('onOk')).not.toBe(firstOk);
+    expect((modal.getValue('onOk') as UiEvent).type).toBe('ok');
+
     const cancelBtn2 = [...document.body.querySelectorAll('button')].find((el) =>
       el.textContent?.includes('AbortModal')
     ) as HTMLButtonElement;
