@@ -75,6 +75,10 @@
     '@name': Ellipsis
   content:
     '@name': Content
+  show:
+    '@name': Show
+  hide:
+    '@name': Hide
 
 button:
   '@name': Button

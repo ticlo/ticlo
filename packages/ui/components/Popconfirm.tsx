@@ -7,7 +7,7 @@ import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
+import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
 
 const popconfirmPlacements = [
   'top',
@@ -143,10 +143,11 @@ const popconfirmOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'popconfirm',
     icon: 'antd:exclamation-circle',
+    mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
@@ -156,6 +157,8 @@ globalFunctions.addFactory(
       {name: 'okText', type: 'any'},
       {name: 'cancelText', type: 'any'},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
     ],
     optional: popconfirmOptional,
     optionalSuggestions: ['onConfirm', 'onCancel', 'onOpenChange', 'showCancel', 'props'],

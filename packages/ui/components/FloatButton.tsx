@@ -17,13 +17,16 @@ import {metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlVa
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
+  UiOpenFunction,
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -210,10 +213,11 @@ const floatButtonGroupOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'float-button-group',
     icon: '13^:btn',
+    mode: 'onCall',
     tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -224,6 +228,8 @@ globalFunctions.addFactory(
       {name: 'trigger', type: 'select', options: floatButtonGroupTriggers},
       {name: 'placement', type: 'select', options: floatButtonGroupPlacements},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
       uiStyleProperty,
       uiClassProperty,
     ],

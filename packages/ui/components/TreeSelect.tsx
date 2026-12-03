@@ -9,11 +9,14 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -180,6 +183,8 @@ const treeSelectOptional: Record<string, PropDesc> = {
   variant: {name: 'variant', type: 'select', options: treeSelectVariants},
   placement: {name: 'placement', type: 'select', options: treeSelectPlacements},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   labelOutput: {name: 'labelOutput', type: 'array', readonly: true},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onSelect: {name: 'onSelect', type: 'event', readonly: true},
@@ -189,10 +194,11 @@ const treeSelectOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'tree-select',
     icon: 'antd:apartment',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,

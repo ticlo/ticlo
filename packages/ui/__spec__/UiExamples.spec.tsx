@@ -187,6 +187,59 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
+    // 3b. ui/drawer open via show and close via hide
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/drawer.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const openBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open Drawer'));
+      expect(openBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        openBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Drawer Panel'));
+      expect(flow.queryValue('#main.drawer.open')).toBe(true);
+      const doneBtn = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.includes('Done'));
+      expect(doneBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        doneBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(flow.queryValue('#main.drawer.open')).toBe(false);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 3c. ui/popover open via show and close via hide
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/popover.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const showBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open via show'));
+      expect(showBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        showBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Inspector Panel'));
+      const closeBtn = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Close');
+      expect(closeBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        closeBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(flow.queryValue('#main.page.demoCard.row.clickBtn.#-pop.open')).toBe(false);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
     // 4. ui/badge status text check
     {
       const flow = new Flow();

@@ -1,38 +1,5 @@
 {
   "#is": "",
-  "openRight": {
-    "#is": "set-state",
-    "[]": 2,
-    "~#call": "##.#main.page.demoCard.row.rightBtn.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": true,
-    "~input1": "##.#main.drawer.placement",
-    "target1": "right"
-  },
-  "openLeft": {
-    "#is": "set-state",
-    "[]": 2,
-    "~#call": "##.#main.page.demoCard.row.leftBtn.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": true,
-    "~input1": "##.#main.drawer.placement",
-    "target1": "left"
-  },
-  "openBottom": {
-    "#is": "set-state",
-    "[]": 2,
-    "~#call": "##.#main.page.demoCard.row.bottomBtn.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": true,
-    "~input1": "##.#main.drawer.placement",
-    "target1": "bottom"
-  },
-  "closeViaExtra": {
-    "#is": "set-state",
-    "~#call": "##.#main.drawer.extra.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": false
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -72,37 +39,39 @@
         "desc": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Slide-out portal drawer supporting right, left, top, and bottom placements."
+          "content": "Slide-out portal drawer opened and closed directly with show / hide triggers across right, left, top, and bottom placements."
         }
       },
       "demoCard": {
         "#is": "ui:card",
-        "title": "Open Drawer by Placement",
+        "title": "Open Drawer via show / hide",
         "#order": [
           "row"
         ],
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "rightBtn",
-            "leftBtn",
-            "bottomBtn"
+            "placementPicker",
+            "openBtn"
           ],
           "style": {
-            "gap": 10
+            "gap": 12,
+            "alignItems": "center"
           },
-          "rightBtn": {
+          "placementPicker": {
+            "#is": "ui:segmented",
+            "options": [
+              "right",
+              "left",
+              "top",
+              "bottom"
+            ],
+            "value": "right"
+          },
+          "openBtn": {
             "#is": "ui:button",
             "type": "primary",
-            "content": "Open Right"
-          },
-          "leftBtn": {
-            "#is": "ui:button",
-            "content": "Open Left"
-          },
-          "bottomBtn": {
-            "#is": "ui:button",
-            "content": "Open Bottom"
+            "content": "Open Drawer"
           }
         }
       }
@@ -110,7 +79,9 @@
     "drawer": {
       "#is": "ui:drawer",
       "open": false,
-      "placement": "right",
+      "~placement": "##.page.demoCard.row.placementPicker.value",
+      "~show": "##.page.demoCard.row.openBtn.onClick",
+      "~hide": "extra.onClick",
       "title": "Drawer Panel",
       "extra": {
         "#is": "ui:button",

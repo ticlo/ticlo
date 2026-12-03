@@ -10,11 +10,14 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -136,6 +139,8 @@ const cascaderOptional: Record<string, PropDesc> = {
   variant: {name: 'variant', type: 'select', options: cascaderVariants},
   placement: {name: 'placement', type: 'select', options: cascaderPlacements},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   selectedOptionsOutput: {name: 'selectedOptionsOutput', type: 'array', readonly: true},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
@@ -143,10 +148,11 @@ const cascaderOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'cascader',
     icon: 'antd:apartment',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,

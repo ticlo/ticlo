@@ -75,6 +75,10 @@
     '@name': 省略 # translated from: Ellipsis
   content:
     '@name': 内容 # translated from: Content
+  show:
+    '@name': 显示 # translated from: Show
+  hide:
+    '@name': 隐藏 # translated from: Hide
 
 button:
   '@name': 按钮 # translated from: Button

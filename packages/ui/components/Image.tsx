@@ -8,12 +8,15 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {
+  UiOpenFunction,
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -232,15 +235,18 @@ const previewGroupOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'image-preview-group',
     icon: 'antd:picture',
+    mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
       {name: 'items', type: 'array'},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
       {name: 'current', type: 'number', min: 0, step: 1},
     ],
     optional: previewGroupOptional,

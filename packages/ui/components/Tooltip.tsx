@@ -6,7 +6,7 @@ import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
+import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
 
 const tooltipPlacements = [
   'top',
@@ -90,10 +90,11 @@ const tooltipOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'tooltip',
     icon: '14^:tip',
+    mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
@@ -102,6 +103,8 @@ globalFunctions.addFactory(
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: tooltipTriggers},
       {name: 'color', type: 'color'},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
     ],
     optional: tooltipOptional,
     optionalSuggestions: ['onOpenChange', 'afterOpenChange', 'arrow', 'props'],

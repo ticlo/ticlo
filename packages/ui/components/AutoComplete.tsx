@@ -9,11 +9,14 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -130,6 +133,8 @@ const autoCompleteOptional: Record<string, PropDesc> = {
   variant: {name: 'variant', type: 'select', options: autoCompleteVariants},
   backfill: {name: 'backfill', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onSelect: {name: 'onSelect', type: 'event', readonly: true},
   onSearch: {name: 'onSearch', type: 'event', readonly: true},
@@ -138,10 +143,11 @@ const autoCompleteOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'auto-complete',
     icon: 'antd:search',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,

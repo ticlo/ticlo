@@ -7,9 +7,13 @@ import {renderValue} from '../../component/renderValue.tsx';
 
 export class EventEditor extends React.PureComponent<ValueEditorProps, any> {
   onClick = () => {
-    const {conn, keys} = this.props;
+    const {conn, keys, name} = this.props;
     for (const key of keys) {
-      conn.callFunction(key);
+      if (name && name !== '#call') {
+        conn.updateValue(`${key}.${name}`, {}, true);
+      } else {
+        conn.callFunction(key);
+      }
     }
   };
 

@@ -9,11 +9,14 @@ import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -261,6 +264,8 @@ const commonDatePickerOptional: Record<string, PropDesc> = {
   placement: {name: 'placement', type: 'select', options: pickerPlacements},
   needConfirm: {name: 'needConfirm', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   onOk: {name: 'onOk', type: 'event', readonly: true},
@@ -268,10 +273,11 @@ const commonDatePickerOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'date-picker',
     icon: 'antd:calendar',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,
@@ -299,10 +305,11 @@ globalFunctions.addFactory(
 );
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'date-range-picker',
     icon: 'antd:calendar',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,

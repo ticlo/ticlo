@@ -1,12 +1,6 @@
 {
   "#is": "",
   "lastResult": "No dialog action yet",
-  "openBasic": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.demoCard.row.openBasicBtn.onClick",
-    "~input0": "##.#main.basicModal.open",
-    "target0": true
-  },
   "recordBasicOk": {
     "#is": "set-state",
     "~#call": "##.#main.basicModal.onOk",
@@ -18,12 +12,6 @@
     "~#call": "##.#main.basicModal.onCancel",
     "~input0": "##.lastResult",
     "target0": "Basic Modal: Cancelled"
-  },
-  "openCentered": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.demoCard.row.openCenteredBtn.onClick",
-    "~input0": "##.#main.centeredModal.open",
-    "target0": true
   },
   "recordCenteredOk": {
     "#is": "set-state",
@@ -112,6 +100,7 @@
     "basicModal": {
       "#is": "ui:modal",
       "open": false,
+      "~show": "##.page.demoCard.row.openBasicBtn.onClick",
       "title": "Basic Modal",
       "okText": "Confirm",
       "cancelText": "Cancel",
@@ -134,17 +123,29 @@
     "centeredModal": {
       "#is": "ui:modal",
       "open": false,
+      "~show": "##.page.demoCard.row.openCenteredBtn.onClick",
+      "~hide": "closeBtn.onClick",
       "centered": true,
       "width": 480,
       "title": "Centered Settings Dialog",
       "okText": "Save",
       "okType": "primary",
       "#order": [
-        "note"
+        "note",
+        "closeBtn"
       ],
       "note": {
         "#is": "ui:text",
         "content": "Vertically centered dialog with custom width."
+      },
+      "closeBtn": {
+        "#is": "ui:button",
+        "size": "small",
+        "content": "Close via hide trigger",
+        "style": {
+          "marginTop": 12,
+          "display": "block"
+        }
       }
     }
   }

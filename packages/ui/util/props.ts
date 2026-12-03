@@ -1,9 +1,51 @@
 import type {CSSProperties} from 'react';
-import {defaultConfigs, type PropDesc} from '@ticlo/core';
+import {BaseFunction, Block, BlockIO, defaultConfigs, Event, EventType, NO_EMIT, type PropDesc} from '@ticlo/core';
 
 export const uiCommonAttributes = ['@d-lock', '@d-seal'];
 export const uiCommonConfigs = defaultConfigs.concat('#order');
 export const uiLeafConfigs = defaultConfigs;
+
+export const uiShowProperty: PropDesc = {
+  name: 'show',
+  type: 'event',
+};
+
+export const uiHideProperty: PropDesc = {
+  name: 'hide',
+  type: 'event',
+};
+
+function setUnboundOpen(block: Block, nextOpen: boolean) {
+  const property = block.getProperty('open', true);
+  // Replacing a child Block would destroy it and remove it from the saved flow.
+  if (property && !property.isBound() && !(property.getValue() instanceof Block)) {
+    property.setOutput(nextOpen);
+  }
+}
+
+export class UiOpenFunction extends BaseFunction<Block> {
+  onCall(): boolean {
+    return false;
+  }
+
+  inputChanged(input: BlockIO, val: unknown): boolean {
+    if (!this._data || this._data._disabled || !this._data._flow._enabled) return false;
+    if (input._name === 'show') {
+      if (Event.check(val) === EventType.TRIGGER) {
+        setUnboundOpen(this._data, true);
+      }
+    } else if (input._name === 'hide') {
+      if (Event.check(val) === EventType.TRIGGER) {
+        setUnboundOpen(this._data, false);
+      }
+    }
+    return false;
+  }
+
+  run() {
+    return NO_EMIT;
+  }
+}
 
 export const uiStyleProperty: PropDesc = {
   name: 'style',

@@ -8,11 +8,14 @@ import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -169,6 +172,8 @@ const colorPickerOptional: Record<string, PropDesc> = {
   trigger: {name: 'trigger', type: 'select', options: colorTriggers, default: 'click'},
   placement: {name: 'placement', type: 'select', options: colorPlacements},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   presets: {name: 'presets', type: 'array'},
   disabledFormat: {name: 'disabledFormat', type: 'toggle'},
   onChange: {name: 'onChange', type: 'event', readonly: true},
@@ -180,10 +185,11 @@ const colorPickerOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'color-picker',
     icon: 'antd:bg-colors',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,

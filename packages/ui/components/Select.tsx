@@ -8,11 +8,14 @@ import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useCo
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -165,6 +168,8 @@ const selectOptional: Record<string, PropDesc> = {
   variant: {name: 'variant', type: 'select', options: selectVariants},
   showSearch: {name: 'showSearch', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onSelect: {name: 'onSelect', type: 'event', readonly: true},
   onDeselect: {name: 'onDeselect', type: 'event', readonly: true},
@@ -173,10 +178,11 @@ const selectOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'select',
     icon: '13^:sel',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiCommonAttributes,

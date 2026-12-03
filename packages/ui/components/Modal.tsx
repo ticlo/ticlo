@@ -7,11 +7,14 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {mergeAddonRefs} from '../util/addons.tsx';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiHideProperty,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -152,16 +155,19 @@ const modalOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'modal',
     icon: 'antd:border',
+    mode: 'onCall',
     tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
       {name: 'title', type: 'any'},
       {name: 'content', type: 'any'},
       {name: 'width', type: 'any', types: ['number', 'string', 'object'], default: 520},

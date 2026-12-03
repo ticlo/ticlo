@@ -6,7 +6,14 @@ import {renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiCommonConfigs, uiNativePropsProperty} from '../util/props.ts';
+import {
+  UiOpenFunction,
+  mergeUiProps,
+  uiCommonConfigs,
+  uiHideProperty,
+  uiNativePropsProperty,
+  uiShowProperty,
+} from '../util/props.ts';
 import {useUiChildren} from '../util/useUiComp.tsx';
 
 const popoverPlacements = [
@@ -94,10 +101,11 @@ const popoverOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'popover',
     icon: 'antd:message',
+    mode: 'onCall',
     tags: ['ui-addon'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -107,6 +115,8 @@ globalFunctions.addFactory(
       {name: 'placement', type: 'select', options: popoverPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: popoverTriggers},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
     ],
     optional: popoverOptional,
     optionalSuggestions: ['color', 'arrow', 'onOpenChange', 'props'],

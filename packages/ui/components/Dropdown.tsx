@@ -6,7 +6,7 @@ import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
+import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
 
 const dropdownPlacements = [
   'bottomLeft',
@@ -163,10 +163,11 @@ const dropdownOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'dropdown',
     icon: 'antd:caret-down',
+    mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
@@ -174,6 +175,8 @@ globalFunctions.addFactory(
       {name: 'placement', type: 'select', options: dropdownPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: dropdownTriggers},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
       {name: 'disabled', type: 'toggle'},
     ],
     optional: dropdownOptional,

@@ -536,11 +536,18 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
     const {item} = this.props;
     const desc = item.block.desc;
     const editorDesc = item.cache.bindingPath == null && item.name !== '@b-inline' && item.inlineDesc;
+    const isCallEvent = editorDesc && editorDesc.type === 'event' && item.name === '#call';
     const inlineDesc =
       editorDesc &&
       this.context.can({
-        cmd: editorDesc.type === 'event' ? 'callFunction' : editorDesc.type === 'service' ? 'bind' : 'set',
-        path: editorDesc.type === 'event' ? item.block.path : item.path,
+        cmd: isCallEvent
+          ? 'callFunction'
+          : editorDesc.type === 'event'
+            ? 'update'
+            : editorDesc.type === 'service'
+              ? 'bind'
+              : 'set',
+        path: isCallEvent ? item.block.path : item.path,
       }) &&
       editorDesc;
 

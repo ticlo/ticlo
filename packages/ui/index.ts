@@ -134,13 +134,16 @@ export {
   type UiAddonProps,
 } from './util/addons.tsx';
 export {
+  UiOpenFunction,
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from './util/props.ts';
 
