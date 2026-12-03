@@ -1,0 +1,157 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "toggleCard",
+        "elementsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Skeleton Family (ui:skeleton, ui:skeleton-avatar, ui:skeleton-button, ui:skeleton-input, ui:skeleton-image, ui:skeleton-node)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Content placeholder skeletons and standalone skeleton primitives."
+        }
+      },
+      "toggleCard": {
+        "#is": "ui:card",
+        "title": "Toggle Loading State",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "switchRow",
+            "skel"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "switchRow": {
+            "#is": "react:horizontal",
+            "#order": [
+              "label",
+              "loadingSwitch"
+            ],
+            "style": {
+              "gap": 8,
+              "alignItems": "center"
+            },
+            "label": {
+              "#is": "ui:text",
+              "content": "Loading:"
+            },
+            "loadingSwitch": {
+              "#is": "ui:switch",
+              "checked": true
+            }
+          },
+          "skel": {
+            "#is": "ui:skeleton",
+            "~loading": "##.switchRow.loadingSwitch.checked",
+            "active": true,
+            "avatar": true,
+            "paragraph": {
+              "rows": 3
+            },
+            "#order": [
+              "loaded"
+            ],
+            "loaded": {
+              "#is": "ui:paragraph",
+              "content": "Loaded content! Toggle the switch above to preview the skeleton placeholder again."
+            }
+          }
+        }
+      },
+      "elementsCard": {
+        "#is": "ui:card",
+        "title": "Skeleton Primitives",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "skAvatar",
+            "skButton",
+            "skInput",
+            "skImage",
+            "skNode"
+          ],
+          "style": {
+            "gap": 16,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "skAvatar": {
+            "#is": "ui:skeleton-avatar",
+            "active": true,
+            "size": "large"
+          },
+          "skButton": {
+            "#is": "ui:skeleton-button",
+            "active": true,
+            "shape": "round"
+          },
+          "skInput": {
+            "#is": "ui:skeleton-input",
+            "active": true,
+            "style": {
+              "width": 160
+            }
+          },
+          "skImage": {
+            "#is": "ui:skeleton-image",
+            "active": true
+          },
+          "skNode": {
+            "#is": "ui:skeleton-node",
+            "active": true,
+            "#order": [
+              "ic"
+            ],
+            "ic": {
+              "#is": "ui:icon",
+              "name": "line-chart",
+              "style": {
+                "fontSize": 32,
+                "color": "#bfbfbf"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

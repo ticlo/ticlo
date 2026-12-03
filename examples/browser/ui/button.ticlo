@@ -1,0 +1,331 @@
+{
+  "#is": "",
+  "counter": 0,
+  "inc": {
+    "#is": "add",
+    "~0": "##.counter",
+    "1": 1
+  },
+  "increment": {
+    "#is": "set-state",
+    "~#call": "##.#main.page.interactiveCard.row.counterBtn.onClick",
+    "~input0": "##.counter",
+    "~target0": "##.inc.#output"
+  },
+  "reset": {
+    "#is": "set-state",
+    "~#call": "##.#main.page.interactiveCard.row.resetBtn.onClick",
+    "~input0": "##.counter",
+    "target0": 0
+  },
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "typesCard",
+        "variantsCard",
+        "statesCard",
+        "interactiveCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Button (ui:button)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Button types, variants, sizes, shapes, icons, states, and live click bindings."
+        }
+      },
+      "typesCard": {
+        "#is": "ui:card",
+        "title": "Types & Sizes",
+        "#order": [
+          "content"
+        ],
+        "content": {
+          "#is": "react:vertical",
+          "#order": [
+            "typesRow",
+            "sizesRow"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "typesRow": {
+            "#is": "react:horizontal",
+            "#order": [
+              "primary",
+              "def",
+              "dashed",
+              "text",
+              "link"
+            ],
+            "style": {
+              "gap": 8,
+              "flexWrap": "wrap"
+            },
+            "primary": {
+              "#is": "ui:button",
+              "type": "primary",
+              "content": "Primary"
+            },
+            "def": {
+              "#is": "ui:button",
+              "type": "default",
+              "content": "Default"
+            },
+            "dashed": {
+              "#is": "ui:button",
+              "type": "dashed",
+              "content": "Dashed"
+            },
+            "text": {
+              "#is": "ui:button",
+              "type": "text",
+              "content": "Text"
+            },
+            "link": {
+              "#is": "ui:button",
+              "type": "link",
+              "content": "Link"
+            }
+          },
+          "sizesRow": {
+            "#is": "react:horizontal",
+            "#order": [
+              "large",
+              "medium",
+              "small",
+              "circle",
+              "round"
+            ],
+            "style": {
+              "gap": 8,
+              "alignItems": "center",
+              "flexWrap": "wrap"
+            },
+            "large": {
+              "#is": "ui:button",
+              "type": "primary",
+              "size": "large",
+              "content": "Large"
+            },
+            "medium": {
+              "#is": "ui:button",
+              "type": "primary",
+              "size": "medium",
+              "content": "Medium"
+            },
+            "small": {
+              "#is": "ui:button",
+              "type": "primary",
+              "size": "small",
+              "content": "Small"
+            },
+            "circle": {
+              "#is": "ui:button",
+              "type": "primary",
+              "shape": "circle",
+              "content": "",
+              "icon": {
+                "#is": "ui:icon",
+                "name": "search"
+              }
+            },
+            "round": {
+              "#is": "ui:button",
+              "type": "primary",
+              "shape": "round",
+              "content": "Download",
+              "icon": {
+                "#is": "ui:icon",
+                "name": "download"
+              }
+            }
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Colors & Variants",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "solid",
+            "outlined",
+            "filled",
+            "purple",
+            "danger"
+          ],
+          "style": {
+            "gap": 8,
+            "flexWrap": "wrap"
+          },
+          "solid": {
+            "#is": "ui:button",
+            "color": "cyan",
+            "variant": "solid",
+            "content": "Cyan Solid"
+          },
+          "outlined": {
+            "#is": "ui:button",
+            "color": "green",
+            "variant": "outlined",
+            "content": "Green Outlined"
+          },
+          "filled": {
+            "#is": "ui:button",
+            "color": "orange",
+            "variant": "filled",
+            "content": "Orange Filled"
+          },
+          "purple": {
+            "#is": "ui:button",
+            "color": "purple",
+            "variant": "dashed",
+            "content": "Purple Dashed"
+          },
+          "danger": {
+            "#is": "ui:button",
+            "type": "primary",
+            "danger": true,
+            "content": "Danger"
+          }
+        }
+      },
+      "statesCard": {
+        "#is": "ui:card",
+        "title": "Loading, Disabled & Block",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "full"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "loadingBtn",
+              "disabledBtn",
+              "ghostWrap"
+            ],
+            "style": {
+              "gap": 8,
+              "alignItems": "center"
+            },
+            "loadingBtn": {
+              "#is": "ui:button",
+              "type": "primary",
+              "loading": true,
+              "content": "Loading"
+            },
+            "disabledBtn": {
+              "#is": "ui:button",
+              "type": "primary",
+              "disabled": true,
+              "content": "Disabled"
+            },
+            "ghostWrap": {
+              "#is": "react:div",
+              "style": {
+                "backgroundColor": "#bec8c8",
+                "padding": "6px 10px",
+                "borderRadius": 6
+              },
+              "#order": [
+                "ghostBtn"
+              ],
+              "ghostBtn": {
+                "#is": "ui:button",
+                "ghost": true,
+                "content": "Ghost"
+              }
+            }
+          },
+          "full": {
+            "#is": "ui:button",
+            "type": "primary",
+            "block": true,
+            "content": "Full-width Block Button"
+          }
+        }
+      },
+      "interactiveCard": {
+        "#is": "ui:card",
+        "title": "Interactive Click Counter",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "counterBtn",
+            "resetBtn",
+            "readout"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center"
+          },
+          "counterBtn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Click Me",
+            "icon": {
+              "#is": "ui:icon",
+              "name": "plus"
+            }
+          },
+          "resetBtn": {
+            "#is": "ui:button",
+            "content": "Reset"
+          },
+          "readout": {
+            "#is": "ui:text",
+            "strong": true,
+            "~content": {
+              "#is": "join",
+              "0": "Clicks: ",
+              "~1": "##.##.##.##.##.##.counter"
+            }
+          }
+        }
+      }
+    }
+  }
+}

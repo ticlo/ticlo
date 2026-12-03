@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {Block, BlockAddon, deleteBlock, globalFunctions, Root, type Flow} from '../../index.ts';
+import {Block, BlockAddon, canAttachAddon, deleteBlock, globalFunctions, Root, type Flow} from '../../index.ts';
 import {renameProperty} from '../PropertyName.ts';
 import '../../functions/math/Arithmetic.ts';
 import '../../functions/system/Log.ts';
@@ -173,5 +173,43 @@ describe('Block addon', () => {
     await expect(
       client.withPolicy({denyProps: ['#addon']}).addBlock('Main.add.#-log', {'#is': 'log'}, true)
     ).rejects.toBe('restricted property');
+  });
+
+  it('allows ui-addon on react-comp blocks via canAttachAddon and addBlock, and rejects ui-addon on non-react blocks', async () => {
+    const reactCompId = 'test-react-comp-addon-host';
+    const uiAddonId = 'test-ui-addon-item';
+    globalFunctions.addFactory(null, {id: reactCompId, name: reactCompId, tags: ['react-comp'], properties: []});
+    globalFunctions.addFactory(null, {id: uiAddonId, name: uiAddonId, tags: ['ui-addon'], properties: []});
+    try {
+      const reactDesc = globalFunctions.getDesc(reactCompId);
+      const addDesc = globalFunctions.getDesc('add');
+      const uiAddonDesc = globalFunctions.getDesc(uiAddonId);
+      const logDesc = globalFunctions.getDesc('log');
+
+      expect(canAttachAddon(reactDesc, uiAddonDesc)).toBe(true);
+      expect(canAttachAddon(addDesc, uiAddonDesc)).toBe(false);
+      expect(canAttachAddon(addDesc, logDesc)).toBe(true);
+      expect(canAttachAddon(reactDesc, logDesc)).toBe(true);
+      expect(canAttachAddon(reactDesc, addDesc)).toBe(false);
+
+      const compBlock = flow.createBlock('btn');
+      compBlock.setValue('#is', reactCompId);
+
+      await expect(client.addBlock('Main.add.#-badge', {'#is': uiAddonId}, true)).rejects.toBe(
+        'invalid addon function'
+      );
+      expect(addBlock.getValue('#-badge')).toBeUndefined();
+
+      const res = await client.addBlock('Main.btn.#-badge', {'#is': uiAddonId}, true);
+      expect(res.name).toBe('#-badge');
+      expect(compBlock.getValue('#addon')).toEqual(['#-badge']);
+      const addonBlock = compBlock.getValue('#-badge') as Block;
+      expect(addonBlock).toBeInstanceOf(Block);
+      expect(addonBlock.getValue('#mode')).toBeUndefined();
+      expect(addonBlock.getProperty('#call')._bindingPath).toBeUndefined();
+    } finally {
+      globalFunctions.delete(reactCompId);
+      globalFunctions.delete(uiAddonId);
+    }
   });
 });

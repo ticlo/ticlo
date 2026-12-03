@@ -46,16 +46,16 @@ equal:
   '@keywords': 不等于
 'greater-than':
   '@name': 大于 # translated from: Greater Than
-  '@keywords': ">"
+  '@keywords': '>'
 'less-than':
   '@name': 小于
   '@keywords': <
 'greater-equal':
   '@name': 大于等于
-  '@keywords': ">="
+  '@keywords': '>='
 'less-equal':
   '@name': 小于等于
   '@keywords': <=
 'not':
   '@name': 非
-  '@keywords': "!"
+  '@keywords': '!'

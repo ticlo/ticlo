@@ -1,0 +1,208 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "modesCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Select (ui:select)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Single selection with search, multiple selection, tags mode, sizes, and status variants."
+        }
+      },
+      "modesCard": {
+        "#is": "ui:card",
+        "title": "Single, Multiple & Tags",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "single",
+              "multi",
+              "tags"
+            ],
+            "style": {
+              "gap": 12,
+              "flexWrap": "wrap"
+            },
+            "single": {
+              "#is": "ui:select",
+              "value": "lucy",
+              "allowClear": true,
+              "showSearch": true,
+              "placeholder": "Select user",
+              "options": [
+                {
+                  "value": "jack",
+                  "label": "Jack"
+                },
+                {
+                  "value": "lucy",
+                  "label": "Lucy"
+                },
+                {
+                  "value": "yiminghe",
+                  "label": "Yiminghe"
+                },
+                {
+                  "value": "disabled",
+                  "label": "Disabled",
+                  "disabled": true
+                }
+              ],
+              "style": {
+                "width": 180
+              }
+            },
+            "multi": {
+              "#is": "ui:select",
+              "mode": "multiple",
+              "allowClear": true,
+              "placeholder": "Select colors",
+              "value": [
+                "blue",
+                "green"
+              ],
+              "options": "red, blue, green, gold, purple",
+              "style": {
+                "width": 260
+              }
+            },
+            "tags": {
+              "#is": "ui:select",
+              "mode": "tags",
+              "placeholder": "Type or pick tags",
+              "value": [
+                "ticlo",
+                "antd"
+              ],
+              "options": "ticlo, antd, react, ui",
+              "style": {
+                "width": 260
+              }
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Single selected: ",
+              "~1": "##.##.row.single.value"
+            }
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Sizes, Variants & States",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "lg",
+            "sm",
+            "filled",
+            "err",
+            "dis"
+          ],
+          "style": {
+            "gap": 10,
+            "flexWrap": "wrap",
+            "alignItems": "center"
+          },
+          "lg": {
+            "#is": "ui:select",
+            "size": "large",
+            "value": "Large",
+            "options": "Large, Medium, Small",
+            "style": {
+              "width": 130
+            }
+          },
+          "sm": {
+            "#is": "ui:select",
+            "size": "small",
+            "value": "Small",
+            "options": "Large, Medium, Small",
+            "style": {
+              "width": 130
+            }
+          },
+          "filled": {
+            "#is": "ui:select",
+            "variant": "filled",
+            "value": "Filled",
+            "options": "Filled, Outlined",
+            "style": {
+              "width": 140
+            }
+          },
+          "err": {
+            "#is": "ui:select",
+            "status": "error",
+            "placeholder": "Error status",
+            "options": "One, Two",
+            "style": {
+              "width": 150
+            }
+          },
+          "dis": {
+            "#is": "ui:select",
+            "disabled": true,
+            "value": "Locked",
+            "options": "Locked",
+            "style": {
+              "width": 130
+            }
+          }
+        }
+      }
+    }
+  }
+}

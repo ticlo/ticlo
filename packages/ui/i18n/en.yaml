@@ -1,0 +1,1959 @@
+'@library':
+  ui:
+    '@name': UI # no translate
+
+'@shared':
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  props:
+    '@name': Native Props
+  value:
+    '@name': Value
+  placeholder:
+    '@name': Placeholder
+  disabled:
+    '@name': Disabled
+  allowClear:
+    '@name': Allow Clear
+  readOnly:
+    '@name': Read Only
+  maxLength:
+    '@name': Max Length
+  showCount:
+    '@name': Show Count
+  prefix:
+    '@name': Prefix
+  suffix:
+    '@name': Suffix
+  options:
+    '@name': Options
+  title:
+    '@name': Title
+  description:
+    '@name': Description
+  icon:
+    '@name': Icon
+  color:
+    '@name': Color
+  block:
+    '@name': Block
+  loading:
+    '@name': Loading
+  min:
+    '@name': Min
+  max:
+    '@name': Max
+  step:
+    '@name': Step
+  precision:
+    '@name': Precision
+  onChange:
+    '@name': On Change
+  onPressEnter:
+    '@name': On Press Enter
+  onClick:
+    '@name': On Click
+  mark:
+    '@name': Mark
+  code:
+    '@name': Code
+  keyboard:
+    '@name': Keyboard
+  underline:
+    '@name': Underline
+  delete:
+    '@name': Delete
+  strong:
+    '@name': Strong
+  italic:
+    '@name': Italic
+  ellipsis:
+    '@name': Ellipsis
+  content:
+    '@name': Content
+
+button:
+  '@name': Button
+  content:
+    '@name': Content
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+      dashed: Dashed
+      link: Link
+      text: Text
+  disabled:
+    '@name': Disabled
+  loading:
+    '@name': Loading
+  danger:
+    '@name': Danger
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      dashed: Dashed
+      solid: Solid
+      filled: Filled
+      text: Text
+      link: Link
+  color:
+    '@name': Color
+  shape:
+    '@name': Shape
+    '@options':
+      default: Default
+      circle: Circle
+      round: Round
+  ghost:
+    '@name': Ghost
+  block:
+    '@name': Block
+  htmlType:
+    '@name': HTML Type
+    '@options':
+      button: Button
+      submit: Submit
+      reset: Reset
+  href:
+    '@name': Href
+  icon:
+    '@name': Icon
+  onClick:
+    '@name': On Click
+
+input:
+  '@name': Input
+  value:
+    '@name': Value
+  placeholder:
+    '@name': Placeholder
+  disabled:
+    '@name': Disabled
+  allowClear:
+    '@name': Allow Clear
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  maxLength:
+    '@name': Max Length
+  showCount:
+    '@name': Show Count
+  readOnly:
+    '@name': Read Only
+  prefix:
+    '@name': Prefix
+  suffix:
+    '@name': Suffix
+  onChange:
+    '@name': On Change
+  onPressEnter:
+    '@name': On Press Enter
+
+switch:
+  '@name': Switch
+  checked:
+    '@name': Checked
+  disabled:
+    '@name': Disabled
+  loading:
+    '@name': Loading
+  checkedChildren:
+    '@name': Checked Children
+  unCheckedChildren:
+    '@name': Unchecked Children
+  onChange:
+    '@name': On Change
+  onClick:
+    '@name': On Click
+
+select:
+  '@name': Select
+  options:
+    '@name': Options
+  value:
+    '@name': Value
+  mode:
+    '@name': Mode
+    '@options':
+      multiple: Multiple
+      tags: Tags
+  placeholder:
+    '@name': Placeholder
+  allowClear:
+    '@name': Allow Clear
+  disabled:
+    '@name': Disabled
+  loading:
+    '@name': Loading
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  showSearch:
+    '@name': Show Search
+  open:
+    '@name': Open
+  onChange:
+    '@name': On Change
+  onSelect:
+    '@name': On Select
+  onDeselect:
+    '@name': On Deselect
+  onOpenChange:
+    '@name': On Open Change
+
+tag:
+  '@name': Tag
+  content:
+    '@name': Content
+  color:
+    '@name': Color
+  variant:
+    '@name': Variant
+    '@options':
+      filled: Filled
+      solid: Solid
+      outlined: Outlined
+  closable:
+    '@name': Closable
+  icon:
+    '@name': Icon
+  disabled:
+    '@name': Disabled
+  href:
+    '@name': Href
+  onClose:
+    '@name': On Close
+
+tooltip:
+  '@name': Tooltip
+  title:
+    '@name': Title
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      left: Left
+      right: Right
+      bottom: Bottom
+      topLeft: Top Left
+      topRight: Top Right
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      leftTop: Left Top
+      leftBottom: Left Bottom
+      rightTop: Right Top
+      rightBottom: Right Bottom
+  trigger:
+    '@name': Trigger
+    '@options':
+      hover: Hover
+      focus: Focus
+      click: Click
+      contextMenu: Context Menu
+  color:
+    '@name': Color
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+
+textarea:
+  '@name': TextArea
+  rows:
+    '@name': Rows
+  autoSize:
+    '@name': Auto Size
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+
+input-password:
+  '@name': Password Input
+  visibilityToggle:
+    '@name': Visibility Toggle
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+
+input-search:
+  '@name': Search Input
+  enterButton:
+    '@name': Enter Button
+  onSearch:
+    '@name': On Search
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+
+checkbox:
+  '@name': Checkbox
+  checked:
+    '@name': Checked
+  indeterminate:
+    '@name': Indeterminate
+
+checkbox-group:
+  '@name': Checkbox Group
+
+radio:
+  '@name': Radio
+  checked:
+    '@name': Checked
+
+radio-group:
+  '@name': Radio Group
+  optionType:
+    '@name': Option Type
+    '@options':
+      default: Default
+      button: Button
+  buttonStyle:
+    '@name': Button Style
+    '@options':
+      outline: Outline
+      solid: Solid
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+
+segmented:
+  '@name': Segmented
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  shape:
+    '@name': Shape
+    '@options':
+      default: Default
+      round: Round
+
+input-number:
+  '@name': Input Number
+  stringMode:
+    '@name': String Mode
+  controls:
+    '@name': Controls
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  onStep:
+    '@name': On Step
+
+slider:
+  '@name': Slider
+  range:
+    '@name': Range
+  marks:
+    '@name': Marks
+  dots:
+    '@name': Dots
+  included:
+    '@name': Included
+  reverse:
+    '@name': Reverse
+  vertical:
+    '@name': Vertical
+  onChangeComplete:
+    '@name': On Change Complete
+
+rate:
+  '@name': Rate
+  count:
+    '@name': Count
+  allowHalf:
+    '@name': Allow Half
+  character:
+    '@name': Character
+  onHoverChange:
+    '@name': On Hover Change
+
+text:
+  '@name': Text
+  type:
+    '@name': Type
+    '@options':
+      secondary: Secondary
+      success: Success
+      warning: Warning
+      danger: Danger
+
+title:
+  '@name': Title
+  level:
+    '@name': Level
+  type:
+    '@name': Type
+    '@options':
+      secondary: Secondary
+      success: Success
+      warning: Warning
+      danger: Danger
+
+paragraph:
+  '@name': Paragraph
+  type:
+    '@name': Type
+    '@options':
+      secondary: Secondary
+      success: Success
+      warning: Warning
+      danger: Danger
+
+link:
+  '@name': Link
+  href:
+    '@name': Href
+  target:
+    '@name': Target
+    '@options':
+      _self: Self
+      _blank: Blank
+      _parent: Parent
+      _top: Top
+  type:
+    '@name': Type
+    '@options':
+      secondary: Secondary
+      success: Success
+      warning: Warning
+      danger: Danger
+
+card:
+  '@name': Card
+  extra:
+    '@name': Extra
+  cover:
+    '@name': Cover
+  actions:
+    '@name': Actions
+  hoverable:
+    '@name': Hoverable
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+
+card-meta:
+  '@name': Card Meta
+  avatar:
+    '@name': Avatar
+
+avatar:
+  '@name': Avatar
+  src:
+    '@name': Source
+  alt:
+    '@name': Alt Text
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  gap:
+    '@name': Gap
+  draggable:
+    '@name': Draggable
+
+alert:
+  '@name': Alert
+  type:
+    '@name': Type
+    '@options':
+      success: Success
+      info: Info
+      warning: Warning
+      error: Error
+  showIcon:
+    '@name': Show Icon
+  closable:
+    '@name': Closable
+  banner:
+    '@name': Banner
+  action:
+    '@name': Action
+  onClose:
+    '@name': On Close
+  afterClose:
+    '@name': After Close
+
+badge-box:
+  '@name': Badge Box
+  count:
+    '@name': Count
+  showZero:
+    '@name': Show Zero
+  overflowCount:
+    '@name': Overflow Count
+  dot:
+    '@name': Dot
+  status:
+    '@name': Status
+    '@options':
+      success: Success
+      processing: Processing
+      default: Default
+      error: Error
+      warning: Warning
+  text:
+    '@name': Text
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+
+ribbon-box:
+  '@name': Ribbon Box
+  text:
+    '@name': Text
+  placement:
+    '@name': Placement
+    '@options':
+      start: Start
+      end: End
+
+spin:
+  '@name': Spin
+  spinning:
+    '@name': Spinning
+  delay:
+    '@name': Delay
+  percent:
+    '@name': Percent
+  fullscreen:
+    '@name': Fullscreen
+  indicator:
+    '@name': Indicator
+
+progress:
+  '@name': Progress
+  percent:
+    '@name': Percent
+  type:
+    '@name': Type
+    '@options':
+      line: Line
+      circle: Circle
+      dashboard: Dashboard
+  status:
+    '@name': Status
+    '@options':
+      normal: Normal
+      exception: Exception
+      active: Active
+      success: Success
+  showInfo:
+    '@name': Show Info
+  strokeColor:
+    '@name': Stroke Color
+  railColor:
+    '@name': Rail Color
+  strokeWidth:
+    '@name': Stroke Width
+  strokeLinecap:
+    '@name': Stroke Linecap
+    '@options':
+      round: Round
+      butt: Butt
+      square: Square
+  steps:
+    '@name': Steps
+
+empty:
+  '@name': Empty
+  image:
+    '@name': Image
+
+result:
+  '@name': Result
+  status:
+    '@name': Status
+    '@options':
+      info: Info
+      success: Success
+      error: Error
+      warning: Warning
+      '403': '403'
+      '404': '404'
+      '500': '500'
+  subTitle:
+    '@name': Sub Title
+  extra:
+    '@name': Extra
+
+statistic:
+  '@name': Statistic
+  groupSeparator:
+    '@name': Group Separator
+  decimalSeparator:
+    '@name': Decimal Separator
+
+statistic-timer:
+  '@name': Statistic Timer
+  type:
+    '@name': Type
+    '@options':
+      countdown: Countdown
+      countup: Countup
+  format:
+    '@name': Format
+  onFinish:
+    '@name': On Finish
+
+icon:
+  '@name': Icon
+  name:
+    '@name': Name
+  spin:
+    '@name': Spin
+  rotate:
+    '@name': Rotate
+
+skeleton:
+  '@name': Skeleton
+  active:
+    '@name': Active
+  avatar:
+    '@name': Avatar
+  paragraph:
+    '@name': Paragraph
+  round:
+    '@name': Round
+
+skeleton-avatar:
+  '@name': Skeleton Avatar
+  active:
+    '@name': Active
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+
+skeleton-button:
+  '@name': Skeleton Button
+  active:
+    '@name': Active
+  shape:
+    '@name': Shape
+    '@options':
+      default: Default
+      circle: Circle
+      round: Round
+      square: Square
+
+skeleton-input:
+  '@name': Skeleton Input
+  active:
+    '@name': Active
+
+skeleton-image:
+  '@name': Skeleton Image
+  active:
+    '@name': Active
+
+skeleton-node:
+  '@name': Skeleton Node
+  active:
+    '@name': Active
+
+qrcode:
+  '@name': QRCode
+  type:
+    '@name': Type
+    '@options':
+      canvas: Canvas
+      svg: SVG
+  status:
+    '@name': Status
+    '@options':
+      active: Active
+      expired: Expired
+      loading: Loading
+      scanned: Scanned
+  iconSize:
+    '@name': Icon Size
+  bgColor:
+    '@name': Background Color
+  bordered:
+    '@name': Bordered
+  errorLevel:
+    '@name': Error Level
+  onRefresh:
+    '@name': On Refresh
+
+pagination:
+  '@name': Pagination
+  current:
+    '@name': Current
+  pageSize:
+    '@name': Page Size
+  total:
+    '@name': Total
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+  align:
+    '@name': Align
+    '@options':
+      start: Start
+      center: Center
+      end: End
+  showSizeChanger:
+    '@name': Show Size Changer
+  showQuickJumper:
+    '@name': Show Quick Jumper
+  simple:
+    '@name': Simple
+  hideOnSinglePage:
+    '@name': Hide On Single Page
+  pageSizeOptions:
+    '@name': Page Size Options
+  pageSizeOutput:
+    '@name': Page Size Output
+  onShowSizeChange:
+    '@name': On Show Size Change
+
+input-otp:
+  '@name': OTP Input
+  length:
+    '@name': Length
+  mask:
+    '@name': Mask
+  separator:
+    '@name': Separator
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  onInput:
+    '@name': On Input
+
+checkable-tag:
+  '@name': Checkable Tag
+  checked:
+    '@name': Checked
+
+avatar-group:
+  '@name': Avatar Group
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  maxCount:
+    '@name': Max Count
+
+date-picker:
+  '@name': Date Picker
+  picker:
+    '@name': Picker
+    '@options':
+      date: Date
+      week: Week
+      month: Month
+      quarter: Quarter
+      year: Year
+  showTime:
+    '@name': Show Time
+  format:
+    '@name': Format
+  minDate:
+    '@name': Min Date
+  maxDate:
+    '@name': Max Date
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  needConfirm:
+    '@name': Need Confirm
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onOpenChange:
+    '@name': On Open Change
+  onOk:
+    '@name': On OK
+
+date-range-picker:
+  '@name': Date Range Picker
+  picker:
+    '@name': Picker
+    '@options':
+      date: Date
+      week: Week
+      month: Month
+      quarter: Quarter
+      year: Year
+  showTime:
+    '@name': Show Time
+  format:
+    '@name': Format
+  minDate:
+    '@name': Min Date
+  maxDate:
+    '@name': Max Date
+  allowEmpty:
+    '@name': Allow Empty
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  needConfirm:
+    '@name': Need Confirm
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onCalendarChange:
+    '@name': On Calendar Change
+  onOpenChange:
+    '@name': On Open Change
+  onOk:
+    '@name': On OK
+
+time-picker:
+  '@name': Time Picker
+  format:
+    '@name': Format
+  use12Hours:
+    '@name': 12 Hours
+  hourStep:
+    '@name': Hour Step
+  minuteStep:
+    '@name': Minute Step
+  secondStep:
+    '@name': Second Step
+  needConfirm:
+    '@name': Need Confirm
+  showNow:
+    '@name': Show Now
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onOpenChange:
+    '@name': On Open Change
+
+time-range-picker:
+  '@name': Time Range Picker
+  format:
+    '@name': Format
+  use12Hours:
+    '@name': 12 Hours
+  hourStep:
+    '@name': Hour Step
+  minuteStep:
+    '@name': Minute Step
+  secondStep:
+    '@name': Second Step
+  order:
+    '@name': Auto Order
+  needConfirm:
+    '@name': Need Confirm
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+    '@options':
+      bottomLeft: Bottom Left
+      bottomRight: Bottom Right
+      topLeft: Top Left
+      topRight: Top Right
+  open:
+    '@name': Open
+  textOutput:
+    '@name': Text Output
+  onOpenChange:
+    '@name': On Open Change
+
+calendar:
+  '@name': Calendar
+  mode:
+    '@name': Mode
+    '@options':
+      month: Month
+      year: Year
+  fullscreen:
+    '@name': Fullscreen
+  validRange:
+    '@name': Valid Range
+  modeOutput:
+    '@name': Mode Output
+  onSelect:
+    '@name': On Select
+  onPanelChange:
+    '@name': On Panel Change
+
+color-picker:
+  '@name': Color Picker
+  format:
+    '@name': Format
+    '@options':
+      hex: HEX
+      rgb: RGB
+      hsb: HSB
+  showText:
+    '@name': Show Text
+  disabledAlpha:
+    '@name': Disable Alpha
+  disabledFormat:
+    '@name': Disable Format
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+  placement:
+    '@name': Placement
+  open:
+    '@name': Open
+  presets:
+    '@name': Presets
+  onChangeComplete:
+    '@name': On Change Complete
+  onClear:
+    '@name': On Clear
+  onFormatChange:
+    '@name': On Format Change
+  onOpenChange:
+    '@name': On Open Change
+
+auto-complete:
+  '@name': Auto Complete
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  backfill:
+    '@name': Backfill
+  open:
+    '@name': Open
+  onSelect:
+    '@name': On Select
+  onSearch:
+    '@name': On Search
+  onOpenChange:
+    '@name': On Open Change
+
+cascader:
+  '@name': Cascader
+  multiple:
+    '@name': Multiple
+  changeOnSelect:
+    '@name': Change On Select
+  expandTrigger:
+    '@name': Expand Trigger
+    '@options':
+      click: Click
+      hover: Hover
+  showSearch:
+    '@name': Show Search
+  showCheckedStrategy:
+    '@name': Checked Strategy
+  fieldNames:
+    '@name': Field Names
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+  open:
+    '@name': Open
+  selectedOptionsOutput:
+    '@name': Selected Options Output
+  onOpenChange:
+    '@name': On Open Change
+
+mentions:
+  '@name': Mentions
+  split:
+    '@name': Split
+  rows:
+    '@name': Rows
+  autoSize:
+    '@name': Auto Size
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      bottom: Bottom
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  onSelect:
+    '@name': On Select
+  onSearch:
+    '@name': On Search
+
+tree:
+  '@name': Tree
+  treeData:
+    '@name': Tree Data
+  selectedKeys:
+    '@name': Selected Keys
+  checkedKeys:
+    '@name': Checked Keys
+  expandedKeys:
+    '@name': Expanded Keys
+  checkable:
+    '@name': Checkable
+  multiple:
+    '@name': Multiple
+  checkStrictly:
+    '@name': Check Strictly
+  selectable:
+    '@name': Selectable
+  showLine:
+    '@name': Show Line
+  showIcon:
+    '@name': Show Icon
+  blockNode:
+    '@name': Block Node
+  autoExpandParent:
+    '@name': Auto Expand Parent
+  fieldNames:
+    '@name': Field Names
+  checkedKeysOutput:
+    '@name': Checked Keys Output
+  expandedKeysOutput:
+    '@name': Expanded Keys Output
+  onSelect:
+    '@name': On Select
+  onCheck:
+    '@name': On Check
+  onExpand:
+    '@name': On Expand
+
+directory-tree:
+  '@name': Directory Tree
+  treeData:
+    '@name': Tree Data
+  selectedKeys:
+    '@name': Selected Keys
+  checkedKeys:
+    '@name': Checked Keys
+  expandedKeys:
+    '@name': Expanded Keys
+  checkable:
+    '@name': Checkable
+  multiple:
+    '@name': Multiple
+  expandAction:
+    '@name': Expand Action
+    '@options':
+      click: Click
+      doubleClick: Double Click
+  checkStrictly:
+    '@name': Check Strictly
+  selectable:
+    '@name': Selectable
+  showLine:
+    '@name': Show Line
+  showIcon:
+    '@name': Show Icon
+  blockNode:
+    '@name': Block Node
+  autoExpandParent:
+    '@name': Auto Expand Parent
+  fieldNames:
+    '@name': Field Names
+  checkedKeysOutput:
+    '@name': Checked Keys Output
+  expandedKeysOutput:
+    '@name': Expanded Keys Output
+  onSelect:
+    '@name': On Select
+  onCheck:
+    '@name': On Check
+  onExpand:
+    '@name': On Expand
+
+tree-select:
+  '@name': Tree Select
+  treeData:
+    '@name': Tree Data
+  multiple:
+    '@name': Multiple
+  treeCheckable:
+    '@name': Tree Checkable
+  treeCheckStrictly:
+    '@name': Check Strictly
+  treeDefaultExpandAll:
+    '@name': Default Expand All
+  treeLine:
+    '@name': Tree Line
+  showSearch:
+    '@name': Show Search
+  showCheckedStrategy:
+    '@name': Checked Strategy
+  fieldNames:
+    '@name': Field Names
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  placement:
+    '@name': Placement
+  open:
+    '@name': Open
+  labelOutput:
+    '@name': Label Output
+  onSelect:
+    '@name': On Select
+  onSearch:
+    '@name': On Search
+  onOpenChange:
+    '@name': On Open Change
+
+transfer:
+  '@name': Transfer
+  dataSource:
+    '@name': Data Source
+  targetKeys:
+    '@name': Target Keys
+  selectedKeys:
+    '@name': Selected Keys
+  titles:
+    '@name': Titles
+  showSearch:
+    '@name': Show Search
+  oneWay:
+    '@name': One Way
+  showSelectAll:
+    '@name': Show Select All
+  pagination:
+    '@name': Pagination
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  labelField:
+    '@name': Label Field
+  rowKeyField:
+    '@name': Row Key Field
+  selectedKeysOutput:
+    '@name': Selected Keys Output
+  onSelectChange:
+    '@name': On Select Change
+  onSearch:
+    '@name': On Search
+
+popover:
+  '@name': Popover
+  placement:
+    '@name': Placement
+  trigger:
+    '@name': Trigger
+    '@options':
+      hover: Hover
+      focus: Focus
+      click: Click
+      contextMenu: Context Menu
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+
+popconfirm:
+  '@name': Popconfirm
+  placement:
+    '@name': Placement
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+      focus: Focus
+      contextMenu: Context Menu
+  okText:
+    '@name': OK Text
+  cancelText:
+    '@name': Cancel Text
+  okType:
+    '@name': OK Type
+    '@options':
+      primary: Primary
+      default: Default
+      dashed: Dashed
+      link: Link
+      text: Text
+  showCancel:
+    '@name': Show Cancel
+  icon:
+    '@name': Icon
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  onConfirm:
+    '@name': On Confirm
+  onCancel:
+    '@name': On Cancel
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+
+dropdown:
+  '@name': Dropdown
+  items:
+    '@name': Items
+  placement:
+    '@name': Placement
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+      contextMenu: Context Menu
+  open:
+    '@name': Open
+  arrow:
+    '@name': Arrow
+  autoFocus:
+    '@name': Auto Focus
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  selectable:
+    '@name': Selectable
+  selectedKeys:
+    '@name': Selected Keys
+  clickedKey:
+    '@name': Clicked Key
+  onMenuClick:
+    '@name': On Menu Click
+  onOpenChange:
+    '@name': On Open Change
+
+error-boundary:
+  '@name': Error Boundary
+  id:
+    '@name': ID
+
+image:
+  '@name': Image
+  src:
+    '@name': Source
+  alt:
+    '@name': Alt Text
+  width:
+    '@name': Width
+  height:
+    '@name': Height
+  fallback:
+    '@name': Fallback
+  preview:
+    '@name': Preview
+  previewOpen:
+    '@name': Preview Open
+  onPreviewOpenChange:
+    '@name': On Preview Open Change
+  onLoad:
+    '@name': On Load
+  onError:
+    '@name': On Error
+
+image-preview-group:
+  '@name': Image Preview Group
+  items:
+    '@name': Items
+  fallback:
+    '@name': Fallback
+  preview:
+    '@name': Preview
+  open:
+    '@name': Open
+  current:
+    '@name': Current Index
+  currentOutput:
+    '@name': Current Index Output
+  onOpenChange:
+    '@name': On Open Change
+
+modal:
+  '@name': Modal
+  open:
+    '@name': Open
+  width:
+    '@name': Width
+  centered:
+    '@name': Centered
+  confirmLoading:
+    '@name': Confirm Loading
+  footer:
+    '@name': Footer
+  okText:
+    '@name': OK Text
+  cancelText:
+    '@name': Cancel Text
+  okType:
+    '@name': OK Type
+    '@options':
+      primary: Primary
+      default: Default
+      dashed: Dashed
+      link: Link
+      text: Text
+  closable:
+    '@name': Closable
+  mask:
+    '@name': Mask
+  keyboard:
+    '@name': Keyboard Close
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  forceRender:
+    '@name': Force Render
+  zIndex:
+    '@name': Z-Index
+  getContainer:
+    '@name': Container
+  onOk:
+    '@name': On OK
+  onCancel:
+    '@name': On Cancel
+  onOpenChange:
+    '@name': On Open Change
+  afterOpenChange:
+    '@name': After Open Change
+  afterClose:
+    '@name': After Close
+
+drawer:
+  '@name': Drawer
+  open:
+    '@name': Open
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      right: Right
+      bottom: Bottom
+      left: Left
+  size:
+    '@name': Size
+    '@options':
+      default: Default
+      large: Large
+  extra:
+    '@name': Extra
+  footer:
+    '@name': Footer
+  closable:
+    '@name': Closable
+  mask:
+    '@name': Mask
+  keyboard:
+    '@name': Keyboard Close
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  forceRender:
+    '@name': Force Render
+  zIndex:
+    '@name': Z-Index
+  getContainer:
+    '@name': Container
+  onClose:
+    '@name': On Close
+  afterOpenChange:
+    '@name': After Open Change
+
+float-button:
+  '@name': Float Button
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  tooltip:
+    '@name': Tooltip
+  href:
+    '@name': Href
+  target:
+    '@name': Target
+  badge:
+    '@name': Badge
+  htmlType:
+    '@name': HTML Type
+    '@options':
+      button: Button
+      submit: Submit
+      reset: Reset
+
+float-button-group:
+  '@name': Float Button Group
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  trigger:
+    '@name': Trigger
+    '@options':
+      click: Click
+      hover: Hover
+  placement:
+    '@name': Placement
+    '@options':
+      top: Top
+      left: Left
+      right: Right
+      bottom: Bottom
+  open:
+    '@name': Open
+  closeIcon:
+    '@name': Close Icon
+  tooltip:
+    '@name': Tooltip
+  onOpenChange:
+    '@name': On Open Change
+
+back-top:
+  '@name': Back Top
+  visibilityHeight:
+    '@name': Visibility Height
+  duration:
+    '@name': Duration
+  showProgress:
+    '@name': Show Progress
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      primary: Primary
+  shape:
+    '@name': Shape
+    '@options':
+      circle: Circle
+      square: Square
+  tooltip:
+    '@name': Tooltip
+  target:
+    '@name': Scroll Target
+
+watermark:
+  '@name': Watermark
+  image:
+    '@name': Image
+  width:
+    '@name': Width
+  height:
+    '@name': Height
+  rotate:
+    '@name': Rotate
+  zIndex:
+    '@name': Z-Index
+  font:
+    '@name': Font
+  gap:
+    '@name': Gap
+  offset:
+    '@name': Offset
+  inherit:
+    '@name': Inherit
+  onRemove:
+    '@name': On Remove
+
+carousel:
+  '@name': Carousel
+  current:
+    '@name': Current Slide
+  autoplay:
+    '@name': Autoplay
+  dots:
+    '@name': Dots
+  dotPlacement:
+    '@name': Dot Placement
+    '@options':
+      top: Top
+      bottom: Bottom
+      start: Start
+      end: End
+  effect:
+    '@name': Effect
+    '@options':
+      scrollx: Scroll X
+      fade: Fade
+  autoplaySpeed:
+    '@name': Autoplay Speed
+  arrows:
+    '@name': Arrows
+  infinite:
+    '@name': Infinite
+  speed:
+    '@name': Speed
+  draggable:
+    '@name': Draggable
+  waitForAnimate:
+    '@name': Wait For Animate
+  beforeChange:
+    '@name': Before Change
+  afterChange:
+    '@name': After Change
+
+theme:
+  '@name': Theme
+  algorithm:
+    '@name': Algorithm
+    '@options':
+      default: Default
+      dark: Dark
+      compact: Compact
+  colorPrimary:
+    '@name': Primary Color
+  themeConfig:
+    '@name': Theme Config
+  borderRadius:
+    '@name': Border Radius
+  token:
+    '@name': Design Token
+  components:
+    '@name': Component Tokens
+  inherit:
+    '@name': Inherit
+  hashed:
+    '@name': Hashed Style
+  cssVar:
+    '@name': CSS Variables
+  zeroRuntime:
+    '@name': Zero Runtime
+  componentSize:
+    '@name': Component Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  componentDisabled:
+    '@name': Component Disabled
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  direction:
+    '@name': Direction
+    '@options':
+      ltr: LTR
+      rtl: RTL
+  locale:
+    '@name': Locale
+    '@options':
+      en_US: English
+      zh_CN: Simplified Chinese
+  virtual:
+    '@name': Virtual Scroll
+  popupMatchSelectWidth:
+    '@name': Match Select Width
+  popupOverflow:
+    '@name': Popup Overflow
+    '@options':
+      viewport: Viewport
+      scroll: Scroll
+  wave:
+    '@name': Wave Effect
+  renderEmpty:
+    '@name': Empty Renderer
+  popupContainer:
+    '@name': Popup Container
+    '@options':
+      body: Body
+      parent: Parent
+      trigger: Trigger
+  prefixCls:
+    '@name': Class Prefix
+  iconPrefixCls:
+    '@name': Icon Prefix
+  csp:
+    '@name': CSP Config
+
+table:
+  '@name': Table
+  dataSource:
+    '@name': Data Source
+  rowKey:
+    '@name': Row Key
+  columnMode:
+    '@name': Column Mode
+    '@options':
+      after: After Default
+      before: Before Default
+      replace: Replace Default
+  bordered:
+    '@name': Bordered
+  visibleColumns:
+    '@name': Visible Columns
+  rowAsObject:
+    '@name': Row As Object
+  showHeader:
+    '@name': Show Header
+  tableLayout:
+    '@name': Table Layout
+    '@options':
+      auto: Auto
+      fixed: Fixed
+  pagination:
+    '@name': Pagination
+  page:
+    '@name': Page
+  pageSize:
+    '@name': Page Size
+  total:
+    '@name': Total
+  pageSizeOutput:
+    '@name': Page Size Output
+  scroll:
+    '@name': Scroll
+  sticky:
+    '@name': Sticky Header
+  virtual:
+    '@name': Virtual Scroll
+  selectionType:
+    '@name': Selection Type
+    '@options':
+      none: None
+      checkbox: Checkbox
+      radio: Radio
+  selectedRowKeys:
+    '@name': Selected Row Keys
+  selectedRows:
+    '@name': Selected Rows
+  rowSelection:
+    '@name': Row Selection
+  expandedRowKeys:
+    '@name': Expanded Row Keys
+  expandedRowKeysOutput:
+    '@name': Expanded Row Keys Output
+  expandable:
+    '@name': Expandable
+  expandedRowWorker:
+    '@name': Expanded Row Worker
+  footer:
+    '@name': Footer
+  emptyText:
+    '@name': Empty Text
+  sortDirections:
+    '@name': Sort Directions
+  showSorterTooltip:
+    '@name': Sorter Tooltip
+  sorterOutput:
+    '@name': Sorter Output
+  filtersOutput:
+    '@name': Filters Output
+  onRowClick:
+    '@name': On Row Click
+  onRowDoubleClick:
+    '@name': On Row Double Click
+  onSelectChange:
+    '@name': On Select Change
+  onExpand:
+    '@name': On Expand
+  callbackRefs:
+    '@name': Callback Refs
+
+table-column:
+  '@name': Table Column
+  id:
+    '@name': Column ID
+  column:
+    '@name': Column
+  renderType:
+    '@name': Render Type
+    '@options':
+      auto: Auto
+      text: Text
+      number: Number
+      boolean: Boolean
+      date: Date
+      tag: Tag
+      link: Link
+      image: Image
+      progress: Progress
+      color: Color
+      json: JSON
+      worker: Worker
+  worker:
+    '@name': Renderer Worker
+  width:
+    '@name': Width
+  rowAsObject:
+    '@name': Row As Object
+  dataIndex:
+    '@name': Data Index
+  renderOptions:
+    '@name': Render Options
+  align:
+    '@name': Align
+    '@options':
+      left: Left
+      center: Center
+      right: Right
+  fixed:
+    '@name': Fixed
+    '@options':
+      left: Left
+      right: Right
+      start: Start
+      end: End
+  hidden:
+    '@name': Hidden
+  minWidth:
+    '@name': Min Width
+  colSpan:
+    '@name': Col Span
+  responsive:
+    '@name': Responsive
+  className:
+    '@name': Class Name
+  sorter:
+    '@name': Sorter
+    '@options':
+      none: None
+      auto: Auto
+      string: String
+      number: Number
+      date: Date
+      server: Server
+  sortOrder:
+    '@name': Sort Order
+    '@options':
+      ascend: Ascending
+      descend: Descending
+  defaultSortOrder:
+    '@name': Default Sort Order
+    '@options':
+      ascend: Ascending
+      descend: Descending
+  sortDirections:
+    '@name': Sort Directions
+  sorterMultiple:
+    '@name': Multi-Sort Priority
+  filters:
+    '@name': Filters
+  autoFilters:
+    '@name': Auto Filters
+  filterMatch:
+    '@name': Filter Match
+    '@options':
+      equals: Equals
+      includes: Includes
+      startsWith: Starts With
+      server: Server
+  filterMode:
+    '@name': Filter Mode
+    '@options':
+      menu: Menu
+      tree: Tree
+  filterMultiple:
+    '@name': Filter Multiple
+  filterSearch:
+    '@name': Filter Search
+  filteredValue:
+    '@name': Filtered Value
+  defaultFilteredValue:
+    '@name': Default Filtered Value
+  callbackRefs:
+    '@name': Callback Refs

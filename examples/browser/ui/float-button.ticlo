@@ -1,0 +1,152 @@
+{
+  "#is": "",
+  "lastAction": "Click any floating button",
+  "onSingleClick": {
+    "#is": "set-state",
+    "~#call": "##.#main.singleFloat.onClick",
+    "~input0": "##.lastAction",
+    "target0": "Clicked Primary FloatButton"
+  },
+  "onGroupItem1": {
+    "#is": "set-state",
+    "~#call": "##.#main.floatGroup.item1.onClick",
+    "~input0": "##.lastAction",
+    "target0": "Clicked Group Item: Edit"
+  },
+  "onGroupItem2": {
+    "#is": "set-state",
+    "~#call": "##.#main.floatGroup.item2.onClick",
+    "~input0": "##.lastAction",
+    "target0": "Clicked Group Item: Save"
+  },
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page",
+      "singleFloat",
+      "floatGroup",
+      "backTop"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "infoCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "FloatButton, Group & BackTop (ui:float-button, ui:float-button-group, ui:back-top)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Viewport overlay action buttons rendered at the bottom-right corner."
+        }
+      },
+      "infoCard": {
+        "#is": "ui:card",
+        "title": "Interaction Readout",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "note",
+            "status"
+          ],
+          "style": {
+            "gap": 8,
+            "height": 240
+          },
+          "note": {
+            "#is": "ui:text",
+            "content": "Floating buttons sit in #main.#order as react-overlay items (primary button, expandable group, and BackTop with visibilityHeight: 0)."
+          },
+          "status": {
+            "#is": "ui:tag",
+            "color": "blue",
+            "~content": "##.##.##.##.##.lastAction"
+          }
+        }
+      }
+    },
+    "singleFloat": {
+      "#is": "ui:float-button",
+      "type": "primary",
+      "tooltip": "Help / Info",
+      "icon": {
+        "#is": "ui:icon",
+        "name": "question-circle"
+      },
+      "style": {
+        "insetInlineEnd": 24,
+        "bottom": 96
+      }
+    },
+    "floatGroup": {
+      "#is": "ui:float-button-group",
+      "trigger": "click",
+      "type": "primary",
+      "shape": "circle",
+      "icon": {
+        "#is": "ui:icon",
+        "name": "appstore"
+      },
+      "style": {
+        "insetInlineEnd": 84,
+        "bottom": 24
+      },
+      "#order": [
+        "item1",
+        "item2"
+      ],
+      "item1": {
+        "#is": "ui:float-button",
+        "tooltip": "Edit",
+        "icon": {
+          "#is": "ui:icon",
+          "name": "edit"
+        }
+      },
+      "item2": {
+        "#is": "ui:float-button",
+        "tooltip": "Save",
+        "icon": {
+          "#is": "ui:icon",
+          "name": "save"
+        }
+      }
+    },
+    "backTop": {
+      "#is": "ui:back-top",
+      "visibilityHeight": 0,
+      "showProgress": true,
+      "tooltip": "Back to Top",
+      "style": {
+        "insetInlineEnd": 24,
+        "bottom": 24
+      }
+    }
+  }
+}

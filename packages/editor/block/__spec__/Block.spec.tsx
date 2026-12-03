@@ -116,6 +116,29 @@ describe('editor BlockStage', function () {
     await shouldHappen(() => div.querySelectorAll('.ticl-e-block').length === 1);
   });
 
+  it('checks the whole selection before deleting nested blocks from their own parent', async () => {
+    const path = 'BlockStageNestedDelete';
+    const parent = `${path}.parent`;
+    flow = Root.instance.addFlow(path, {
+      parent: {'#is': '', '#order': ['child'], 'child': {'#is': 'add'}},
+      other: {'#is': 'add'},
+    });
+    const [, base] = makeLocalConnection(Root.instance);
+    const conn = base.withPolicy({allowPaths: [parent]});
+    const stage = React.createRef<BlockStage>();
+    loadTemplate(<BlockStage ref={stage} conn={conn} basePath={path} />, 'editor');
+    await shouldHappen(() => stage.current?.getBlock(`${path}.other`));
+
+    const child = `${parent}.child`;
+    stage.current.select([child, `${path}.other`]);
+    expect(stage.current.deleteSelection()).toBe(false);
+    stage.current.select([child]);
+    expect(stage.current.deleteSelection()).toBe(true);
+    await shouldHappen(() => !flow.queryValue('parent.child'));
+    expect(flow.queryValue('parent.#order')).toEqual([]);
+    expect(flow.getValue('other')).toBeInstanceOf(Block);
+  });
+
   it.each([undefined, {allowCreateBlock: false}])('drag block cursor with policy %j', async function (policy) {
     flow = Root.instance.addFlow('BlockStage2');
     flow.load({
@@ -278,6 +301,9 @@ describe('editor BlockStage', function () {
 
     const head = block.querySelector('.ticl-e-block-head');
     const target = querySingle("//div.ticl-e-field-name/span[text()='source']/../..", div);
+    flow.queryProperty('target.source').setBinding('##.hidden');
+    await shouldHappen(() => target.querySelector('.ticl-e-inbound-right'));
+
     const from = head.getBoundingClientRect();
     const to = target.getBoundingClientRect();
     const move = fakeMouseEvent(to.x + to.width / 2, to.y + to.height / 2);
@@ -286,7 +312,10 @@ describe('editor BlockStage', function () {
       simulate(target, 'mousemove', move);
       simulate(target, 'mouseup', move);
       await shouldHappen(() => (flow as Flow).queryValue('target.source') === (flow as Flow).queryValue('add'));
-      await shouldHappen(() => div.querySelector('.ticl-e-block-wire'));
+      await shouldHappen(() => target.querySelector('.ticl-e-inbound'));
+      const wire = div.querySelector('.ticl-e-block-wire').getBoundingClientRect();
+      expect(wire.width).toBeGreaterThan(0);
+      expect(wire.right).toBeLessThanOrEqual(to.left);
       expect(div.querySelector('.ticl-e-block-foot > .ticl-e-outbound')).not.toBeNull();
       expect(flow.queryValue('add.@b-xyw')).toEqual([100, 100, 143]);
     } finally {

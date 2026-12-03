@@ -1,4 +1,12 @@
-import {Block, getFuncDefaultName, isStringArray, type ClientConn, type DataMap, type FunctionDesc} from '@ticlo/core';
+import {
+  Block,
+  canAttachAddon,
+  getFuncDefaultName,
+  isStringArray,
+  type ClientConn,
+  type DataMap,
+  type FunctionDesc,
+} from '@ticlo/core';
 import {Library} from '@ticlo/core/block/Library.ts';
 import {getElementBoxQuads, getElementGeometry} from '@ticlo/html';
 import type {ElementMap} from '@ticlo/react';
@@ -35,9 +43,13 @@ export function findStageDropTarget(stage: HTMLElement, elementMap: ElementMap, 
   return null;
 }
 
-function getDesc(block: Block) {
+export function getBlockDesc(block: Block) {
   const id = block.getValue('#is');
   return typeof id === 'string' ? Library.getFunctions(id, block._flow)?.listen(id, null)?.getValue()?.desc : null;
+}
+
+export function isOverlayBlock(block: Block) {
+  return Boolean(getBlockDesc(block)?.tags?.includes('react-overlay'));
 }
 
 function pointsForRect(matrix: DOMMatrix, left: number, top: number, width: number, height: number) {
@@ -48,6 +60,20 @@ function pointsForRect(matrix: DOMMatrix, left: number, top: number, width: numb
     projectPoint(matrix, left, top + height),
   ];
   return points.every(Boolean) ? points : null;
+}
+
+function getElementQuadPoints(element: Element, stage: HTMLElement) {
+  const quad =
+    getElementBoxQuads([element], stage).get(element) ??
+    getStageElementGeometry(element, stage)?.quad ??
+    getFallbackQuad(element, createStagePointMapper(stage));
+  return quad ? [quad.p1, quad.p2, quad.p3, quad.p4] : null;
+}
+
+function formatDropPoints(points: {x: number; y: number}[], stage: HTMLElement) {
+  return points
+    .map((point) => `${point.x + stage.scrollLeft - stage.clientLeft},${point.y + stage.scrollTop - stage.clientTop}`)
+    .join(' ');
 }
 
 export function getStageChildDrop(
@@ -64,12 +90,39 @@ export function getStageChildDrop(
   if (!source || !desc || source['#is'] !== desc.id || !target) return null;
   const name = (DragState.getData('blockName', scope) || getFuncDefaultName(desc) || desc.id).split('.').pop();
   if (!name) return null;
+  if (desc.tags?.includes('ui-addon') || desc.tags?.includes('addon')) {
+    let host: DesignerDropTarget | null = null;
+    for (let element = target.element; element && element !== stage; element = element.parentElement) {
+      const block = elementMap.getBlock(element);
+      if (!block) continue;
+      if (block.getValue('@d-seal')) {
+        host = canAttachAddon(getBlockDesc(block), desc) ? {block, element} : null;
+      } else if (!host && canAttachAddon(getBlockDesc(block), desc)) {
+        host = {block, element};
+      }
+    }
+    if (!host) return null;
+    const points = getElementQuadPoints(host.element, stage);
+    if (!points) return null;
+    const addonName = name.startsWith('#-') ? name : `#-${name}`;
+    const path = `${host.block.getFullPath()}.${addonName}`;
+    const data: DataMap = desc.tags.includes('addon') ? {...source, '#mode': 'onCall', '~#call': '##.#emit'} : source;
+    if (desc.tags.includes('addon')) delete data['#call'];
+    if (!conn.getEditPolicyView().can({cmd: 'addBlock', path, data, findName: true})) return null;
+    return {
+      ...host,
+      path,
+      data,
+      index: undefined as number | undefined,
+      points: formatDropPoints(points, stage),
+    };
+  }
   let container: DesignerDropTarget;
   for (let element = target.element; element && element !== stage; element = element.parentElement) {
     const block = elementMap.getBlock(element);
     if (block?.getValue('@d-seal')) {
       container = null;
-    } else if (!container && block && getDesc(block)?.childrenTags?.some((tag) => desc.tags?.includes(tag))) {
+    } else if (!container && block && getBlockDesc(block)?.childrenTags?.some((tag) => desc.tags?.includes(tag))) {
       container = {block, element};
     }
   }
@@ -81,7 +134,8 @@ export function getStageChildDrop(
   let data = source;
   let points: {x: number; y: number}[];
   const id = block.getValue('#is');
-  if (id === 'react:absolute' || id === 'react:horizontal' || id === 'react:vertical') {
+  const isOverlay = Boolean(desc.tags?.includes('react-overlay'));
+  if (!isOverlay && (id === 'react:absolute' || id === 'react:horizontal' || id === 'react:vertical')) {
     const geometry = getElementGeometry([element]).get(element);
     const inverse = geometry && getPlaneInverse(geometry.matrix);
     const local = inverse && projectPoint(inverse, x, y);
@@ -95,23 +149,21 @@ export function getStageChildDrop(
       const localTop = local.y - height / 2;
       const left = localLeft - element.clientLeft + element.scrollLeft;
       const top = localTop - element.clientTop + element.scrollTop;
-      data = {
-        ...source,
-        style: {...style, position: 'absolute', left, top},
-      };
+      const childStyle: DataMap = {...style, left, top};
+      delete childStyle.position;
+      data = {...source, style: childStyle};
       points = pointsForRect(matrix, localLeft, localTop, width, height);
       if (!points) return null;
     } else {
       const children = getChildren(block, order, block.getValue('content')).flatMap((child) => {
+        if (!(child instanceof Block) || isOverlayBlock(child)) return [];
         const index = order.findIndex((name) => {
           const value = block.getValue(name);
           return value === child || (name === 'content' && Array.isArray(value) && value.includes(child));
         });
-        return child instanceof Block
-          ? (elementMap.getElements(child) ?? [])
-              .filter((childElement) => element.contains(childElement))
-              .map((element) => ({element, index}))
-          : [];
+        return (elementMap.getElements(child) ?? [])
+          .filter((childElement) => element.contains(childElement))
+          .map((element) => ({element, index}));
       });
       // Static flex children can have an offsetParent outside the container.
       const geometries = getElementGeometry(children.map((child) => child.element));
@@ -149,12 +201,8 @@ export function getStageChildDrop(
     }
   }
   if (!points) {
-    const quad =
-      getElementBoxQuads([element], stage).get(element) ??
-      getStageElementGeometry(element, stage)?.quad ??
-      getFallbackQuad(element, createStagePointMapper(stage));
-    if (!quad) return null;
-    points = [quad.p1, quad.p2, quad.p3, quad.p4];
+    points = getElementQuadPoints(element, stage);
+    if (!points) return null;
   }
   const path = `${block.getFullPath()}.${name}`;
   if (!conn.getEditPolicyView().can({cmd: 'addBlock', path, data, findName: true, orderIndex: index})) return null;
@@ -163,8 +211,6 @@ export function getStageChildDrop(
     path,
     data,
     index,
-    points: points
-      .map((point) => `${point.x + stage.scrollLeft - stage.clientLeft},${point.y + stage.scrollTop - stage.clientTop}`)
-      .join(' '),
+    points: formatDropPoints(points, stage),
   };
 }

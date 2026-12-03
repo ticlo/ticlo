@@ -1,0 +1,108 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "row"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Empty (ui:empty)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Default, simple image, and custom description + action empty states."
+        }
+      },
+      "row": {
+        "#is": "react:horizontal",
+        "#order": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "style": {
+          "gap": 16,
+          "alignItems": "stretch"
+        },
+        "c1": {
+          "#is": "ui:card",
+          "title": "Default",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "empty"
+          ],
+          "empty": {
+            "#is": "ui:empty"
+          }
+        },
+        "c2": {
+          "#is": "ui:card",
+          "title": "Simple Image",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "empty"
+          ],
+          "empty": {
+            "#is": "ui:empty",
+            "image": "simple",
+            "description": "No matching records"
+          }
+        },
+        "c3": {
+          "#is": "ui:card",
+          "title": "With Action Child",
+          "style": {
+            "flex": 1
+          },
+          "#order": [
+            "empty"
+          ],
+          "empty": {
+            "#is": "ui:empty",
+            "description": "Create your first flow",
+            "#order": [
+              "btn"
+            ],
+            "btn": {
+              "#is": "ui:button",
+              "type": "primary",
+              "content": "Create Now"
+            }
+          }
+        }
+      }
+    }
+  }
+}

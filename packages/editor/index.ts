@@ -4,6 +4,7 @@ export * from './component/EditPolicyContext.tsx';
 export * from './node-tree/NodeTree.tsx';
 export * from './file-manager/FileManager.tsx';
 export * from './icon/FileIcons.tsx';
+export {registerAntdIcons, type AntdIconComponent} from './icon/AntdIcons.ts';
 export {cacheCall} from './util/CachedCallback.ts';
 
 import * as ticloI18n from '@ticlo/core/editor.ts';

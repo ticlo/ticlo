@@ -22,12 +22,13 @@ interface SvgElementDefinition {
 function registerSvgElement({name, icon, init, suggestions, childrenTags, content}: SvgElementDefinition) {
   const hasChildren = childrenTags !== undefined || content;
   function SvgElement({block}: {block: Block}) {
-    const {style, className, children, optionalHandlers} = useTicloComp(block, {noChildren: !hasChildren});
-    return React.createElement(
+    const {style, className, children, optionalHandlers, wrap} = useTicloComp(block, {noChildren: !hasChildren});
+    const el = React.createElement(
       name,
       {style, className, ...optionalHandlers},
       ...(hasChildren ? renderChildren(children) : [])
     );
+    return name === 'svg' ? wrap(el) : el;
   }
   globalFunctions.addFactory(
     null,

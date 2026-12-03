@@ -1,0 +1,251 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "variantsCard",
+        "specialCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Input Family (ui:input, ui:textarea, ui:input-password, ui:input-search, ui:input-otp)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Text inputs, affixes, variants, textareas, password toggle, search, and one-time passcode."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Sizes, Affixes & Live Value",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "affixInput",
+            "readout"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "lg",
+              "md",
+              "sm"
+            ],
+            "style": {
+              "gap": 8
+            },
+            "lg": {
+              "#is": "ui:input",
+              "size": "large",
+              "placeholder": "Large input",
+              "style": {
+                "width": 220
+              }
+            },
+            "md": {
+              "#is": "ui:input",
+              "size": "medium",
+              "placeholder": "Medium input",
+              "allowClear": true,
+              "style": {
+                "width": 220
+              }
+            },
+            "sm": {
+              "#is": "ui:input",
+              "size": "small",
+              "placeholder": "Small input",
+              "style": {
+                "width": 220
+              }
+            }
+          },
+          "affixInput": {
+            "#is": "ui:input",
+            "value": "ticlo.dev",
+            "allowClear": true,
+            "showCount": true,
+            "maxLength": 30,
+            "prefix": {
+              "#is": "ui:icon",
+              "name": "user"
+            },
+            "suffix": ".org",
+            "style": {
+              "width": 360
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Current value: ",
+              "~1": "##.##.affixInput.value"
+            }
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Variants & Statuses",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "filled",
+            "borderless",
+            "underlined",
+            "warning",
+            "error"
+          ],
+          "style": {
+            "gap": 8,
+            "flexWrap": "wrap"
+          },
+          "filled": {
+            "#is": "ui:input",
+            "variant": "filled",
+            "placeholder": "Filled",
+            "style": {
+              "width": 150
+            }
+          },
+          "borderless": {
+            "#is": "ui:input",
+            "variant": "borderless",
+            "placeholder": "Borderless",
+            "style": {
+              "width": 150
+            }
+          },
+          "underlined": {
+            "#is": "ui:input",
+            "variant": "underlined",
+            "placeholder": "Underlined",
+            "style": {
+              "width": 150
+            }
+          },
+          "warning": {
+            "#is": "ui:input",
+            "status": "warning",
+            "placeholder": "Warning",
+            "style": {
+              "width": 150
+            }
+          },
+          "error": {
+            "#is": "ui:input",
+            "status": "error",
+            "placeholder": "Error",
+            "style": {
+              "width": 150
+            }
+          }
+        }
+      },
+      "specialCard": {
+        "#is": "ui:card",
+        "title": "TextArea, Password, Search & OTP",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "area",
+            "row",
+            "otp"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "area": {
+            "#is": "ui:textarea",
+            "placeholder": "Autosize textarea with character count",
+            "showCount": true,
+            "maxLength": 120,
+            "autoSize": {
+              "minRows": 2,
+              "maxRows": 4
+            },
+            "style": {
+              "width": 460
+            }
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "pwd",
+              "search"
+            ],
+            "style": {
+              "gap": 12,
+              "flexWrap": "wrap"
+            },
+            "pwd": {
+              "#is": "ui:input-password",
+              "placeholder": "Password",
+              "value": "secret123",
+              "style": {
+                "width": 220
+              }
+            },
+            "search": {
+              "#is": "ui:input-search",
+              "placeholder": "Search flows...",
+              "enterButton": "Search",
+              "allowClear": true,
+              "style": {
+                "width": 280
+              }
+            }
+          },
+          "otp": {
+            "#is": "ui:input-otp",
+            "length": 6,
+            "value": "123456"
+          }
+        }
+      }
+    }
+  }
+}

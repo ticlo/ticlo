@@ -3,6 +3,7 @@ import {Root} from '@ticlo/core';
 import {FrameServerConnection} from '@ticlo/html';
 import {RemoteStorage} from '@ticlo/remote-storage';
 import '@ticlo/react';
+import '@ticlo/ui';
 import '@ticlo/chart';
 import '@ticlo/test';
 import './sample-blocks.ts';
@@ -11,7 +12,8 @@ import {mountSecretPreferences} from './SecretPreferences.tsx';
 
 const params = initialUrlParams();
 const storage = new RemoteStorage({baseURL: params.get('host') || 'http://127.0.0.1:8010/file'});
-const project = params.get('project') || '#root';
+const requestedLib = params.get('defaultLib') || undefined;
+const project = requestedLib ?? '#root';
 
 const button = document.querySelector('button');
 const status = document.getElementById('status');
@@ -27,9 +29,7 @@ window.addEventListener('beforeunload', () => {
 Root.instance
   .setStorage(storage)
   .then(() =>
-    Root.instance.start(
-      params.has('project') || params.has('flow') ? {[project]: {flows: params.getAll('flow')}} : undefined
-    )
+    Root.instance.start(requestedLib || params.has('flow') ? {[project]: {flows: params.getAll('flow')}} : undefined)
   )
   .then(() => {
     status.textContent = `Loaded project: ${project}`;

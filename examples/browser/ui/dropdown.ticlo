@@ -1,0 +1,139 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "demoCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Dropdown Addon (ui:dropdown)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Context and button dropdown menus with dividers, disabled/danger items, and clickedKey output."
+        }
+      },
+      "demoCard": {
+        "#is": "ui:card",
+        "title": "Hover & Click Dropdowns",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "hoverMenu",
+              "clickMenu"
+            ],
+            "style": {
+              "gap": 12
+            },
+            "hoverMenu": {
+              "#is": "ui:button",
+              "content": "Hover Menu",
+              "#addon": [
+                "#-dd"
+              ],
+              "#-dd": {
+                "#is": "ui:dropdown",
+                "arrow": true,
+                "items": [
+                  {
+                    "key": "edit",
+                    "label": "Edit Flow"
+                  },
+                  {
+                    "key": "duplicate",
+                    "label": "Duplicate"
+                  },
+                  {
+                    "type": "divider"
+                  },
+                  {
+                    "key": "disabled",
+                    "label": "Archive (disabled)",
+                    "disabled": true
+                  },
+                  {
+                    "key": "delete",
+                    "label": "Delete",
+                    "danger": true
+                  }
+                ]
+              }
+            },
+            "clickMenu": {
+              "#is": "ui:button",
+              "type": "primary",
+              "content": "Click Menu",
+              "#addon": [
+                "#-dd"
+              ],
+              "#-dd": {
+                "#is": "ui:dropdown",
+                "trigger": "click",
+                "placement": "bottomRight",
+                "items": [
+                  {
+                    "key": "json",
+                    "label": "Export JSON"
+                  },
+                  {
+                    "key": "csv",
+                    "label": "Export CSV"
+                  }
+                ]
+              }
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Last clicked key: ",
+              "~1": "##.##.row.hoverMenu.#-dd.clickedKey"
+            }
+          }
+        }
+      }
+    }
+  }
+}

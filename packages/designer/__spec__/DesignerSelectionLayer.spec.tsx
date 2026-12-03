@@ -256,4 +256,58 @@ describe('DesignerSelectionLayer', () => {
     expect(firstMap.getElements(child).every((element) => first.contains(element))).toBe(true);
     expect(secondMap.getElements(child).every((element) => second.contains(element))).toBe(true);
   });
+
+  it('disables CSS transitions in design mode so selection outlines track immediate position updates', async () => {
+    const flow = Root.instance.addFlow(path, {
+      '#main': {
+        '#is': 'react:div',
+        'style': {position: 'relative', width: 320, height: 180},
+        '#order': ['item'],
+        'item': {
+          '#is': 'react:div',
+          '#optional': ['id'],
+          'id': 'animated-item',
+          'style': {position: 'absolute', left: 20, top: 30, width: 80, height: 30, transition: 'all 0.3s'},
+        },
+      },
+    });
+    const main = flow.getValue('#main') as Block;
+    const item = main.getValue('item') as Block;
+    let stage: DesignerStageContextValue;
+    function Panel(): null {
+      stage = useActiveDesignerStage();
+      return null;
+    }
+    const [, conn] = makeLocalConnection(Root.instance, true, undefined, false);
+    const [, div] = loadTemplate(
+      <DesignerApp value={{}}>
+        <div style={{width: 320, height: 180}}>
+          <DesignerStage root={Root.instance} conn={conn} basePath={path} />
+        </div>
+        <Panel />
+      </DesignerApp>
+    );
+    await shouldHappen(() => stage?.main === main && div.querySelector('#animated-item'));
+    const el = div.querySelector<HTMLElement>('#animated-item');
+    expect(getComputedStyle(el).transitionDuration).toBe('0s');
+
+    stage.select([item]);
+    await shouldHappen(() => div.querySelectorAll('.ticl-d-selection-rect').length === 1);
+    const rect = () => div.querySelector<SVGPolygonElement>('.ticl-d-selection-rect');
+    expect(rect().points.getItem(0).x).toBe(20);
+    expect(rect().points.getItem(0).y).toBe(30);
+
+    item.updateValue('style', {
+      position: 'absolute',
+      left: 110,
+      top: 80,
+      width: 80,
+      height: 30,
+      transition: 'all 0.3s',
+    });
+    Root.run();
+    await waitFrames(2);
+    expect(rect().points.getItem(0).x).toBe(110);
+    expect(rect().points.getItem(0).y).toBe(80);
+  });
 });

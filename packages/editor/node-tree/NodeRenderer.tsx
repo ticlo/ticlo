@@ -64,6 +64,7 @@ const addFolderAllowed = ['flow:folder', 'flow:library'];
 const addModuleAllowed = ['flow:library'];
 
 export class NodeTreeItem extends TreeItem<NodeTreeItem> {
+  expandedStored: Set<string> | undefined = this.parent?.expandedStored;
   childPrefix: string;
   name: string;
   order: unknown;
@@ -90,7 +91,7 @@ export class NodeTreeItem extends TreeItem<NodeTreeItem> {
       if (name) {
         this.key = name;
         this.childPrefix = `${name}.`;
-        this.name = name.substring(name.indexOf('.') + 1);
+        this.name = name.substring(name.lastIndexOf('.') + 1);
       } else {
         // root element;
         this.key = '';
@@ -121,11 +122,11 @@ export class NodeTreeItem extends TreeItem<NodeTreeItem> {
     },
   };
 
-  open() {
-    if (this.opened === 'loading') {
+  open(keepExpanded = this.opened === 'opened') {
+    if (this.listingId) {
       return;
     }
-    this.opened = 'loading';
+    this.opened = keepExpanded ? 'opened' : 'loading';
     if (!this.watchingChildren) {
       this.watchingChildren = true;
       this.connection.watch(this.key, this.childrenListener);
@@ -138,9 +139,7 @@ export class NodeTreeItem extends TreeItem<NodeTreeItem> {
     this.cancelLoad();
     this.opened = 'closed';
     this.forceUpdate();
-    if (this.onListChange && this.children && this.children.length) {
-      this.onListChange();
-    }
+    this.onListChange?.();
   }
 
   onChildrenChange(parentPath: string, isHidden = false, autoOpen = false) {
@@ -179,7 +178,9 @@ export class NodeTreeItem extends TreeItem<NodeTreeItem> {
         this.children.push(previousChildren.get(key));
         previousChildren.delete(key);
       } else {
-        this.children.push(new NodeTreeItem(key, data.id?.toString(), this, Boolean(data.canApply)));
+        const child = new NodeTreeItem(key, data.id?.toString(), this, Boolean(data.canApply));
+        this.children.push(child);
+        if (this.expandedStored?.delete(child.key)) child.open(true);
       }
     }
     this.applyOrder();
@@ -574,6 +575,9 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
         .pop();
       const functionDrag = {data, desc, name};
       if (canDropFunction?.(functionDrag, target, index)) return {functionDrag, target, index, position};
+      if (index != null && canDropFunction?.(functionDrag, item, undefined)) {
+        return {functionDrag, target: item, index: undefined, position: 'inside' as const};
+      }
     }
   }
 

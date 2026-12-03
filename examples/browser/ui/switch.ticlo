@@ -1,0 +1,134 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "interactiveCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Switch (ui:switch)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Toggle switches with text/icon labels, small size, loading state, and live bindings."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Variants & States",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "basic",
+            "labeled",
+            "small",
+            "loading",
+            "disabled"
+          ],
+          "style": {
+            "gap": 16,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "basic": {
+            "#is": "ui:switch",
+            "checked": true
+          },
+          "labeled": {
+            "#is": "ui:switch",
+            "checked": true,
+            "checkedChildren": "ON",
+            "unCheckedChildren": "OFF"
+          },
+          "small": {
+            "#is": "ui:switch",
+            "size": "small",
+            "checked": true
+          },
+          "loading": {
+            "#is": "ui:switch",
+            "loading": true,
+            "checked": true
+          },
+          "disabled": {
+            "#is": "ui:switch",
+            "disabled": true,
+            "checked": false
+          }
+        }
+      },
+      "interactiveCard": {
+        "#is": "ui:card",
+        "title": "Binding Switch State to Target Control",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "toggle",
+            "targetBtn",
+            "label"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center"
+          },
+          "toggle": {
+            "#is": "ui:switch",
+            "checked": false,
+            "checkedChildren": "Locked",
+            "unCheckedChildren": "Enabled"
+          },
+          "targetBtn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Action Button",
+            "~disabled": "##.toggle.checked"
+          },
+          "label": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Disabled: ",
+              "~1": "##.##.toggle.checked"
+            }
+          }
+        }
+      }
+    }
+  }
+}

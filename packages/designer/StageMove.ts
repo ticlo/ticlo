@@ -1,5 +1,6 @@
 import {Block, type BlockProperty} from '@ticlo/core';
 import type {ElementMap} from '@ticlo/react';
+import {isOverlayBlock} from './StageDrop.ts';
 import {getPlaneInverse, getStageElementGeometry, projectPoint} from './StageGeometry.ts';
 
 interface MoveTarget {
@@ -61,7 +62,7 @@ function restore(property: BlockProperty | undefined) {
 }
 
 function getMoveTarget(block: Block, element: Element): MoveTarget | null {
-  if (block._destroyed || !element.isConnected) return null;
+  if (block._destroyed || !element.isConnected || isOverlayBlock(block)) return null;
   const computed = element.ownerDocument.defaultView.getComputedStyle(element);
   if (computed.position !== 'absolute') return null;
   const property = block.getProperty('style', false);

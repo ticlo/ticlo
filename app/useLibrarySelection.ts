@@ -27,7 +27,7 @@ export function useLibrarySelection(conn: ClientConnection, project: string, ini
   const [selection, setSelection] = useState({project, initialFlow});
   const setDefaultLibrary = async (name: string) => {
     validateLibrary(name);
-    replaceUrlQuery({path: null, flow: null, project: name});
+    replaceUrlQuery({path: null, flow: null, defaultLib: name});
     setSelection({project: name, initialFlow: undefined});
   };
   const selectLibrary = async (name: string, options: LibrarySelectionOptions) => {

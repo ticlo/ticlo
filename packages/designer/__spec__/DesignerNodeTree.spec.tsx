@@ -1,4 +1,5 @@
 import React, {useContext, useState} from 'react';
+import {userEvent} from 'vitest/browser';
 import {Root, type ClientConn} from '@ticlo/core';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
@@ -26,7 +27,7 @@ describe('designer tree selection', () => {
       '#main': {
         '#is': 'react:div',
         '#order': ['button'],
-        'button': {'#is': 'react:button', 'content': 'Click'},
+        'button': {'#is': 'react:button', 'content': 'Click', 'class': 'nested'},
       },
     });
     [, conn] = makeLocalConnection(Root.instance);
@@ -40,7 +41,7 @@ describe('designer tree selection', () => {
       openFlowStage = () => setOpen(true);
       return open ? (
         <div className="flow" style={{width: 600, height: 300}}>
-          <BlockStagePane conn={conn} basePath={path} defaultShowPropertyList={false} />
+          <BlockStagePane conn={conn} basePath={path} />
         </div>
       ) : null;
     }
@@ -74,6 +75,35 @@ describe('designer tree selection', () => {
     );
   }
 
+  it('edits a nested Outline selection and removes only that selection when its block disappears', async () => {
+    openFlowStage();
+    await shouldHappen(() => context.activeStage?.kind === 'dataflow' && div.querySelector('.flow .ticl-e-block'));
+    const main = `${path}.#main`;
+    const button = `${main}.button`;
+    context.activeStage.select([main]);
+    const mainRow = await shouldHappen(() => row('#main'));
+    mainRow.closest('.ticl-e-tree-node').querySelector('.ticl-e-tree-arr').click();
+    (await shouldHappen(() => row('button'))).click();
+
+    const classEditor = await shouldHappen(() =>
+      [...div.querySelectorAll<HTMLTextAreaElement>('.flow .ticl-e-property-list textarea')].find(
+        (input) => input.value === 'nested'
+      )
+    );
+    expect(context.activeStage.selection.paths).toEqual([button]);
+    expect(div.querySelector('.flow .ticl-e-block-selected')).toBeNull();
+    await userEvent.fill(classEditor, 'updated');
+    await userEvent.keyboard('{Enter}');
+    await shouldHappen(() => Root.instance.queryValue(`${button}.class`) === 'updated');
+    expect(Root.instance.queryValue(`${main}.class`)).toBeUndefined();
+
+    row('calculation').dispatchEvent(new MouseEvent('click', {bubbles: true, ctrlKey: true}));
+    await shouldHappen(() => context.activeStage.selection.paths.length === 2);
+    await conn.deleteBlock(button);
+    await shouldHappen(() => context.activeStage.selection.paths.length === 1);
+    expect(context.activeStage.selection.paths).toEqual([`${path}.calculation`]);
+  });
+
   it('shares the Outline selection with dataflow stages and restores each stage selection when switching', async () => {
     const designerStage = stage;
     openFlowStage();
@@ -99,81 +129,5 @@ describe('designer tree selection', () => {
     await shouldHappen(() => context.activeStage?.kind === 'dataflow' && selectedOutline() === '#main');
     expect(context.activeStage.selection.paths).toEqual([`${path}.#main`]);
     expect(row('calculation')).not.toBeNull();
-  });
-});
-
-describe('designer default outline', () => {
-  const path = 'DesignerTreeDefault';
-  let stage: DesignerStageContextValue;
-  let div: HTMLElement;
-
-  afterEach(() => {
-    removeLastTemplate();
-    destroyLastLocalConnection();
-    Root.instance.deleteValue(path);
-    stage = null;
-  });
-
-  function row(name: string) {
-    return (
-      Array.from(div.querySelectorAll('.outline .ticl-e-tree-node-text')).find((node) => node.textContent === name)
-        ?.parentElement ?? null
-    );
-  }
-
-  function arrow(name: string) {
-    return row(name)?.closest('.ticl-e-tree-node')?.querySelector<HTMLElement>('.ticl-e-tree-arr') ?? null;
-  }
-
-  it('roots at the flow, expands root and #main by default, allows selecting root, and stays collapsed when toggled', async () => {
-    await initEditor();
-    Root.instance.addFlow(path, {
-      'calculation': {'#is': 'add', '0': 1, '1': 2},
-      'extraComp': {'#is': 'react:p', 'content': 'Sibling'},
-      '#main': {
-        '#is': 'react:div',
-        '#order': ['button'],
-        'button': {'#is': 'react:button', 'content': 'Click'},
-      },
-    });
-    const [, conn] = makeLocalConnection(Root.instance);
-    function Panel(): null {
-      stage = useActiveDesignerStage();
-      return null;
-    }
-    [, div] = loadTemplate(
-      <DesignerApp value={{}}>
-        <DesignerStage root={Root.instance} conn={conn} basePath={path} />
-        <div className="outline" style={{width: 300, height: 300}}>
-          <DesignerNodeTree />
-        </div>
-        <Panel />
-      </DesignerApp>,
-      'editor'
-    );
-
-    await shouldHappen(() => stage && row(path) && row('#main') && row('button') && row('extraComp'));
-    const names = Array.from(div.querySelectorAll('.outline .ticl-e-tree-node-text')).map((node) => node.textContent);
-    expect(names).toEqual([path, '#main', 'button', 'extraComp']);
-    expect(row('calculation')).toBeNull();
-    expect(stage.selection.paths).toEqual([]);
-
-    row(path).click();
-    await shouldHappen(
-      () =>
-        stage.selection.paths.length === 1 &&
-        div.querySelector('.outline .ticl-e-tree-node-selected .ticl-e-tree-node-text')?.textContent === path
-    );
-    expect(stage.selection.paths).toEqual([path]);
-
-    arrow('#main').click();
-    await shouldHappen(() => !row('button'));
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(row('button')).toBeNull();
-
-    arrow(path).click();
-    await shouldHappen(() => !row('#main') && !row('extraComp'));
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(row('#main')).toBeNull();
   });
 });

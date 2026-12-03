@@ -1,0 +1,145 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "statsCard",
+        "timerCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Statistic & Timer (ui:statistic, ui:statistic-timer)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Numeric metrics with precision/affixes and live countdown/countup timers."
+        }
+      },
+      "statsCard": {
+        "#is": "ui:card",
+        "title": "Statistics",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "users",
+            "revenue",
+            "growth",
+            "feedback"
+          ],
+          "style": {
+            "gap": 32,
+            "flexWrap": "wrap"
+          },
+          "users": {
+            "#is": "ui:statistic",
+            "title": "Active Users",
+            "value": 112893
+          },
+          "revenue": {
+            "#is": "ui:statistic",
+            "title": "Account Balance (CNY)",
+            "value": 112893.456,
+            "precision": 2,
+            "prefix": "¥"
+          },
+          "growth": {
+            "#is": "ui:statistic",
+            "title": "Active Rate",
+            "value": 11.28,
+            "precision": 2,
+            "prefix": {
+              "#is": "ui:icon",
+              "name": "arrow-up"
+            },
+            "suffix": "%",
+            "props": {
+              "styles": {
+                "content": {
+                  "color": "#3f8600"
+                }
+              }
+            }
+          },
+          "feedback": {
+            "#is": "ui:statistic",
+            "title": "Feedback",
+            "value": 1128,
+            "prefix": {
+              "#is": "ui:icon",
+              "name": "star"
+            },
+            "suffix": "/ 1200"
+          }
+        }
+      },
+      "timerCard": {
+        "#is": "ui:card",
+        "title": "Countdown & Countup Timers",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "countdown",
+            "dayFormat",
+            "countup"
+          ],
+          "style": {
+            "gap": 36,
+            "flexWrap": "wrap"
+          },
+          "countdown": {
+            "#is": "ui:statistic-timer",
+            "type": "countdown",
+            "title": "Countdown (HH:mm:ss)",
+            "value": 1893456000000
+          },
+          "dayFormat": {
+            "#is": "ui:statistic-timer",
+            "type": "countdown",
+            "title": "Day Format",
+            "value": 1893456000000,
+            "format": "D 天 H 时 m 分 s 秒"
+          },
+          "countup": {
+            "#is": "ui:statistic-timer",
+            "type": "countup",
+            "title": "Elapsed Countup",
+            "value": 1700000000000
+          }
+        }
+      }
+    }
+  }
+}

@@ -46,7 +46,7 @@ export function FileMenuHeader({
   root: Root;
   conn: ClientConn;
   files: {storage: ProjectFiles; project: string};
-  onOpen: (path: string, flow: Flow) => void;
+  onOpen: (path: string) => void;
   onChange?: () => void;
   onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
   onLibraryUnload: (name: string) => Promise<void>;
@@ -79,7 +79,7 @@ export function FileMenuHeader({
   const activeModule = activePath?.startsWith(':') || activePath?.includes('.:');
   const canSave =
     activeFlow instanceof Flow &&
-    !stageReadonly(storage, activePath) &&
+    !stageReadonly(root, activePath) &&
     conn.getEditPolicyView().can({cmd: 'applyFlowChange', path: activePath});
   const newFlowLabel = newPage ? 'New Page' : 'New Dataflow';
   const module = dialog === 'new-module' || (dialog === 'save-as' && activeModule);
@@ -130,8 +130,8 @@ export function FileMenuHeader({
       if (!target) throw new Error('Select a .ticlo file.');
       if (!conn.getEditPolicyView().can({cmd: 'loadFlow', path: target.path}))
         throw new Error('Opening this flow is not permitted.');
-      const flow = await root.loadFlow(target.ref);
-      onOpen(target.path, flow);
+      await root.loadFlow(target.ref);
+      onOpen(target.path);
     });
   const save = () =>
     run(async () => {
@@ -154,8 +154,8 @@ export function FileMenuHeader({
         throw new Error('Creating this flow is not permitted.');
       await storage.uploadFile(destination.file, encodeSorted(data), {revision: null, backupOnFailure: true});
       if (!storage.subscribeFileChanges) onChange?.();
-      const flow = await root.loadFlow(destination.ref);
-      onOpen(destination.path, flow);
+      await root.loadFlow(destination.ref);
+      onOpen(destination.path);
     });
 
   const items: MenuProps['items'] = [

@@ -36,6 +36,21 @@ they must not propagate through this context. Worker render boundaries register
 the outer host's root while keeping internal components outside design mode.
 See [designer ownership](designer.md#rendering-and-context).
 
+## Form controls
+
+Form controls in `@ticlo/react` and `@ticlo/ui` expose their current state on
+the input property, such as `value`, `checked`, or `open`. An unbound control
+publishes an edit to that property before emitting its change event. Other
+bindings see the edit immediately. Saving the flow preserves the configured
+initial value, and reloading the flow restores it.
+
+A bound property follows its source. To accept a user edit, read the requested
+value from the component's change event and update the source. Native input,
+textarea, and select events capture `data.value`, including an array for
+multiple selections. Checkbox and radio events also capture `data.checked`.
+When migrating a flow that reads a control's `#output`, bind to the input
+property for current state or to the event for the requested edit.
+
 ## PageInclude and page lifecycle
 
 - `react:page-include` renders a project `.ticlo` Flow (resolved via `src`) as a

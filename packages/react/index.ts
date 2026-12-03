@@ -1,10 +1,13 @@
 export {useBlockProps} from './hooks/useBlockProps.tsx';
+export {useControlValue, useIsPropertyBound, type UseControlValueOptions} from './hooks/useControlValue.ts';
 export {useBlockValue} from './hooks/useBlockValue.ts';
 export {useValue} from './hooks/useValue.ts';
 export {ComponentContext} from './ComponentContext.ts';
 export type {ComponentContextValue} from './ComponentContext.ts';
 export {ElementMap} from './util/ElementMap.ts';
-export {useTicloComp} from './hooks/useTicloComp.ts';
+export {getChildren, useTicloComp} from './hooks/useTicloComp.ts';
+export {useComponentRef} from './hooks/useComponentRef.ts';
+export {useResolvedFilePath} from './hooks/useResolvedFilePath.ts';
 export {useFilteredBlocks} from './hooks/useFilteredBlocks.tsx';
 export {useWatchBlock} from './hooks/useWatchBlock.tsx';
 export {Values} from './comp/Values.ts';
@@ -24,6 +27,23 @@ export * from './markdown/index.ts';
 export {Horizontal, Vertical, Absolute} from './layout/Layout.tsx';
 export {ViewDeck} from './layout/ViewDeck.tsx';
 export {revealChild, revealChildMetaKey, selectedIndexProperty, toSelectedIndex} from './comp/Selection.ts';
+export {parseSelectOptions, selectOptionsProperty, type SelectOptionItem} from './comp/Options.ts';
+export {
+  addonMetaKey,
+  attachRef,
+  cloneWithAddonProps,
+  createRefController,
+  identityWrap,
+  mergeAddonRefs,
+  resolveAddons,
+  resolveDefaultElement,
+  UiAddonLayer,
+  useUiAddons,
+  wrapWithAddons,
+  type RefController,
+  type UiAddonComponent,
+  type UiAddonProps,
+} from './util/addons.tsx';
 
 import {globalFunctions} from '@ticlo/core';
 import './functions/ToComponent.tsx';

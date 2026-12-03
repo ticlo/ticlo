@@ -1,0 +1,112 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "AutoComplete (ui:auto-complete)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Text input with dropdown suggestions, clear button, and variants."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Suggestions & Variants",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "row": {
+            "#is": "react:horizontal",
+            "#order": [
+              "basic",
+              "filled",
+              "warning"
+            ],
+            "style": {
+              "gap": 12,
+              "flexWrap": "wrap"
+            },
+            "basic": {
+              "#is": "ui:auto-complete",
+              "placeholder": "Type email or city",
+              "allowClear": true,
+              "backfill": true,
+              "options": "Burns Bay Road, Downing Street, Wall Street, Market Street",
+              "style": {
+                "width": 240
+              }
+            },
+            "filled": {
+              "#is": "ui:auto-complete",
+              "variant": "filled",
+              "placeholder": "Filled variant",
+              "options": "Alpha, Beta, Gamma",
+              "style": {
+                "width": 200
+              }
+            },
+            "warning": {
+              "#is": "ui:auto-complete",
+              "status": "warning",
+              "placeholder": "Warning status",
+              "options": "Option 1, Option 2",
+              "style": {
+                "width": 200
+              }
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Current input: ",
+              "~1": "##.##.row.basic.value"
+            }
+          }
+        }
+      }
+    }
+  }
+}

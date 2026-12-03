@@ -1,0 +1,258 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "titlesCard",
+        "textCard",
+        "paragraphCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Typography (ui:title, ui:text, ui:paragraph, ui:link)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Headings, inline text styles, ellipsis truncation, and links."
+        }
+      },
+      "titlesCard": {
+        "#is": "ui:card",
+        "title": "Title Levels",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5"
+          ],
+          "style": {
+            "gap": 4
+          },
+          "h1": {
+            "#is": "ui:title",
+            "level": 1,
+            "content": "h1. Ant Design",
+            "style": {
+              "margin": 0
+            }
+          },
+          "h2": {
+            "#is": "ui:title",
+            "level": 2,
+            "content": "h2. Ant Design",
+            "style": {
+              "margin": 0
+            }
+          },
+          "h3": {
+            "#is": "ui:title",
+            "level": 3,
+            "content": "h3. Ant Design",
+            "style": {
+              "margin": 0
+            }
+          },
+          "h4": {
+            "#is": "ui:title",
+            "level": 4,
+            "content": "h4. Ant Design",
+            "style": {
+              "margin": 0
+            }
+          },
+          "h5": {
+            "#is": "ui:title",
+            "level": 5,
+            "content": "h5. Ant Design",
+            "style": {
+              "margin": 0
+            }
+          }
+        }
+      },
+      "textCard": {
+        "#is": "ui:card",
+        "title": "Text Variants & Link",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "row1",
+            "row2"
+          ],
+          "style": {
+            "gap": 8
+          },
+          "row1": {
+            "#is": "react:horizontal",
+            "#order": [
+              "tDef",
+              "tSec",
+              "tSuc",
+              "tWarn",
+              "tErr",
+              "tDis"
+            ],
+            "style": {
+              "gap": 12,
+              "flexWrap": "wrap"
+            },
+            "tDef": {
+              "#is": "ui:text",
+              "content": "Default"
+            },
+            "tSec": {
+              "#is": "ui:text",
+              "type": "secondary",
+              "content": "Secondary"
+            },
+            "tSuc": {
+              "#is": "ui:text",
+              "type": "success",
+              "content": "Success"
+            },
+            "tWarn": {
+              "#is": "ui:text",
+              "type": "warning",
+              "content": "Warning"
+            },
+            "tErr": {
+              "#is": "ui:text",
+              "type": "danger",
+              "content": "Danger"
+            },
+            "tDis": {
+              "#is": "ui:text",
+              "disabled": true,
+              "content": "Disabled"
+            }
+          },
+          "row2": {
+            "#is": "react:horizontal",
+            "#order": [
+              "tMark",
+              "tCode",
+              "tKbd",
+              "tUnder",
+              "tDel",
+              "tStrong",
+              "tItalic",
+              "link"
+            ],
+            "style": {
+              "gap": 12,
+              "flexWrap": "wrap",
+              "alignItems": "center"
+            },
+            "tMark": {
+              "#is": "ui:text",
+              "mark": true,
+              "content": "Mark"
+            },
+            "tCode": {
+              "#is": "ui:text",
+              "code": true,
+              "content": "Code"
+            },
+            "tKbd": {
+              "#is": "ui:text",
+              "keyboard": true,
+              "content": "Ctrl+S"
+            },
+            "tUnder": {
+              "#is": "ui:text",
+              "underline": true,
+              "content": "Underline"
+            },
+            "tDel": {
+              "#is": "ui:text",
+              "delete": true,
+              "content": "Deleted"
+            },
+            "tStrong": {
+              "#is": "ui:text",
+              "strong": true,
+              "content": "Strong"
+            },
+            "tItalic": {
+              "#is": "ui:text",
+              "italic": true,
+              "content": "Italic"
+            },
+            "link": {
+              "#is": "ui:link",
+              "href": "https://ant.design",
+              "target": "_blank",
+              "content": "Ant Design Link"
+            }
+          }
+        }
+      },
+      "paragraphCard": {
+        "#is": "ui:card",
+        "title": "Paragraph & Ellipsis",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "p1",
+            "p2"
+          ],
+          "style": {
+            "gap": 8
+          },
+          "p1": {
+            "#is": "ui:paragraph",
+            "content": "Ticlo composes Ant Design Typography blocks with reactive property bindings so labels, titles, and links update seamlessly from flow data."
+          },
+          "p2": {
+            "#is": "ui:paragraph",
+            "ellipsis": {
+              "rows": 1,
+              "expandable": true,
+              "symbol": "more"
+            },
+            "content": "Ant Design, a design language for background applications, is refined by Ant UED Team. In the process of internal desktop applications development, many different design specs and implementations would be involved, which might cause designers and developers difficulties and duplication."
+          }
+        }
+      }
+    }
+  }
+}

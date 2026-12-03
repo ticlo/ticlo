@@ -7,9 +7,9 @@ import {optionalHtmlSuggestions} from '../elements/HtmlAttributes.ts';
 
 function createLayout(name: string) {
   function Layout({block}: {block: Block}) {
-    const {style, className, children, optionalHandlers} = useTicloComp(block);
+    const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
     const layoutClass = `ticl-${name}`;
-    return (
+    return wrap(
       <div style={style} className={className ? `${layoutClass} ${className}` : layoutClass} {...optionalHandlers}>
         {renderChildren(children)}
       </div>

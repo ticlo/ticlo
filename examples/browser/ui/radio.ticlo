@@ -1,0 +1,151 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "buttonCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Radio & Group (ui:radio, ui:radio-group)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Standalone radios, child-block groups, and solid/outline radio button groups."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Standalone & Standard Group",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "standaloneRow",
+            "group",
+            "readout"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "standaloneRow": {
+            "#is": "react:horizontal",
+            "#order": [
+              "r1",
+              "r2"
+            ],
+            "style": {
+              "gap": 16
+            },
+            "r1": {
+              "#is": "ui:radio",
+              "checked": true,
+              "content": "Standalone Checked"
+            },
+            "r2": {
+              "#is": "ui:radio",
+              "disabled": true,
+              "content": "Disabled"
+            }
+          },
+          "group": {
+            "#is": "ui:radio-group",
+            "value": "react",
+            "#order": [
+              "a",
+              "b",
+              "c"
+            ],
+            "a": {
+              "#is": "ui:radio",
+              "value": "core",
+              "content": "Core"
+            },
+            "b": {
+              "#is": "ui:radio",
+              "value": "react",
+              "content": "React"
+            },
+            "c": {
+              "#is": "ui:radio",
+              "value": "designer",
+              "content": "Designer"
+            }
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Selected: ",
+              "~1": "##.##.group.value"
+            }
+          }
+        }
+      },
+      "buttonCard": {
+        "#is": "ui:card",
+        "title": "Button Style & Sizes",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "solid",
+            "outline"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "solid": {
+            "#is": "ui:radio-group",
+            "optionType": "button",
+            "buttonStyle": "solid",
+            "size": "large",
+            "value": "Shanghai",
+            "options": "Hangzhou, Shanghai, Beijing, Chengdu"
+          },
+          "outline": {
+            "#is": "ui:radio-group",
+            "optionType": "button",
+            "buttonStyle": "outline",
+            "size": "small",
+            "value": "Monthly",
+            "options": "Daily, Weekly, Monthly, Yearly"
+          }
+        }
+      }
+    }
+  }
+}

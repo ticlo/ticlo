@@ -1,0 +1,22 @@
+{
+  "name": "@ticlo/ui",
+  "version": "0.0.1",
+  "description": "Ticlo UI components powered by Ant Design",
+  "license": "MPL-2.0",
+  "type": "module",
+  "main": "./index.ts",
+  "module": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@ticlo/core": "workspace:^",
+    "@ticlo/react": "workspace:^",
+    "@types/luxon": "^3.7.5",
+    "luxon": "^3.7.2"
+  },
+  "peerDependencies": {
+    "antd": "^6.6.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

@@ -25,4 +25,5 @@ export const ComponentRenderContext = createContext<{
   context: ComponentContextValue<Block | string>;
   main: Block | undefined;
   owner: Block | undefined;
+  addons?: readonly Block[];
 } | null>(null);

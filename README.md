@@ -12,6 +12,7 @@ Use the Node.js and pnpm versions in [package.json](package.json).
 - [Runtime lifecycle](docs/runtime-lifecycle.md)
 - [Workers](docs/worker-functions.md)
 - [React rendering](docs/react.md)
+- [UI components](docs/ui.md)
 - [Designer](docs/designer.md)
 - [Editor](docs/editor.md)
 - [File storage](docs/remote-storage.md)

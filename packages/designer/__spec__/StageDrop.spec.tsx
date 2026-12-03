@@ -225,10 +225,11 @@ describe('designer stage drops', () => {
       expect(Math.abs((style.top as number) - 70)).toBeLessThan(1);
       expect(style.width).toBe(200);
       expect(style.height).toBe(200);
-      expect(style.position).toBe('absolute');
+      expect(style).not.toHaveProperty('position');
       expect(style.backgroundColor).toBe('red');
       await shouldHappen(() => getStage().elementMap.getElements(added)?.length);
       const rendered = getStage().elementMap.getElements(added)[0];
+      expect(getComputedStyle(rendered).position).toBe('absolute');
       expectQuad(preview, getElementBoxQuads([rendered], host).get(rendered));
       expect(source.style).toEqual({width: 200, height: 200, position: 'relative', backgroundColor: 'red'});
       getStage().undo();
@@ -508,5 +509,143 @@ describe('designer stage drops', () => {
     finish();
     expect(add).not.toHaveBeenCalled();
     expect(main.getValue('div')).toBeUndefined();
+  });
+
+  it('drops ui-addon onto sealed leaf, redirects inside sealed composite to composite, and respects EditPolicy #addon', async () => {
+    const addonId = 'test-stage-ui-addon';
+    globalFunctions.addFactory(null, {id: addonId, name: 'badge', tags: ['ui-addon'], properties: []});
+    try {
+      const {main, conn, replacePolicy, element, outline, begin, dragTo, getStage} = await mount(
+        {
+          '#order': ['leaf', 'sealedWrap'],
+          'leaf': {
+            '#is': 'react:div',
+            '#optional': ['id'],
+            'id': 'leaf',
+            'style': {width: 80, height: 40},
+            '@d-seal': true,
+          },
+          'sealedWrap': {
+            '#is': 'react:div',
+            '#optional': ['id'],
+            'id': 'sealedWrap',
+            'style': {width: 120, height: 60},
+            '@d-seal': true,
+            '#order': ['innerChild'],
+            'innerChild': {'#is': 'react:span', 'content': 'Inner'},
+          },
+        },
+        {},
+        addonId
+      );
+
+      // 1. Drop directly on sealed leaf attaches #-badge without #mode/~#call and selects it.
+      begin();
+      let finish = dragTo(element('leaf'));
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.queryValue('leaf.#-badge') instanceof Block);
+      const leafAddon = main.queryValue('leaf.#-badge') as Block;
+      expect(leafAddon.getValue('#is')).toBe(addonId);
+      expect(leafAddon.getValue('#mode')).toBeUndefined();
+      expect(leafAddon.getProperty('#call')._bindingPath).toBeUndefined();
+      expect(main.queryValue('leaf.#addon')).toEqual(['#-badge']);
+      await shouldHappen(() => getStage().selection.paths.includes(`${path}.#main.leaf.#-badge`));
+
+      // 2. Drop on inner child inside sealed composite redirects to the sealed composite itself.
+      const innerEl = element('sealedWrap').querySelector('span') as HTMLElement;
+      begin();
+      finish = dragTo(innerEl);
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.queryValue('sealedWrap.#-badge') instanceof Block);
+      expect(main.queryValue('sealedWrap.#addon')).toEqual(['#-badge']);
+      expect(main.queryValue('sealedWrap.innerChild.#-badge')).toBeUndefined();
+
+      // 3. EditPolicy denyProps: ['#addon'] blocks drop.
+      const add = vi.spyOn(conn, 'addBlock');
+      replacePolicy({denyProps: ['#addon']});
+      await shouldHappen(() => getStage().conn.getEditPolicyView().policy?.denyProps?.includes('#addon'));
+      begin();
+      finish = dragTo(element('leaf'));
+      expect(outline()).toBeNull();
+      finish();
+      expect(add).not.toHaveBeenCalled();
+      expect(main.queryValue('leaf.#addon')).toEqual(['#-badge']);
+    } finally {
+      globalFunctions.delete(addonId);
+    }
+  });
+
+  it('skips absolute coordinates when dropping react-overlay blocks into react:absolute', async () => {
+    const overlayId = 'test-stage-react-overlay';
+    globalFunctions.addFactory(null, {
+      id: overlayId,
+      name: 'overlay',
+      tags: ['react-comp', 'react-overlay'],
+      properties: [],
+    });
+    try {
+      const {main, page, outline, begin, dragTo} = await mount(
+        {
+          '#is': 'react:absolute',
+        },
+        {},
+        {
+          '#is': overlayId,
+          'style': {width: 80, height: 40},
+        }
+      );
+
+      begin();
+      const finish = dragTo(page, 120, 90);
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.getValue('overlay') instanceof Block);
+      const savedStyle = (main.getValue('overlay') as Block).getValue('style') as DataMap;
+      expect(savedStyle.left).toBeUndefined();
+      expect(savedStyle.top).toBeUndefined();
+      expect(savedStyle.width).toBe(80);
+      expect(savedStyle.height).toBe(40);
+      expect(main.getValue('#order')).toEqual(['overlay']);
+    } finally {
+      globalFunctions.delete(overlayId);
+    }
+  });
+
+  it('skips react-overlay siblings when dropping into flex containers', async () => {
+    const overlayId = 'test-stage-react-overlay-flex';
+    globalFunctions.addFactory(null, {
+      id: overlayId,
+      name: 'overlay',
+      tags: ['react-comp', 'react-overlay'],
+      properties: [],
+    });
+    try {
+      const {main, element, outline, begin, dragTo} = await mount(
+        {
+          '#is': 'react:horizontal',
+          'style': {width: 300, height: 100},
+          '#order': ['ov', 'first'],
+          'ov': {
+            '#is': overlayId,
+            '#optional': ['id'],
+            'id': 'ov-el',
+            'style': {position: 'fixed', left: 0, top: 0, width: 40, height: 40},
+          },
+          'first': child('first', {width: 60, height: 40}),
+        },
+        {},
+        'react:div'
+      );
+      begin();
+      const finish = dragTo(element('first'), 5, 10);
+      await shouldHappen(outline);
+      finish();
+      await shouldHappen(() => main.getValue('div') instanceof Block);
+      expect(main.getValue('#order')).toEqual(['ov', 'div', 'first']);
+    } finally {
+      globalFunctions.delete(overlayId);
+    }
   });
 });

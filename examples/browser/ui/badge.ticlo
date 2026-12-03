@@ -1,0 +1,207 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "badgeCard",
+        "ribbonCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Badge & Ribbon Boxes (ui:badge-box, ui:ribbon-box)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Count, overflow, dot, and status badge containers plus corner ribbon containers."
+        }
+      },
+      "badgeCard": {
+        "#is": "ui:card",
+        "title": "Badge Box",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "bCount",
+            "bOverflow",
+            "bZero",
+            "bDot",
+            "bColor",
+            "bStatus"
+          ],
+          "style": {
+            "gap": 24,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "bCount": {
+            "#is": "ui:badge-box",
+            "count": 5,
+            "#order": [
+              "avatar"
+            ],
+            "avatar": {
+              "#is": "ui:avatar",
+              "shape": "square",
+              "size": "large",
+              "content": "A"
+            }
+          },
+          "bOverflow": {
+            "#is": "ui:badge-box",
+            "count": 120,
+            "overflowCount": 99,
+            "#order": [
+              "avatar"
+            ],
+            "avatar": {
+              "#is": "ui:avatar",
+              "shape": "square",
+              "size": "large",
+              "content": "B"
+            }
+          },
+          "bZero": {
+            "#is": "ui:badge-box",
+            "count": 0,
+            "showZero": true,
+            "#order": [
+              "avatar"
+            ],
+            "avatar": {
+              "#is": "ui:avatar",
+              "shape": "square",
+              "size": "large",
+              "content": "0"
+            }
+          },
+          "bDot": {
+            "#is": "ui:badge-box",
+            "dot": true,
+            "#order": [
+              "icon"
+            ],
+            "icon": {
+              "#is": "ui:icon",
+              "name": "bell",
+              "style": {
+                "fontSize": 22
+              }
+            }
+          },
+          "bColor": {
+            "#is": "ui:badge-box",
+            "count": 8,
+            "color": "#722ed1",
+            "#order": [
+              "btn"
+            ],
+            "btn": {
+              "#is": "ui:button",
+              "content": "Custom Color"
+            }
+          },
+          "bStatus": {
+            "#is": "ui:badge-box",
+            "status": "processing",
+            "text": "Running"
+          }
+        }
+      },
+      "ribbonCard": {
+        "#is": "ui:card",
+        "title": "Ribbon Box",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "endRibbon",
+            "startRibbon"
+          ],
+          "style": {
+            "gap": 20
+          },
+          "endRibbon": {
+            "#is": "ui:ribbon-box",
+            "text": "Hippies",
+            "color": "cyan",
+            "placement": "end",
+            "style": {
+              "width": 280
+            },
+            "#order": [
+              "card"
+            ],
+            "card": {
+              "#is": "ui:card",
+              "size": "small",
+              "title": "Pushes open the window",
+              "#order": [
+                "body"
+              ],
+              "body": {
+                "#is": "ui:text",
+                "content": "Ribbon on end corner."
+              }
+            }
+          },
+          "startRibbon": {
+            "#is": "ui:ribbon-box",
+            "text": "VIP",
+            "color": "magenta",
+            "placement": "start",
+            "style": {
+              "width": 280
+            },
+            "#order": [
+              "card"
+            ],
+            "card": {
+              "#is": "ui:card",
+              "size": "small",
+              "title": "Leading Badge",
+              "#order": [
+                "body"
+              ],
+              "body": {
+                "#is": "ui:text",
+                "content": "Ribbon on start corner."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

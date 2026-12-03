@@ -21,8 +21,9 @@ import {
   getDisplayName,
 } from '@ticlo/core/editor.ts';
 import {TIcon} from '../icon/Icon.tsx';
-import {DragDropDiv, DragState} from 'rc-dock';
+import {DragDropDiv, DragDrop, DragState} from 'rc-dock';
 import type {DragHandler} from 'rc-dock/lib/dragdrop/DragManager.js';
+import {Tooltip} from 'antd';
 import {FieldValue, InlineFieldValue, getInlineEditorDesc} from './FieldValue.tsx';
 import {isBindable, propAcceptsBlock} from '@ticlo/core';
 import {LocalizedPropertyName} from '../component/LocalizedLabel.tsx';
@@ -105,8 +106,12 @@ export class FieldItem extends DataRendererItem {
   _bindingPath?: string;
   _bindingTargetPath?: string;
 
-  setBindingPath(str: string) {
-    if (str !== this._bindingPath) {
+  get hideInputBinding() {
+    return this.block.isSourceBlock && !(this.name === '#call' && (this.block as BlockItem).headerCallField);
+  }
+
+  setBindingPath(str: string, force = false) {
+    if (str !== this._bindingPath || force) {
       if (this._bindingTargetPath) {
         this.block.stage.unlinkField(this._bindingTargetPath, this);
       }
@@ -117,7 +122,7 @@ export class FieldItem extends DataRendererItem {
         this.block.onFieldsChanged();
       }
       this._bindingPath = str;
-      this._bindingTargetPath = resolvePath(this.block.path, this._bindingPath);
+      this._bindingTargetPath = this.hideInputBinding ? null : resolvePath(this.block.path, this._bindingPath);
 
       if (this._bindingTargetPath) {
         if (this._bindingPath === `~${this.name}.#output`) {
@@ -287,6 +292,7 @@ interface FieldViewProps {
 
 interface BlockHeaderProps extends FieldViewProps {
   isStatic: boolean;
+  iconOnly?: boolean;
   onDragStartT?: DragHandler;
   onDragMoveT?: DragHandler;
   onDragEndT?: DragHandler;
@@ -327,8 +333,18 @@ export class BlockHeaderView extends PureDataRenderer<BlockHeaderProps, any> {
   };
 
   renderImpl(): React.ReactNode {
-    const {item, isStatic, onDragStartT, onDragMoveT, onDragEndT, onDoubleClick, icon, blockItem, displayName} =
-      this.props;
+    const {
+      item,
+      isStatic,
+      iconOnly,
+      onDragStartT,
+      onDragMoveT,
+      onDragEndT,
+      onDoubleClick,
+      icon,
+      blockItem,
+      displayName,
+    } = this.props;
     let inBoundClass: string;
     let inBoundText: string;
     let inBoundTitle: string;
@@ -356,20 +372,26 @@ export class BlockHeaderView extends PureDataRenderer<BlockHeaderProps, any> {
     if (isStatic) {
       className = `${className} ticl-e-block-head-static`;
     }
-    let nameNode: React.ReactElement;
     const nameLabel = getDisplayName(blockItem.name, displayName);
-    if (nameLabel !== blockItem.name) {
-      nameNode = (
+    const dropdownProps = {
+      checkPolicy: true,
+      functionId: blockItem.desc.id,
+      conn: blockItem.conn,
+      path: blockItem.path,
+      displayName,
+      canApply: false,
+      funcModule: blockItem.stage.getFuncModule(),
+    };
+    const nameNode =
+      nameLabel !== blockItem.name ? (
         <u className="ticl-e-block-head-label" title={blockItem.name}>
           {nameLabel}
         </u>
+      ) : (
+        <div className="ticl-e-block-head-label">{nameLabel}</div>
       );
-    } else {
-      nameNode = <div className="ticl-e-block-head-label">{nameLabel}</div>;
-    }
-
-    return (
-      <DragDropDiv
+    const head = (
+      <DragDrop
         className={className}
         directDragT={true}
         onDoubleClick={onDoubleClick}
@@ -391,18 +413,17 @@ export class BlockHeaderView extends PureDataRenderer<BlockHeaderProps, any> {
           </div>
         ) : null}
         <TIcon icon={icon} />
-        <BlockDropdown
-          checkPolicy
-          functionId={blockItem.desc.id}
-          conn={blockItem.conn}
-          path={blockItem.path}
-          displayName={displayName}
-          canApply={false}
-          funcModule={blockItem.stage.getFuncModule()}
-        >
-          {nameNode}
-        </BlockDropdown>
-      </DragDropDiv>
+        {iconOnly ? null : <BlockDropdown {...dropdownProps}>{nameNode}</BlockDropdown>}
+      </DragDrop>
+    );
+    return iconOnly ? (
+      <BlockDropdown {...dropdownProps}>
+        <Tooltip title={nameLabel} mouseEnterDelay={0}>
+          {head}
+        </Tooltip>
+      </BlockDropdown>
+    ) : (
+      head
     );
   }
 }
@@ -529,7 +550,9 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
     let inBoundClass = 'ticl-e-slot';
     let inBoundText: string;
     let inBoundTitle: string;
-    if (item.cache.bindingPath) {
+    if (item.block.isSourceBlock) {
+      inBoundClass = null;
+    } else if (item.cache.bindingPath) {
       inBoundClass = 'ticl-e-slot ticl-e-inbound';
       if (item.subBlock) {
         if (item.subBlock.hidden) {
@@ -547,7 +570,7 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
         inBoundClass += ' ticl-e-inbound-path';
         inBoundText = item.cache.bindingPath;
       }
-    } else if (item.desc?.readonly || !this.context.canBindField(item.path) || item.block.isSourceBlock) {
+    } else if (item.desc?.readonly || !this.context.canBindField(item.path)) {
       inBoundClass = null;
     }
     const indentChildren = [];
@@ -992,7 +1015,11 @@ export class BlockItem extends BaseBlockItem {
         } else if (!this.selfField && this._subscribed) {
           this.selfField = new BlockSelfFieldItem(this);
         }
-        this.setP(this.actualFields);
+        for (const field of this.fieldItems.values()) {
+          if (field._bindingPath && (!this.headerCallField || field.name !== '#call')) {
+            field.setBindingPath(field._bindingPath, true);
+          }
+        }
         this.onFieldsChanged();
         this.forceRendererChildren();
       }
@@ -1005,19 +1032,23 @@ export class BlockItem extends BaseBlockItem {
 
     this.actualFields = fields;
     const FullView = this.desc.view;
+    const prevHeaderCall = this.headerCallField;
     this.headerCallField = false;
     if (
       !(
         this._syncParent || // sync child block doesn't need extra #call item
         fields.includes('#call') ||
-        FullView ||
-        this.isSourceBlock
-      ) // fullView and source blocks don't need extra #call item
+        FullView
+      ) // fullView blocks don't need extra #call item
     ) {
       fields = fields.concat(['#call']);
       this.headerCallField = true;
     }
     super.setP(fields, forceRefresh);
+    if (this._isSource && prevHeaderCall !== this.headerCallField) {
+      const callField = this.fieldItems.get('#call');
+      callField?.setBindingPath(callField._bindingPath, true);
+    }
   }
 
   getHeaderCallField(): FieldItem {
@@ -1210,7 +1241,12 @@ export class BlockItem extends BaseBlockItem {
       this.selfField?.updateFieldPos(x, y1, w, 0);
       this.setH(fieldHeight);
     } else if (this.isSourceBlock) {
-      let y1 = y + 1 + fieldYOffset + this.viewH;
+      let y1 = y + 1 + fieldYOffset;
+      const headerCallField = this.getHeaderCallField();
+      if (headerCallField) {
+        headerCallField.updateFieldPos(x, y1, w, fieldHeight);
+      }
+      y1 += this.viewH;
       for (const field of this.getRenderFields()) {
         y1 = this.fieldItems.get(field).updateFieldPos(x, y1, w, fieldHeight);
       }

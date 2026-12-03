@@ -42,6 +42,14 @@ describe('function icon definitions', () => {
     expect(parseIcon('path:M0 0L96 96Z  svg:clock').background).toEqual({type: 'path', value: 'M0 0L96 96Z'});
   });
 
+  it('parses antd icons', () => {
+    expect(parseIcon('antd:ant-design  :UI')).toEqual({
+      background: {type: 'antd', value: 'ant-design'},
+      texts: [{position: '', fontSize: 18, text: 'UI', shiftUp: false}],
+    });
+    expect(parseIcon('antd:../bad')).toEqual({background: undefined, texts: []});
+  });
+
   it('ignores invalid expressions and unsafe asset names', () => {
     expect(parseIcon('svg:../clock  unknown:a  lr:b  tb:c  tt:d  0:e  :\t  :valid')).toEqual({
       background: undefined,

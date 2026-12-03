@@ -5,6 +5,7 @@ import {FlowWithStatic} from '@ticlo/core/block/StaticBlock.ts';
 import {Button} from 'antd';
 import {useEditPolicy} from '@ticlo/editor/component/EditPolicyContext.tsx';
 import {useTicloStage} from '@ticlo/editor/component/useTicloStage.ts';
+import type {StageTabData} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
 import {requestCallbacks} from '@ticlo/editor/util/RequestCallbacks.ts';
 import {
@@ -21,13 +22,13 @@ import {DesignerSelectionLayer} from './DesignerSelectionLayer.tsx';
 import {DesignerLayoutContextType, type DesignerStageContextValue} from './DesignerContext.tsx';
 import {useSelection} from './useSelection.ts';
 import {useStageInput} from './useStageInput.ts';
-import {DragDrop} from 'rc-dock';
+import {DockContextType, DragDrop} from 'rc-dock';
 import {useStageDrop} from './useStageDrop.ts';
 import type {DesignerDropHandlers} from './StageDrop.ts';
 import {useStageCommands} from './useStageCommands.ts';
 
-const defaultFunctionTreeTags = ['react-comp', 'react-svg', 'chart-series'];
-const defaultNodeTreeTags = ['react-comp', 'react-svg', 'chart-series'];
+const defaultFunctionTreeTags = ['react-comp', 'react-svg', 'chart-series', 'ui-addon', 'ui-table-column'];
+const defaultNodeTreeTags = ['react-comp', 'react-svg', 'chart-series', 'ui-addon', 'ui-table-column'];
 const pageLayouts: {label: string; data: DataMap}[] = [
   {label: 'Absolute', data: {'#is': 'react:absolute', '#order': []}},
   {label: 'Horizontal', data: {'#is': 'react:horizontal', '#order': []}},
@@ -68,6 +69,7 @@ export function DesignerStage({
   const hasPage = main !== null || isValidElement(value);
   const policy = useEditPolicy();
   const closeModeRef = useRef<PageCloseMode>('off');
+  const dock = useContext(DockContextType);
   const handleOpenDataflow = useMemo(
     () =>
       onOpenDataflow
@@ -80,6 +82,8 @@ export function DesignerStage({
   );
   useEffect(() => {
     if (!flow) return;
+    const tab = dock?.find(id) as StageTabData | undefined;
+    if (tab?.stage) tab.stage.closingInBulk = false;
     closeModeRef.current = 'off';
     const flowRoot = root instanceof Root ? root : Library.rootOf(flow);
     const ref = getManagedPageFlowRef(flowRoot, flow);
@@ -91,14 +95,17 @@ export function DesignerStage({
       const dirty = !flow._destroyed && Boolean(flow.getValue('@has-change') || flow._history?._tracking);
       flow.unwatch(watcher);
       if (!ref) return;
-      if (dirty && closeModeRef.current === 'off') {
-        if (!flow._destroyed) flow.updateValue('@has-change', true);
-        leavePageFlow(flowRoot, ref, 'stage', token, 'on');
-      } else {
-        leavePageFlow(flowRoot, ref, 'stage', token, closeModeRef.current);
-      }
+      if (dirty && !flow._destroyed && closeModeRef.current === 'off') flow.updateValue('@has-change', true);
+      // Bulk closing the designer must keep the flow loaded for any surviving view of it.
+      const hasOpenView =
+        tab?.stage?.closingInBulk &&
+        dock.find((item: StageTabData) => {
+          const path = item.stage?.path;
+          return path === basePath || path?.startsWith(`${basePath}.`);
+        });
+      leavePageFlow(flowRoot, ref, 'stage', token, dirty || hasOpenView ? 'on' : closeModeRef.current);
     };
-  }, [root, flow]);
+  }, [root, flow, dock, id, basePath]);
   const {selection, selectionRef, select, addSelection} = useSelection(root, flow);
   const {designMode = true, setDesignMode = voidFunction} = useContext(DesignerLayoutContextType);
   useEffect(() => {

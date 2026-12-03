@@ -3,6 +3,7 @@ import {vi} from 'vitest';
 import {Block, Flow, Root, globalFunctions, type DataMap} from '@ticlo/core';
 import {ComponentContext, type ComponentContextValue} from '../../ComponentContext.ts';
 import {useTicloComp} from '../../hooks/useTicloComp.ts';
+import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../../util/addons.tsx';
 import {ElementMap} from '../../util/ElementMap.ts';
 import {metaKey, renderChildren, TicloComp} from '../Component.tsx';
 import {TicloPage} from '../TicloPage.tsx';
@@ -337,5 +338,231 @@ describe('component context boundaries', () => {
     await root.waitRender(<></>);
     expect(elementMap.getBlock(nextElement)).toBeUndefined();
     expect(elementMap.getElements(host)).toEqual([]);
+  });
+});
+
+describe('worker component ui-addon delegation', () => {
+  const hostCompId = 'react-test:addon-probe';
+  const triggerAddonId = 'react-test:trigger-addon';
+  const dynamicReturnId = 'react-test:addon-dynamic-return';
+  let root: ReactRoot;
+  let flow: Flow;
+
+  function styledWorker(main: DataMap, extra?: DataMap): DataMap {
+    return {
+      '#is': 'worker',
+      '#use': {
+        '#is': {
+          '#is': '',
+          '#inputs': {
+            '#is': '',
+            '#custom': [
+              {name: '#order', type: 'array'},
+              {name: 'style', type: 'object'},
+            ],
+          },
+          '#main': main,
+          '#outputs': {
+            '#is': '',
+            '~#return': '##.#main',
+          },
+        },
+      },
+      ...extra,
+    };
+  }
+
+  beforeEach(() => {
+    root = creatReactRoot();
+    flow = new Flow();
+
+    function AddonProbe({block}: {block: Block}) {
+      const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
+      return wrap(
+        <div className={className ? `probe-inner ${className}` : 'probe-inner'} style={style} {...optionalHandlers}>
+          {renderChildren(children)}
+        </div>
+      );
+    }
+
+    function TriggerAddon({block, children, ...rest}: UiAddonProps) {
+      const tag = (block.getValue('tag') as string) || 'trigger';
+      const restClass = typeof rest.className === 'string' && rest.className ? rest.className : undefined;
+      return cloneWithAddonProps(children, {
+        ...rest,
+        'className': restClass ? `${restClass} addon-${tag}` : `addon-${tag}`,
+        'data-trigger-chain': tag,
+        'data-addon-host': tag,
+      });
+    }
+
+    globalFunctions.addFactory(
+      null,
+      {name: 'addon-probe', tags: ['react-comp'], properties: []},
+      'react-test',
+      undefined,
+      {
+        meta: {[metaKey]: AddonProbe},
+      }
+    );
+    globalFunctions.addFactory(
+      null,
+      {name: 'trigger-addon', tags: ['ui-addon'], properties: []},
+      'react-test',
+      undefined,
+      {
+        meta: {[addonMetaKey]: TriggerAddon},
+      }
+    );
+    globalFunctions.addFactory(
+      null,
+      {name: 'addon-dynamic-return', tags: ['react-comp'], configs: [{name: '#return', type: 'any', readonly: true}]},
+      'react-test'
+    );
+  });
+
+  afterEach(() => {
+    root.remove();
+    flow.destroy();
+    globalFunctions.delete(hostCompId);
+    globalFunctions.delete(triggerAddonId);
+    globalFunctions.delete(dynamicReturnId);
+  });
+
+  it('delegates non-wrapper ui-addon props to inner root DOM and restores on detach', async () => {
+    flow.load({
+      host: styledWorker(
+        {'#is': hostCompId, '~style': '##.#inputs.style'},
+        {
+          'style': {position: 'absolute', left: '12px', color: 'rgb(1, 2, 3)'},
+          '#addon': ['#-trig'],
+          '#-trig': {'#is': triggerAddonId, 'tag': 'worker-tip'},
+        }
+      ),
+    });
+    Root.run();
+    const host = flow.getValue('host') as Block;
+    const elementMap = new ElementMap();
+
+    await root.waitRender(
+      <ComponentContext.Provider value={{designMode: true, elementMap, select: () => false, addSelection: () => false}}>
+        <TicloComp block={host} />
+      </ComponentContext.Provider>
+    );
+
+    const innerEl = root.div.firstElementChild as HTMLElement;
+    expect(innerEl.classList.contains('probe-inner')).toBe(true);
+    expect(innerEl.classList.contains('addon-worker-tip')).toBe(true);
+    expect(innerEl.dataset.addonHost).toBe('worker-tip');
+    expect(innerEl.style.position).toBe('absolute');
+    expect(innerEl.style.left).toBe('12px');
+    expect(innerEl.style.color).toBe('rgb(1, 2, 3)');
+    expect(elementMap.getBlock(innerEl)).toBe(host);
+    expect(elementMap.getElements(host)).toEqual([innerEl]);
+
+    host.setValue('#addon', []);
+    await root.waitRender();
+
+    const restoredEl = root.div.firstElementChild as HTMLElement;
+    expect(restoredEl.classList.contains('probe-inner')).toBe(true);
+    expect(restoredEl.classList.contains('addon-worker-tip')).toBe(false);
+    expect(restoredEl.dataset.addonHost).toBeUndefined();
+    expect(restoredEl.style.position).toBe('absolute');
+    expect(restoredEl.style.left).toBe('12px');
+    expect(elementMap.getBlock(restoredEl)).toBe(host);
+    expect(elementMap.getElements(host)).toEqual([restoredEl]);
+  });
+
+  it('chains nested worker addons inner-to-outer without leaking to non-root internal children', async () => {
+    flow.load({
+      outer: styledWorker(
+        styledWorker(
+          {
+            '#is': hostCompId,
+            '~style': '##.#inputs.style',
+            '#order': ['child'],
+            '#addon': ['#-leaf'],
+            '#-leaf': {'#is': triggerAddonId, 'tag': 'leaf'},
+            'child': {'#is': hostCompId, 'style': {backgroundColor: 'rgb(5, 6, 7)'}},
+          },
+          {
+            '~style': '##.#inputs.style',
+            '#addon': ['#-mid'],
+            '#-mid': {'#is': triggerAddonId, 'tag': 'mid'},
+          }
+        ),
+        {
+          'style': {position: 'absolute', left: '40px', width: '200px', height: '100px', color: 'rgb(9, 8, 7)'},
+          '#addon': ['#-outer-a', '#-outer-b'],
+          '#-outer-a': {'#is': triggerAddonId, 'tag': 'outer-a'},
+          '#-outer-b': {'#is': triggerAddonId, 'tag': 'outer-b'},
+        }
+      ),
+    });
+    Root.run();
+    const outer = flow.getValue('outer') as Block;
+    const mid = outer.getValue('#return') as Block;
+    const leaf = mid.getValue('#return') as Block;
+    const child = leaf.getValue('child') as Block;
+    const elementMap = new ElementMap();
+
+    await root.waitRender(
+      <ComponentContext.Provider value={{designMode: true, elementMap, select: () => false, addSelection: () => false}}>
+        <TicloComp block={outer} />
+      </ComponentContext.Provider>
+    );
+
+    const leafEl = root.div.firstElementChild as HTMLElement;
+    const childEl = leafEl.firstElementChild as HTMLElement;
+
+    expect(leafEl.classList.contains('probe-inner')).toBe(true);
+    expect(leafEl.className).toBe('probe-inner addon-outer-b addon-outer-a addon-mid addon-leaf');
+    expect(leafEl.dataset.addonHost).toBe('leaf');
+    expect(leafEl.style.position).toBe('absolute');
+    expect(leafEl.style.left).toBe('40px');
+    expect(leafEl.style.width).toBe('200px');
+    expect(leafEl.style.height).toBe('100px');
+    expect(leafEl.style.color).toBe('rgb(9, 8, 7)');
+    expect(elementMap.getBlock(leafEl)).toBe(outer);
+    expect(elementMap.getElements(outer)).toEqual([leafEl]);
+
+    expect(childEl.classList.contains('probe-inner')).toBe(true);
+    expect(childEl.dataset.addonHost).toBeUndefined();
+    expect(elementMap.getElements(child)).toBeUndefined();
+  });
+
+  it('wraps raw ReactElement #return with ui-addon and preserves style and ElementMap ownership', async () => {
+    const rawBlock = flow.createBlock('rawHost');
+    rawBlock.setValue('#is', dynamicReturnId);
+    const trigBlock = rawBlock.createBlock('#-trig');
+    trigBlock.setValue('#is', triggerAddonId);
+    trigBlock.setValue('tag', 'raw');
+    rawBlock.setValue('#addon', ['#-trig']);
+    rawBlock.updateValue(
+      '#return',
+      <div
+        className="raw-inner"
+        style={{position: 'absolute', left: '15px', width: '110px', height: '55px', color: 'rgb(1, 2, 3)'}}
+      >
+        Raw
+      </div>
+    );
+    const elementMap = new ElementMap();
+
+    await root.waitRender(
+      <ComponentContext.Provider value={{designMode: true, elementMap, select: () => false, addSelection: () => false}}>
+        <TicloComp block={rawBlock} />
+      </ComponentContext.Provider>
+    );
+
+    const rawEl = root.div.firstElementChild as HTMLElement;
+    expect(rawEl.classList.contains('raw-inner')).toBe(true);
+    expect(rawEl.classList.contains('addon-raw')).toBe(true);
+    expect(rawEl.dataset.addonHost).toBe('raw');
+    expect(rawEl.style.position).toBe('absolute');
+    expect(rawEl.style.left).toBe('15px');
+    expect(rawEl.style.width).toBe('110px');
+    expect(rawEl.style.height).toBe('55px');
+    expect(rawEl.style.color).toBe('rgb(1, 2, 3)');
   });
 });

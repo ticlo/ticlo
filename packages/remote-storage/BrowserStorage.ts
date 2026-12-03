@@ -5,12 +5,14 @@ import {
   filePath,
   projectId,
   type FileAccess,
+  type LocalBackupAccess,
   type FilePayload,
   type FileReadResult,
   type FileRequest,
   type FileWriteOptions,
 } from '@ticlo/core/storage/FileAccess.ts';
 import {tryParseFilePath} from '@ticlo/core/storage/FilePath.ts';
+import type {LocalFileBackups} from './LocalFileBackups.ts';
 import {initBrowserSecretCipher} from './BrowserCipher.ts';
 import {BROWSER_LOCAL_LIBRARY, LocalProjectFiles} from './LocalProjectFiles.ts';
 
@@ -20,14 +22,15 @@ export function isBrowserLocalPath(path: string) {
   return path === BROWSER_LOCAL_LIBRARY || path.startsWith(browserLocalPrefix);
 }
 
-export abstract class BrowserStorage extends ProjectStorage {
+export abstract class BrowserStorage extends ProjectStorage implements LocalBackupAccess {
   private readonly local = new LocalProjectFiles();
   private readonly fileChangeListeners = new Set<(path: string) => void>();
   private readonly objectUrls = new Map<string, string>();
   private readonly pendingObjectUrls = new Map<string, Promise<string | undefined>>();
   constructor(
-    private readonly remote: FileAccess,
-    readonly user: FileAccess
+    private readonly remote: FileAccess & LocalBackupAccess,
+    readonly user: FileAccess & LocalBackupAccess,
+    private readonly backups: LocalFileBackups
   ) {
     super();
   }
@@ -35,11 +38,17 @@ export abstract class BrowserStorage extends ProjectStorage {
     if (typeof window !== 'undefined') await initBrowserSecretCipher();
     await super.init(root);
   }
-  close() {
+  async close() {
     for (const url of this.objectUrls.values()) URL.revokeObjectURL(url);
     this.objectUrls.clear();
     this.pendingObjectUrls.clear();
-    return this.local.close();
+    await Promise.all([this.local.close(), this.backups.close()]);
+  }
+  discardLocalBackup(path: string) {
+    filePath(path);
+    if (isBrowserLocalPath(path))
+      throw new StorageError('Local project files do not have remote backups', 'invalid-path');
+    return this.remote.discardLocalBackup(path);
   }
   subscribeFileChanges(listener: (path: string) => void) {
     this.fileChangeListeners.add(listener);

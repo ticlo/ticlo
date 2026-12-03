@@ -3,7 +3,7 @@ import {constants} from 'node:fs';
 import {join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const bundledBrowserExamples = fileURLToPath(new URL('../static-storage/proj/examples', import.meta.url));
+export const bundledBrowserExamples = fileURLToPath(new URL('../../examples/browser', import.meta.url));
 
 export async function linkBrowserExamples(projectDirectory: string, source = bundledBrowserExamples) {
   const target = await realpath(source);

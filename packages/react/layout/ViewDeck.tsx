@@ -12,10 +12,10 @@ import {deckAnimations} from './ViewDeckAnimation.ts';
 
 export function ViewDeck({block}: {block: Block}) {
   const elementRef = useRef<HTMLDivElement>(null);
-  const {style, className, children, optionalHandlers} = useTicloComp(block, {ref: elementRef});
+  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block, {ref: elementRef});
   const selectedIndex = toSelectedIndex(useBlockValue(block, 'selectedIndex'), 0);
   const {designMode} = useContext(ComponentContext);
-  return (
+  return wrap(
     <ViewDeckContent
       index={selectedIndex}
       designMode={designMode}

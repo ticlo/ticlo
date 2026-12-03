@@ -70,6 +70,7 @@
   }
 
   & > .ticl-e-block-head {
+    position: static;
     flex: 0 0 24px;
     width: 24px;
     height: auto;
@@ -83,6 +84,11 @@
       position: relative;
       right: auto;
       top: auto;
+    }
+
+    & > .ticl-e-slot,
+    & > .ticl-e-outbound {
+      z-index: 2;
     }
   }
 
@@ -100,10 +106,6 @@
     & > .ticl-e-field-subblock:last-child {
       border-bottom: 0;
     }
-  }
-
-  .ticl-e-slot.ticl-e-inbound:not(.ticl-e-inbound-right) {
-    right: calc(100% + 19px);
   }
 }
 

@@ -1,0 +1,113 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "demoCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Popover Addon (ui:popover)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Hover and click popovers supporting plain text or rich Ticlo block content."
+        }
+      },
+      "demoCard": {
+        "#is": "ui:card",
+        "title": "Hover & Rich Click Popover",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "hoverBtn",
+            "clickBtn"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "hoverBtn": {
+            "#is": "ui:button",
+            "content": "Hover me",
+            "#addon": [
+              "#-pop"
+            ],
+            "#-pop": {
+              "#is": "ui:popover",
+              "title": "Quick Info",
+              "content": "Popover triggered on hover.",
+              "trigger": "hover",
+              "placement": "top"
+            }
+          },
+          "clickBtn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Click for Rich Content",
+            "#addon": [
+              "#-pop"
+            ],
+            "#-pop": {
+              "#is": "ui:popover",
+              "title": "Inspector Panel",
+              "trigger": "click",
+              "placement": "right",
+              "#order": [
+                "body"
+              ],
+              "body": {
+                "#is": "react:vertical",
+                "#order": [
+                  "info",
+                  "tag"
+                ],
+                "style": {
+                  "gap": 6
+                },
+                "info": {
+                  "#is": "ui:text",
+                  "content": "Composed from #order children inside ui:popover."
+                },
+                "tag": {
+                  "#is": "ui:tag",
+                  "color": "green",
+                  "content": "Interactive Block"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import {ExpandState} from '../component/Tree.tsx';
 import VirtualList from '../component/Virtual.tsx';
-import {ClientConn, arrayEqual, blankFuncDesc} from '@ticlo/core/editor.ts';
+import {ClientConn, arrayEqual, blankFuncDesc, canAttachAddon, type DataMap} from '@ticlo/core/editor.ts';
 import {
   NodeTreeItem,
   NodeTreeRenderer,
@@ -242,34 +242,65 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
     );
   };
 
+  getAddonDrop = (drag: NodeTreeFunctionDrag, target: NodeTreeItem, index?: number) => {
+    if (index != null || !canAttachAddon(target.desc, drag.desc)) return null;
+    const addonName = drag.name.startsWith('#-') ? drag.name : `#-${drag.name}`;
+    const addonData: DataMap = drag.desc.tags?.includes('addon')
+      ? {...drag.data, '#mode': 'onCall', '~#call': '##.#emit'}
+      : {...drag.data};
+    if (drag.desc.tags?.includes('addon')) delete addonData['#call'];
+    return {addonName, addonData};
+  };
+
   canDropFunction = (drag: NodeTreeFunctionDrag, target: NodeTreeItem, index?: number) => {
     if (!drag.name || drag.data['#is'] !== drag.desc.id) return false;
-    if (!target.desc.childrenTags?.some((tag) => drag.desc.tags?.includes(tag))) return false;
+    if (target.desc.childrenTags?.some((tag) => drag.desc.tags?.includes(tag))) {
+      return this.props.conn.getEditPolicyView().can({
+        cmd: 'addBlock',
+        path: `${target.childPrefix}${drag.name}`,
+        data: drag.data,
+        findName: true,
+        orderIndex: index ?? (Array.isArray(target.order) ? target.order.length : 0),
+      });
+    }
+    const addonDrop = this.getAddonDrop(drag, target, index);
+    if (!addonDrop) return false;
     return this.props.conn.getEditPolicyView().can({
       cmd: 'addBlock',
-      path: `${target.childPrefix}${drag.name}`,
-      data: drag.data,
+      path: `${target.childPrefix}${addonDrop.addonName}`,
+      data: addonDrop.addonData,
       findName: true,
-      orderIndex: index ?? (Array.isArray(target.order) ? target.order.length : 0),
     });
   };
 
   onDropFunction = (drag: NodeTreeFunctionDrag, target: NodeTreeItem, index?: number) => {
     if (!this.canDropFunction(drag, target, index)) return;
     const {conn, onSelect} = this.props;
-    conn.addBlock(
-      `${target.childPrefix}${drag.name}`,
-      drag.data,
-      true,
-      index ?? (Array.isArray(target.order) ? target.order.length : 0),
-      {
-        ...requestCallbacks,
-        onUpdate: ({name}) => {
-          conn.childrenChangeStream().dispatch({path: target.key, showNode: true});
-          onSelect?.([`${target.childPrefix}${name}`]);
-        },
-      }
-    );
+    if (target.desc.childrenTags?.some((tag) => drag.desc.tags?.includes(tag))) {
+      conn.addBlock(
+        `${target.childPrefix}${drag.name}`,
+        drag.data,
+        true,
+        index ?? (Array.isArray(target.order) ? target.order.length : 0),
+        {
+          ...requestCallbacks,
+          onUpdate: ({name}) => {
+            conn.childrenChangeStream().dispatch({path: target.key, showNode: true});
+            onSelect?.([`${target.childPrefix}${name}`]);
+          },
+        }
+      );
+      return;
+    }
+    const addonDrop = this.getAddonDrop(drag, target, index);
+    if (!addonDrop) return;
+    conn.addBlock(`${target.childPrefix}${addonDrop.addonName}`, addonDrop.addonData, true, undefined, {
+      ...requestCallbacks,
+      onUpdate: ({name}) => {
+        conn.childrenChangeStream().dispatch({path: target.key, showNode: true});
+        onSelect?.([`${target.childPrefix}${name}`]);
+      },
+    });
   };
 
   renderChild = (idx: number, style: React.CSSProperties) => {
@@ -333,7 +364,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
       return item.desc !== blankFuncDesc;
     }
     if (item.opened === 'closed' || item.opened === 'empty') item.open();
-    if (item.opened !== 'opened') return false;
+    if (item.opened !== 'opened' || item.listingId) return false;
     const child = item.children?.find((child) => child.key === path || path.startsWith(child.childPrefix));
     return child ? this.expandSelectedPath(child, path, openTarget) : !openTarget || item.key === path;
   }
@@ -410,6 +441,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
     const {conn, basePaths, hideRoot} = this.props;
     for (const basePath of basePaths) {
       const rootNode = new NodeTreeItem(basePath, '');
+      rootNode.expandedStored = this.expandedStored;
       rootNode.connection = this.props.conn;
       rootNode.onListChange = this.forceUpdateLambda;
       rootNode.subscribe();

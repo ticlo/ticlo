@@ -180,4 +180,74 @@ describe('editor BlockAddon', function () {
       expect(footEl.querySelectorAll('.ticl-e-block-addon').length).toBe(0);
     }
   );
+
+  it('drops ui-addon onto react-comp footer without #call wiring and rejects ui-addon on non-react blocks', async function () {
+    const reactCompId = 'test-editor-react-comp';
+    const uiAddonId = 'test-editor-ui-addon';
+    globalFunctions.addFactory(null, {id: reactCompId, name: reactCompId, tags: ['react-comp'], properties: []});
+    globalFunctions.addFactory(null, {id: uiAddonId, name: 'badge', tags: ['ui-addon'], properties: []});
+    try {
+      flow = Root.instance.addFlow('BlockUiAddonStage', {
+        add: {
+          '#is': 'add',
+          '@b-xyw': [100, 100, 143],
+          '@b-p': ['0'],
+        },
+        comp: {
+          '#is': reactCompId,
+          '@b-xyw': [300, 100, 143],
+        },
+      });
+
+      const [, client] = makeLocalConnection(Root.instance);
+      const uiAddonDesc = globalFunctions.getDesc(uiAddonId);
+      let selectedPaths: string[] = [];
+
+      const [, div] = loadTemplate(
+        <>
+          <div style={{display: 'flex', height: '32px'}}>
+            <FunctionView conn={client} desc={uiAddonDesc} />
+          </div>
+          <BlockStage
+            conn={client}
+            basePath="BlockUiAddonStage"
+            onSelect={(paths) => {
+              selectedPaths = paths;
+            }}
+            style={{width: '800px', height: '800px'}}
+          />
+        </>,
+        'editor'
+      );
+
+      await shouldHappen(
+        () => div.querySelectorAll('.ticl-e-block-foot').length === 2 && div.querySelector('.ticl-e-func-view')
+      );
+
+      const uiAddonView = div.querySelector('.ticl-e-func-view') as HTMLElement;
+      const footEls = Array.from(div.querySelectorAll('.ticl-e-block-foot')) as HTMLElement[];
+      const addFoot = footEls[0];
+      const compFoot = footEls[1];
+
+      // ui-addon is rejected on non-react block footer
+      dragFuncToElement(uiAddonView, addFoot);
+      await client.getValue('BlockUiAddonStage.add');
+      expect(flow.queryValue('add.#addon')).toBeUndefined();
+      expect(addFoot.querySelectorAll('.ticl-e-block-addon').length).toBe(0);
+
+      // ui-addon is accepted on react-comp block footer without #mode / ~#call
+      expect(dragFuncToElement(uiAddonView, compFoot)).toBe(false);
+      await shouldHappen(() => compFoot.querySelectorAll('.ticl-e-block-addon').length === 1);
+      const attached = flow.queryValue('comp.#-badge') as Block;
+      expect(attached).toBeInstanceOf(Block);
+      expect(attached.getValue('#is')).toBe(uiAddonId);
+      expect(attached.getValue('#mode')).toBeUndefined();
+      expect(attached.getProperty('#call')._bindingPath).toBeUndefined();
+      expect(flow.queryValue('comp.#addon')).toEqual(['#-badge']);
+      expect(selectedPaths).toEqual(['BlockUiAddonStage.comp.#-badge']);
+    } finally {
+      globalFunctions.delete(reactCompId);
+      globalFunctions.delete(uiAddonId);
+    }
+  });
 });

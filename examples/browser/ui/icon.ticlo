@@ -1,0 +1,175 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "galleryCard",
+        "transformsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Icon (ui:icon)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Built-in @ant-design/icons registry with color, size, spin, and rotation."
+        }
+      },
+      "galleryCard": {
+        "#is": "ui:card",
+        "title": "Built-in Icon Gallery",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "i1",
+            "i2",
+            "i3",
+            "i4",
+            "i5",
+            "i6",
+            "i7",
+            "i8",
+            "i9",
+            "i10"
+          ],
+          "style": {
+            "gap": 20,
+            "fontSize": 22,
+            "flexWrap": "wrap",
+            "alignItems": "center"
+          },
+          "i1": {
+            "#is": "ui:icon",
+            "name": "home"
+          },
+          "i2": {
+            "#is": "ui:icon",
+            "name": "setting"
+          },
+          "i3": {
+            "#is": "ui:icon",
+            "name": "search"
+          },
+          "i4": {
+            "#is": "ui:icon",
+            "name": "bell"
+          },
+          "i5": {
+            "#is": "ui:icon",
+            "name": "calendar"
+          },
+          "i6": {
+            "#is": "ui:icon",
+            "name": "mail"
+          },
+          "i7": {
+            "#is": "ui:icon",
+            "name": "heart",
+            "style": {
+              "color": "#eb2f96"
+            }
+          },
+          "i8": {
+            "#is": "ui:icon",
+            "name": "check-circle",
+            "style": {
+              "color": "#52c41a"
+            }
+          },
+          "i9": {
+            "#is": "ui:icon",
+            "name": "warning",
+            "style": {
+              "color": "#faad14"
+            }
+          },
+          "i10": {
+            "#is": "ui:icon",
+            "name": "ant-design",
+            "style": {
+              "color": "#1677ff"
+            }
+          }
+        }
+      },
+      "transformsCard": {
+        "#is": "ui:card",
+        "title": "Spin, Rotate & Button Composition",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "spinSync",
+            "spinLoading",
+            "rotated",
+            "btnWithIcon"
+          ],
+          "style": {
+            "gap": 18,
+            "fontSize": 22,
+            "alignItems": "center"
+          },
+          "spinSync": {
+            "#is": "ui:icon",
+            "name": "setting",
+            "spin": true
+          },
+          "spinLoading": {
+            "#is": "ui:icon",
+            "name": "loading",
+            "spin": true,
+            "style": {
+              "color": "#1677ff"
+            }
+          },
+          "rotated": {
+            "#is": "ui:icon",
+            "name": "arrow-right",
+            "rotate": 45
+          },
+          "btnWithIcon": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Upload File",
+            "icon": {
+              "#is": "ui:icon",
+              "name": "upload"
+            }
+          }
+        }
+      }
+    }
+  }
+}

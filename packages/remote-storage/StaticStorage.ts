@@ -1,18 +1,28 @@
 import {
-  FileAccessBase,
   StorageError,
   filePath,
   type FileEntry,
-  type FilePayload,
   type FileRequest,
   type FileWriteOptions,
 } from '@ticlo/core/storage/FileAccess.ts';
 import {buildProjectFileUrl} from '@ticlo/core/storage/FilePath.ts';
+import {LocalFileBackups} from './LocalFileBackups.ts';
+import {FilesWithBackups} from './FilesWithBackups.ts';
 import {BrowserStorage} from './BrowserStorage.ts';
 
-class StaticFiles extends FileAccessBase {
-  constructor(private readonly baseURL: string) {
-    super();
+class StaticFiles extends FilesWithBackups {
+  constructor(
+    private readonly baseURL: string,
+    prefix: string,
+    backups: LocalFileBackups,
+    changed: (path: string) => void
+  ) {
+    super(
+      async () => prefix,
+      backups,
+      changed,
+      async () => `static:${baseURL}`
+    );
   }
   getCapabilities(_path: string) {
     return {write: false, persistent: false};
@@ -21,21 +31,15 @@ class StaticFiles extends FileAccessBase {
     filePath(path, true);
     return `${this.baseURL.replace(/\/$/, '')}/${path.split('/').map(encodeURIComponent).join('/')}`;
   }
-  private async read(path: string, options: FileRequest = {}) {
+  protected async readSource(path: string, options: FileRequest = {}) {
     const response = await fetch(this.url(path), {signal: options.signal});
     if (!response.ok) throw new StorageError(`HTTP ${response.status}`, response.status === 404 ? 'not-found' : 'io');
     return response;
   }
-  async getFile(path: string, options?: FileRequest) {
-    const response = await this.read(path, options);
-    return {
-      data: await response.arrayBuffer(),
-      revision: response.headers.get('ETag') ?? undefined,
-      contentType: response.headers.get('Content-Type') ?? undefined,
-    };
-  }
-  async listFiles(path: string, options?: FileRequest): Promise<FileEntry[]> {
-    const data: unknown = await (await this.read(path ? `${path}/.list.json` : '.list.json', options)).json();
+  protected async listSource(prefix: string, path: string, options?: FileRequest): Promise<FileEntry[]> {
+    const data: unknown = await (
+      await this.readSource(`${prefix}/${path ? path + '/' : ''}.list.json`, options)
+    ).json();
     if (!Array.isArray(data)) throw new StorageError('Invalid directory index', 'io');
     return data.map((item: unknown) => {
       if (typeof item !== 'string') throw new StorageError('Invalid directory entry', 'io');
@@ -46,7 +50,7 @@ class StaticFiles extends FileAccessBase {
       return {name, path: path ? `${path}/${name}` : name, type: folder ? 'folder' : 'file'};
     });
   }
-  async getFileInfo(path: string, options?: FileRequest): Promise<FileEntry> {
+  protected async sourceInfo(_fullPath: string, path: string, options?: FileRequest): Promise<FileEntry> {
     filePath(path, true);
     if (!path) {
       await this.listFiles('', options);
@@ -57,7 +61,7 @@ class StaticFiles extends FileAccessBase {
     if (!entry) throw new StorageError('File not found', 'not-found');
     return entry;
   }
-  async uploadFile(_path: string, _data: FilePayload, _options?: FileWriteOptions): Promise<never> {
+  protected async writeSource(): Promise<never> {
     throw new StorageError('Static files are read-only', 'readonly');
   }
   async createDirectory(_path: string, _options?: FileRequest): Promise<never> {
@@ -72,9 +76,21 @@ class StaticFiles extends FileAccessBase {
 export class StaticStorage extends BrowserStorage {
   private readonly baseURL: string;
   constructor(baseURL: string) {
-    const normalized = baseURL.replace(/\/$/, '');
-    super(new StaticFiles(`${normalized}/proj`), new StaticFiles(`${normalized}/usr/guest`));
+    const normalized = (typeof document === 'undefined' ? baseURL : new URL(baseURL, document.baseURI).href).replace(
+      /\/$/,
+      ''
+    );
+    const backups = new LocalFileBackups();
+    const changed = (path: string) => this.fileChanged(path);
+    super(
+      new StaticFiles(normalized, 'proj', backups, changed),
+      new StaticFiles(normalized, 'usr/guest', backups, changed),
+      backups
+    );
     this.baseURL = normalized;
+  }
+  override canWriteFlow(_key: string) {
+    return true;
   }
   protected override resolveProjectFileUrl(storagePath: string) {
     return buildProjectFileUrl(this.baseURL, storagePath);

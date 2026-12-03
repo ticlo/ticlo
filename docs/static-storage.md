@@ -12,9 +12,13 @@ await Root.instance.setStorage(storage);
 await Root.instance.start({main: {flows: ['entry']}, BrowserLocal: {flows: ['**']}});
 ```
 
-Static project files and `usr/guest/` are read-only. `#global` loads from
-`usr/guest/#global.ticlo`. `BrowserLocal` is writable and persistent in IndexedDB.
-Copy a static file into `BrowserLocal` to edit it.
+Flows and Designer pages open for editing in place. Saving reports a read-only
+error and keeps the edited file in IndexedDB. Reopening the flow loads that
+backup. In the Files panel, right-click the file and choose **Discard Local
+Backup** to reload the published version.
+
+`#global` loads from `usr/guest/#global.ticlo`. `BrowserLocal` saves directly
+to IndexedDB.
 
 ## Directory indexes
 
@@ -36,8 +40,9 @@ indexes. Missing or malformed indexes reject catalog reads.
 Vite serves `app/static-storage` at `/storage` and generates directory indexes
 on request. The Pages build publishes the same files and indexes. Designer and
 Dataflow Editor use this storage by default and open the editable `BrowserLocal`
-demo. Choose `examples` from the Library menu or open either app with
-`?project=examples` to browse chart and layout Flows.
+demo. Designer also keeps the `examples` library open by default; choose
+`examples` from the Library menu or open either app with
+`?defaultLib=examples` to browse chart, layout, and UI Flows.
 
 Run `pnpm static-server` and open `static-server.html` in Vite to use the
 standalone server on port 8011. It serves `proj/` and `usr/` from

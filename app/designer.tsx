@@ -20,10 +20,10 @@ import {initEditor, PropertyList, FileManager} from '@ticlo/editor';
 import {TicloCurrentFlowConsumer, TicloCurrentFlowContext} from '@ticlo/editor/component/LayoutContext.ts';
 import {EditPolicyProvider} from '@ticlo/editor/component/EditPolicyContext.tsx';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
-import {BlockStageTabButton} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
+import {createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {FunctionSelect} from '@ticlo/editor/function-selector/FunctionSelect.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
-import {BROWSER_LOCAL_LIBRARY, RemoteStorage, StaticStorage} from '@ticlo/remote-storage';
+import {RemoteStorage, StaticStorage} from '@ticlo/remote-storage';
 import type {FileEntry, ProjectFiles} from '@ticlo/core/storage/FileAccess.ts';
 import {requestCallbacks} from '@ticlo/editor/util/RequestCallbacks.ts';
 import {DockLayout, type LayoutBase, type TabDefinitions, type TabData} from 'rc-dock';
@@ -34,12 +34,12 @@ import {FileMenuHeader} from './FileMenu.tsx';
 import {createRoot} from 'react-dom/client';
 import i18next from 'i18next';
 import '@ticlo/react';
+import '@ticlo/ui';
 import '@ticlo/chart';
 import '@ticlo/chart/style/index.css';
 import '@ticlo/test';
 import './sample-blocks.ts';
-import {StageConnection, StageConnectionContext, connectStageTab} from './StageConnection.tsx';
-import {designerData} from './sample-data/designer.ts';
+import {StageConnectionContext, connectStageTab} from './StageConnection.tsx';
 import {EditorWindows} from './EditorWindows.ts';
 import {fileFlowPath, pageFlowPath} from './flow-path.ts';
 import {reloadDiscardedFileFlow, resetProjectFlows, unloadDeletedFileFlows} from './file-flow-lifecycle.ts';
@@ -47,7 +47,7 @@ import {useLibrarySelection} from './useLibrarySelection.ts';
 import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectDialog.tsx';
 import {createModuleAutoLoad} from './module-auto-load.ts';
 import {initialUrlParams} from './url-state.ts';
-import {usesDesignerStage} from './designer-flow.ts';
+import {startStaticDesigner, usesDesignerStage} from './designer-flow.ts';
 
 const FileVersionContext = React.createContext(0);
 const strictMode = initialUrlParams().has('strictMode');
@@ -337,11 +337,12 @@ class App extends React.PureComponent<Props, State> {
   };
 
   openFlow = (path: string, onSave?: () => void) => this.showTab(this.createFlowTab(path, onSave));
+  editFlow = (path: string, onSave?: () => void) => this.showTab(this.createDataflowTab(path, onSave));
 
   /// implements TicloLayoutContext
   ticloContext: DesignerLayoutContext = {
     language: this.lng,
-    editFlow: (path, onSave) => this.showTab(this.createDataflowTab(path, onSave)),
+    editFlow: this.editFlow,
     designFlow: this.openFlow,
 
     ...createLayoutActions(
@@ -362,7 +363,7 @@ class App extends React.PureComponent<Props, State> {
   };
 
   private createFlowTab(path: string, onSave?: () => void) {
-    if (onSave === undefined && !stageReadonly(this.props.files?.storage, path)) {
+    if (onSave === undefined && !stageReadonly(this.props.root, path)) {
       onSave = () => this.conn.applyFlowChange(path, undefined, requestCallbacks);
     }
     return usesDesignerStage(this.props.root.queryValue(path))
@@ -377,40 +378,33 @@ class App extends React.PureComponent<Props, State> {
     } else if (!replace || !this.layout.updateTab(replace, tab, true)) {
       this.layout.dockMove(tab, 'main', 'middle');
     }
+    return tab.id;
   }
 
   private createDataflowTab(path: string, onSave?: () => void): TabData {
     return connectStageTab(
       BlockStagePane.createDockTab(path, this.conn, this.onSelect, onSave, {defaultShowPropertyList: false}),
-      stageReadonly(this.props.files?.storage, path)
+      stageReadonly(this.props.root, path)
     );
   }
 
   private createDesignerTab(path: string, onSave?: () => void): TabData {
-    const readonly = stageReadonly(this.props.files?.storage, path);
+    const readonly = stageReadonly(this.props.root, path);
     const id = `designer:${path}`;
-    return {
-      id,
-      title: (
-        <StageConnection readonly={readonly}>
-          <BlockStageTabButton conn={this.conn} id={id} path={path} icon={<ContainerFilled />} onSave={onSave} />
-        </StageConnection>
+    return connectStageTab(
+      createStageTab(
+        {id, path, conn: this.conn, icon: <ContainerFilled />, onSave, onOpenFlow: this.editFlow},
+        <DesignerStage
+          root={this.props.root}
+          conn={this.conn}
+          basePath={path}
+          stageId={id}
+          onSave={onSave}
+          onOpenDataflow={() => this.showTab(this.createDataflowTab(path, onSave), id)}
+        />
       ),
-      group: 'main',
-      closable: !onSave,
-      content: (
-        <StageConnection readonly={readonly}>
-          <DesignerStage
-            root={this.props.root}
-            conn={this.conn}
-            basePath={path}
-            stageId={id}
-            onSave={onSave}
-            onOpenDataflow={() => this.showTab(this.createDataflowTab(path, onSave), id)}
-          />
-        </StageConnection>
-      ),
-    };
+      readonly
+    );
   }
 
   editorWindows = new EditorWindows(this.props.root, {
@@ -513,7 +507,8 @@ function DesignerWorkspace({
   let files: Props['files'];
   if (host) {
     const storage = new RemoteStorage({baseURL: host});
-    const project = selected?.ref.library ?? params.get('project') ?? '#root';
+    const requestedLib = params.get('defaultLib') || undefined;
+    const project = selected?.ref.library ?? requestedLib ?? '#root';
     files = {storage, project};
     await root.setStorage(storage);
     await root.start(
@@ -521,7 +516,7 @@ function DesignerWorkspace({
         ? {[project]: {flows: [selected.ref.name]}}
         : params.has('flow')
           ? {[project]: {flows: params.getAll('flow')}}
-          : params.has('project')
+          : requestedLib
             ? {[project]: {}}
             : undefined
     );
@@ -532,26 +527,9 @@ function DesignerWorkspace({
     }
   } else {
     const storage = new StaticStorage(new URL('./storage', location.href).href);
-    const project = selected?.ref.library ?? params.get('project') ?? BROWSER_LOCAL_LIBRARY;
-    const example = `+${BROWSER_LOCAL_LIBRARY}.designer-example`;
-    files = {storage, project};
-    await root.setStorage(storage);
-    if (selected) {
-      const sample =
-        selected.path === example &&
-        !(await root.listFlows(BROWSER_LOCAL_LIBRARY)).some(({name}) => name === 'designer-example');
-      await root.start({[selected.ref.library]: {flows: sample ? [] : [selected.ref.name]}});
-      if (sample) root.addFlow(selected.path, designerData);
-      initialFlow = selected.path;
-    } else {
-      await root.start({[project]: params.has('project') ? {} : {flows: ['**']}});
-      if (project === BROWSER_LOCAL_LIBRARY && !params.has('project')) {
-        if (!(root.queryValue(example) instanceof Flow)) {
-          root.addFlow(example, designerData);
-        }
-        initialFlow = params.get('flow') || example;
-      }
-    }
+    const started = await startStaticDesigner(root, storage, params, selected);
+    files = {storage, project: started.project};
+    initialFlow = started.initialFlow;
   }
 
   const [server, client] = makeLocalConnection(

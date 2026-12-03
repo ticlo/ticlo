@@ -190,6 +190,10 @@
 'Hide Properties': 隐藏属性 # translated from: Hide Properties
 'Show Properties': 显示属性 # translated from: Show Properties
 
+# dock/block/BlockStageTabButton.tsx
+'Close Other Tabs': 关闭其他标签页 # translated from: Close Other Tabs
+'Close Tabs to the Right': 关闭右侧标签页 # translated from: Close Tabs to the Right
+
 # component/DockDialogPane.tsx
 'OK': 确定
 'Apply': 应用

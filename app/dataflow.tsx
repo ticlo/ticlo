@@ -42,6 +42,7 @@ import {PropertyListPane} from '@ticlo/editor/dock/property/PropertyListPane.tsx
 import {NodeTreePane} from '@ticlo/editor/dock/node-tree/NodeTreePane.tsx';
 import '@ticlo/html';
 import '@ticlo/react';
+import '@ticlo/ui';
 import '@ticlo/chart';
 import '@ticlo/chart/style/index.css';
 import '@ticlo/test';
@@ -129,7 +130,7 @@ class App extends React.PureComponent<Props, State> {
   };
   onFilesChange = () => this.setState(({fileVersion}) => ({fileVersion: fileVersion + 1}));
   openFlow = (path: string) => {
-    const onSave = stageReadonly(this.props.files?.storage, path)
+    const onSave = stageReadonly(Root.instance, path)
       ? null
       : () => {
           this.conn.applyFlowChange(path, undefined, requestCallbacks);
@@ -325,7 +326,7 @@ class App extends React.PureComponent<Props, State> {
   createBlockEditorTab(path: string, onSave?: () => void) {
     const conn = this.conn;
     const tab = BlockStagePane.createDockTab(path, conn, this.onSelect, onSave);
-    return connectStageTab(tab, stageReadonly(this.props.files?.storage, path));
+    return connectStageTab(tab, stageReadonly(Root.instance, path));
   }
 
   render() {
@@ -409,29 +410,26 @@ function DataflowWorkspace({
   const root = Root.instance;
   let initialFlow: string;
   let files: Props['files'];
+  const requestedLib = params.get('defaultLib') || undefined;
   if (host) {
     const storage = new RemoteStorage({baseURL: host});
-    const project = params.get('project') || '#root';
+    const project = requestedLib ?? '#root';
     files = {storage, project};
     await root.setStorage(storage);
     await root.start(
-      params.has('flow')
-        ? {[project]: {flows: params.getAll('flow')}}
-        : params.has('project')
-          ? {[project]: {}}
-          : undefined
+      params.has('flow') ? {[project]: {flows: params.getAll('flow')}} : requestedLib ? {[project]: {}} : undefined
     );
     const firstFlow = (await root.listFlows(project)).find(({state}) => state !== 'unloaded');
     if (firstFlow) initialFlow = project === '#root' ? firstFlow.name : `+${project}.${firstFlow.name}`;
   } else {
     const storage = new StaticStorage(new URL('./storage', location.href).href);
-    const project = params.get('project') || BROWSER_LOCAL_LIBRARY;
+    const project = requestedLib ?? BROWSER_LOCAL_LIBRARY;
     const example = `+${BROWSER_LOCAL_LIBRARY}.example`;
     files = {storage, project};
     await root.setStorage(storage);
-    await root.start({[project]: params.has('project') ? {} : {flows: ['**']}});
+    await root.start({[project]: requestedLib ? {} : {flows: ['**']}});
 
-    if (project === BROWSER_LOCAL_LIBRARY && !params.has('project') && !(root.queryValue(example) instanceof Flow)) {
+    if (project === BROWSER_LOCAL_LIBRARY && !requestedLib && !(root.queryValue(example) instanceof Flow)) {
       console.log('initialize the database');
       root.addFlow(example, reactData);
       root.addFlow(`+${BROWSER_LOCAL_LIBRARY}.example0`, data);
@@ -440,7 +438,7 @@ function DataflowWorkspace({
     // create some global blocks
     root._globalRoot.createBlock('^gAdd')?.setValue('#is', 'add');
     root._globalRoot.createBlock('^gSub')?.setValue('#is', 'subtract');
-    if (project === BROWSER_LOCAL_LIBRARY && !params.has('project')) initialFlow = example;
+    if (project === BROWSER_LOCAL_LIBRARY && !requestedLib) initialFlow = example;
   }
 
   const [server, client] = makeLocalConnection(root);

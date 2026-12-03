@@ -67,7 +67,7 @@ interface LeaseState {
 
 export function PageInclude({block}: {block: Block}) {
   const {designMode} = useContext(ComponentContext);
-  const {style, className, optionalHandlers} = useTicloComp(block, pageIncludeOptions);
+  const {style, className, optionalHandlers, wrap} = useTicloComp(block, pageIncludeOptions);
   const {src} = useBlockConfigs(block, pageIncludePropMap);
   const flow = block._flow;
   const library = flow?._library;
@@ -165,7 +165,7 @@ export function PageInclude({block}: {block: Block}) {
     }
   }
 
-  return (
+  return wrap(
     <div
       className={className ? `ticl-page-include ${className}` : 'ticl-page-include'}
       style={style}

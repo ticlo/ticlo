@@ -10,6 +10,8 @@ import enReact from '../i18n/react/en.json' with {type: 'json'};
 import zhReact from '../i18n/react/zh.json' with {type: 'json'};
 import enChart from '../i18n/chart/en.json' with {type: 'json'};
 import zhChart from '../i18n/chart/zh.json' with {type: 'json'};
+import enUi from '../i18n/ui/en.json' with {type: 'json'};
+import zhUi from '../i18n/ui/zh.json' with {type: 'json'};
 import enSqlite from '../i18n/sqlite/en.json' with {type: 'json'};
 import zhSqlite from '../i18n/sqlite/zh.json' with {type: 'json'};
 import enTsdb from '../i18n/tsdb/en.json' with {type: 'json'};
@@ -37,6 +39,7 @@ export function initAppI18n() {
         'ticlo-core': enCore,
         'ticlo-react': enReact,
         'ticlo-chart': enChart,
+        'ticlo-ui': enUi,
         'ticlo-sqlite': enSqlite,
         'ticlo-tsdb': enTsdb,
         'ticlo-postgres': enPostgres,
@@ -49,6 +52,7 @@ export function initAppI18n() {
         'ticlo-core': zhCore,
         'ticlo-react': zhReact,
         'ticlo-chart': zhChart,
+        'ticlo-ui': zhUi,
         'ticlo-sqlite': zhSqlite,
         'ticlo-tsdb': zhTsdb,
         'ticlo-postgres': zhPostgres,

@@ -17,7 +17,7 @@ import {FlowFunctionModule, LibraryFunctionModule} from '../block/LibraryFunctio
 
 export {DEFAULT_MAX_MULTI_WORKER_INSTANCES, DEFAULT_MAX_WORKER_INSTANCES};
 
-const inheritedReturnTags = ['react-comp', 'react-svg'];
+const inheritedReturnTags = ['react-comp', 'react-svg', 'react-overlay'];
 
 export class WorkerFunctionGen extends BaseFunction<Block> {
   declare readonly type: string;

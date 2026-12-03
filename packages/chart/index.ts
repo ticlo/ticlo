@@ -6,13 +6,19 @@ export {ChartComponent} from './ChartComponent.tsx';
 export {buildChartData, readChartOptions, readChartSeries} from './ChartData.ts';
 export {registerChartCallback, registerChartPlugin} from './ChartConfig.ts';
 
-globalFunctions.addCategory({id: 'chart:', name: 'Chart', icon: 'svg:line-chart', color: 'ff6384', libraryId: 'chart'});
+globalFunctions.addCategory({
+  id: 'chart:',
+  name: 'Chart',
+  icon: 'antd:line-chart',
+  color: 'ff6384',
+  libraryId: 'chart',
+});
 
 globalFunctions.addFactory(
   null,
   {
     name: 'chart',
-    icon: 'svg:area-chart',
+    icon: 'antd:area-chart',
     tags: ['react-comp'],
     childrenTags: ['chart-series'],
     configs: ['#order'],
@@ -47,7 +53,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'series',
-    icon: 'svg:stock',
+    icon: 'antd:stock',
     tags: ['chart-series'],
     properties: [
       {name: 'dataset', type: 'object'},

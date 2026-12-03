@@ -16,9 +16,9 @@ const props = {
 /** The host owns the Block and any flows; Markdown only subscribes to its presentation properties. */
 export function MarkdownElement({block}: {block: Block}) {
   const {source} = useBlockConfigs(block, props);
-  const {style, className, optionalHandlers} = useTicloComp(block, {noChildren: true});
+  const {style, className, optionalHandlers, wrap} = useTicloComp(block, {noChildren: true});
   const parts = useMemo(() => parseMarkdown(source ?? ''), [source]);
-  return (
+  return wrap(
     <div style={style} className={className ?? 'ticl-markdown'} {...optionalHandlers}>
       <MarkdownParts key={block._blockId} parts={parts} />
     </div>

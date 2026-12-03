@@ -1,6 +1,7 @@
 import {Flow} from '@ticlo/core';
 import {vi} from 'vitest';
 import {ElementMap} from '../ElementMap.ts';
+import {resolveDefaultElement} from '../addons.tsx';
 
 describe('ElementMap', function () {
   const flow = new Flow();
@@ -54,5 +55,28 @@ describe('ElementMap', function () {
     unsubscribe();
     map.connect(block, element);
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('unwraps Proxy ref handles to their nativeElement', () => {
+    const div = document.createElement('div');
+    document.body.appendChild(div);
+    try {
+      expect(resolveDefaultElement(div)).toBe(div);
+
+      const antdProxy = new Proxy(div, {
+        get(obj, prop) {
+          if (prop === 'nativeElement') return div;
+          return Reflect.get(obj, prop);
+        },
+      });
+      const resolved = resolveDefaultElement(antdProxy);
+      expect(resolved).toBe(div);
+      expect(document.body.contains(resolved)).toBe(true);
+
+      const opaqueProxy = new Proxy(div, {});
+      expect(resolveDefaultElement(opaqueProxy)).toBeNull();
+    } finally {
+      div.remove();
+    }
   });
 });

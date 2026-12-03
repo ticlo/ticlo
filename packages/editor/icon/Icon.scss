@@ -35,6 +35,22 @@
   pointer-events: none;
 }
 
+.tico-icon-antd {
+  position: absolute;
+  inset: 12.5% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #fff;
+  pointer-events: none;
+
+  .anticon,
+  .anticon svg {
+    animation: none;
+  }
+}
+
 .tico-txt {
   position: absolute;
   inset: 0;

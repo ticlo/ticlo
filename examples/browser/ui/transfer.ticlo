@@ -1,0 +1,137 @@
+{
+  "#is": "",
+  "mockData": [
+    {
+      "key": "1",
+      "title": "Flow Runtime",
+      "description": "Core engine"
+    },
+    {
+      "key": "2",
+      "title": "React Renderer",
+      "description": "UI bridge"
+    },
+    {
+      "key": "3",
+      "title": "Designer Stage",
+      "description": "Visual canvas"
+    },
+    {
+      "key": "4",
+      "title": "Data Table",
+      "description": "AntD Table",
+      "disabled": true
+    },
+    {
+      "key": "5",
+      "title": "SQL Query",
+      "description": "Database connector"
+    }
+  ],
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "oneWayCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Transfer (ui:transfer)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Dual-list transfer box with search, disabled items, one-way mode, and target keys output."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Searchable Transfer",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "xfer",
+            "readout"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "xfer": {
+            "#is": "ui:transfer",
+            "~dataSource": "##.##.##.##.##.mockData",
+            "targetKeys": [
+              "2",
+              "3"
+            ],
+            "titles": [
+              "Available",
+              "Enabled"
+            ],
+            "showSearch": true
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Target keys: ",
+              "~1": {
+                "#is": "join",
+                "separator": ", ",
+                "~0": "##.##.##.xfer.targetKeys"
+              }
+            }
+          }
+        }
+      },
+      "oneWayCard": {
+        "#is": "ui:card",
+        "title": "One-Way Mode",
+        "#order": [
+          "xfer"
+        ],
+        "xfer": {
+          "#is": "ui:transfer",
+          "~dataSource": "##.##.##.##.mockData",
+          "targetKeys": [
+            "1"
+          ],
+          "oneWay": true,
+          "titles": [
+            "Source",
+            "Selected"
+          ]
+        }
+      }
+    }
+  }
+}

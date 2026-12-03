@@ -1,0 +1,1959 @@
+'@library':
+  ui:
+    '@name': UI # no translate
+
+'@shared':
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  props:
+    '@name': 原生属性 # translated from: Native Props
+  value:
+    '@name': 值 # translated from: Value
+  placeholder:
+    '@name': 占位提示 # translated from: Placeholder
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  allowClear:
+    '@name': 允许清除 # translated from: Allow Clear
+  readOnly:
+    '@name': 只读 # translated from: Read Only
+  maxLength:
+    '@name': 最大长度 # translated from: Max Length
+  showCount:
+    '@name': 显示字数 # translated from: Show Count
+  prefix:
+    '@name': 前缀 # translated from: Prefix
+  suffix:
+    '@name': 后缀 # translated from: Suffix
+  options:
+    '@name': 选项 # translated from: Options
+  title:
+    '@name': 标题 # translated from: Title
+  description:
+    '@name': 描述 # translated from: Description
+  icon:
+    '@name': 图标 # translated from: Icon
+  color:
+    '@name': 颜色 # translated from: Color
+  block:
+    '@name': 块级 # translated from: Block
+  loading:
+    '@name': 加载中 # translated from: Loading
+  min:
+    '@name': 最小值 # translated from: Min
+  max:
+    '@name': 最大值 # translated from: Max
+  step:
+    '@name': 步长 # translated from: Step
+  precision:
+    '@name': 精度 # translated from: Precision
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onPressEnter:
+    '@name': 回车事件 # translated from: On Press Enter
+  onClick:
+    '@name': 点击事件 # translated from: On Click
+  mark:
+    '@name': 标记 # translated from: Mark
+  code:
+    '@name': 代码 # translated from: Code
+  keyboard:
+    '@name': 键盘 # translated from: Keyboard
+  underline:
+    '@name': 下划线 # translated from: Underline
+  delete:
+    '@name': 删除线 # translated from: Delete
+  strong:
+    '@name': 加粗 # translated from: Strong
+  italic:
+    '@name': 斜体 # translated from: Italic
+  ellipsis:
+    '@name': 省略 # translated from: Ellipsis
+  content:
+    '@name': 内容 # translated from: Content
+
+button:
+  '@name': 按钮 # translated from: Button
+  content:
+    '@name': 内容 # translated from: Content
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主要 # translated from: Primary
+      dashed: 虚线 # translated from: Dashed
+      link: 链接 # translated from: Link
+      text: 文本 # translated from: Text
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  loading:
+    '@name': 加载中 # translated from: Loading
+  danger:
+    '@name': 危险 # translated from: Danger
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      dashed: 虚线 # translated from: Dashed
+      solid: 实心 # translated from: Solid
+      filled: 填充 # translated from: Filled
+      text: 文本 # translated from: Text
+      link: 链接 # translated from: Link
+  color:
+    '@name': 颜色 # translated from: Color
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      default: 默认 # translated from: Default
+      circle: 圆形 # translated from: Circle
+      round: 圆角 # translated from: Round
+  ghost:
+    '@name': 幽灵 # translated from: Ghost
+  block:
+    '@name': 块级 # translated from: Block
+  htmlType:
+    '@name': HTML 类型 # translated from: HTML Type
+    '@options':
+      button: 按钮 # translated from: Button
+      submit: 提交 # translated from: Submit
+      reset: 重置 # translated from: Reset
+  href:
+    '@name': 链接地址 # translated from: Href
+  icon:
+    '@name': 图标 # translated from: Icon
+  onClick:
+    '@name': 点击事件 # translated from: On Click
+
+input:
+  '@name': 输入框 # translated from: Input
+  value:
+    '@name': 值 # translated from: Value
+  placeholder:
+    '@name': 占位提示 # translated from: Placeholder
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  allowClear:
+    '@name': 允许清除 # translated from: Allow Clear
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  maxLength:
+    '@name': 最大长度 # translated from: Max Length
+  showCount:
+    '@name': 显示字数 # translated from: Show Count
+  readOnly:
+    '@name': 只读 # translated from: Read Only
+  prefix:
+    '@name': 前缀 # translated from: Prefix
+  suffix:
+    '@name': 后缀 # translated from: Suffix
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onPressEnter:
+    '@name': 回车事件 # translated from: On Press Enter
+
+switch:
+  '@name': 开关 # translated from: Switch
+  checked:
+    '@name': 选中 # translated from: Checked
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  loading:
+    '@name': 加载中 # translated from: Loading
+  checkedChildren:
+    '@name': 选中内容 # translated from: Checked Children
+  unCheckedChildren:
+    '@name': 未选中内容 # translated from: Unchecked Children
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onClick:
+    '@name': 点击事件 # translated from: On Click
+
+select:
+  '@name': 选择器 # translated from: Select
+  options:
+    '@name': 选项 # translated from: Options
+  value:
+    '@name': 值 # translated from: Value
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      multiple: 多选 # translated from: Multiple
+      tags: 标签 # translated from: Tags
+  placeholder:
+    '@name': 占位提示 # translated from: Placeholder
+  allowClear:
+    '@name': 允许清除 # translated from: Allow Clear
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  loading:
+    '@name': 加载中 # translated from: Loading
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  showSearch:
+    '@name': 可搜索 # translated from: Show Search
+  open:
+    '@name': 展开 # translated from: Open
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onSelect:
+    '@name': 选中事件 # translated from: On Select
+  onDeselect:
+    '@name': 取消选中事件 # translated from: On Deselect
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+tag:
+  '@name': 标签 # translated from: Tag
+  content:
+    '@name': 内容 # translated from: Content
+  color:
+    '@name': 颜色 # translated from: Color
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      filled: 填充 # translated from: Filled
+      solid: 实心 # translated from: Solid
+      outlined: 描边 # translated from: Outlined
+  closable:
+    '@name': 可关闭 # translated from: Closable
+  icon:
+    '@name': 图标 # translated from: Icon
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  href:
+    '@name': 链接地址 # translated from: Href
+  onClose:
+    '@name': 关闭事件 # translated from: On Close
+
+tooltip:
+  '@name': 文字提示 # translated from: Tooltip
+  title:
+    '@name': 提示内容 # translated from: Title
+  placement:
+    '@name': 位置 # translated from: Placement
+    '@options':
+      top: 上 # translated from: Top
+      left: 左 # translated from: Left
+      right: 右 # translated from: Right
+      bottom: 下 # translated from: Bottom
+      topLeft: 上左 # translated from: Top Left
+      topRight: 上右 # translated from: Top Right
+      bottomLeft: 下左 # translated from: Bottom Left
+      bottomRight: 下右 # translated from: Bottom Right
+      leftTop: 左上 # translated from: Left Top
+      leftBottom: 左下 # translated from: Left Bottom
+      rightTop: 右上 # translated from: Right Top
+      rightBottom: 右下 # translated from: Right Bottom
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      hover: 悬停 # translated from: Hover
+      focus: 聚焦 # translated from: Focus
+      click: 点击 # translated from: Click
+      contextMenu: 右键菜单 # translated from: Context Menu
+  color:
+    '@name': 颜色 # translated from: Color
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 动画结束事件 # translated from: After Open Change
+
+textarea:
+  '@name': 多行输入框 # translated from: TextArea
+  rows:
+    '@name': 行数 # translated from: Rows
+  autoSize:
+    '@name': 自适应高度 # translated from: Auto Size
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+
+input-password:
+  '@name': 密码输入框 # translated from: Password Input
+  visibilityToggle:
+    '@name': 显示切换按钮 # translated from: Visibility Toggle
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+
+input-search:
+  '@name': 搜索输入框 # translated from: Search Input
+  enterButton:
+    '@name': 确认按钮 # translated from: Enter Button
+  onSearch:
+    '@name': 搜索事件 # translated from: On Search
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+
+checkbox:
+  '@name': 多选框 # translated from: Checkbox
+  checked:
+    '@name': 选中 # translated from: Checked
+  indeterminate:
+    '@name': 半选 # translated from: Indeterminate
+
+checkbox-group:
+  '@name': 多选框组 # translated from: Checkbox Group
+
+radio:
+  '@name': 单选框 # translated from: Radio
+  checked:
+    '@name': 选中 # translated from: Checked
+
+radio-group:
+  '@name': 单选框组 # translated from: Radio Group
+  optionType:
+    '@name': 选项类型 # translated from: Option Type
+    '@options':
+      default: 默认 # translated from: Default
+      button: 按钮 # translated from: Button
+  buttonStyle:
+    '@name': 按钮样式 # translated from: Button Style
+    '@options':
+      outline: 描边 # translated from: Outline
+      solid: 实心 # translated from: Solid
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+
+segmented:
+  '@name': 分段控制器 # translated from: Segmented
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      default: 默认 # translated from: Default
+      round: 圆角 # translated from: Round
+
+input-number:
+  '@name': 数字输入框 # translated from: Input Number
+  stringMode:
+    '@name': 字符串模式 # translated from: String Mode
+  controls:
+    '@name': 增减按钮 # translated from: Controls
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  onStep:
+    '@name': 步进事件 # translated from: On Step
+
+slider:
+  '@name': 滑动输入条 # translated from: Slider
+  range:
+    '@name': 双滑块模式 # translated from: Range
+  marks:
+    '@name': 刻度标记 # translated from: Marks
+  dots:
+    '@name': 仅刻度点 # translated from: Dots
+  included:
+    '@name': 包含关系 # translated from: Included
+  reverse:
+    '@name': 反向 # translated from: Reverse
+  vertical:
+    '@name': 垂直方向 # translated from: Vertical
+  onChangeComplete:
+    '@name': 完成变更事件 # translated from: On Change Complete
+
+rate:
+  '@name': 评分 # translated from: Rate
+  count:
+    '@name': 总数 # translated from: Count
+  allowHalf:
+    '@name': 允许半选 # translated from: Allow Half
+  character:
+    '@name': 自定义字符 # translated from: Character
+  onHoverChange:
+    '@name': 悬停变更事件 # translated from: On Hover Change
+
+text:
+  '@name': 文本 # translated from: Text
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      secondary: 次要 # translated from: Secondary
+      success: 成功 # translated from: Success
+      warning: 警告 # translated from: Warning
+      danger: 危险 # translated from: Danger
+
+title:
+  '@name': 标题 # translated from: Title
+  level:
+    '@name': 级别 # translated from: Level
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      secondary: 次要 # translated from: Secondary
+      success: 成功 # translated from: Success
+      warning: 警告 # translated from: Warning
+      danger: 危险 # translated from: Danger
+
+paragraph:
+  '@name': 段落 # translated from: Paragraph
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      secondary: 次要 # translated from: Secondary
+      success: 成功 # translated from: Success
+      warning: 警告 # translated from: Warning
+      danger: 危险 # translated from: Danger
+
+link:
+  '@name': 链接 # translated from: Link
+  href:
+    '@name': 链接地址 # translated from: Href
+  target:
+    '@name': 打开方式 # translated from: Target
+    '@options':
+      _self: 当前窗口 # translated from: Self
+      _blank: 新窗口 # translated from: Blank
+      _parent: 父框架 # translated from: Parent
+      _top: 顶层窗口 # translated from: Top
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      secondary: 次要 # translated from: Secondary
+      success: 成功 # translated from: Success
+      warning: 警告 # translated from: Warning
+      danger: 危险 # translated from: Danger
+
+card:
+  '@name': 卡片 # translated from: Card
+  extra:
+    '@name': 额外区域 # translated from: Extra
+  cover:
+    '@name': 封面 # translated from: Cover
+  actions:
+    '@name': 操作组 # translated from: Actions
+  hoverable:
+    '@name': 可悬停 # translated from: Hoverable
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+
+card-meta:
+  '@name': 卡片元数据 # translated from: Card Meta
+  avatar:
+    '@name': 头像 # translated from: Avatar
+
+avatar:
+  '@name': 头像 # translated from: Avatar
+  src:
+    '@name': 图片地址 # translated from: Source
+  alt:
+    '@name': 替代文本 # translated from: Alt Text
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  gap:
+    '@name': 间距 # translated from: Gap
+  draggable:
+    '@name': 可拖拽 # translated from: Draggable
+
+alert:
+  '@name': 警告提示 # translated from: Alert
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      success: 成功 # translated from: Success
+      info: 信息 # translated from: Info
+      warning: 警告 # translated from: Warning
+      error: 错误 # translated from: Error
+  showIcon:
+    '@name': 显示图标 # translated from: Show Icon
+  closable:
+    '@name': 可关闭 # translated from: Closable
+  banner:
+    '@name': 顶部公告 # translated from: Banner
+  action:
+    '@name': 操作区 # translated from: Action
+  onClose:
+    '@name': 关闭事件 # translated from: On Close
+  afterClose:
+    '@name': 关闭后事件 # translated from: After Close
+
+badge-box:
+  '@name': 徽标容器 # translated from: Badge Box
+  count:
+    '@name': 数量 # translated from: Count
+  showZero:
+    '@name': 显示零值 # translated from: Show Zero
+  overflowCount:
+    '@name': 封顶数值 # translated from: Overflow Count
+  dot:
+    '@name': 小红点 # translated from: Dot
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      success: 成功 # translated from: Success
+      processing: 进行中 # translated from: Processing
+      default: 默认 # translated from: Default
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  text:
+    '@name': 文本 # translated from: Text
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+
+ribbon-box:
+  '@name': 缎带容器 # translated from: Ribbon Box
+  text:
+    '@name': 文本 # translated from: Text
+  placement:
+    '@name': 位置 # translated from: Placement
+    '@options':
+      start: 起始端 # translated from: Start
+      end: 末尾端 # translated from: End
+
+spin:
+  '@name': 加载中 # translated from: Spin
+  spinning:
+    '@name': 加载状态 # translated from: Spinning
+  delay:
+    '@name': 延迟 # translated from: Delay
+  percent:
+    '@name': 百分比 # translated from: Percent
+  fullscreen:
+    '@name': 全屏 # translated from: Fullscreen
+  indicator:
+    '@name': 指示器 # translated from: Indicator
+
+progress:
+  '@name': 进度条 # translated from: Progress
+  percent:
+    '@name': 百分比 # translated from: Percent
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      line: 进度条 # translated from: Line
+      circle: 进度圈 # translated from: Circle
+      dashboard: 仪表盘 # translated from: Dashboard
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      normal: 正常 # translated from: Normal
+      exception: 异常 # translated from: Exception
+      active: 激活 # translated from: Active
+      success: 成功 # translated from: Success
+  showInfo:
+    '@name': 显示信息 # translated from: Show Info
+  strokeColor:
+    '@name': 线条颜色 # translated from: Stroke Color
+  railColor:
+    '@name': 轨道颜色 # translated from: Rail Color
+  strokeWidth:
+    '@name': 线条宽度 # translated from: Stroke Width
+  strokeLinecap:
+    '@name': 端点形状 # translated from: Stroke Linecap
+    '@options':
+      round: 圆角 # translated from: Round
+      butt: 平头 # translated from: Butt
+      square: 方头 # translated from: Square
+  steps:
+    '@name': 分段数 # translated from: Steps
+
+empty:
+  '@name': 空状态 # translated from: Empty
+  image:
+    '@name': 图片 # translated from: Image
+
+result:
+  '@name': 结果 # translated from: Result
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      info: 信息 # translated from: Info
+      success: 成功 # translated from: Success
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+      '403': '403' # translated from: 403
+      '404': '404' # translated from: 404
+      '500': '500' # translated from: 500
+  subTitle:
+    '@name': 副标题 # translated from: Sub Title
+  extra:
+    '@name': 额外区域 # translated from: Extra
+
+statistic:
+  '@name': 统计数值 # translated from: Statistic
+  groupSeparator:
+    '@name': 千分位分隔符 # translated from: Group Separator
+  decimalSeparator:
+    '@name': 小数点分隔符 # translated from: Decimal Separator
+
+statistic-timer:
+  '@name': 计时统计 # translated from: Statistic Timer
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      countdown: 倒计时 # translated from: Countdown
+      countup: 正计时 # translated from: Countup
+  format:
+    '@name': 格式 # translated from: Format
+  onFinish:
+    '@name': 完成事件 # translated from: On Finish
+
+icon:
+  '@name': 图标 # translated from: Icon
+  name:
+    '@name': 名称 # translated from: Name
+  spin:
+    '@name': 旋转动画 # translated from: Spin
+  rotate:
+    '@name': 旋转角度 # translated from: Rotate
+
+skeleton:
+  '@name': 骨架屏 # translated from: Skeleton
+  active:
+    '@name': 动画效果 # translated from: Active
+  avatar:
+    '@name': 头像占位 # translated from: Avatar
+  paragraph:
+    '@name': 段落占位 # translated from: Paragraph
+  round:
+    '@name': 圆角 # translated from: Round
+
+skeleton-avatar:
+  '@name': 骨架头像 # translated from: Skeleton Avatar
+  active:
+    '@name': 动画效果 # translated from: Active
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+
+skeleton-button:
+  '@name': 骨架按钮 # translated from: Skeleton Button
+  active:
+    '@name': 动画效果 # translated from: Active
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      default: 默认 # translated from: Default
+      circle: 圆形 # translated from: Circle
+      round: 圆角 # translated from: Round
+      square: 方形 # translated from: Square
+
+skeleton-input:
+  '@name': 骨架输入框 # translated from: Skeleton Input
+  active:
+    '@name': 动画效果 # translated from: Active
+
+skeleton-image:
+  '@name': 骨架图片 # translated from: Skeleton Image
+  active:
+    '@name': 动画效果 # translated from: Active
+
+skeleton-node:
+  '@name': 骨架节点 # translated from: Skeleton Node
+  active:
+    '@name': 动画效果 # translated from: Active
+
+qrcode:
+  '@name': 二维码 # translated from: QRCode
+  type:
+    '@name': 渲染类型 # translated from: Type
+    '@options':
+      canvas: Canvas # translated from: Canvas
+      svg: SVG # translated from: SVG
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      active: 正常 # translated from: Active
+      expired: 已过期 # translated from: Expired
+      loading: 加载中 # translated from: Loading
+      scanned: 已扫描 # translated from: Scanned
+  iconSize:
+    '@name': 图标尺寸 # translated from: Icon Size
+  bgColor:
+    '@name': 背景色 # translated from: Background Color
+  bordered:
+    '@name': 显示边框 # translated from: Bordered
+  errorLevel:
+    '@name': 纠错等级 # translated from: Error Level
+  onRefresh:
+    '@name': 刷新事件 # translated from: On Refresh
+
+pagination:
+  '@name': 分页 # translated from: Pagination
+  current:
+    '@name': 当前页 # translated from: Current
+  pageSize:
+    '@name': 每页条数 # translated from: Page Size
+  total:
+    '@name': 总数 # translated from: Total
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+  align:
+    '@name': 对齐方式 # translated from: Align
+    '@options':
+      start: 起始 # translated from: Start
+      center: 居中 # translated from: Center
+      end: 末尾 # translated from: End
+  showSizeChanger:
+    '@name': 每页条数切换器 # translated from: Show Size Changer
+  showQuickJumper:
+    '@name': 快速跳转 # translated from: Show Quick Jumper
+  simple:
+    '@name': 简洁模式 # translated from: Simple
+  hideOnSinglePage:
+    '@name': 单页隐藏 # translated from: Hide On Single Page
+  pageSizeOptions:
+    '@name': 每页条数选项 # translated from: Page Size Options
+  pageSizeOutput:
+    '@name': 每页条数输出 # translated from: Page Size Output
+  onShowSizeChange:
+    '@name': 条数变更事件 # translated from: On Show Size Change
+
+input-otp:
+  '@name': 一次性密码框 # translated from: OTP Input
+  length:
+    '@name': 长度 # translated from: Length
+  mask:
+    '@name': 掩码 # translated from: Mask
+  separator:
+    '@name': 分隔符 # translated from: Separator
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  onInput:
+    '@name': 输入事件 # translated from: On Input
+
+checkable-tag:
+  '@name': 可选中标签 # translated from: Checkable Tag
+  checked:
+    '@name': 选中 # translated from: Checked
+
+avatar-group:
+  '@name': 头像组 # translated from: Avatar Group
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  maxCount:
+    '@name': 最大展示数 # translated from: Max Count
+
+date-picker:
+  '@name': 日期选择 # translated from: Date Picker
+  picker:
+    '@name': 选择类型 # translated from: Picker
+    '@options':
+      date: 日期 # translated from: Date
+      week: 周 # translated from: Week
+      month: 月 # translated from: Month
+      quarter: 季度 # translated from: Quarter
+      year: 年 # translated from: Year
+  showTime:
+    '@name': 显示时间 # translated from: Show Time
+  format:
+    '@name': 格式 # translated from: Format
+  minDate:
+    '@name': 最小日期 # translated from: Min Date
+  maxDate:
+    '@name': 最大日期 # translated from: Max Date
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+    '@options':
+      bottomLeft: 左下 # translated from: Bottom Left
+      bottomRight: 右下 # translated from: Bottom Right
+      topLeft: 左上 # translated from: Top Left
+      topRight: 右上 # translated from: Top Right
+  needConfirm:
+    '@name': 需要确认 # translated from: Need Confirm
+  open:
+    '@name': 展开 # translated from: Open
+  textOutput:
+    '@name': 文本输出 # translated from: Text Output
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  onOk:
+    '@name': 确定事件 # translated from: On OK
+
+date-range-picker:
+  '@name': 日期范围选择 # translated from: Date Range Picker
+  picker:
+    '@name': 选择类型 # translated from: Picker
+    '@options':
+      date: 日期 # translated from: Date
+      week: 周 # translated from: Week
+      month: 月 # translated from: Month
+      quarter: 季度 # translated from: Quarter
+      year: 年 # translated from: Year
+  showTime:
+    '@name': 显示时间 # translated from: Show Time
+  format:
+    '@name': 格式 # translated from: Format
+  minDate:
+    '@name': 最小日期 # translated from: Min Date
+  maxDate:
+    '@name': 最大日期 # translated from: Max Date
+  allowEmpty:
+    '@name': 允许留空 # translated from: Allow Empty
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+    '@options':
+      bottomLeft: 左下 # translated from: Bottom Left
+      bottomRight: 右下 # translated from: Bottom Right
+      topLeft: 左上 # translated from: Top Left
+      topRight: 右上 # translated from: Top Right
+  needConfirm:
+    '@name': 需要确认 # translated from: Need Confirm
+  open:
+    '@name': 展开 # translated from: Open
+  textOutput:
+    '@name': 文本输出 # translated from: Text Output
+  onCalendarChange:
+    '@name': 待选日期事件 # translated from: On Calendar Change
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  onOk:
+    '@name': 确定事件 # translated from: On OK
+
+time-picker:
+  '@name': 时间选择 # translated from: Time Picker
+  format:
+    '@name': 格式 # translated from: Format
+  use12Hours:
+    '@name': 12 小时制 # translated from: 12 Hours
+  hourStep:
+    '@name': 小时步长 # translated from: Hour Step
+  minuteStep:
+    '@name': 分钟步长 # translated from: Minute Step
+  secondStep:
+    '@name': 秒步长 # translated from: Second Step
+  needConfirm:
+    '@name': 需要确认 # translated from: Need Confirm
+  showNow:
+    '@name': 显示此刻 # translated from: Show Now
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+    '@options':
+      bottomLeft: 左下 # translated from: Bottom Left
+      bottomRight: 右下 # translated from: Bottom Right
+      topLeft: 左上 # translated from: Top Left
+      topRight: 右上 # translated from: Top Right
+  open:
+    '@name': 展开 # translated from: Open
+  textOutput:
+    '@name': 文本输出 # translated from: Text Output
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+time-range-picker:
+  '@name': 时间范围选择 # translated from: Time Range Picker
+  format:
+    '@name': 格式 # translated from: Format
+  use12Hours:
+    '@name': 12 小时制 # translated from: 12 Hours
+  hourStep:
+    '@name': 小时步长 # translated from: Hour Step
+  minuteStep:
+    '@name': 分钟步长 # translated from: Minute Step
+  secondStep:
+    '@name': 秒步长 # translated from: Second Step
+  order:
+    '@name': 自动排序 # translated from: Auto Order
+  needConfirm:
+    '@name': 需要确认 # translated from: Need Confirm
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+    '@options':
+      bottomLeft: 左下 # translated from: Bottom Left
+      bottomRight: 右下 # translated from: Bottom Right
+      topLeft: 左上 # translated from: Top Left
+      topRight: 右上 # translated from: Top Right
+  open:
+    '@name': 展开 # translated from: Open
+  textOutput:
+    '@name': 文本输出 # translated from: Text Output
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+calendar:
+  '@name': 日历 # translated from: Calendar
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      month: 月 # translated from: Month
+      year: 年 # translated from: Year
+  fullscreen:
+    '@name': 全屏显示 # translated from: Fullscreen
+  validRange:
+    '@name': 有效范围 # translated from: Valid Range
+  modeOutput:
+    '@name': 模式输出 # translated from: Mode Output
+  onSelect:
+    '@name': 选择事件 # translated from: On Select
+  onPanelChange:
+    '@name': 面板变化事件 # translated from: On Panel Change
+
+color-picker:
+  '@name': 颜色选择 # translated from: Color Picker
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      hex: HEX # translated from: HEX
+      rgb: RGB # translated from: RGB
+      hsb: HSB # translated from: HSB
+  showText:
+    '@name': 显示文本 # translated from: Show Text
+  disabledAlpha:
+    '@name': 禁用透明度 # translated from: Disable Alpha
+  disabledFormat:
+    '@name': 禁用格式切换 # translated from: Disable Format
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  open:
+    '@name': 展开 # translated from: Open
+  presets:
+    '@name': 预设颜色 # translated from: Presets
+  onChangeComplete:
+    '@name': 完成变更事件 # translated from: On Change Complete
+  onClear:
+    '@name': 清除事件 # translated from: On Clear
+  onFormatChange:
+    '@name': 格式变更事件 # translated from: On Format Change
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+auto-complete:
+  '@name': 自动完成 # translated from: Auto Complete
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  backfill:
+    '@name': 回填选中项 # translated from: Backfill
+  open:
+    '@name': 展开 # translated from: Open
+  onSelect:
+    '@name': 选择事件 # translated from: On Select
+  onSearch:
+    '@name': 搜索事件 # translated from: On Search
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+cascader:
+  '@name': 级联选择 # translated from: Cascader
+  multiple:
+    '@name': 多选 # translated from: Multiple
+  changeOnSelect:
+    '@name': 选择即改变 # translated from: Change On Select
+  expandTrigger:
+    '@name': 展开触发 # translated from: Expand Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+  showSearch:
+    '@name': 显示搜索 # translated from: Show Search
+  showCheckedStrategy:
+    '@name': 回填方式 # translated from: Checked Strategy
+  fieldNames:
+    '@name': 字段映射 # translated from: Field Names
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  open:
+    '@name': 展开 # translated from: Open
+  selectedOptionsOutput:
+    '@name': 选中选项输出 # translated from: Selected Options Output
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+mentions:
+  '@name': 提及 # translated from: Mentions
+  split:
+    '@name': 分隔符 # translated from: Split
+  rows:
+    '@name': 行数 # translated from: Rows
+  autoSize:
+    '@name': 自适应高度 # translated from: Auto Size
+  placement:
+    '@name': 弹出方向 # translated from: Placement
+    '@options':
+      top: 顶部 # translated from: Top
+      bottom: 底部 # translated from: Bottom
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  onSelect:
+    '@name': 选择事件 # translated from: On Select
+  onSearch:
+    '@name': 搜索事件 # translated from: On Search
+
+tree:
+  '@name': 树形控件 # translated from: Tree
+  treeData:
+    '@name': 树数据 # translated from: Tree Data
+  selectedKeys:
+    '@name': 选中节点 # translated from: Selected Keys
+  checkedKeys:
+    '@name': 勾选节点 # translated from: Checked Keys
+  expandedKeys:
+    '@name': 展开节点 # translated from: Expanded Keys
+  checkable:
+    '@name': 可勾选 # translated from: Checkable
+  multiple:
+    '@name': 多选 # translated from: Multiple
+  checkStrictly:
+    '@name': 严格勾选 # translated from: Check Strictly
+  selectable:
+    '@name': 可选中 # translated from: Selectable
+  showLine:
+    '@name': 显示连接线 # translated from: Show Line
+  showIcon:
+    '@name': 显示图标 # translated from: Show Icon
+  blockNode:
+    '@name': 节点占满一行 # translated from: Block Node
+  autoExpandParent:
+    '@name': 自动展开父节点 # translated from: Auto Expand Parent
+  fieldNames:
+    '@name': 字段映射 # translated from: Field Names
+  checkedKeysOutput:
+    '@name': 勾选结果输出 # translated from: Checked Keys Output
+  expandedKeysOutput:
+    '@name': 展开节点输出 # translated from: Expanded Keys Output
+  onSelect:
+    '@name': 选择事件 # translated from: On Select
+  onCheck:
+    '@name': 勾选事件 # translated from: On Check
+  onExpand:
+    '@name': 展开事件 # translated from: On Expand
+
+directory-tree:
+  '@name': 目录树 # translated from: Directory Tree
+  treeData:
+    '@name': 树数据 # translated from: Tree Data
+  selectedKeys:
+    '@name': 选中节点 # translated from: Selected Keys
+  checkedKeys:
+    '@name': 勾选节点 # translated from: Checked Keys
+  expandedKeys:
+    '@name': 展开节点 # translated from: Expanded Keys
+  checkable:
+    '@name': 可勾选 # translated from: Checkable
+  multiple:
+    '@name': 多选 # translated from: Multiple
+  expandAction:
+    '@name': 展开触发 # translated from: Expand Action
+    '@options':
+      click: 单击 # translated from: Click
+      doubleClick: 双击 # translated from: Double Click
+  checkStrictly:
+    '@name': 严格勾选 # translated from: Check Strictly
+  selectable:
+    '@name': 可选中 # translated from: Selectable
+  showLine:
+    '@name': 显示连接线 # translated from: Show Line
+  showIcon:
+    '@name': 显示图标 # translated from: Show Icon
+  blockNode:
+    '@name': 节点占满一行 # translated from: Block Node
+  autoExpandParent:
+    '@name': 自动展开父节点 # translated from: Auto Expand Parent
+  fieldNames:
+    '@name': 字段映射 # translated from: Field Names
+  checkedKeysOutput:
+    '@name': 勾选结果输出 # translated from: Checked Keys Output
+  expandedKeysOutput:
+    '@name': 展开节点输出 # translated from: Expanded Keys Output
+  onSelect:
+    '@name': 选择事件 # translated from: On Select
+  onCheck:
+    '@name': 勾选事件 # translated from: On Check
+  onExpand:
+    '@name': 展开事件 # translated from: On Expand
+
+tree-select:
+  '@name': 树选择 # translated from: Tree Select
+  treeData:
+    '@name': 树数据 # translated from: Tree Data
+  multiple:
+    '@name': 多选 # translated from: Multiple
+  treeCheckable:
+    '@name': 显示勾选框 # translated from: Tree Checkable
+  treeCheckStrictly:
+    '@name': 严格勾选 # translated from: Check Strictly
+  treeDefaultExpandAll:
+    '@name': 默认全部展开 # translated from: Default Expand All
+  treeLine:
+    '@name': 显示连接线 # translated from: Tree Line
+  showSearch:
+    '@name': 显示搜索 # translated from: Show Search
+  showCheckedStrategy:
+    '@name': 回填方式 # translated from: Checked Strategy
+  fieldNames:
+    '@name': 字段映射 # translated from: Field Names
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  open:
+    '@name': 展开 # translated from: Open
+  labelOutput:
+    '@name': 标签输出 # translated from: Label Output
+  onSelect:
+    '@name': 选择事件 # translated from: On Select
+  onSearch:
+    '@name': 搜索事件 # translated from: On Search
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+transfer:
+  '@name': 穿梭框 # translated from: Transfer
+  dataSource:
+    '@name': 数据源 # translated from: Data Source
+  targetKeys:
+    '@name': 目标键 # translated from: Target Keys
+  selectedKeys:
+    '@name': 选中键 # translated from: Selected Keys
+  titles:
+    '@name': 标题 # translated from: Titles
+  showSearch:
+    '@name': 显示搜索 # translated from: Show Search
+  oneWay:
+    '@name': 单向展示 # translated from: One Way
+  showSelectAll:
+    '@name': 显示全选 # translated from: Show Select All
+  pagination:
+    '@name': 分页 # translated from: Pagination
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  labelField:
+    '@name': 标题字段 # translated from: Label Field
+  rowKeyField:
+    '@name': 键字段 # translated from: Row Key Field
+  selectedKeysOutput:
+    '@name': 选中键输出 # translated from: Selected Keys Output
+  onSelectChange:
+    '@name': 选中变化事件 # translated from: On Select Change
+  onSearch:
+    '@name': 搜索事件 # translated from: On Search
+
+popover:
+  '@name': 气泡卡片 # translated from: Popover
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      hover: 悬停 # translated from: Hover
+      focus: 聚焦 # translated from: Focus
+      click: 点击 # translated from: Click
+      contextMenu: 右键菜单 # translated from: Context Menu
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+
+popconfirm:
+  '@name': 气泡确认框 # translated from: Popconfirm
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+      focus: 聚焦 # translated from: Focus
+      contextMenu: 右键菜单 # translated from: Context Menu
+  okText:
+    '@name': 确认文案 # translated from: OK Text
+  cancelText:
+    '@name': 取消文案 # translated from: Cancel Text
+  okType:
+    '@name': 确认按钮类型 # translated from: OK Type
+    '@options':
+      primary: 主按钮 # translated from: Primary
+      default: 默认 # translated from: Default
+      dashed: 虚线 # translated from: Dashed
+      link: 链接 # translated from: Link
+      text: 文本 # translated from: Text
+  showCancel:
+    '@name': 显示取消按钮 # translated from: Show Cancel
+  icon:
+    '@name': 图标 # translated from: Icon
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  onConfirm:
+    '@name': 确认事件 # translated from: On Confirm
+  onCancel:
+    '@name': 取消事件 # translated from: On Cancel
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+
+dropdown:
+  '@name': 下拉菜单 # translated from: Dropdown
+  items:
+    '@name': 菜单项 # translated from: Items
+  placement:
+    '@name': 弹出位置 # translated from: Placement
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+      contextMenu: 右键菜单 # translated from: Context Menu
+  open:
+    '@name': 展开 # translated from: Open
+  arrow:
+    '@name': 箭头 # translated from: Arrow
+  autoFocus:
+    '@name': 自动聚焦 # translated from: Auto Focus
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  selectable:
+    '@name': 可选中 # translated from: Selectable
+  selectedKeys:
+    '@name': 选中项 # translated from: Selected Keys
+  clickedKey:
+    '@name': 点击项 # translated from: Clicked Key
+  onMenuClick:
+    '@name': 菜单点击事件 # translated from: On Menu Click
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+error-boundary:
+  '@name': 错误边界 # translated from: Error Boundary
+  id:
+    '@name': ID # translated from: ID
+
+image:
+  '@name': 图片 # translated from: Image
+  src:
+    '@name': 图片地址 # translated from: Source
+  alt:
+    '@name': 替代文本 # translated from: Alt Text
+  width:
+    '@name': 宽度 # translated from: Width
+  height:
+    '@name': 高度 # translated from: Height
+  fallback:
+    '@name': 容错图 # translated from: Fallback
+  preview:
+    '@name': 预览 # translated from: Preview
+  previewOpen:
+    '@name': 预览展开 # translated from: Preview Open
+  onPreviewOpenChange:
+    '@name': 预览展开变更事件 # translated from: On Preview Open Change
+  onLoad:
+    '@name': 加载完成事件 # translated from: On Load
+  onError:
+    '@name': 加载失败事件 # translated from: On Error
+
+image-preview-group:
+  '@name': 图片预览组 # translated from: Image Preview Group
+  items:
+    '@name': 图片列表 # translated from: Items
+  fallback:
+    '@name': 容错图 # translated from: Fallback
+  preview:
+    '@name': 预览 # translated from: Preview
+  open:
+    '@name': 展开 # translated from: Open
+  current:
+    '@name': 当前索引 # translated from: Current Index
+  currentOutput:
+    '@name': 当前索引输出 # translated from: Current Index Output
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+modal:
+  '@name': 对话框 # translated from: Modal
+  open:
+    '@name': 打开 # translated from: Open
+  width:
+    '@name': 宽度 # translated from: Width
+  centered:
+    '@name': 垂直居中 # translated from: Centered
+  confirmLoading:
+    '@name': 确定加载中 # translated from: Confirm Loading
+  footer:
+    '@name': 底部 # translated from: Footer
+  okText:
+    '@name': 确定文案 # translated from: OK Text
+  cancelText:
+    '@name': 取消文案 # translated from: Cancel Text
+  okType:
+    '@name': 确定按钮类型 # translated from: OK Type
+    '@options':
+      primary: 主按钮 # translated from: Primary
+      default: 默认 # translated from: Default
+      dashed: 虚线 # translated from: Dashed
+      link: 链接 # translated from: Link
+      text: 文本 # translated from: Text
+  closable:
+    '@name': 显示关闭 # translated from: Closable
+  mask:
+    '@name': 遮罩层 # translated from: Mask
+  keyboard:
+    '@name': 键盘退出 # translated from: Keyboard Close
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  forceRender:
+    '@name': 强制渲染 # translated from: Force Render
+  zIndex:
+    '@name': 层级 # translated from: Z-Index
+  getContainer:
+    '@name': 挂载容器 # translated from: Container
+  onOk:
+    '@name': 确定事件 # translated from: On OK
+  onCancel:
+    '@name': 取消事件 # translated from: On Cancel
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+  afterClose:
+    '@name': 关闭完成事件 # translated from: After Close
+
+drawer:
+  '@name': 抽屉 # translated from: Drawer
+  open:
+    '@name': 打开 # translated from: Open
+  placement:
+    '@name': 弹出方向 # translated from: Placement
+    '@options':
+      top: 上 # translated from: Top
+      right: 右 # translated from: Right
+      bottom: 下 # translated from: Bottom
+      left: 左 # translated from: Left
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      default: 默认 # translated from: Default
+      large: 大 # translated from: Large
+  extra:
+    '@name': 操作区 # translated from: Extra
+  footer:
+    '@name': 底部 # translated from: Footer
+  closable:
+    '@name': 显示关闭 # translated from: Closable
+  mask:
+    '@name': 遮罩层 # translated from: Mask
+  keyboard:
+    '@name': 键盘退出 # translated from: Keyboard Close
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  forceRender:
+    '@name': 强制渲染 # translated from: Force Render
+  zIndex:
+    '@name': 层级 # translated from: Z-Index
+  getContainer:
+    '@name': 挂载容器 # translated from: Container
+  onClose:
+    '@name': 关闭事件 # translated from: On Close
+  afterOpenChange:
+    '@name': 展开动画完成事件 # translated from: After Open Change
+
+float-button:
+  '@name': 悬浮按钮 # translated from: Float Button
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主按钮 # translated from: Primary
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  tooltip:
+    '@name': 气泡提示 # translated from: Tooltip
+  href:
+    '@name': 链接地址 # translated from: Href
+  target:
+    '@name': 链接目标 # translated from: Target
+  badge:
+    '@name': 徽标 # translated from: Badge
+  htmlType:
+    '@name': HTML 类型 # translated from: HTML Type
+    '@options':
+      button: 按钮 # translated from: Button
+      submit: 提交 # translated from: Submit
+      reset: 重置 # translated from: Reset
+
+float-button-group:
+  '@name': 悬浮按钮组 # translated from: Float Button Group
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主按钮 # translated from: Primary
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  trigger:
+    '@name': 触发方式 # translated from: Trigger
+    '@options':
+      click: 点击 # translated from: Click
+      hover: 悬停 # translated from: Hover
+  placement:
+    '@name': 展开方向 # translated from: Placement
+    '@options':
+      top: 上 # translated from: Top
+      left: 左 # translated from: Left
+      right: 右 # translated from: Right
+      bottom: 下 # translated from: Bottom
+  open:
+    '@name': 展开 # translated from: Open
+  closeIcon:
+    '@name': 关闭图标 # translated from: Close Icon
+  tooltip:
+    '@name': 气泡提示 # translated from: Tooltip
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
+
+back-top:
+  '@name': 回到顶部 # translated from: Back Top
+  visibilityHeight:
+    '@name': 显示高度 # translated from: Visibility Height
+  duration:
+    '@name': 滚动耗时 # translated from: Duration
+  showProgress:
+    '@name': 显示进度 # translated from: Show Progress
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      primary: 主按钮 # translated from: Primary
+  shape:
+    '@name': 形状 # translated from: Shape
+    '@options':
+      circle: 圆形 # translated from: Circle
+      square: 方形 # translated from: Square
+  tooltip:
+    '@name': 气泡提示 # translated from: Tooltip
+  target:
+    '@name': 滚动目标 # translated from: Scroll Target
+
+watermark:
+  '@name': 水印 # translated from: Watermark
+  image:
+    '@name': 图片 # translated from: Image
+  width:
+    '@name': 宽度 # translated from: Width
+  height:
+    '@name': 高度 # translated from: Height
+  rotate:
+    '@name': 旋转角度 # translated from: Rotate
+  zIndex:
+    '@name': 层级 # translated from: Z-Index
+  font:
+    '@name': 字体样式 # translated from: Font
+  gap:
+    '@name': 间距 # translated from: Gap
+  offset:
+    '@name': 偏移量 # translated from: Offset
+  inherit:
+    '@name': 继承传递 # translated from: Inherit
+  onRemove:
+    '@name': 防篡改删除事件 # translated from: On Remove
+
+carousel:
+  '@name': 走马灯 # translated from: Carousel
+  current:
+    '@name': 当前页 # translated from: Current Slide
+  autoplay:
+    '@name': 自动切换 # translated from: Autoplay
+  dots:
+    '@name': 指示点 # translated from: Dots
+  dotPlacement:
+    '@name': 指示点位置 # translated from: Dot Placement
+    '@options':
+      top: 上 # translated from: Top
+      bottom: 下 # translated from: Bottom
+      start: 起始侧 # translated from: Start
+      end: 结束侧 # translated from: End
+  effect:
+    '@name': 动画效果 # translated from: Effect
+    '@options':
+      scrollx: 滑动 # translated from: Scroll X
+      fade: 渐显 # translated from: Fade
+  autoplaySpeed:
+    '@name': 自动切换间隔 # translated from: Autoplay Speed
+  arrows:
+    '@name': 切换箭头 # translated from: Arrows
+  infinite:
+    '@name': 无限循环 # translated from: Infinite
+  speed:
+    '@name': 切换耗时 # translated from: Speed
+  draggable:
+    '@name': 可拖拽 # translated from: Draggable
+  waitForAnimate:
+    '@name': 等待动画 # translated from: Wait For Animate
+  beforeChange:
+    '@name': 切换前事件 # translated from: Before Change
+  afterChange:
+    '@name': 切换后事件 # translated from: After Change
+
+theme:
+  '@name': 主题与配置 # translated from: Theme
+  algorithm:
+    '@name': 主题算法 # translated from: Algorithm
+    '@options':
+      default: 默认 # translated from: Default
+      dark: 暗黑 # translated from: Dark
+      compact: 紧凑 # translated from: Compact
+  colorPrimary:
+    '@name': 主题主色 # translated from: Primary Color
+  themeConfig:
+    '@name': 主题配置 # translated from: Theme Config
+  borderRadius:
+    '@name': 圆角大小 # translated from: Border Radius
+  token:
+    '@name': 设计变量 # translated from: Design Token
+  components:
+    '@name': 组件变量 # translated from: Component Tokens
+  inherit:
+    '@name': 继承主题 # translated from: Inherit
+  hashed:
+    '@name': 样式哈希 # translated from: Hashed Style
+  cssVar:
+    '@name': CSS 变量 # translated from: CSS Variables
+  zeroRuntime:
+    '@name': 零运行时样式 # translated from: Zero Runtime
+  componentSize:
+    '@name': 组件尺寸 # translated from: Component Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  componentDisabled:
+    '@name': 组件禁用 # translated from: Component Disabled
+  variant:
+    '@name': 形态变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  direction:
+    '@name': 文本方向 # translated from: Direction
+    '@options':
+      ltr: 从左到右 # translated from: LTR
+      rtl: 从右到左 # translated from: RTL
+  locale:
+    '@name': 语言包 # translated from: Locale
+    '@options':
+      en_US: English # translated from: English
+      zh_CN: 简体中文 # translated from: Simplified Chinese
+  virtual:
+    '@name': 虚拟滚动 # translated from: Virtual Scroll
+  popupMatchSelectWidth:
+    '@name': 弹层同宽 # translated from: Match Select Width
+  popupOverflow:
+    '@name': 弹层溢出处理 # translated from: Popup Overflow
+    '@options':
+      viewport: 视口 # translated from: Viewport
+      scroll: 滚动 # translated from: Scroll
+  wave:
+    '@name': 水波纹效果 # translated from: Wave Effect
+  renderEmpty:
+    '@name': 空状态渲染 # translated from: Empty Renderer
+  popupContainer:
+    '@name': 弹层挂载容器 # translated from: Popup Container
+    '@options':
+      body: Body # translated from: Body
+      parent: 父元素 # translated from: Parent
+      trigger: 触发元素 # translated from: Trigger
+  prefixCls:
+    '@name': 类名前缀 # translated from: Class Prefix
+  iconPrefixCls:
+    '@name': 图标前缀 # translated from: Icon Prefix
+  csp:
+    '@name': CSP 配置 # translated from: CSP Config
+
+table:
+  '@name': 表格 # translated from: Table
+  dataSource:
+    '@name': 数据源 # translated from: Data Source
+  rowKey:
+    '@name': 行主键 # translated from: Row Key
+  columnMode:
+    '@name': 列组合模式 # translated from: Column Mode
+    '@options':
+      after: 默认列之后 # translated from: After Default
+      before: 默认列之前 # translated from: Before Default
+      replace: 替换默认列 # translated from: Replace Default
+  bordered:
+    '@name': 边框 # translated from: Bordered
+  visibleColumns:
+    '@name': 可见列 # translated from: Visible Columns
+  rowAsObject:
+    '@name': 行转为对象 # translated from: Row As Object
+  showHeader:
+    '@name': 显示表头 # translated from: Show Header
+  tableLayout:
+    '@name': 表格布局 # translated from: Table Layout
+    '@options':
+      auto: 自动 # translated from: Auto
+      fixed: 固定 # translated from: Fixed
+  pagination:
+    '@name': 分页 # translated from: Pagination
+  page:
+    '@name': 页码 # translated from: Page
+  pageSize:
+    '@name': 每页条数 # translated from: Page Size
+  total:
+    '@name': 总数 # translated from: Total
+  pageSizeOutput:
+    '@name': 每页条数输出 # translated from: Page Size Output
+  scroll:
+    '@name': 滚动配置 # translated from: Scroll
+  sticky:
+    '@name': 吸顶表头 # translated from: Sticky Header
+  virtual:
+    '@name': 虚拟滚动 # translated from: Virtual Scroll
+  selectionType:
+    '@name': 选择模式 # translated from: Selection Type
+    '@options':
+      none: 无 # translated from: None
+      checkbox: 多选框 # translated from: Checkbox
+      radio: 单选框 # translated from: Radio
+  selectedRowKeys:
+    '@name': 选中行键 # translated from: Selected Row Keys
+  selectedRows:
+    '@name': 选中行数据 # translated from: Selected Rows
+  rowSelection:
+    '@name': 行选择配置 # translated from: Row Selection
+  expandedRowKeys:
+    '@name': 展开行键 # translated from: Expanded Row Keys
+  expandedRowKeysOutput:
+    '@name': 展开行键输出 # translated from: Expanded Row Keys Output
+  expandable:
+    '@name': 展开配置 # translated from: Expandable
+  expandedRowWorker:
+    '@name': 展开行渲染器 # translated from: Expanded Row Worker
+  footer:
+    '@name': 页脚 # translated from: Footer
+  emptyText:
+    '@name': 空状态内容 # translated from: Empty Text
+  sortDirections:
+    '@name': 排序方向 # translated from: Sort Directions
+  showSorterTooltip:
+    '@name': 排序提示 # translated from: Sorter Tooltip
+  sorterOutput:
+    '@name': 排序输出 # translated from: Sorter Output
+  filtersOutput:
+    '@name': 筛选输出 # translated from: Filters Output
+  onRowClick:
+    '@name': 行点击事件 # translated from: On Row Click
+  onRowDoubleClick:
+    '@name': 行双击事件 # translated from: On Row Double Click
+  onSelectChange:
+    '@name': 选择变更事件 # translated from: On Select Change
+  onExpand:
+    '@name': 行展开事件 # translated from: On Expand
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+table-column:
+  '@name': 表格列 # translated from: Table Column
+  id:
+    '@name': 列 ID # translated from: Column ID
+  column:
+    '@name': 列名 # translated from: Column
+  renderType:
+    '@name': 渲染类型 # translated from: Render Type
+    '@options':
+      auto: 自动 # translated from: Auto
+      text: 文本 # translated from: Text
+      number: 数字 # translated from: Number
+      boolean: 布尔 # translated from: Boolean
+      date: 日期 # translated from: Date
+      tag: 标签 # translated from: Tag
+      link: 链接 # translated from: Link
+      image: 图片 # translated from: Image
+      progress: 进度条 # translated from: Progress
+      color: 颜色 # translated from: Color
+      json: JSON # translated from: JSON
+      worker: Worker 渲染 # translated from: Worker
+  worker:
+    '@name': 渲染 Worker # translated from: Renderer Worker
+  width:
+    '@name': 宽度 # translated from: Width
+  rowAsObject:
+    '@name': 行转为对象 # translated from: Row As Object
+  dataIndex:
+    '@name': 数据路径 # translated from: Data Index
+  renderOptions:
+    '@name': 渲染选项 # translated from: Render Options
+  align:
+    '@name': 对齐方式 # translated from: Align
+    '@options':
+      left: 左对齐 # translated from: Left
+      center: 居中 # translated from: Center
+      right: 右对齐 # translated from: Right
+  fixed:
+    '@name': 固定列 # translated from: Fixed
+    '@options':
+      left: 左侧 # translated from: Left
+      right: 右侧 # translated from: Right
+      start: 起始端 # translated from: Start
+      end: 结束端 # translated from: End
+  hidden:
+    '@name': 隐藏 # translated from: Hidden
+  minWidth:
+    '@name': 最小宽度 # translated from: Min Width
+  colSpan:
+    '@name': 列合并 # translated from: Col Span
+  responsive:
+    '@name': 响应式断点 # translated from: Responsive
+  className:
+    '@name': 类名 # translated from: Class Name
+  sorter:
+    '@name': 排序 # translated from: Sorter
+    '@options':
+      none: 无 # translated from: None
+      auto: 自动 # translated from: Auto
+      string: 字符串 # translated from: String
+      number: 数字 # translated from: Number
+      date: 日期 # translated from: Date
+      server: 服务端 # translated from: Server
+  sortOrder:
+    '@name': 排序状态 # translated from: Sort Order
+    '@options':
+      ascend: 升序 # translated from: Ascending
+      descend: 降序 # translated from: Descending
+  defaultSortOrder:
+    '@name': 默认排序 # translated from: Default Sort Order
+    '@options':
+      ascend: 升序 # translated from: Ascending
+      descend: 降序 # translated from: Descending
+  sortDirections:
+    '@name': 排序方向 # translated from: Sort Directions
+  sorterMultiple:
+    '@name': 多列排序权重 # translated from: Multi-Sort Priority
+  filters:
+    '@name': 筛选项 # translated from: Filters
+  autoFilters:
+    '@name': 自动筛选项 # translated from: Auto Filters
+  filterMatch:
+    '@name': 筛选匹配 # translated from: Filter Match
+    '@options':
+      equals: 精确匹配 # translated from: Equals
+      includes: 包含 # translated from: Includes
+      startsWith: 前缀匹配 # translated from: Starts With
+      server: 服务端 # translated from: Server
+  filterMode:
+    '@name': 筛选模式 # translated from: Filter Mode
+    '@options':
+      menu: 菜单 # translated from: Menu
+      tree: 树形 # translated from: Tree
+  filterMultiple:
+    '@name': 多选筛选 # translated from: Filter Multiple
+  filterSearch:
+    '@name': 筛选搜索 # translated from: Filter Search
+  filteredValue:
+    '@name': 当前筛选值 # translated from: Filtered Value
+  defaultFilteredValue:
+    '@name': 默认筛选值 # translated from: Default Filtered Value
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs

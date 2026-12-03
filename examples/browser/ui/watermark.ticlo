@@ -1,0 +1,115 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "multiLineCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Watermark (ui:watermark)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Single-line and multi-line watermarks wrapping child content."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Basic Watermark",
+        "#order": [
+          "wm"
+        ],
+        "wm": {
+          "#is": "ui:watermark",
+          "content": "Ticlo Design",
+          "#order": [
+            "inner"
+          ],
+          "inner": {
+            "#is": "react:div",
+            "style": {
+              "height": 180,
+              "padding": 16
+            },
+            "#order": [
+              "p"
+            ],
+            "p": {
+              "#is": "ui:paragraph",
+              "content": "Protected document preview area with diagonal watermark text."
+            }
+          }
+        }
+      },
+      "multiLineCard": {
+        "#is": "ui:card",
+        "title": "Multi-line & Custom Font",
+        "#order": [
+          "wm"
+        ],
+        "wm": {
+          "#is": "ui:watermark",
+          "content": [
+            "Ticlo Studio",
+            "Confidential"
+          ],
+          "rotate": -18,
+          "gap": [
+            80,
+            60
+          ],
+          "font": {
+            "color": "rgba(22, 119, 255, 0.18)",
+            "fontSize": 15
+          },
+          "#order": [
+            "inner"
+          ],
+          "inner": {
+            "#is": "react:div",
+            "style": {
+              "height": 180,
+              "padding": 16
+            },
+            "#order": [
+              "p"
+            ],
+            "p": {
+              "#is": "ui:paragraph",
+              "content": "Custom multi-line watermark with adjusted rotation, gap, and font color."
+            }
+          }
+        }
+      }
+    }
+  }
+}

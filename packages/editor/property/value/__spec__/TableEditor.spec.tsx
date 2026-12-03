@@ -11,6 +11,7 @@ import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {initEditor} from '../../../index.ts';
 import {loadTemplate, removeLastTemplate} from '../../../util/test-util.ts';
 import {PropertyEditor} from '../../PropertyEditor.tsx';
+import {DynamicEditor} from '../DynamicEditor.tsx';
 import {TableEditor} from '../TableEditor.tsx';
 import type {ValueEditorProps} from '../ValueEditorBase.ts';
 import {TicloLayoutContextType, type TicloLayoutContext} from '../../../component/LayoutContext.ts';
@@ -685,5 +686,79 @@ describe('TableEditor', () => {
       note: 'Updated metadata',
       rows: [['Saved'], ...value.rows.slice(1)],
     });
+  });
+
+  it('hides Add column when fixed columns are defined in the descriptor', async () => {
+    mount({value: [{label: 'One', count: 1, enabled: true}], onChange: vi.fn(), desc: objectDesc});
+    await open();
+    expect(document.querySelector('.ticl-e-table-toolbar').textContent).not.toContain('Add column');
+    expect(document.querySelector('.ticl-e-table-toolbar').textContent).toContain('Add row');
+  });
+
+  it('supports string and table switching in DynamicEditor with placeholder and array detection', async () => {
+    const desc: PropDesc = {
+      name: 'options',
+      type: 'any',
+      types: ['string', 'table'],
+      placeholder: 'Comma-separated (e.g. a, b, c)',
+      rowType: 'object',
+      columns: [
+        {key: 'value', title: 'Value', type: 'string'},
+        {key: 'label', title: 'Label', type: 'string'},
+      ],
+    };
+    const onChange = vi.fn();
+    let currentValue: unknown;
+    let redraw: () => void;
+    let layout: DockLayout;
+    function Template() {
+      [, redraw] = React.useReducer((n) => n + 1, 0);
+      return (
+        <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+          <div className="ticl-e-property-value" style={{width: 300, position: 'relative'}}>
+            <DynamicEditor
+              value={currentValue}
+              name="options"
+              funcDesc={blankFuncDesc}
+              desc={desc}
+              onChange={onChange}
+            />
+          </div>
+          <DockLayout
+            ref={(value) => {
+              layout = value;
+            }}
+            defaultLayout={{
+              dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+            }}
+            style={{width: 1000, height: 800}}
+          />
+        </TicloLayoutContextType.Provider>
+      );
+    }
+    loadTemplate(<Template />, 'editor');
+
+    await shouldHappen(() => document.querySelector<HTMLTextAreaElement>('.ticl-e-dynamic-editor textarea'));
+    const textarea = document.querySelector<HTMLTextAreaElement>('.ticl-e-dynamic-editor textarea');
+    expect(textarea.placeholder).toBe('Comma-separated (e.g. a, b, c)');
+
+    // Switch type from string to table via type icon dropdown.
+    await userEvent.click(document.querySelector('.ticl-e-dynamic-type-icon'));
+    await shouldHappen(() => document.querySelectorAll('.ant-dropdown-menu-item').length === 2);
+    await userEvent.click(document.querySelectorAll('.ant-dropdown-menu-item')[1]);
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('Edit table')
+    );
+
+    // Fresh mount with an array value detects 'table' automatically.
+    removeLastTemplate();
+    currentValue = [{value: 'a', label: 'Alpha'}];
+    loadTemplate(<Template />, 'editor');
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('Edit table')
+    );
+    await open();
+    expect(document.querySelector('.ticl-e-table-toolbar').textContent).not.toContain('Add column');
+    expect(rows()).toHaveLength(1);
   });
 });

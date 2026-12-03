@@ -42,4 +42,37 @@ describe('Property Save Load', function () {
     flow.liveUpdate(expectedSave);
     expect(flow.getValue('v1')).toEqual(v1Data);
   });
+
+  it('tracks binding status via isBound and emits bind events for setBinding, setValue, and _listenRaw', function () {
+    const flow = new Flow();
+    const src = flow.createBlock('src');
+    src.setValue('v', 'a');
+    const target = flow.createBlock('target');
+    const prop = target.getProperty('v');
+
+    const bindEvents: (string | null | undefined)[] = [];
+    const subscriber = {
+      onPropertyEvent(change: {bind?: string | null}) {
+        if ('bind' in change) bindEvents.push(change.bind);
+      },
+    };
+    prop.subscribe(subscriber);
+    expect(prop.isBound()).toBe(false);
+
+    prop.setBinding('##.src.v');
+    expect(prop.isBound()).toBe(true);
+    prop.setValue('static');
+    expect(prop.isBound()).toBe(false);
+    prop.setBinding('##.src.v');
+    expect(prop.isBound()).toBe(true);
+    prop.setBinding(null);
+    expect(prop.isBound()).toBe(false);
+    prop._listenRaw(src.getProperty('v'));
+    expect(prop.isBound()).toBe(true);
+    expect(bindEvents).toEqual(['##.src.v', null, '##.src.v', null, null]);
+
+    prop.unsubscribe(subscriber);
+    expect(prop._subscribers).toBeNull();
+    flow.destroy();
+  });
 });

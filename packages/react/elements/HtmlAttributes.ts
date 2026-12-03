@@ -2,8 +2,6 @@ import {globalFunctions, PropDesc} from '@ticlo/core';
 
 export const htmlAttributes: {[key: string]: PropDesc} = {
   // React-specific Attributes
-  defaultChecked: {name: 'defaultChecked', type: 'toggle'},
-  defaultValue: {name: 'defaultValue', type: 'any'}, // string | number | string[];
   suppressContentEditableWarning: {name: 'suppressContentEditableWarning', type: 'toggle'},
   suppressHydrationWarning: {name: 'suppressHydrationWarning', type: 'toggle'},
 

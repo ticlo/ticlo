@@ -7,6 +7,7 @@ import {
   type ComponentContextValue,
 } from '../ComponentContext.ts';
 import {useBlockValue} from '../hooks/useBlockValue.ts';
+import {useUiAddons, wrapWithAddons} from '../util/addons.tsx';
 import {TicloComp, type BaseProps} from './Component.tsx';
 
 export interface TicloPageProps extends BaseProps {
@@ -17,6 +18,9 @@ export interface TicloPageProps extends BaseProps {
 /** Render a flow's #main or a component's #return, retaining its root DOM ownership. */
 function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, context, fallback = null, ...others}: T) {
   const main = useBlockValue(block, block instanceof Flow ? '#main' : '#return');
+  const addonHost = block instanceof Flow ? undefined : block;
+  const rawAddons = useBlockValue(addonHost, '#addon');
+  const addons = useUiAddons(addonHost, rawAddons, !context);
   const parentContext = useContext(ComponentContext);
   const parent = useContext(ComponentRenderContext);
   const flow = context ? block._flow : (parent?.flow ?? block._flow);
@@ -28,16 +32,23 @@ function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, contex
       : block._flow === flow
         ? block
         : undefined;
+  const delegatedAddons = addons.length ? addons : undefined;
   const value = useMemo(
-    () => ({flow, context: rootContext, main: main instanceof Block ? main : undefined, owner}),
-    [flow, rootContext, main, owner]
+    () => ({
+      flow,
+      context: rootContext,
+      main: main instanceof Block ? main : undefined,
+      owner,
+      addons: delegatedAddons,
+    }),
+    [flow, rootContext, main, owner, delegatedAddons]
   );
 
   let page = fallback;
   if (main instanceof Block) {
     page = <TicloComp {...others} block={main} key={main._blockId} />;
   } else if (isValidElement(main)) {
-    page = main;
+    page = addons.length ? wrapWithAddons(addons, main) : main;
   }
   return (
     <ComponentRenderContext.Provider value={value}>

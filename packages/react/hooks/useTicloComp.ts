@@ -1,5 +1,7 @@
 import {
+  type CSSProperties,
   isValidElement,
+  type ReactElement,
   ReactNode,
   SyntheticEvent,
   useCallback,
@@ -16,13 +18,16 @@ import {Values} from '../comp/Values.ts';
 import {ComponentContext} from '../ComponentContext.ts';
 import {useBlockConfigs} from './useBlockConfigs.ts';
 import {useComponentRef} from './useComponentRef.ts';
+import {identityWrap, useUiAddons, wrapWithAddons} from '../util/addons.tsx';
 import {useMemoUpdate, useValueRef} from '../util/react-tools.ts';
 
 const configsMap: PropMap = {
   '#order': {value: Values.any, pinned: true},
+  '#addon': {value: Values.any, pinned: true},
   '#optional': {value: Values.arrayOptional, pinned: true},
 };
 const noChildrenConfigsMap: PropMap = {
+  '#addon': {value: Values.any, pinned: true},
   '#optional': {value: Values.arrayOptional, pinned: true},
 };
 
@@ -75,13 +80,21 @@ const eventFields = [
   'deltaMode',
 ] as const;
 
+export interface FormChangeData {
+  value: string | string[];
+  checked?: boolean;
+}
+
 class ReactEvent extends Event<SyntheticEvent> {
-  constructor(event: SyntheticEvent) {
-    super(event.type || 'react', event);
+  constructor(
+    event: SyntheticEvent,
+    private readonly formChange?: FormChangeData
+  ) {
+    super(event.type || 'react', formChange ? Object.assign(event, formChange) : event);
   }
 
   toArrow() {
-    const data: Record<string, string | number | boolean> = {};
+    const data: Record<string, string | string[] | number | boolean> = {...this.formChange};
     for (const key of eventFields) {
       const value: unknown = Reflect.get(this.data, key);
       if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') data[key] = value;
@@ -123,8 +136,8 @@ function useOptionalHandlers(
         const isEvent = name.startsWith('on');
         if (isEvent) {
           // build event handlers
-          cache.current[name] = (event: SyntheticEvent) => {
-            block.updateValue(name, new ReactEvent(event));
+          cache.current[name] = (event: SyntheticEvent, formChange?: FormChangeData) => {
+            block.updateValue(name, new ReactEvent(event, formChange));
           };
           result[name] = cache.current[name];
         } else if (name === 'ref') {
@@ -160,10 +173,13 @@ export function useTicloComp(
   const needChildren = useRef(noChildren !== true).current;
   const [style, setStyle] = useState(() => block.getValue('style'));
   const [className, setClassName] = useState(() => block.getValue('class') as string);
-  const {'#order': orderList, '#optional': optionalList} = useBlockConfigs(
-    block,
-    noChildren ? noChildrenConfigsMap : configsMap
-  );
+  const {
+    '#order': orderList,
+    '#addon': rawAddons,
+    '#optional': optionalList,
+  } = useBlockConfigs(block, noChildren ? noChildrenConfigsMap : configsMap);
+
+  const addons = useUiAddons(block, rawAddons);
 
   // resolve content from override children or ordered children
   const [content, setContent] = useState(needChildren ? block.getValue('content') : undefined);
@@ -182,10 +198,17 @@ export function useTicloComp(
     optionalHandler,
     designMode
   );
-  const componentRef = useComponentRef(block, elementMap, ref, optionalHandlers?.ref as Ref<Element> | undefined);
+  const handlerRef = optionalHandlers?.ref as Ref<Element> | undefined;
+  const componentRef = useComponentRef(block, elementMap, ref, handlerRef);
+
   const handlers = useMemo<Record<string, unknown>>(
     () => ({...optionalHandlers, ref: componentRef}),
     [optionalHandlers, componentRef]
+  );
+
+  const wrap = useMemo(
+    () => (addons.length === 0 ? identityWrap : (element: ReactElement) => wrapWithAddons(addons, element)),
+    [addons]
   );
 
   const onPropertyChange = useCallback(
@@ -240,8 +263,9 @@ export function useTicloComp(
 
   return {
     className,
-    style,
+    style: style as CSSProperties | undefined,
     children: resolvedChildren,
     optionalHandlers: handlers,
+    wrap,
   };
 }

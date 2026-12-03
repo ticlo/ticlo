@@ -44,6 +44,13 @@
 }
 
 .ticl-e-stage-panel-tab {
+  // Extend the title and its context menu into the dock tab's padding.
+  .dock-tab & > .ticl-e-stage-panel-tab-title::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
   .ticl-e-stage-panel-tab-title > .anticon {
     margin-inline-end: 6px;
   }

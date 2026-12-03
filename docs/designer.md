@@ -26,20 +26,20 @@ root component's own sizing. Custom components attach `useTicloComp`'s
 remain inside the stage.
 
 Closing a `DesignerStage` unloads clean ordinary storage-backed Flows (`flow:main`),
-excluding modules and dirty Flows (`@has-change`). Switching an empty Flow via
+excluding modules and dirty Flows (`@has-change`). Bulk tab closure keeps a Flow
+loaded while an open stage still uses it. Switching an empty Flow via
 "Open with Dataflow Editor" keeps the Flow loaded; when shared with
 `react:page-include`, the last closing holder decides whether a clean Flow unloads.
 
 `functionTreeTags` and `nodeTreeTags` independently filter descriptors by any
 matching tag. Both default to `react-comp`, `react-svg`, and `chart-series`.
-The Designer outline roots at the Flow with both the root and `#main` expanded
-by default, keeping the root visible while filtering its children by
-`nodeTreeTags`. Unmatched node branches are hidden. Dataflow stages leave
-filters undefined.
+The Designer outline starts at `#main` and expands it by default. Its children
+are filtered by `nodeTreeTags`. Dataflow stages leave filters undefined.
+Choose **Open Flow** from a Designer tab's context menu to open its root dataflow.
 
 ## Selection and commands
 
-Outline selection may include the Flow root and span parents. Stage additions and group movement retain
+Outline selection may span parents. Stage additions and group movement retain
 siblings under one parent. `addSelection` uses the last valid added component's
 parent and reports whether any new component was selected. Selecting a hidden
 View Deck descendant reveals its page without saving a selection edit; see

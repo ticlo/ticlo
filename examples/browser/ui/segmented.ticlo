@@ -1,0 +1,123 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "desc"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Segmented (ui:segmented)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "desc": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Segmented control with sizes, block mode, round shape, vertical orientation, and live readout."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Interactive & Block",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "seg",
+            "readout",
+            "blockSeg"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "seg": {
+            "#is": "ui:segmented",
+            "options": "Daily, Weekly, Monthly, Quarterly, Yearly",
+            "value": "Weekly"
+          },
+          "readout": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "0": "Selected interval: ",
+              "~1": "##.##.seg.value"
+            }
+          },
+          "blockSeg": {
+            "#is": "ui:segmented",
+            "block": true,
+            "options": "Overview, Dataflow, Designer, Logs",
+            "value": "Designer"
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Sizes, Round Shape & Vertical",
+        "#order": [
+          "col"
+        ],
+        "col": {
+          "#is": "react:vertical",
+          "#order": [
+            "lg",
+            "roundSm",
+            "vert"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "flex-start"
+          },
+          "lg": {
+            "#is": "ui:segmented",
+            "size": "large",
+            "options": "Map, Transit, Satellite",
+            "value": "Map"
+          },
+          "roundSm": {
+            "#is": "ui:segmented",
+            "size": "small",
+            "shape": "round",
+            "options": "Light, Dark, Compact",
+            "value": "Light"
+          },
+          "vert": {
+            "#is": "ui:segmented",
+            "orientation": "vertical",
+            "options": "List, Grid, Table",
+            "value": "Table"
+          }
+        }
+      }
+    }
+  }
+}

@@ -74,6 +74,7 @@ export class WireItem extends DataRendererItem {
         source.outWires.add(this);
         source.forceUpdate();
       }
+      this.checkIsRightSide();
     }
     // it's possible an indirect binding change to direct binding while source remains the same
     // so we need a forceUpdate even when source is not changed

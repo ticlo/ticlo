@@ -1,9 +1,11 @@
 import {expect, it} from 'vitest';
-import {cp, lstat, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile} from 'node:fs/promises';
+import {cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
-import {request} from 'node:http';
+import {createServer, request} from 'node:http';
+import type {AddressInfo} from 'node:net';
+import {fileURLToPath} from 'node:url';
 import {serve} from '@hono/node-server';
 import type {Hono} from 'hono';
 import {Root, MemoryFlowStorage, globalFunctions, type Block} from '@ticlo/core';
@@ -11,6 +13,7 @@ import {WsClientConnection} from '@ticlo/node/connect/WsClientConnection.ts';
 import {AsyncClientPromise} from '@ticlo/core/connect/__spec__/AsyncClientPromise.ts';
 import {ScopedFileServerFiles} from '@ticlo/remote-storage';
 import {NodeStorage, SecretCipher} from '@ticlo/node';
+import {copyStaticStorage, serveStaticStorage} from '../../../tool/static-storage.ts';
 import {bundledBrowserExamples} from '../examples.ts';
 import {createServerApp, localOAuth} from '../ticlo-server.ts';
 
@@ -373,5 +376,69 @@ it('supports backend-only mode with enableFrontend: false', async () => {
   } finally {
     root.destroy();
     await rm(dir, {recursive: true, force: true});
+  }
+});
+
+it('serves and copies static-storage through linked examples while blocking escape symlinks', async () => {
+  const staticDir = fileURLToPath(new URL('../../static-storage', import.meta.url));
+  const tempRoot = await mkdtemp(join(tmpdir(), 'ticlo-static-symlink-'));
+  const servers: ReturnType<typeof createServer>[] = [];
+  try {
+    const handler = await serveStaticStorage(staticDir, true);
+    const server = createServer(handler);
+    servers.push(server);
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const port = (server.address() as AddressInfo).port;
+    const baseUrl = `http://127.0.0.1:${port}`;
+
+    const listRes = await fetch(`${baseUrl}/proj/examples/.list.json`);
+    expect(listRes.status).toBe(200);
+    expect(await listRes.json()).toEqual(expect.arrayContaining(['layout/', 'ui/']));
+
+    const tableRes = await fetch(`${baseUrl}/proj/examples/ui/table.ticlo`);
+    expect(tableRes.status).toBe(200);
+    const tableFlow = (await tableRes.json()) as Record<string, unknown>;
+    expect((tableFlow['#main'] as Record<string, unknown>)?.['#is']).toBe('react:absolute');
+
+    const copyOut = join(tempRoot, 'copied');
+    await copyStaticStorage(staticDir, copyOut);
+    const copiedTable = JSON.parse(await readFile(join(copyOut, 'proj/examples/ui/table.ticlo'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    expect((copiedTable['#main'] as Record<string, unknown>)?.['#is']).toBe('react:absolute');
+
+    // Escape symlink check inside a linked proj/examples directory.
+    const fakeStatic = join(tempRoot, 'static');
+    const linkedTarget = join(tempRoot, 'linked-examples');
+    const outsideDir = join(tempRoot, 'outside');
+    await mkdir(join(fakeStatic, 'proj'), {recursive: true});
+    await mkdir(linkedTarget, {recursive: true});
+    await mkdir(outsideDir, {recursive: true});
+    await writeFile(join(linkedTarget, 'ok.ticlo'), '{"#is":""}');
+    await writeFile(join(outsideDir, 'secret.txt'), 'secret');
+    await symlink(linkedTarget, join(fakeStatic, 'proj', 'examples'), 'dir');
+    await symlink(outsideDir, join(linkedTarget, 'escape'), 'dir');
+
+    const escapeHandler = await serveStaticStorage(fakeStatic, true);
+    const escapeServer = createServer(escapeHandler);
+    servers.push(escapeServer);
+    escapeServer.listen(0, '127.0.0.1');
+    await once(escapeServer, 'listening');
+    const escapePort = (escapeServer.address() as AddressInfo).port;
+
+    expect((await fetch(`http://127.0.0.1:${escapePort}/proj/examples/ok.ticlo`)).status).toBe(200);
+    expect((await fetch(`http://127.0.0.1:${escapePort}/proj/examples/escape/secret.txt`)).status).toBe(404);
+  } finally {
+    await Promise.all(
+      servers.map(
+        (srv) =>
+          new Promise<void>((resolve) => {
+            srv.close(() => resolve());
+          })
+      )
+    );
+    await rm(tempRoot, {recursive: true, force: true});
   }
 });

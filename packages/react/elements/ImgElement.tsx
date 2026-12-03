@@ -28,10 +28,10 @@ const imagePropMap = {
 };
 
 function ImageElement({block}: {block: Block}) {
-  const {style, className, optionalHandlers} = useTicloComp(block, imageOptions);
+  const {style, className, optionalHandlers, wrap} = useTicloComp(block, imageOptions);
   const {src} = useBlockConfigs(block, imagePropMap);
   const resolvedSrc = useResolvedFilePath(block, src);
-  return <img src={resolvedSrc} style={style} className={className} {...optionalHandlers} />;
+  return wrap(<img src={resolvedSrc} style={style} className={className} {...optionalHandlers} />);
 }
 const imgElementDesc: FunctionDesc = {
   name: 'img',
