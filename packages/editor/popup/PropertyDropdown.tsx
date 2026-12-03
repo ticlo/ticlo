@@ -275,7 +275,7 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
               // </Menu.Item>
             }
           >
-            {t('Add Sub Block')}
+            {t('Create Embedded Block')}
           </SubMenuItem>
         );
       }

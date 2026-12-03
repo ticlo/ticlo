@@ -144,7 +144,7 @@
 'Display Name': 'Display Name'
 
 # popup/PropertyDropdown.tsx
-'Add Sub Block': 'Add Sub Block'
+'Create Embedded Block': 'Create Embedded Block'
 'Binding': 'Binding'
 'Clear': 'Clear'
 'Restore Saved Value': 'Restore Saved Value'
