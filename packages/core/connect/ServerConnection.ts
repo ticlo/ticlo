@@ -47,7 +47,7 @@ import {addOptionalProperty, moveOptionalProperty, removeOptionalProperty} from 
 import {WorkerFunctionGen} from '../worker/WorkerFunctionGen.ts';
 import {isBindable, validateNodePath} from '../util/Path.ts';
 import {ClientCallbacks} from './ClientRequests.ts';
-import type {ContextBlockScope} from './ClientConn.ts';
+import type {BindingTarget, ContextBlockScope} from './ClientConn.ts';
 import {
   copyProperties,
   createStaticBlock,
@@ -654,6 +654,7 @@ export interface ServerConnectionOptions extends ConnectionOptions {
 
 const readCommands = new Set([
   'get',
+  'getBindingTargets',
   'list',
   'query',
   'subscribe',
@@ -895,6 +896,23 @@ export class ServerConnection extends ServerConnectionCore {
     }
     if (page !== undefined) return page && typeof page === 'object' ? readValuePage(value, page) : 'invalid page range';
     return property ? {value} : {};
+  }
+
+  getBindingTargets({path}: {path: string}) {
+    const property = this.root.queryProperty(path);
+    if (property === undefined) return 'invalid path';
+    const targets: BindingTarget[] = [];
+    if (property) {
+      for (const target of property.getBindingTargets()) {
+        const owner = target._block;
+        const ownerPath = owner.getFullPath();
+        targets.push({
+          path: ownerPath ? `${ownerPath}.${target._name}` : target._name,
+          parentFuncId: owner.getValue('#is') as string,
+        });
+      }
+    }
+    return {targets};
   }
 
   /**

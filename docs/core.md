@@ -154,6 +154,10 @@ cached values. Only truncated snapshots trigger a full-value read (HTTP on a
 mixed connection); listeners share that read, and outdated responses cannot
 replace newer subscription values.
 
+`getBindingTargets(path)` returns `{targets: [{path, parentFuncId}, ...]}` for
+properties whose binding currently resolves to the requested property. Each
+target has its absolute property path and the owning Block's `#is` value.
+
 `getValuePage(path, {offset, limit, anchor?, select?})` reads a complete array
 slice and returns `{items, offset, total, keys?}`. `select` traverses own keys of
 plain objects and arrays inside the property's value; it also works with

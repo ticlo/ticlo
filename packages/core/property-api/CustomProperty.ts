@@ -31,15 +31,9 @@ export function copyCustomPropertyDescriptor(block: Block, name: string, group?:
   if (property._bindingSource) {
     connected = property._bindingSource.getProperty();
   } else {
-    for (const listener of property._listeners) {
-      if (
-        listener instanceof BlockProperty &&
-        listener._bindingPath &&
-        listener._bindingSource?.getProperty() === property
-      ) {
-        if (connected) return false;
-        connected = listener;
-      }
+    for (const target of property.getBindingTargets()) {
+      if (connected) return false;
+      connected = target;
     }
   }
   if (!connected) return false;

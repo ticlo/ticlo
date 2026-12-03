@@ -167,6 +167,18 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     return this._bindingPath != null || Boolean(this._bindingSource);
   }
 
+  *getBindingTargets(): IterableIterator<BlockProperty> {
+    for (const listener of this._listeners) {
+      if (
+        listener instanceof BlockProperty &&
+        listener._bindingPath &&
+        listener._bindingSource?.getProperty() === this
+      ) {
+        yield listener;
+      }
+    }
+  }
+
   setEmbeddedBlockSlot(prop: EmbeddedBlockSlot) {
     this._embeddedBlockSlot = prop;
   }

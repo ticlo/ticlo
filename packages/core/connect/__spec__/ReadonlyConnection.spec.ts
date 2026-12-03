@@ -46,6 +46,34 @@ describe('Readonly server connection', () => {
     }
   });
 
+  it('lists direct binding targets with absolute paths and owning function IDs', async () => {
+    const flow = root.queryValue('Main') as Flow;
+    const sink = flow.createBlock('sink');
+    sink.setValue('#is', 'add');
+    sink.setBinding('0', '##.value');
+    flow.setBinding('mirror', 'value');
+    flow.setBinding('indirect', 'mirror');
+    flow.setBinding('field', 'value.field');
+    client.subscribe('Main.value', {onUpdate() {}});
+
+    const reader = client.withPolicy({readonly: true});
+    const {targets} = await reader.getBindingTargets('Main.value');
+    expect(targets).toHaveLength(2);
+    expect(targets).toEqual(
+      expect.arrayContaining([
+        {path: 'Main.sink.0', parentFuncId: 'add'},
+        {path: 'Main.mirror', parentFuncId: 'flow:main'},
+      ])
+    );
+
+    sink.setBinding('0', null);
+    flow.setBinding('mirror', null);
+    expect((await reader.getBindingTargets('Main.value')).targets).toEqual([]);
+    expect((await reader.getBindingTargets('Main.missing')).targets).toEqual([]);
+    expect(flow.getProperty('missing', false)).toBeNull();
+    await expect(reader.getBindingTargets('Missing.value')).rejects.toBe('invalid path');
+  });
+
   it('rejects all editing commands before resolving paths or inspecting payloads', () => {
     const query = vi.spyOn(root, 'queryBlockField');
     for (const cmd of [
