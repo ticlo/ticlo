@@ -7,14 +7,11 @@
     "~input0": "##.#main.basicModal.open",
     "target0": true
   },
-  "closeBasicOk": {
+  "recordBasicOk": {
     "#is": "set-state",
-    "[]": 2,
     "~#call": "##.#main.basicModal.onOk",
-    "~input0": "##.#main.basicModal.open",
-    "target0": false,
-    "~input1": "##.lastResult",
-    "target1": "Basic Modal: Confirmed (OK)"
+    "~input0": "##.lastResult",
+    "target0": "Basic Modal: Confirmed (OK)"
   },
   "recordBasicCancel": {
     "#is": "set-state",
@@ -28,14 +25,11 @@
     "~input0": "##.#main.centeredModal.open",
     "target0": true
   },
-  "closeCenteredOk": {
+  "recordCenteredOk": {
     "#is": "set-state",
-    "[]": 2,
     "~#call": "##.#main.centeredModal.onOk",
-    "~input0": "##.#main.centeredModal.open",
-    "target0": false,
-    "~input1": "##.lastResult",
-    "target1": "Centered Modal: Saved"
+    "~input0": "##.lastResult",
+    "target0": "Centered Modal: Saved"
   },
   "#main": {
     "#is": "react:absolute",
@@ -77,7 +71,7 @@
         "desc": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Portal dialogs triggered by buttons and closed via onOk / onCancel bindings."
+          "content": "Portal dialogs triggered by buttons that close on OK / Cancel and emit onOk / onCancel events."
         }
       },
       "demoCard": {

@@ -42,12 +42,14 @@ it('hides unloaded libraries while retaining shared dependencies', async () => {
   expect(element.textContent).toContain('+other');
 });
 
-it('loads and unloads a stored flow from navigation without removing its saved data', async () => {
+it('keeps nested folders expanded when loading a stored flow and retains its data after unloading', async () => {
   await initEditor();
   root = new Root();
   const storage = new MemoryFlowStorage();
   await storage.saveLibraryMetadata('main', {autoLoadFlows: []});
-  storage.saveFlow(null, {value: 1}, '+main.entry');
+  const path = '+main.folder.nested.entry';
+  const flow = {library: 'main', kind: 'flow', name: 'folder.nested.entry'} as const;
+  storage.saveFlow(null, {value: 1}, path);
   await root.setStorage(storage);
   await root.start({main: {}});
   [, client] = makeLocalConnection(root);
@@ -67,18 +69,32 @@ it('loads and unloads a stored flow from navigation without removing its saved d
     'editor'
   );
 
-  const stored = await shouldHappen(() => tree?.rows.find((item) => item.key === '+main.entry'));
-  await shouldHappen(() => element.textContent.includes('entry'));
-  expect(stored).not.toBeInstanceOf(NodeTreeItem);
-  expect(root.getFlowState({library: 'main', kind: 'flow', name: 'entry'})).toBe('unloaded');
-  await tree.onStoredOpen(stored);
-  await shouldHappen(() => root.getFlowState({library: 'main', kind: 'flow', name: 'entry'}) === 'enabled');
-  await shouldHappen(() =>
-    tree.rows.some(
-      (item) => item instanceof NodeTreeItem && item.key === '+main.entry' && item.functionId === 'flow:main'
-    )
-  );
-  expect(tree.rows.filter((item) => item.key === '+main.entry')).toHaveLength(1);
+  const storedRow = (name: string) =>
+    [...element.querySelectorAll<HTMLElement>('.ticl-e-stored-flow')].find((row) => row.textContent === name);
+  expect(root.getFlowState(flow)).toBe('unloaded');
+  for (const name of ['folder', 'nested']) {
+    const row = await shouldHappen(() => storedRow(name));
+    row.dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+  }
+  const entry = await shouldHappen(() => storedRow('entry'));
+  let entryDisappeared = false;
+  const observer = new MutationObserver(() => {
+    if (![...element.querySelectorAll('.ticl-e-tree-node-text')].some((node) => node.textContent === 'entry')) {
+      entryDisappeared = true;
+    }
+  });
+  observer.observe(element, {childList: true, subtree: true, characterData: true});
+  try {
+    entry.dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+    await shouldHappen(() => root.getFlowState(flow) === 'enabled');
+    await shouldHappen(() =>
+      tree.rows.some((item) => item instanceof NodeTreeItem && item.key === path && item.functionId === 'flow:main')
+    );
+    expect(entryDisappeared).toBe(false);
+  } finally {
+    observer.disconnect();
+  }
+  expect(tree.rows.filter((item) => item.key === path)).toHaveLength(1);
 
   const row = await shouldHappen(() =>
     [...element.querySelectorAll<HTMLElement>('.ticl-e-tree-node-content')].find(
@@ -94,12 +110,12 @@ it('loads and unloads a stored flow from navigation without removing its saved d
     ].find((item) => item.textContent === 'Unload')
   );
   simulate(unload, 'click');
-  await shouldHappen(() => tree.rows.some((item) => item.key === '+main.entry' && !(item instanceof NodeTreeItem)));
-  expect(root.getFlowState({library: 'main', kind: 'flow', name: 'entry'})).toBe('unloaded');
-  expect(root.queryValue('+main.entry')).toBeUndefined();
-  expect(await storage.loadFlow('+main.entry')).toEqual({value: 1});
-  await tree.onStoredOpen(stored);
-  expect(root.queryValue('+main.entry.value')).toBe(1);
+  const unloadedRow = await shouldHappen(() => storedRow('entry'));
+  expect(root.getFlowState(flow)).toBe('unloaded');
+  expect(root.queryValue(path)).toBeUndefined();
+  expect(await storage.loadFlow(path)).toEqual({value: 1});
+  unloadedRow.dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+  await shouldHappen(() => root.queryValue(`${path}.value`) === 1);
 });
 
 it('offers Auto Load on a loaded normal flow without the stored-flow catalog', async () => {

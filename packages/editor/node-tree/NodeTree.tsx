@@ -364,7 +364,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
       return item.desc !== blankFuncDesc;
     }
     if (item.opened === 'closed' || item.opened === 'empty') item.open();
-    if (item.opened !== 'opened') return false;
+    if (item.opened !== 'opened' || item.listingId) return false;
     const child = item.children?.find((child) => child.key === path || path.startsWith(child.childPrefix));
     return child ? this.expandSelectedPath(child, path, openTarget) : !openTarget || item.key === path;
   }
@@ -441,6 +441,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
     const {conn, basePaths, hideRoot} = this.props;
     for (const basePath of basePaths) {
       const rootNode = new NodeTreeItem(basePath, '');
+      rootNode.expandedStored = this.expandedStored;
       rootNode.connection = this.props.conn;
       rootNode.onListChange = this.forceUpdateLambda;
       rootNode.subscribe();
