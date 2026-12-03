@@ -40,6 +40,7 @@ interface Props {
   isCustom?: boolean;
   // whether property is shown in block view
   display: boolean;
+  fromBlockStage?: boolean;
   paths: string[];
   name: string;
   baseName?: string;
@@ -91,7 +92,14 @@ interface State {
   isTempOverride?: boolean;
   valueDenfinedOverride?: boolean;
 }
-export class PropertyDropdown extends React.PureComponent<Props, State> {
+export const BlockStagePropertyListContext = React.createContext(false);
+
+export function PropertyDropdown(props: Props) {
+  const stageList = React.useContext(BlockStagePropertyListContext);
+  return <PropertyMenu {...props} fromBlockStage={props.fromBlockStage || stageList} />;
+}
+
+class PropertyMenu extends React.PureComponent<Props, State> {
   static contextType = EditPolicyContext;
   declare context: React.ContextType<typeof EditPolicyContext>;
 
@@ -254,6 +262,7 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
       isCustom,
       isTemp,
       display,
+      fromBlockStage,
       funcModule,
     } = this.props;
     const {valueDenfinedOverride, isTempOverride} = this.state;
@@ -342,8 +351,9 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
       }
     }
 
-    const canPin = this.can(display ? 'hideProps' : 'showProps');
+    const canPin = fromBlockStage && this.can(display ? 'hideProps' : 'showProps');
     const canInline =
+      fromBlockStage &&
       name !== '@b-inline' &&
       !name.endsWith('[]') &&
       !propDesc.readonly &&

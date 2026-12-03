@@ -29,6 +29,7 @@ import {CustomPropertyReorder} from './PropertyReorder.ts';
 import {t} from '../component/LocalizedLabel.tsx';
 import {getDescModule} from '../util/FunctionModule.ts';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
+import {BlockStagePropertyListContext} from '../popup/PropertyDropdown.tsx';
 
 function descToEditor(
   conn: ClientConn,
@@ -187,6 +188,7 @@ interface Props {
   paths: string[];
   funcModule?: string;
   style?: React.CSSProperties;
+  fromBlockStage?: boolean;
 
   // minimal is used when PropertyList is shown as popup, like in the ServiceEditor
   mode?: 'minimal' | 'subBlock';
@@ -312,6 +314,14 @@ export class PropertyList extends MultiSelectComponent<Props, State, BlockLoader
   };
 
   renderImpl() {
+    return (
+      <BlockStagePropertyListContext.Provider value={!!this.props.fromBlockStage}>
+        {this.renderProperties()}
+      </BlockStagePropertyListContext.Provider>
+    );
+  }
+
+  renderProperties() {
     const {conn, paths, style, mode, funcModule} = this.props;
     const {showConfig, showAttribute, showCustom, showAddCustomPopup} = this.state;
 

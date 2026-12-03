@@ -1,7 +1,8 @@
 import React, {useContext, useState} from 'react';
 import {vi} from 'vitest';
+import {simulate} from 'simulate-event';
 import {DockLayout} from 'rc-dock';
-import {Block, Root, type Flow} from '@ticlo/core';
+import {Block, PropDispatcher, Root, type Flow} from '@ticlo/core';
 import {MemoryFlowStorage} from '@ticlo/core/block/MemoryFlowStorage.ts';
 import {destroyLastLocalConnection, makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
@@ -13,6 +14,7 @@ import {BlockStageTabButton} from '../BlockStageTabButton.tsx';
 import {TicloApp} from '../../../component/TicloApp.tsx';
 import {TicloCurrentFlowContext, type TicloCurrentFlow} from '../../../component/LayoutContext.ts';
 import {StagePanelFocus} from '../../StagePanelFocus.tsx';
+import {PropertyListPane} from '../../property/PropertyListPane.tsx';
 
 describe('BlockStagePane', () => {
   const flowPath = 'BlockStagePaneReload';
@@ -25,6 +27,48 @@ describe('BlockStagePane', () => {
     removeLastTemplate();
     destroyLastLocalConnection();
     Root.instance.deleteValue(flowPath);
+  });
+
+  it('offers stage display options only in the stage property list for the same block', async () => {
+    Root.instance.addFlow(flowPath, {block: {'#is': '', '#custom': [{name: 'value', type: 'number'}]}});
+    const [, conn] = makeLocalConnection(Root.instance);
+    const paths = [`${flowPath}.block`];
+    const selectedPaths = new PropDispatcher<string[]>();
+    selectedPaths.updateValue(paths);
+    let stagePaths: string[];
+    const [, div] = loadTemplate(
+      <TicloApp value={{getSelectedPaths: () => selectedPaths}}>
+        <BlockStagePane conn={conn} basePath={flowPath} onSelect={(keys) => (stagePaths = keys)} />
+        <PropertyListPane conn={conn} />
+      </TicloApp>,
+      'editor'
+    );
+    const block = await shouldHappen(() => div.querySelector('.ticl-e-block-head-label'));
+    simulate(block, 'mousedown', {button: 0, buttons: 1});
+    simulate(block, 'mouseup', {button: 0, buttons: 0});
+    await shouldHappen(() => stagePaths?.includes(paths[0]));
+    const lists = div.querySelectorAll('.ticl-e-property-list');
+    expect(lists).toHaveLength(2);
+    const visibleMenu = () =>
+      document.querySelector('.ticl-e-dropdown:not(.ticl-e-dropdown-hidden) .ant-dropdown-menu');
+    for (const list of lists) {
+      const name = await shouldHappen(() =>
+        [...list.querySelectorAll('.ticl-e-property-name.drag-initiator')].find(
+          (label) => label.textContent === 'value'
+        )
+      );
+      simulate(name, 'contextmenu', {button: 2});
+      const menu = await shouldHappen(visibleMenu);
+      const fromStage = !!list.closest('.ticl-e-stage-tab-content');
+      expect(menu.textContent.includes('Pinned')).toBe(fromStage);
+      expect(menu.textContent.includes('Inline')).toBe(fromStage);
+      if (!fromStage) {
+        selectedPaths.updateValue(stagePaths);
+        await shouldHappen(() => menu.textContent.includes('Pinned') && menu.textContent.includes('Inline'));
+      }
+      simulate(document.body, 'keydown', {key: 'Escape'});
+      await shouldHappen(() => !visibleMenu());
+    }
   });
 
   it('updates open tab paths when the default Library changes', async () => {

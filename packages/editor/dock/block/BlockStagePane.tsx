@@ -177,6 +177,7 @@ export class BlockStagePane extends LazyUpdateComponent<Props, State> {
             <PropertyList
               conn={conn}
               paths={selectedKeys}
+              fromBlockStage
               funcModule={funcModule}
               style={{width: sizes[1], height: '100%', padding: '8px'}}
             />

@@ -592,6 +592,7 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
         bindingPath={item._bindingPath}
         conn={item.getConn()}
         display={true}
+        fromBlockStage
         paths={item.pathArrayCache}
         name={item.name}
         onAddSubBlock={voidFunction} // TODO

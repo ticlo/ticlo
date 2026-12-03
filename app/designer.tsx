@@ -58,6 +58,7 @@ function DesignerProperties({conn}: {conn: ClientConnection}) {
     <PropertyList
       conn={stage?.conn ?? conn}
       paths={stage?.selection.paths ?? []}
+      fromBlockStage={stage?.kind === 'dataflow'}
       funcModule={stage?.funcModule ?? stage?.basePath}
       style={{width: '100%', height: '100%', padding: 8}}
     />
