@@ -1,4 +1,16 @@
-$family: 'Ticlo Noto Sans Math', 'Ticlo Noto Sans Symbols 2', sans-serif;
+$family: 'Ticlo Noto Sans', 'Ticlo Noto Sans Math', 'Ticlo Noto Sans Symbols 2', sans-serif;
+
+@font-face {
+  font-family: 'Ticlo Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local('Noto Sans Bold'),
+    local('NotoSans-Bold'),
+    url('https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyAaBN9d.ttf')
+      format('truetype');
+}
 
 @font-face {
   font-family: 'Ticlo Noto Sans Math';
