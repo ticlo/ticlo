@@ -158,6 +158,10 @@ replace newer subscription values.
 properties whose binding currently resolves to the requested property. Each
 target has its absolute property path and the owning Block's `#is` value.
 
+`getBindingSource(path)` returns `{path, blockPath}` for the resolved source of
+a bound property (following relative, `#flow`, context, block-valued, and plain
+object drill-down bindings), or `{}` when unbound or unresolved.
+
 `getValuePage(path, {offset, limit, anchor?, select?})` reads a complete array
 slice and returns `{items, offset, total, keys?}`. `select` traverses own keys of
 plain objects and arrays inside the property's value; it also works with

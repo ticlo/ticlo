@@ -31,6 +31,7 @@ export interface EditPolicy {
 
 const unrestrictedCommands = new Set([
   'get',
+  'getBindingSource',
   'getBindingTargets',
   'list',
   'query',

@@ -4,6 +4,7 @@ import {DataMap, isSavedBlock} from '../util/DataTypes.ts';
 
 export interface BlockBindingSource extends PropDispatcher<any>, Destroyable {
   getProperty(): BlockProperty;
+  getSourceProperty?(): BlockProperty;
 }
 
 export interface BlockPropertyEvent {
@@ -177,6 +178,17 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
         yield listener;
       }
     }
+  }
+
+  getBindingSource(): BlockProperty {
+    if (!this._bindingPath || !this._bindingSource) return null;
+    let source = this._bindingSource.getSourceProperty?.() ?? this._bindingSource.getProperty();
+    while (source instanceof ContextProperty && source._saved === undefined && source._bindingPath == null) {
+      const parent = source._bindingSource?.getProperty();
+      if (!parent || parent === source) break;
+      source = parent;
+    }
+    return source && !source._block._destroyed ? source : null;
   }
 
   setEmbeddedBlockSlot(prop: EmbeddedBlockSlot) {

@@ -654,6 +654,7 @@ export interface ServerConnectionOptions extends ConnectionOptions {
 
 const readCommands = new Set([
   'get',
+  'getBindingSource',
   'getBindingTargets',
   'list',
   'query',
@@ -913,6 +914,18 @@ export class ServerConnection extends ServerConnectionCore {
       }
     }
     return {targets};
+  }
+
+  getBindingSource({path}: {path: string}) {
+    const property = this.root.queryProperty(path);
+    if (property === undefined) return 'invalid path';
+    const source = property?.getBindingSource();
+    if (!source) return {};
+    const block = source._value instanceof Block && !source._value._destroyed ? source._value : source._block;
+    const blockPath = block.getFullPath();
+    if (!blockPath) return {};
+    const sourcePath = block === source._value ? blockPath : `${blockPath}.${source._name}`;
+    return {path: sourcePath, blockPath};
   }
 
   /**

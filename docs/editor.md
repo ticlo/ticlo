@@ -23,8 +23,10 @@ Block is removed or its Flow is unloaded.
 
 Selecting a nested block in the Dataflow Outline shows its properties. Canvas
 highlights remain on selected blocks and addons that the stage displays.
-The property menu’s **Binding Targets** submenu lists direct downstream fields.
-Its magnifier selects and scrolls to the target on the current canvas when possible.
+The property menu’s **Binding Targets** submenu lists direct downstream fields,
+and its **Binding Path** header search button resolves the upstream source via
+`getBindingSource`. Their magnifiers select and scroll to the target or source
+block on the current canvas when possible.
 The host can supply a candidate page with `getBlockView`. If that page cannot
 reveal the block, the editor opens its dataflow layer. Addons use the layer
 containing their owner so the selected addon appears in the block footer.

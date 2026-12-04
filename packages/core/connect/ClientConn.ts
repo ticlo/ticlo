@@ -172,6 +172,10 @@ export abstract class ClientConn {
     return this.simpleRequest({cmd: 'getBindingTargets', path});
   }
 
+  getBindingSource(path: string): Promise<{path?: string; blockPath?: string}> {
+    return this.simpleRequest({cmd: 'getBindingSource', path});
+  }
+
   /**
    * Retrieves the current value of the property.
    * @param path path of the property
