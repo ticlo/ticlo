@@ -4,7 +4,7 @@ import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
 import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
 import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
 
@@ -37,6 +37,7 @@ const tooltipPropMap = {
 };
 
 const tooltipOmitKeys = new Set(['children', 'ref']);
+const tooltipEvents = ['onOpenChange', 'afterOpenChange'] as const;
 
 export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
   const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
@@ -44,13 +45,16 @@ export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAdd
     tooltipPropMap
   );
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const events = useUiEvents(block, tooltipEvents);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -69,7 +73,7 @@ export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAdd
     arrow,
     destroyOnHidden,
     onOpenChange: handleOpenChange,
-    afterOpenChange: handleAfterOpenChange,
+    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: tooltipOmitKeys});

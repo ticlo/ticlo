@@ -4,7 +4,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -30,6 +30,7 @@ const segmentedPropMap = {
 };
 
 const segmentedOmitKeys = new Set(['children', 'ref']);
+const segmentedEvents = ['onChange'] as const;
 
 export function UiSegmented({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
@@ -43,6 +44,7 @@ export function UiSegmented({block}: {block: Block}) {
     shape,
   } = useBlockProps(block, segmentedPropMap);
   const [controlValue, setValue, isControlled] = useControlValue(block, 'value', value);
+  const events = useUiEvents(block, segmentedEvents);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
   const firstOpt = options?.[0];
   const firstOptionValue =
@@ -53,7 +55,9 @@ export function UiSegmented({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const resolvedValue = controlValue !== undefined ? controlValue : !isControlled ? firstOptionValue : undefined;

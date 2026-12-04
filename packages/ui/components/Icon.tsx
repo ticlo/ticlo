@@ -63,7 +63,7 @@ import {
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -177,16 +177,24 @@ const iconPropMap = {
 
 const iconOmitKeys = new Set(['children', 'ref', 'component']);
 
+const iconEvents = ['onClick'] as const;
+
 export function UiIcon({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {name, size, color, spin, rotate} = useBlockProps(block, iconPropMap);
+  const events = useUiEvents(block, iconEvents);
 
   const IconComponent = name ? uiIcons.get(name) : undefined;
   if (!IconComponent) return null;
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    events.onClick
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const extraStyle: React.CSSProperties | undefined =
     size !== undefined || color !== undefined || spin === false

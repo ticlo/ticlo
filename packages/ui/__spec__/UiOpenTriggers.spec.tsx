@@ -112,10 +112,12 @@ describe('ui open/show/hide triggers', () => {
     const flow = new Flow();
     const openBtn = flow.createBlock('openBtn');
     openBtn.setValue('#is', 'ui:button');
+    openBtn.setValue('#optional', ['onClick']);
     openBtn.setValue('content', 'Open');
 
     const closeBtn = flow.createBlock('closeBtn');
     closeBtn.setValue('#is', 'ui:button');
+    closeBtn.setValue('#optional', ['onClick']);
     closeBtn.setValue('content', 'Close');
 
     const modal = flow.createBlock('modal');
@@ -208,6 +210,7 @@ describe('ui open/show/hide triggers', () => {
     const flow = new Flow();
     const openBtn = flow.createBlock('openBtn');
     openBtn.setValue('#is', 'ui:button');
+    openBtn.setValue('#optional', ['onClick']);
     openBtn.setValue('content', 'Open Drawer');
 
     const drawer = flow.createBlock('drawer');
@@ -217,6 +220,7 @@ describe('ui open/show/hide triggers', () => {
     drawer.setValue('content', 'Drawer Trigger Content');
     const extraBtn = drawer.createBlock('extra');
     extraBtn.setValue('#is', 'ui:button');
+    extraBtn.setValue('#optional', ['onClick']);
     extraBtn.setValue('content', 'Done');
     drawer.setBinding('show', '##.openBtn.onClick');
     drawer.setBinding('hide', 'extra.onClick');
@@ -255,10 +259,12 @@ describe('ui open/show/hide triggers', () => {
     const flow = new Flow();
     const openBtn = flow.createBlock('openBtn');
     openBtn.setValue('#is', 'ui:button');
+    openBtn.setValue('#optional', ['onClick']);
     openBtn.setValue('content', 'Show Pop');
 
     const closeBtn = flow.createBlock('closeBtn');
     closeBtn.setValue('#is', 'ui:button');
+    closeBtn.setValue('#optional', ['onClick']);
     closeBtn.setValue('content', 'Hide Pop');
 
     const hostBtn = flow.createBlock('hostBtn');

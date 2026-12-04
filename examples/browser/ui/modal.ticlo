@@ -82,11 +82,17 @@
           },
           "openBasicBtn": {
             "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
             "type": "primary",
             "content": "Open Basic Modal"
           },
           "openCenteredBtn": {
             "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
             "content": "Open Centered Modal"
           },
           "status": {
@@ -99,6 +105,10 @@
     },
     "basicModal": {
       "#is": "ui:modal",
+      "#optional": [
+        "onOk",
+        "onCancel"
+      ],
       "open": false,
       "~show": "##.page.demoCard.row.openBasicBtn.onClick",
       "title": "Basic Modal",
@@ -122,6 +132,9 @@
     },
     "centeredModal": {
       "#is": "ui:modal",
+      "#optional": [
+        "onOk"
+      ],
       "open": false,
       "~show": "##.page.demoCard.row.openCenteredBtn.onClick",
       "~hide": "closeBtn.onClick",
@@ -140,6 +153,9 @@
       },
       "closeBtn": {
         "#is": "ui:button",
+        "#optional": [
+          "onClick"
+        ],
         "size": "small",
         "content": "Close via hide trigger",
         "style": {

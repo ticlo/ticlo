@@ -109,6 +109,9 @@
                 },
                 "closeBtn": {
                   "#is": "ui:button",
+                  "#optional": [
+                    "onClick"
+                  ],
                   "size": "small",
                   "content": "Close"
                 }
@@ -117,6 +120,9 @@
           },
           "showBtn": {
             "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
             "content": "Open via show"
           }
         }

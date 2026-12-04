@@ -93,6 +93,9 @@
     },
     "singleFloat": {
       "#is": "ui:float-button",
+      "#optional": [
+        "onClick"
+      ],
       "type": "primary",
       "tooltip": "Help / Info",
       "icon": {
@@ -123,6 +126,9 @@
       ],
       "item1": {
         "#is": "ui:float-button",
+        "#optional": [
+          "onClick"
+        ],
         "tooltip": "Edit",
         "icon": {
           "#is": "ui:icon",
@@ -131,6 +137,9 @@
       },
       "item2": {
         "#is": "ui:float-button",
+        "#optional": [
+          "onClick"
+        ],
         "tooltip": "Save",
         "icon": {
           "#is": "ui:icon",

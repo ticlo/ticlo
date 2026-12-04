@@ -1,9 +1,9 @@
-import React, {act} from 'react';
+import React, {Profiler, act} from 'react';
 import {vi} from 'vitest';
 import {Block, encode, encodeDisplay, Flow, globalFunctions, Root, type PropDesc} from '@ticlo/core';
 import {ComponentContext, ElementMap, metaKey, TicloComp, useBlockProps} from '@ticlo/react';
 import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
-import {addonMetaKey, UiEvent, UiValues, useUiComp} from '../index.ts';
+import {addonMetaKey, UiEvent, UiValues, useUiComp, useUiEvents} from '../index.ts';
 
 function getRegistered(id: string) {
   const dispatcher = globalFunctions.listen(id, null);
@@ -61,6 +61,7 @@ describe('ui components MVP', () => {
 
     const button = flow.createBlock('btn');
     button.setValue('#is', 'ui:button');
+    button.setValue('#optional', ['onClick']);
     button.setValue('type', 'primary');
     button.setValue('content', 'Save');
     button.setValue('class', 'custom-btn');
@@ -128,6 +129,7 @@ describe('ui components MVP', () => {
     src.setValue('v', 'ab');
     const input = flow.createBlock('inp');
     input.setValue('#is', 'ui:input');
+    input.setValue('#optional', ['onChange', 'onPressEnter']);
     input.setValue('value', 'abc');
     const prefix = input.createBlock('prefix');
     prefix.setValue('#is', 'react:span');
@@ -226,6 +228,7 @@ describe('ui components MVP', () => {
     src.setValue('on', true);
     const sw = flow.createBlock('sw');
     sw.setValue('#is', 'ui:switch');
+    sw.setValue('#optional', ['onChange']);
     sw.setValue('checked', true);
 
     await root.waitRender(<TicloComp block={sw} />);
@@ -266,6 +269,7 @@ describe('ui components MVP', () => {
     const elementMap = new ElementMap();
     const sel = flow.createBlock('sel');
     sel.setValue('#is', 'ui:select');
+    sel.setValue('#optional', ['onChange']);
     sel.setValue('options', [
       {value: 'a', label: 'Alpha'},
       {value: 'b', label: <span>BetaNode</span>},
@@ -339,6 +343,7 @@ describe('ui components MVP', () => {
     const flow = new Flow();
     const tag = flow.createBlock('tag');
     tag.setValue('#is', 'ui:tag');
+    tag.setValue('#optional', ['onClose']);
     tag.setValue('content', 'Release');
     tag.setValue('color', 'blue');
     tag.setValue('closable', true);
@@ -363,6 +368,7 @@ describe('ui components MVP', () => {
     button.setValue('content', 'Hover Me');
     const tip = button.createBlock('#-tip');
     tip.setValue('#is', 'ui:tooltip');
+    tip.setValue('#optional', ['onOpenChange']);
     tip.setValue('title', 'Helpful Tip');
     tip.setValue('trigger', 'click');
     button.setValue('#addon', ['#-tip']);
@@ -462,5 +468,110 @@ describe('ui components MVP', () => {
     });
     expect(containerRenders).toBe(initialContainerRenders + 1);
     expect(leafRenders).toBe(initialLeafRenders);
+  });
+
+  it('emits optional UiEvents only when enabled in #optional and ignores unrelated #optional changes', async () => {
+    const flow = new Flow();
+    const nativeClick = vi.fn();
+
+    const button = flow.createBlock('btn');
+    button.setValue('#is', 'ui:button');
+    button.setValue('content', 'Gated');
+    button.setValue('props', {onClick: nativeClick});
+
+    const modal = flow.createBlock('modal');
+    modal.setValue('#is', 'ui:modal');
+    modal.setValue('open', false);
+    modal.setBinding('show', '##.btn.onClick');
+    flow.applyChange();
+
+    const eventSnapshots: Record<string, boolean>[] = [];
+    let buttonRenders = 0;
+    function EventProbe({target, tick: _tick}: {target: Block; tick: number}): null {
+      const events = useUiEvents(target, ['onClick']);
+      eventSnapshots.push(events);
+      return null;
+    }
+
+    const renderScene = (tick: number) => (
+      <>
+        <Profiler
+          id="btn-optional"
+          onRender={() => {
+            buttonRenders++;
+          }}
+        >
+          <TicloComp block={button} />
+        </Profiler>
+        <EventProbe target={button} tick={tick} />
+      </>
+    );
+
+    await root.waitRender(renderScene(0));
+
+    const initialSnapshot = eventSnapshots[eventSnapshots.length - 1];
+    expect(initialSnapshot).toEqual({onClick: false});
+
+    // Re-rendering with an inline event name array preserves snapshot identity when #optional is unchanged.
+    const snapshotsBeforeRerender = eventSnapshots.length;
+    await root.waitRender(renderScene(1));
+    expect(eventSnapshots.length).toBeGreaterThan(snapshotsBeforeRerender);
+    expect(eventSnapshots[eventSnapshots.length - 1]).toBe(initialSnapshot);
+
+    const initialRenders = buttonRenders;
+
+    // Toggling unrelated #optional entries keeps the useUiEvents snapshot stable and avoids re-renders.
+    await act(async () => {
+      button.setValue('#optional', ['variant']);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(buttonRenders).toBe(initialRenders);
+    expect(eventSnapshots[eventSnapshots.length - 1]).toBe(initialSnapshot);
+
+    const btnEl = root.div.querySelector('button') as HTMLButtonElement;
+    await act(async () => {
+      btnEl.click();
+    });
+    Root.run();
+    expect(nativeClick).toHaveBeenCalledTimes(1);
+    expect(button.getValue('onClick')).toBeUndefined();
+    expect(modal.getValue('open')).toBe(false);
+
+    await act(async () => {
+      button.setValue('#optional', ['onClick']);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(buttonRenders).toBe(initialRenders + 1);
+    const enabledSnapshot = eventSnapshots[eventSnapshots.length - 1];
+    expect(enabledSnapshot).toEqual({onClick: true});
+
+    await act(async () => {
+      btnEl.click();
+    });
+    Root.run();
+    expect(nativeClick).toHaveBeenCalledTimes(2);
+    const firstEvent = button.getValue('onClick') as UiEvent;
+    expect(firstEvent).toBeInstanceOf(UiEvent);
+    expect(modal.getValue('open')).toBe(true);
+
+    modal.setValue('open', false);
+    await act(async () => {
+      button.setValue('#optional', []);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(buttonRenders).toBe(initialRenders + 2);
+    expect(eventSnapshots[eventSnapshots.length - 1]).toEqual({onClick: false});
+
+    await act(async () => {
+      btnEl.click();
+    });
+    Root.run();
+    expect(nativeClick).toHaveBeenCalledTimes(3);
+    expect(button.getValue('onClick')).toBe(firstEvent);
+    expect(modal.getValue('open')).toBe(false);
+    flow.destroy();
   });
 });

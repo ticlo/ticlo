@@ -121,6 +121,7 @@ describe('ui stage 1b remaining components', () => {
 
     const icon = flow.createBlock('ico');
     icon.setValue('#is', 'ui:icon');
+    icon.setValue('#optional', ['onClick']);
     icon.setValue('name', 'custom-star-filled');
     icon.setValue('size', 22);
     icon.setValue('color', '#1677ff');
@@ -213,6 +214,7 @@ describe('ui stage 1b remaining components', () => {
 
     const qr = flow.createBlock('qr');
     qr.setValue('#is', 'ui:qrcode');
+    qr.setValue('#optional', ['onRefresh']);
     qr.setValue('value', 'https://ticlo.org');
     qr.setValue('type', 'svg');
     qr.setValue('icon', 'assets/logo.png');
@@ -249,6 +251,7 @@ describe('ui stage 1b remaining components', () => {
 
     const pg = flow.createBlock('pg');
     pg.setValue('#is', 'ui:pagination');
+    pg.setValue('#optional', ['onChange']);
     pg.setValue('current', 1);
     pg.setValue('pageSize', 10);
     pg.setValue('total', 50);
@@ -304,6 +307,7 @@ describe('ui stage 1b remaining components', () => {
 
     const otp = flow.createBlock('otp');
     otp.setValue('#is', 'ui:input-otp');
+    otp.setValue('#optional', ['onInput', 'onChange']);
     otp.setValue('length', 4);
 
     const tagSrc = flow.createBlock('tsrc');

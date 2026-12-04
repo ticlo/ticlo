@@ -6,7 +6,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   UiOpenFunction,
@@ -49,6 +49,7 @@ const treeSelectPropMap = {
 };
 
 const treeSelectOmitKeys = new Set(['children', 'ref']);
+const treeSelectEvents = ['onChange', 'onSelect', 'onSearch', 'onOpenChange'] as const;
 
 export function UiTreeSelect({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof TreeSelect>>(block, {
@@ -77,6 +78,7 @@ export function UiTreeSelect({block}: {block: Block}) {
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const events = useUiEvents(block, treeSelectEvents);
   const isMultiMode = Boolean(multiple || treeCheckable);
 
   const handleChange: NonNullable<TreeSelectProps['onChange']> = (nextValue, labelList, extra) => {
@@ -87,15 +89,17 @@ export function UiTreeSelect({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, labelList, extra);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      value: normalizedValue,
-      labels: projectedLabels,
-      triggerValue:
-        typeof extra?.triggerValue === 'string' || typeof extra?.triggerValue === 'number'
-          ? extra.triggerValue
-          : undefined,
-      checked: extra?.checked,
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        value: normalizedValue,
+        labels: projectedLabels,
+        triggerValue:
+          typeof extra?.triggerValue === 'string' || typeof extra?.triggerValue === 'number'
+            ? extra.triggerValue
+            : undefined,
+        checked: extra?.checked,
+      });
+    }
   };
 
   const handleSelect: NonNullable<TreeSelectProps['onSelect']> = (selectedValue, node) => {
@@ -124,7 +128,9 @@ export function UiTreeSelect({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -140,12 +146,16 @@ export function UiTreeSelect({block}: {block: Block}) {
     treeDefaultExpandAll,
     treeLine,
     showSearch: showSearch
-      ? {
-          ...(nativeProps?.showSearch && typeof nativeProps.showSearch === 'object'
-            ? (nativeProps.showSearch as object)
-            : undefined),
-          onSearch: handleSearch,
-        }
+      ? events.onSearch
+        ? {
+            ...(nativeProps?.showSearch && typeof nativeProps.showSearch === 'object'
+              ? (nativeProps.showSearch as object)
+              : undefined),
+            onSearch: handleSearch,
+          }
+        : nativeProps?.showSearch && typeof nativeProps.showSearch === 'object'
+          ? nativeProps.showSearch
+          : true
       : undefined,
     showCheckedStrategy:
       showCheckedStrategy === 'SHOW_ALL'
@@ -160,7 +170,7 @@ export function UiTreeSelect({block}: {block: Block}) {
     variant: variant as Variant | undefined,
     placement: placement as TreeSelectProps['placement'],
     onChange: handleChange,
-    onSelect: handleSelect,
+    onSelect: events.onSelect ? handleSelect : undefined,
     onOpenChange: handleOpenChange,
   };
   if (controlOpen !== undefined) {

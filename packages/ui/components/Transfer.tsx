@@ -6,7 +6,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -36,6 +36,7 @@ const transferPropMap = {
 };
 
 const transferOmitKeys = new Set(['children', 'ref']);
+const transferEvents = ['onChange', 'onSelectChange', 'onSearch'] as const;
 
 const sampleTransferData: TransferItem[] = [
   {key: '1', title: 'Item 1'},
@@ -64,6 +65,7 @@ export function UiTransfer({block}: {block: Block}) {
   const [controlSelectedKeys, setSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys, {
     outputName: 'selectedKeysOutput',
   });
+  const events = useUiEvents(block, transferEvents);
 
   const resolvedLabelField = labelField ?? 'title';
   const resolvedKeyField = rowKeyField ?? 'key';
@@ -89,11 +91,13 @@ export function UiTransfer({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextTargetKeys, direction, moveKeys);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      targetKeys: projectScalarObject(nextTargetKeys),
-      direction,
-      moveKeys: projectScalarObject(moveKeys),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        targetKeys: projectScalarObject(nextTargetKeys),
+        direction,
+        moveKeys: projectScalarObject(moveKeys),
+      });
+    }
   };
 
   const handleSelectChange = (sourceSelectedKeys: TransferKey[], targetSelectedKeys: TransferKey[]) => {
@@ -103,10 +107,12 @@ export function UiTransfer({block}: {block: Block}) {
     if (typeof nativeProps?.onSelectChange === 'function') {
       nativeProps.onSelectChange(sourceSelectedKeys, targetSelectedKeys);
     }
-    emitUiEvent(block, 'onSelectChange', 'selectChange', {
-      sourceSelectedKeys: projectScalarObject(sourceSelectedKeys),
-      targetSelectedKeys: projectScalarObject(targetSelectedKeys),
-    });
+    if (events.onSelectChange) {
+      emitUiEvent(block, 'onSelectChange', 'selectChange', {
+        sourceSelectedKeys: projectScalarObject(sourceSelectedKeys),
+        targetSelectedKeys: projectScalarObject(targetSelectedKeys),
+      });
+    }
   };
 
   const handleSearch = (direction: TransferDirection, value: string) => {
@@ -131,7 +137,7 @@ export function UiTransfer({block}: {block: Block}) {
     rowKey: typeof nativeProps?.rowKey === 'function' ? nativeProps.rowKey : defaultRowKey,
     onChange: handleChange,
     onSelectChange: handleSelectChange,
-    onSearch: handleSearch,
+    onSearch: events.onSearch ? handleSearch : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: transferOmitKeys});

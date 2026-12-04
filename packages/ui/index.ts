@@ -113,7 +113,7 @@ export {
   type TableRenderType,
 } from './util/tableData.tsx';
 export {registerUiCallback, unregisterUiCallback, getUiCallback, applyUiCallbackRefs} from './util/callbacks.ts';
-export {UiEvent, emitUiEvent, snapshotEvent, type ScalarEventSnapshot} from './util/UiEvent.ts';
+export {UiEvent, emitUiEvent, snapshotEvent, useUiEvents, type ScalarEventSnapshot} from './util/UiEvent.ts';
 export {
   luxonGenerateConfig,
   LuxonCalendar,

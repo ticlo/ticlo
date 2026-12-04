@@ -15,7 +15,7 @@ import type {FloatButtonGroupProps, FloatButtonGroupRef} from 'antd/es/float-but
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   UiOpenFunction,
   composeCallbacks,
@@ -73,16 +73,25 @@ const floatButtonPropMap = {
 
 const floatButtonOmitKeys = new Set(['children', 'ref']);
 
+const clickOnlyEvents = ['onClick'] as const;
+const floatButtonGroupEvents = ['onOpenChange', 'onClick'] as const;
+
 export function UiFloatButton({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<FloatButtonElement>(block, {noChildren: true});
   const {content, icon, type, shape, tooltip, href, target, badge, disabled, htmlType} = useBlockProps(
     block,
     floatButtonPropMap
   );
+  const events = useUiEvents(block, clickOnlyEvents);
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<FloatButtonElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    events.onClick
+      ? (event: React.MouseEvent<FloatButtonElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const shortcuts: Record<string, unknown> = {
     content: content !== undefined ? renderUiNode(content) : undefined,
@@ -161,6 +170,7 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
     block,
     floatButtonGroupPropMap
   );
+  const events = useUiEvents(block, floatButtonGroupEvents);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -168,12 +178,19 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<FloatButtonElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    events.onClick
+      ? (event: React.MouseEvent<FloatButtonElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const shortcuts: Record<string, unknown> = {
     type: type as FloatButtonType | undefined,
@@ -276,6 +293,7 @@ export function UiBackTop({block}: {block: Block}) {
     block,
     backTopPropMap
   );
+  const events = useUiEvents(block, clickOnlyEvents);
 
   // BackTop's initial CSSMotion appear pass leaves internalRef null during its first useImperativeHandle;
   // when visible immediately (visibilityHeight === 0), one post-mount pass refreshes nativeElement for ElementMap.
@@ -293,9 +311,14 @@ export function UiBackTop({block}: {block: Block}) {
     return undefined;
   }, [target]);
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<FloatButtonElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    events.onClick
+      ? (event: React.MouseEvent<FloatButtonElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const shortcuts: Record<string, unknown> = {
     visibilityHeight,

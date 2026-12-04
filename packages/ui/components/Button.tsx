@@ -11,7 +11,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -47,6 +47,8 @@ const buttonPropMap = {
 
 const buttonOmitKeys = new Set(['children', 'ref']);
 
+const buttonEvents = ['onClick'] as const;
+
 export function UiButton({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLButtonElement | HTMLAnchorElement>(block);
   const {
@@ -64,10 +66,16 @@ export function UiButton({block}: {block: Block}) {
     href,
     icon,
   } = useBlockProps(block, buttonPropMap);
+  const events = useUiEvents(block, buttonEvents);
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    events.onClick
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const mergedProps = mergeUiProps(
     nativeProps,

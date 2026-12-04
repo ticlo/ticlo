@@ -12,7 +12,7 @@ import {
   useControlValue,
 } from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -52,11 +52,14 @@ function resolveRadioElement(instance: CheckboxRef | null): Element | null {
   return el?.closest('.ant-radio-wrapper, .ant-radio-button-wrapper') ?? el;
 }
 
+const radioEvents = ['onChange'] as const;
+
 export function UiRadio({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<CheckboxRef>(block, {
     resolveElement: resolveRadioElement,
   });
   const {value, checked, disabled} = useBlockProps(block, radioPropMap);
+  const events = useUiEvents(block, radioEvents);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (event: RadioChangeEvent) => {
@@ -65,10 +68,12 @@ export function UiRadio({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      checked: nextChecked,
-      event: snapshotEvent(event),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        checked: nextChecked,
+        event: snapshotEvent(event),
+      });
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -99,6 +104,7 @@ export function UiRadioGroup({block}: {block: Block}) {
     block: isBlock,
     orientation,
   } = useBlockProps(block, radioGroupPropMap);
+  const events = useUiEvents(block, radioEvents);
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
@@ -108,10 +114,12 @@ export function UiRadioGroup({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      value: nextValue,
-      event: snapshotEvent(event),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        value: nextValue,
+        event: snapshotEvent(event),
+      });
+    }
   };
 
   const groupStyle =

@@ -4,7 +4,7 @@ import type {DirectoryTreeProps, ExpandAction} from 'antd/es/tree/DirectoryTree.
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -37,6 +37,7 @@ const treePropMap = {
 };
 
 const treeOmitKeys = new Set(['children', 'ref', 'style', 'className']);
+const treeEvents = ['onSelect', 'onCheck', 'onExpand'] as const;
 
 const sampleTreeData: TreeDataNode[] = [
   {
@@ -100,17 +101,20 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
   const [controlExpandedKeys, setExpandedKeys] = useControlValue(block, 'expandedKeys', expandedKeys, {
     outputName: 'expandedKeysOutput',
   });
+  const events = useUiEvents(block, treeEvents);
 
   const handleSelect: NonNullable<TreeProps['onSelect']> = (nextSelectedKeys, info) => {
     setSelectedKeys(nextSelectedKeys as unknown[]);
     if (typeof nativeProps?.onSelect === 'function') {
       nativeProps.onSelect(nextSelectedKeys, info);
     }
-    emitUiEvent(block, 'onSelect', 'select', {
-      selectedKeys: projectScalarObject(nextSelectedKeys),
-      selected: info?.selected,
-      node: projectTreeNode(info?.node),
-    });
+    if (events.onSelect) {
+      emitUiEvent(block, 'onSelect', 'select', {
+        selectedKeys: projectScalarObject(nextSelectedKeys),
+        selected: info?.selected,
+        node: projectTreeNode(info?.node),
+      });
+    }
   };
 
   const handleCheck: NonNullable<TreeProps['onCheck']> = (nextChecked, info) => {
@@ -120,12 +124,14 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
     if (typeof nativeProps?.onCheck === 'function') {
       nativeProps.onCheck(nextChecked, info);
     }
-    emitUiEvent(block, 'onCheck', 'check', {
-      checkedKeys: projectedChecked,
-      halfCheckedKeys: projectScalarObject(info?.halfCheckedKeys),
-      checked: info?.checked,
-      node: projectTreeNode(info?.node),
-    });
+    if (events.onCheck) {
+      emitUiEvent(block, 'onCheck', 'check', {
+        checkedKeys: projectedChecked,
+        halfCheckedKeys: projectScalarObject(info?.halfCheckedKeys),
+        checked: info?.checked,
+        node: projectTreeNode(info?.node),
+      });
+    }
   };
 
   const handleExpand: NonNullable<TreeProps['onExpand']> = (nextExpandedKeys, info) => {
@@ -134,11 +140,13 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
     if (typeof nativeProps?.onExpand === 'function') {
       nativeProps.onExpand(nextExpandedKeys, info);
     }
-    emitUiEvent(block, 'onExpand', 'expand', {
-      expandedKeys: projectScalarObject(nextExpandedKeys),
-      expanded: info?.expanded,
-      node: projectTreeNode(info?.node),
-    });
+    if (events.onExpand) {
+      emitUiEvent(block, 'onExpand', 'expand', {
+        expandedKeys: projectScalarObject(nextExpandedKeys),
+        expanded: info?.expanded,
+        node: projectTreeNode(info?.node),
+      });
+    }
   };
 
   const shortcuts: Record<string, unknown> = {

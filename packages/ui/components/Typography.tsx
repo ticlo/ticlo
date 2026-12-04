@@ -7,7 +7,7 @@ import type {LinkProps} from 'antd/es/typography/Link.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -50,6 +50,7 @@ const linkPropMap = {
 };
 
 const typographyOmitKeys = new Set(['children', 'ref']);
+const linkEvents = ['onClick'] as const;
 
 export function UiText({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
@@ -132,6 +133,7 @@ export function UiParagraph({block}: {block: Block}) {
 export function UiLink({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLElement>(block);
   const props = useBlockProps(block, linkPropMap);
+  const events = useUiEvents(block, linkEvents);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     if (typeof nativeProps?.onClick === 'function') {
@@ -153,7 +155,7 @@ export function UiLink({block}: {block: Block}) {
     strong: props.strong,
     italic: props.italic,
     ellipsis: props.ellipsis as LinkProps['ellipsis'],
-    onClick: handleClick,
+    onClick: events.onClick ? handleClick : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});

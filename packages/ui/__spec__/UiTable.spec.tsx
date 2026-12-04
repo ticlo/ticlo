@@ -139,6 +139,7 @@ describe('ui:table and ui:table-column', () => {
     flow.load({
       tbl: {
         '#is': 'ui:table',
+        '#optional': ['onChange', 'onSelectChange', 'onRowClick'],
         'rowKey': 'id',
         'pagination': false,
         'dataSource': {
@@ -365,6 +366,7 @@ describe('ui:table and ui:table-column', () => {
     flow.load({
       tbl: {
         '#is': 'ui:table',
+        '#optional': ['onChange', 'onSelectChange', 'onRowClick'],
         'rowKey': 'id',
         'columnMode': 'replace',
         'selectionType': 'checkbox',

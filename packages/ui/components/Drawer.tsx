@@ -3,7 +3,7 @@ import {Drawer, type DrawerProps} from 'antd';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {mergeAddonRefs} from '../util/addons.tsx';
 import {
   UiOpenFunction,
@@ -40,6 +40,8 @@ const drawerPropMap = {
 
 const drawerOmitKeys = new Set(['children', 'ref', 'panelRef']);
 
+const drawerEvents = ['onClose', 'afterOpenChange'] as const;
+
 export function UiDrawer({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
   const {
@@ -58,6 +60,7 @@ export function UiDrawer({block}: {block: Block}) {
     zIndex,
     getContainer,
   } = useBlockProps(block, drawerPropMap);
+  const events = useUiEvents(block, drawerEvents);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleClose = (event: React.MouseEvent | React.KeyboardEvent) => {
@@ -65,7 +68,9 @@ export function UiDrawer({block}: {block: Block}) {
     if (typeof nativeProps?.onClose === 'function') {
       nativeProps.onClose(event);
     }
-    emitUiEvent(block, 'onClose', 'close', {open: false, event: snapshotEvent(event)});
+    if (events.onClose) {
+      emitUiEvent(block, 'onClose', 'close', {open: false, event: snapshotEvent(event)});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -94,7 +99,7 @@ export function UiDrawer({block}: {block: Block}) {
     zIndex,
     getContainer: getContainer as DrawerProps['getContainer'],
     onClose: handleClose,
-    afterOpenChange: handleAfterOpenChange,
+    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
     panelRef: mergeAddonRefs(
       ref as Ref<HTMLDivElement> | undefined,
       nativeProps?.panelRef as Ref<HTMLDivElement> | undefined

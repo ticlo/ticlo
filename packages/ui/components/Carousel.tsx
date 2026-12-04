@@ -4,7 +4,7 @@ import type {CarouselEffect, CarouselRef, DotPlacement} from 'antd/es/carousel/i
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {getChildren, metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -34,6 +34,8 @@ const carouselPropMap = {
 
 const carouselOmitKeys = new Set(['children', 'ref']);
 
+const carouselEvents = ['beforeChange', 'afterChange'] as const;
+
 export function UiCarousel({block}: {block: Block}) {
   const carouselRef = useRef<CarouselRef>(null);
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<CarouselRef>(block, {ref: carouselRef});
@@ -50,6 +52,7 @@ export function UiCarousel({block}: {block: Block}) {
     draggable,
     waitForAnimate,
   } = useBlockProps(block, carouselPropMap);
+  const events = useUiEvents(block, carouselEvents);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
   const lastSlideRef = useRef<number | undefined>(undefined);
 
@@ -69,7 +72,9 @@ export function UiCarousel({block}: {block: Block}) {
     if (typeof nativeProps?.beforeChange === 'function') {
       nativeProps.beforeChange(curr, next);
     }
-    emitUiEvent(block, 'beforeChange', 'beforeChange', {current: curr, next});
+    if (events.beforeChange) {
+      emitUiEvent(block, 'beforeChange', 'beforeChange', {current: curr, next});
+    }
   };
 
   const handleAfterChange = (curr: number) => {
@@ -78,7 +83,9 @@ export function UiCarousel({block}: {block: Block}) {
     if (typeof nativeProps?.afterChange === 'function') {
       nativeProps.afterChange(curr);
     }
-    emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
+    if (events.afterChange) {
+      emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
+    }
     if (curr === lastSlideRef.current && block.getProperty('current').isBound()) {
       const boundSlide = block.getValue('current') ?? 0;
       if (typeof boundSlide === 'number' && boundSlide >= 0 && boundSlide < children.length && curr !== boundSlide) {

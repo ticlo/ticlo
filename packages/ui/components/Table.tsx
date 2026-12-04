@@ -30,7 +30,7 @@ import {
   type TableSorterMode,
 } from '../util/tableData.tsx';
 import {TableWorkerCell, TableWorkerPool} from '../util/tableWorker.tsx';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {renderUiNode, UiValues} from '../util/UiValues.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
 
@@ -249,6 +249,7 @@ const tablePropMap = {
 };
 
 const tableOmitKeys = new Set(['children', 'ref']);
+const tableEvents = ['onSelectChange', 'onExpand', 'onChange', 'onRowClick', 'onRowDoubleClick'] as const;
 
 export function UiTable({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof Table>>(block, {
@@ -287,6 +288,7 @@ export function UiTable({block}: {block: Block}) {
   } = useBlockProps(block, tablePropMap);
 
   const columnSpecs = useTableColumns(block);
+  const events = useUiEvents(block, tableEvents);
   const [controlPage, setPage] = useControlValue(block, 'page', page);
   const [controlPageSize, setPageSize] = useControlValue(block, 'pageSize', pageSize, {
     outputName: 'pageSizeOutput',
@@ -469,11 +471,13 @@ export function UiTable({block}: {block: Block}) {
         if (customSel?.onChange && customSel.onChange !== nativeSel?.onChange) {
           customSel.onChange(nextKeys, nextRows, info);
         }
-        emitUiEvent(block, 'onSelectChange', 'selectChange', {
-          selectedRowKeys: projectScalarObject(nextKeys),
-          selectedRows: projectedRows,
-          type: info?.type,
-        });
+        if (events.onSelectChange) {
+          emitUiEvent(block, 'onSelectChange', 'selectChange', {
+            selectedRowKeys: projectScalarObject(nextKeys),
+            selectedRows: projectedRows,
+            type: info?.type,
+          });
+        }
       },
     };
   }
@@ -522,17 +526,23 @@ export function UiTable({block}: {block: Block}) {
           customExp.onExpandedRowsChange(keys);
         }
       },
-      onExpand: (expanded, record) => {
-        nativeExp?.onExpand?.(expanded, record);
-        if (customExp?.onExpand && customExp.onExpand !== nativeExp?.onExpand) {
-          customExp.onExpand(expanded, record);
-        }
-        emitUiEvent(block, 'onExpand', 'expand', {
-          expanded,
-          row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
-          rowKey: rowKeyFn(record),
-        });
-      },
+      ...(events.onExpand || nativeExp?.onExpand || customExp?.onExpand
+        ? {
+            onExpand: (expanded, record) => {
+              nativeExp?.onExpand?.(expanded, record);
+              if (customExp?.onExpand && customExp.onExpand !== nativeExp?.onExpand) {
+                customExp.onExpand(expanded, record);
+              }
+              if (events.onExpand) {
+                emitUiEvent(block, 'onExpand', 'expand', {
+                  expanded,
+                  row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
+                  rowKey: rowKeyFn(record),
+                });
+              }
+            },
+          }
+        : undefined),
     };
   }
 
@@ -553,45 +563,61 @@ export function UiTable({block}: {block: Block}) {
       nativeProps.onChange(nextPag, filters, sorter, extra);
     }
 
-    emitUiEvent(block, 'onChange', 'change', {
-      action: extra?.action,
-      pagination: nextPag
-        ? {
-            current: nextPag.current,
-            pageSize: nextPag.pageSize,
-            total: nextPag.total,
-          }
-        : undefined,
-      filters: sanitizedFilters,
-      sorter: sanitizedSorter,
-      currentDataCount: extra?.currentDataSource?.length ?? 0,
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        action: extra?.action,
+        pagination: nextPag
+          ? {
+              current: nextPag.current,
+              pageSize: nextPag.pageSize,
+              total: nextPag.total,
+            }
+          : undefined,
+        filters: sanitizedFilters,
+        sorter: sanitizedSorter,
+        currentDataCount: extra?.currentDataSource?.length ?? 0,
+      });
+    }
   };
 
   const nativeOnRow = typeof nativeProps?.onRow === 'function' ? nativeProps.onRow : undefined;
-  const handleOnRow: NonNullable<TableProps<unknown>['onRow']> = (record, index) => {
-    const baseRowProps = nativeOnRow ? nativeOnRow(record, index) : undefined;
-    const rowIdx = index ?? -1;
-    return {
-      ...baseRowProps,
-      onClick: composeCallbacks(baseRowProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
-        emitUiEvent(block, 'onRowClick', 'rowClick', {
-          row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
-          rowKey: rowKeyFn(record),
-          rowIndex: rowIdx,
-          event: snapshotEvent(event),
-        });
-      }),
-      onDoubleClick: composeCallbacks(baseRowProps?.onDoubleClick, (event: React.MouseEvent<HTMLElement>) => {
-        emitUiEvent(block, 'onRowDoubleClick', 'rowDoubleClick', {
-          row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
-          rowKey: rowKeyFn(record),
-          rowIndex: rowIdx,
-          event: snapshotEvent(event),
-        });
-      }),
-    };
-  };
+  const handleOnRow: TableProps<unknown>['onRow'] =
+    nativeOnRow || events.onRowClick || events.onRowDoubleClick
+      ? (record, index) => {
+          const baseRowProps = nativeOnRow ? nativeOnRow(record, index) : undefined;
+          const rowIdx = index ?? -1;
+          return {
+            ...baseRowProps,
+            ...(events.onRowClick
+              ? {
+                  onClick: composeCallbacks(baseRowProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
+                    emitUiEvent(block, 'onRowClick', 'rowClick', {
+                      row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
+                      rowKey: rowKeyFn(record),
+                      rowIndex: rowIdx,
+                      event: snapshotEvent(event),
+                    });
+                  }),
+                }
+              : undefined),
+            ...(events.onRowDoubleClick
+              ? {
+                  onDoubleClick: composeCallbacks(
+                    baseRowProps?.onDoubleClick,
+                    (event: React.MouseEvent<HTMLElement>) => {
+                      emitUiEvent(block, 'onRowDoubleClick', 'rowDoubleClick', {
+                        row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
+                        rowKey: rowKeyFn(record),
+                        rowIndex: rowIdx,
+                        event: snapshotEvent(event),
+                      });
+                    }
+                  ),
+                }
+              : undefined),
+          };
+        }
+      : undefined;
 
   const resolvedRowKey =
     rowKey === undefined && typeof nativeProps?.rowKey === 'function' ? nativeProps.rowKey : rowKeyFn;

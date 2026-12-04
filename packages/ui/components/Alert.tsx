@@ -4,7 +4,7 @@ import type {ErrorBoundaryProps} from 'antd/es/alert/ErrorBoundary.js';
 import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {
   composeCallbacks,
@@ -32,9 +32,12 @@ const alertPropMap = {
 
 const alertOmitKeys = new Set(['children', 'ref', 'onClose', 'afterClose']);
 
+const alertEvents = ['onClose', 'afterClose'] as const;
+
 export function UiAlert({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
   const {title, description, type, showIcon, closable, banner, icon, action} = useBlockProps(block, alertPropMap);
+  const events = useUiEvents(block, alertEvents);
 
   const handleClose: React.MouseEventHandler<HTMLButtonElement> = (event) => {
     emitUiEvent(block, 'onClose', 'close', {event: snapshotEvent(event)});
@@ -55,22 +58,24 @@ export function UiAlert({block}: {block: Block}) {
       onClose: composeCallbacks(
         nativeClosableObj.onClose as ((...args: unknown[]) => void) | undefined,
         nativeProps?.onClose as ((...args: unknown[]) => void) | undefined,
-        handleClose
+        events.onClose ? handleClose : undefined
       ),
       afterClose: composeCallbacks(
         nativeClosableObj.afterClose as ((...args: unknown[]) => void) | undefined,
         nativeProps?.afterClose as ((...args: unknown[]) => void) | undefined,
-        handleAfterClose
+        events.afterClose ? handleAfterClose : undefined
       ),
     } as AlertProps['closable'];
   } else if (closable === true || nativeClosable === true) {
-    resolvedClosable = {
-      onClose: composeCallbacks(nativeProps?.onClose as ((...args: unknown[]) => void) | undefined, handleClose),
-      afterClose: composeCallbacks(
-        nativeProps?.afterClose as ((...args: unknown[]) => void) | undefined,
-        handleAfterClose
-      ),
-    } as AlertProps['closable'];
+    const onClose = composeCallbacks(
+      nativeProps?.onClose as ((...args: unknown[]) => void) | undefined,
+      events.onClose ? handleClose : undefined
+    );
+    const afterClose = composeCallbacks(
+      nativeProps?.afterClose as ((...args: unknown[]) => void) | undefined,
+      events.afterClose ? handleAfterClose : undefined
+    );
+    resolvedClosable = onClose || afterClose ? ({onClose, afterClose} as AlertProps['closable']) : true;
   }
 
   const shortcuts: Record<string, unknown> = {

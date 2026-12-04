@@ -7,7 +7,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -44,6 +44,8 @@ const mentionsPropMap = {
 
 const mentionsOmitKeys = new Set(['children', 'ref']);
 
+const mentionsEvents = ['onChange', 'onSelect', 'onSearch'] as const;
+
 export function UiMentions({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<MentionsRef>(block, {noChildren: true});
   const {
@@ -63,6 +65,7 @@ export function UiMentions({block}: {block: Block}) {
     readOnly,
     loading,
   } = useBlockProps(block, mentionsPropMap);
+  const events = useUiEvents(block, mentionsEvents);
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo<MentionsOptionProps[] | undefined>(() => {
@@ -79,7 +82,9 @@ export function UiMentions({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const handleSelect = (option: MentionsOptionProps, selectedPrefix: string) => {
@@ -116,8 +121,8 @@ export function UiMentions({block}: {block: Block}) {
     readOnly,
     loading,
     onChange: handleChange,
-    onSelect: handleSelect,
-    onSearch: handleSearch,
+    onSelect: events.onSelect ? handleSelect : undefined,
+    onSearch: events.onSearch ? handleSearch : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: mentionsOmitKeys});

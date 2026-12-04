@@ -4,7 +4,7 @@ import type {StatisticTimerProps, TimerType} from 'antd/es/statistic/Timer.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -105,9 +105,12 @@ function resolveTimerValue(value: unknown): number | string | undefined {
   return undefined;
 }
 
+const statisticTimerEvents = ['onFinish', 'onChange'] as const;
+
 export function UiStatisticTimer({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {type, title, value, format, prefix, suffix} = useBlockProps(block, statisticTimerPropMap);
+  const events = useUiEvents(block, statisticTimerEvents);
 
   const handleFinish = () => {
     if (typeof nativeProps?.onFinish === 'function') {
@@ -130,8 +133,8 @@ export function UiStatisticTimer({block}: {block: Block}) {
     format,
     prefix: prefix !== undefined ? renderUiNode(prefix) : undefined,
     suffix: suffix !== undefined ? renderUiNode(suffix) : undefined,
-    onFinish: handleFinish,
-    onChange: handleChange,
+    onFinish: events.onFinish ? handleFinish : undefined,
+    onChange: events.onChange ? handleChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: timerOmitKeys});

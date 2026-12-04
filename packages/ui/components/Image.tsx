@@ -5,7 +5,7 @@ import type {GroupPreviewConfig, PreviewGroupProps} from 'antd/es/image/PreviewG
 import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue, useResolvedFilePath} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {
   UiOpenFunction,
@@ -38,9 +38,13 @@ const imagePropMap = {
 
 const imageOmitKeys = new Set(['children', 'ref', 'onPreviewOpenChange']);
 
+const imageEvents = ['onPreviewOpenChange', 'onLoad', 'onError', 'onClick'] as const;
+const previewGroupEvents = ['onOpenChange', 'onChange'] as const;
+
 export function UiImage({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {src, alt, width, height, fallback, placeholder, preview, previewOpen} = useBlockProps(block, imagePropMap);
+  const events = useUiEvents(block, imageEvents);
   const resolvedSrc = useResolvedFilePath(block, src);
   const resolvedFallback = useResolvedFilePath(block, fallback);
   const [controlPreviewOpen, setPreviewOpen, isPreviewControlled] = useControlValue(block, 'previewOpen', previewOpen);
@@ -67,22 +71,39 @@ export function UiImage({block}: {block: Block}) {
         if (typeof customPreview?.onOpenChange === 'function') {
           customPreview.onOpenChange(nextOpen);
         }
-        emitUiEvent(block, 'onPreviewOpenChange', 'previewOpenChange', {open: nextOpen});
+        if (events.onPreviewOpenChange) {
+          emitUiEvent(block, 'onPreviewOpenChange', 'previewOpenChange', {open: nextOpen});
+        }
       },
     };
   }
 
-  const onLoad = composeCallbacks(nativeProps?.onLoad, (event: React.SyntheticEvent<HTMLImageElement>) => {
-    emitUiEvent(block, 'onLoad', 'load', snapshotEvent(event));
-  });
+  const onLoad = composeCallbacks(
+    nativeProps?.onLoad,
+    events.onLoad
+      ? (event: React.SyntheticEvent<HTMLImageElement>) => {
+          emitUiEvent(block, 'onLoad', 'load', snapshotEvent(event));
+        }
+      : undefined
+  );
 
-  const onError = composeCallbacks(nativeProps?.onError, (event: React.SyntheticEvent<HTMLImageElement>) => {
-    emitUiEvent(block, 'onError', 'error', snapshotEvent(event));
-  });
+  const onError = composeCallbacks(
+    nativeProps?.onError,
+    events.onError
+      ? (event: React.SyntheticEvent<HTMLImageElement>) => {
+          emitUiEvent(block, 'onError', 'error', snapshotEvent(event));
+        }
+      : undefined
+  );
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<HTMLDivElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    events.onClick
+      ? (event: React.MouseEvent<HTMLDivElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const resolvedPlaceholder =
     placeholder === true
@@ -162,6 +183,7 @@ const previewGroupOmitKeys = new Set(['children', 'ref']);
 
 export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...rest}: UiAddonProps) {
   const {items, fallback, preview, open, current, nativeProps} = useBlockProps(block, previewGroupPropMap);
+  const events = useUiEvents(block, previewGroupEvents);
   const resolvedFallback = useResolvedFilePath(block, fallback);
   const [controlOpen, setOpen, isOpenControlled] = useControlValue(block, 'open', open);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current, {
@@ -194,7 +216,9 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
         if (typeof customPreview?.onOpenChange === 'function') {
           customPreview.onOpenChange(nextOpen, info);
         }
-        emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, current: info?.current});
+        if (events.onOpenChange) {
+          emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, current: info?.current});
+        }
       },
       onChange: (nextCurrent: number, prevCurrent: number) => {
         setCurrent(nextCurrent);
@@ -205,7 +229,9 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
         if (typeof customPreview?.onChange === 'function') {
           customPreview.onChange(nextCurrent, prevCurrent);
         }
-        emitUiEvent(block, 'onChange', 'change', {current: nextCurrent, prevCurrent});
+        if (events.onChange) {
+          emitUiEvent(block, 'onChange', 'change', {current: nextCurrent, prevCurrent});
+        }
       },
     };
   }

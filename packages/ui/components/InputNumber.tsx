@@ -6,7 +6,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -46,6 +46,8 @@ function resolveInputNumberElement(instance: unknown): Element | null {
   return el?.closest('.ant-input-number') ?? el;
 }
 
+const inputNumberEvents = ['onChange', 'onStep', 'onPressEnter'] as const;
+
 export function UiInputNumber({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp(block, {
     noChildren: true,
@@ -68,6 +70,7 @@ export function UiInputNumber({block}: {block: Block}) {
     prefix,
     suffix,
   } = useBlockProps(block, inputNumberPropMap);
+  const events = useUiEvents(block, inputNumberEvents);
   const [controlValue, setValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: string | number | null) => {
@@ -75,7 +78,9 @@ export function UiInputNumber({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const handleStep = (nextValue: string | number, info: {offset: string | number; type: 'up' | 'down'}) => {
@@ -113,8 +118,8 @@ export function UiInputNumber({block}: {block: Block}) {
     prefix: prefix !== undefined ? renderUiNode(prefix) : undefined,
     suffix: suffix !== undefined ? renderUiNode(suffix) : undefined,
     onChange: handleChange,
-    onStep: handleStep,
-    onPressEnter: handlePressEnter,
+    onStep: events.onStep ? handleStep : undefined,
+    onPressEnter: events.onPressEnter ? handlePressEnter : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputNumberOmitKeys});

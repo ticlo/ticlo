@@ -79,6 +79,10 @@
             ],
             "#-confirm": {
               "#is": "ui:popconfirm",
+              "#optional": [
+                "onConfirm",
+                "onCancel"
+              ],
               "title": "Delete the task?",
               "description": "Are you sure you want to delete this task?",
               "okText": "Yes",

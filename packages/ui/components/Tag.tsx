@@ -4,7 +4,7 @@ import type {CheckableTagProps} from 'antd/es/tag/CheckableTag.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -28,14 +28,22 @@ const tagPropMap = {
 };
 
 const tagOmitKeys = new Set(['children', 'ref']);
+const tagEvents = ['onClose'] as const;
+const checkableTagEvents = ['onChange', 'onClick'] as const;
 
 export function UiTag({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement | HTMLAnchorElement>(block);
   const {color, variant, closable, icon, disabled, href} = useBlockProps(block, tagPropMap);
+  const events = useUiEvents(block, tagEvents);
 
-  const onClose = composeCallbacks(nativeProps?.onClose, (event: React.MouseEvent<HTMLElement>) => {
-    emitUiEvent(block, 'onClose', 'close', snapshotEvent(event));
-  });
+  const onClose = composeCallbacks(
+    nativeProps?.onClose,
+    events.onClose
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          emitUiEvent(block, 'onClose', 'close', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const mergedProps = mergeUiProps(
     nativeProps,
@@ -76,13 +84,16 @@ export function UiCheckableTag({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
   const {checked, icon, disabled} = useBlockProps(block, checkableTagPropMap);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
+  const events = useUiEvents(block, checkableTagEvents);
 
   const handleChange = (nextChecked: boolean) => {
     setChecked(nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked);
     }
-    emitUiEvent(block, 'onChange', 'change', {checked: nextChecked});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {checked: nextChecked});
+    }
   };
 
   const handleClick = (event: React.MouseEvent<HTMLSpanElement>) => {
@@ -99,7 +110,7 @@ export function UiCheckableTag({block}: {block: Block}) {
       icon: icon !== undefined ? renderUiNode(icon) : undefined,
       disabled,
       onChange: handleChange,
-      onClick: handleClick,
+      onClick: events.onClick ? handleClick : undefined,
     },
     {style, className, omitKeys: tagOmitKeys}
   );

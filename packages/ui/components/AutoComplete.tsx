@@ -6,7 +6,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   UiOpenFunction,
@@ -40,6 +40,8 @@ const autoCompletePropMap = {
 
 const autoCompleteOmitKeys = new Set(['children', 'ref']);
 
+const autoCompleteEvents = ['onChange', 'onSelect', 'onSearch', 'onOpenChange'] as const;
+
 export function UiAutoComplete({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof AutoComplete>>(block, {
     noChildren: true,
@@ -56,6 +58,7 @@ export function UiAutoComplete({block}: {block: Block}) {
     backfill,
     open,
   } = useBlockProps(block, autoCompletePropMap);
+  const events = useUiEvents(block, autoCompleteEvents);
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
@@ -67,7 +70,9 @@ export function UiAutoComplete({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: normalized});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: normalized});
+    }
   };
 
   const handleSelect = (selectedValue: string, option: unknown) => {
@@ -94,7 +99,9 @@ export function UiAutoComplete({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const nativeShowSearch = nativeProps?.showSearch;
@@ -111,12 +118,14 @@ export function UiAutoComplete({block}: {block: Block}) {
     showSearch:
       nativeShowSearch === false
         ? false
-        : {
-            ...(nativeShowSearch && typeof nativeShowSearch === 'object' ? (nativeShowSearch as object) : undefined),
-            onSearch: handleSearch,
-          },
+        : events.onSearch
+          ? {
+              ...(nativeShowSearch && typeof nativeShowSearch === 'object' ? (nativeShowSearch as object) : undefined),
+              onSearch: handleSearch,
+            }
+          : nativeShowSearch,
     onChange: handleChange,
-    onSelect: handleSelect,
+    onSelect: events.onSelect ? handleSelect : undefined,
     onOpenChange: handleOpenChange,
   };
   if (controlOpen !== undefined) {

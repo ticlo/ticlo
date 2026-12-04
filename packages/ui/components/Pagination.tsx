@@ -3,7 +3,7 @@ import {Pagination, type PaginationProps} from 'antd';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -33,6 +33,8 @@ const paginationPropMap = {
 
 const paginationOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 
+const paginationEvents = ['onChange', 'onShowSizeChange'] as const;
+
 export function UiPagination({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {
@@ -48,6 +50,7 @@ export function UiPagination({block}: {block: Block}) {
     hideOnSinglePage,
     pageSizeOptions,
   } = useBlockProps(block, paginationPropMap);
+  const events = useUiEvents(block, paginationEvents);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
   const [controlPageSize, setPageSize] = useControlValue(block, 'pageSize', pageSize, {
     outputName: 'pageSizeOutput',
@@ -60,10 +63,12 @@ export function UiPagination({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextPage, nextPageSize);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      page: nextPage,
-      pageSize: nextPageSize,
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        page: nextPage,
+        pageSize: nextPageSize,
+      });
+    }
   };
 
   const handleShowSizeChange = (curr: number, nextSize: number) => {
@@ -89,7 +94,7 @@ export function UiPagination({block}: {block: Block}) {
     hideOnSinglePage,
     pageSizeOptions: pageSizeOptions as PaginationProps['pageSizeOptions'],
     onChange: handleChange,
-    onShowSizeChange: handleShowSizeChange,
+    onShowSizeChange: events.onShowSizeChange ? handleShowSizeChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: paginationOmitKeys});

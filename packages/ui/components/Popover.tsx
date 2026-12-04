@@ -4,7 +4,7 @@ import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
 import {
   UiOpenFunction,
@@ -46,11 +46,14 @@ const popoverPropMap = {
 
 const popoverOmitKeys = new Set(['children', 'ref']);
 
+const popoverEvents = ['onOpenChange', 'afterOpenChange'] as const;
+
 export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
   const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
     block,
     popoverPropMap
   );
+  const events = useUiEvents(block, popoverEvents);
   const popupChildren = useUiChildren(block, true);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
@@ -59,7 +62,9 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -79,7 +84,7 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     arrow,
     destroyOnHidden,
     onOpenChange: handleOpenChange,
-    afterOpenChange: handleAfterOpenChange,
+    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: popoverOmitKeys});

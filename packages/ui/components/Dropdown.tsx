@@ -4,7 +4,7 @@ import type {ItemType} from 'antd/es/menu/interface.js';
 import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
 
@@ -76,6 +76,8 @@ const sampleDropdownItems = [
   {key: '2', label: 'Item 2'},
 ];
 
+const dropdownEvents = ['onMenuClick', 'onOpenChange'] as const;
+
 export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
   const {
     items,
@@ -90,6 +92,7 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
     selectedKeys,
     nativeProps,
   } = useBlockProps(block, dropdownPropMap);
+  const events = useUiEvents(block, dropdownEvents);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const normalizedItems = useMemo(
@@ -104,7 +107,9 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen, info);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, source: info?.source});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, source: info?.source});
+    }
   };
 
   const nativeMenu =
@@ -121,11 +126,13 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
         nativeMenu.onClick(info);
       }
       block.updateValue('clickedKey', info.key);
-      emitUiEvent(block, 'onMenuClick', 'menuClick', {
-        key: info.key,
-        keyPath: Array.isArray(info.keyPath) ? [...info.keyPath] : [],
-        event: snapshotEvent(info.domEvent),
-      });
+      if (events.onMenuClick) {
+        emitUiEvent(block, 'onMenuClick', 'menuClick', {
+          key: info.key,
+          keyPath: Array.isArray(info.keyPath) ? [...info.keyPath] : [],
+          event: snapshotEvent(info.domEvent),
+        });
+      }
     },
   };
 

@@ -131,6 +131,7 @@ describe('ui batch 1 components', () => {
 
     const search = flow.createBlock('search');
     search.setValue('#is', 'ui:input-search');
+    search.setValue('#optional', ['onSearch']);
     search.setValue('value', 'ticlo');
     search.setValue('allowClear', true);
 
@@ -357,6 +358,7 @@ describe('ui batch 1 components', () => {
 
     const alert = flow.createBlock('alrt');
     alert.setValue('#is', 'ui:alert');
+    alert.setValue('#optional', ['onClose']);
     alert.setValue('title', 'Saved');
     alert.setValue('closable', true);
     let closedEvent = false;

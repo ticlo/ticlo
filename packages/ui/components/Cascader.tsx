@@ -7,7 +7,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   UiOpenFunction,
@@ -50,6 +50,8 @@ const cascaderPropMap = {
 
 const cascaderOmitKeys = new Set(['children', 'ref']);
 
+const cascaderEvents = ['onChange', 'onOpenChange'] as const;
+
 export function UiCascader({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<CascaderRef>(block, {noChildren: true});
   const {
@@ -70,6 +72,7 @@ export function UiCascader({block}: {block: Block}) {
     placement,
     open,
   } = useBlockProps(block, cascaderPropMap);
+  const events = useUiEvents(block, cascaderEvents);
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
@@ -82,10 +85,12 @@ export function UiCascader({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, selectedOptions);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      value: normalized,
-      selectedOptions: projectedOptions,
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        value: normalized,
+        selectedOptions: projectedOptions,
+      });
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -93,7 +98,9 @@ export function UiCascader({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {

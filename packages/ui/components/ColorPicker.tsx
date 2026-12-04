@@ -6,7 +6,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   UiOpenFunction,
   mergeUiProps,
@@ -67,6 +67,8 @@ function formatColorString(
   return css ?? color.toHexString();
 }
 
+const colorPickerEvents = ['onChange', 'onChangeComplete', 'onClear', 'onFormatChange', 'onOpenChange'] as const;
+
 export function UiColorPicker({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {
@@ -83,6 +85,7 @@ export function UiColorPicker({block}: {block: Block}) {
     open,
     presets,
   } = useBlockProps(block, colorPickerPropMap);
+  const events = useUiEvents(block, colorPickerEvents);
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const [controlFormat, setFormat] = useControlValue(block, 'format', format);
@@ -96,7 +99,9 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(color, css);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextColor, format: activeFormat});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextColor, format: activeFormat});
+    }
   };
 
   const handleChangeComplete = (color: AggregationColor) => {
@@ -112,7 +117,9 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onClear === 'function') {
       nativeProps.onClear();
     }
-    emitUiEvent(block, 'onClear', 'clear', {});
+    if (events.onClear) {
+      emitUiEvent(block, 'onClear', 'clear', {});
+    }
   };
 
   const handleFormatChange = (nextFormat?: ColorFormatType) => {
@@ -120,7 +127,9 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onFormatChange === 'function') {
       nativeProps.onFormatChange(nextFormat);
     }
-    emitUiEvent(block, 'onFormatChange', 'formatChange', {format: nextFormat});
+    if (events.onFormatChange) {
+      emitUiEvent(block, 'onFormatChange', 'formatChange', {format: nextFormat});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -128,7 +137,9 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -144,7 +155,7 @@ export function UiColorPicker({block}: {block: Block}) {
     placement: placement as TriggerPlacement | undefined,
     presets: presets as ColorPickerProps['presets'],
     onChange: handleChange,
-    onChangeComplete: handleChangeComplete,
+    onChangeComplete: events.onChangeComplete ? handleChangeComplete : undefined,
     onClear: handleClear,
     onFormatChange: handleFormatChange,
     onOpenChange: handleOpenChange,

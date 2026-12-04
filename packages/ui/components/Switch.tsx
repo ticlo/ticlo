@@ -4,7 +4,7 @@ import type {SwitchSize} from 'antd/es/switch/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -28,9 +28,12 @@ const switchPropMap = {
 
 const switchOmitKeys = new Set(['children', 'ref']);
 
+const switchEvents = ['onChange', 'onClick'] as const;
+
 export function UiSwitch({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLButtonElement>(block, {noChildren: true});
   const {checked, disabled, loading, size, checkedChildren, unCheckedChildren} = useBlockProps(block, switchPropMap);
+  const events = useUiEvents(block, switchEvents);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (nextChecked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
@@ -38,10 +41,12 @@ export function UiSwitch({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked, event);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      checked: nextChecked,
-      event: snapshotEvent(event),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        checked: nextChecked,
+        event: snapshotEvent(event),
+      });
+    }
   };
 
   const handleClick = (nextChecked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
@@ -62,7 +67,7 @@ export function UiSwitch({block}: {block: Block}) {
     checkedChildren: checkedChildren !== undefined ? renderUiNode(checkedChildren) : undefined,
     unCheckedChildren: unCheckedChildren !== undefined ? renderUiNode(unCheckedChildren) : undefined,
     onChange: handleChange,
-    onClick: handleClick,
+    onClick: events.onClick ? handleClick : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: switchOmitKeys});

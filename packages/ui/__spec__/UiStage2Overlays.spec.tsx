@@ -87,6 +87,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const pop = btn.createBlock('#-pop');
     pop.setValue('#is', 'ui:popover');
+    pop.setValue('#optional', ['onOpenChange']);
     pop.setValue('title', 'Pop Title');
     pop.setValue('trigger', 'click');
     pop.setValue('#order', ['bodyChild']);
@@ -154,6 +155,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const pc = btn.createBlock('#-pc');
     pc.setValue('#is', 'ui:popconfirm');
+    pc.setValue('#optional', ['onConfirm', 'onCancel']);
     pc.setValue('title', 'Delete item?');
     pc.setValue('okText', 'YesDelete');
     pc.setValue('cancelText', 'NoCancel');
@@ -207,6 +209,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const dd = btn.createBlock('#-dd');
     dd.setValue('#is', 'ui:dropdown');
+    dd.setValue('#optional', ['onMenuClick']);
     dd.setValue('trigger', 'click');
     dd.setValue('items', [
       {key: 'edit', label: 'Edit Action'},
@@ -322,6 +325,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const pg = group.createBlock('#-pg');
     pg.setValue('#is', 'ui:image-preview-group');
+    pg.setValue('#optional', ['onOpenChange']);
 
     const tip = group.createBlock('#-tip');
     tip.setValue('#is', 'ui:tooltip');
@@ -394,6 +398,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const modal = flow.createBlock('modal');
     modal.setValue('#is', 'ui:modal');
+    modal.setValue('#optional', ['onOk', 'onCancel']);
     modal.setValue('title', 'Confirm Modal');
     modal.setValue('okText', 'ProceedModal');
     modal.setValue('cancelText', 'AbortModal');
@@ -498,6 +503,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     const flow = new Flow();
     const drawer = flow.createBlock('drawer');
     drawer.setValue('#is', 'ui:drawer');
+    drawer.setValue('#optional', ['onClose']);
     drawer.setValue('title', 'Side Drawer');
     drawer.setValue('extra', 'Drawer Extra');
     drawer.setValue('footer', 'Drawer Footer');
@@ -536,6 +542,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     absContainer.setValue('#order', ['fb']);
     const fb = absContainer.createBlock('fb');
     fb.setValue('#is', 'ui:float-button');
+    fb.setValue('#optional', ['onClick']);
     fb.setValue('content', 'FB');
     fb.setValue('shape', 'square');
 
@@ -550,6 +557,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const backTop = flow.createBlock('bt');
     backTop.setValue('#is', 'ui:back-top');
+    backTop.setValue('#optional', ['onClick']);
     backTop.setValue('visibilityHeight', 0);
     backTop.setValue('content', 'Top');
 
@@ -635,6 +643,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const carousel = flow.createBlock('carousel');
     carousel.setValue('#is', 'ui:carousel');
+    carousel.setValue('#optional', ['afterChange']);
     carousel.setValue('dotPlacement', 'top');
     carousel.setValue('speed', 20);
     carousel.setValue('#order', ['s1', 's2']);

@@ -4,7 +4,7 @@ import type {QRCodeRef} from 'antd/es/qr-code/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useResolvedFilePath} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -35,17 +35,25 @@ const qrCodePropMap = {
 
 const qrCodeOmitKeys = new Set(['children', 'ref']);
 
+const qrCodeEvents = ['onRefresh'] as const;
+
 export function UiQRCode({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<QRCodeRef>(block, {noChildren: true});
   const {value, type, size, status, icon, iconSize, color, bgColor, bordered, errorLevel} = useBlockProps(
     block,
     qrCodePropMap
   );
+  const events = useUiEvents(block, qrCodeEvents);
   const resolvedIcon = useResolvedFilePath(block, icon);
 
-  const onRefresh = composeCallbacks(nativeProps?.onRefresh, () => {
-    emitUiEvent(block, 'onRefresh', 'refresh', {});
-  });
+  const onRefresh = composeCallbacks(
+    nativeProps?.onRefresh,
+    events.onRefresh
+      ? () => {
+          emitUiEvent(block, 'onRefresh', 'refresh', {});
+        }
+      : undefined
+  );
 
   const shortcuts: Record<string, unknown> = {
     value: value ?? '',

@@ -4,7 +4,7 @@ import type {WatermarkRef} from 'antd/es/watermark/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps, useResolvedFilePath} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -30,6 +30,7 @@ const watermarkPropMap = {
 };
 
 const watermarkOmitKeys = new Set(['children', 'ref']);
+const watermarkEvents = ['onRemove'] as const;
 
 export function UiWatermark({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<WatermarkRef>(block, {ignoreContent: true});
@@ -38,10 +39,16 @@ export function UiWatermark({block}: {block: Block}) {
     watermarkPropMap
   );
   const resolvedImage = useResolvedFilePath(block, image);
+  const events = useUiEvents(block, watermarkEvents);
 
-  const onRemove = composeCallbacks(nativeProps?.onRemove, () => {
-    emitUiEvent(block, 'onRemove', 'remove', {});
-  });
+  const onRemove = composeCallbacks(
+    nativeProps?.onRemove,
+    events.onRemove
+      ? () => {
+          emitUiEvent(block, 'onRemove', 'remove', {});
+        }
+      : undefined
+  );
 
   const shortcuts: Record<string, unknown> = {
     content: content as WatermarkProps['content'],

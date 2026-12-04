@@ -304,6 +304,9 @@
           },
           "counterBtn": {
             "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
             "type": "primary",
             "content": "Click Me",
             "icon": {
@@ -313,6 +316,9 @@
           },
           "resetBtn": {
             "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
             "content": "Reset"
           },
           "readout": {

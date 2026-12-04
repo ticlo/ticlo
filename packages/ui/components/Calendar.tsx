@@ -4,7 +4,7 @@ import type {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {LuxonCalendar, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -27,9 +27,12 @@ const calendarPropMap = {
 
 const calendarOmitKeys = new Set(['children', 'ref']);
 
+const calendarEvents = ['onChange', 'onSelect', 'onPanelChange'] as const;
+
 export function UiCalendar({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
   const {value: rawValue, mode, fullscreen, validRange: rawValidRange} = useBlockProps(block, calendarPropMap);
+  const events = useUiEvents(block, calendarEvents);
 
   const parsedValue = useMemo(() => parseLuxonDate(rawValue) ?? undefined, [rawValue]);
   const validRange = useMemo(() => {
@@ -45,7 +48,9 @@ export function UiCalendar({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: date});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: date});
+    }
   };
 
   const handleSelect = (date: DateTime, info: SelectInfo) => {
@@ -53,7 +58,9 @@ export function UiCalendar({block}: {block: Block}) {
     if (typeof nativeProps?.onSelect === 'function') {
       nativeProps.onSelect(date, info);
     }
-    emitUiEvent(block, 'onSelect', 'select', {value: date, source: info?.source});
+    if (events.onSelect) {
+      emitUiEvent(block, 'onSelect', 'select', {value: date, source: info?.source});
+    }
   };
 
   const handlePanelChange = (date: DateTime, nextMode: CalendarMode) => {
@@ -63,7 +70,9 @@ export function UiCalendar({block}: {block: Block}) {
     if (typeof nativeProps?.onPanelChange === 'function') {
       nativeProps.onPanelChange(date, nextMode);
     }
-    emitUiEvent(block, 'onPanelChange', 'panelChange', {value: date, mode: nextMode});
+    if (events.onPanelChange) {
+      emitUiEvent(block, 'onPanelChange', 'panelChange', {value: date, mode: nextMode});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {

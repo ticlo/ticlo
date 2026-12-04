@@ -8,7 +8,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -88,6 +88,10 @@ interface DraftState {
  * Shared text input handling for bindings, cursor position, IME composition, and Ticlo events
  * for `Input`, `Input.TextArea`, `Input.Password`, and `Input.Search`.
  */
+const textInputEvents = ['onChange', 'onPressEnter'] as const;
+const searchInputEvents = ['onSearch'] as const;
+const otpInputEvents = ['onChange', 'onInput'] as const;
+
 function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElement>(
   block: Block,
   value: string | undefined,
@@ -95,6 +99,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   nativeProps?: Record<string, unknown>
 ) {
   const [, setValue, isControlled] = useControlValue(block, 'value', value);
+  const events = useUiEvents(block, textInputEvents);
   const composingRef = useRef(false);
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
   const [draft, setDraft] = useState<DraftState | undefined>();
@@ -150,10 +155,12 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      value: nextValue,
-      event: snapshotEvent(event),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        value: nextValue,
+        event: snapshotEvent(event),
+      });
+    }
   };
 
   const handleCompositionStart = (event: React.CompositionEvent<El>) => {
@@ -202,7 +209,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
       onChange: handleChange,
       onCompositionStart: handleCompositionStart,
       onCompositionEnd: handleCompositionEnd,
-      onPressEnter: handlePressEnter,
+      onPressEnter: events.onPressEnter ? handlePressEnter : undefined,
     },
   };
 }
@@ -319,6 +326,7 @@ export function UiInputSearch({block}: {block: Block}) {
     resolveElement: resolveSearchElement,
   });
   const props = useBlockProps(block, inputSearchPropMap);
+  const events = useUiEvents(block, searchInputEvents);
   const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
@@ -350,7 +358,7 @@ export function UiInputSearch({block}: {block: Block}) {
     loading: props.loading,
     prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
     suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
-    onSearch: handleSearch,
+    onSearch: events.onSearch ? handleSearch : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -360,6 +368,7 @@ export function UiInputSearch({block}: {block: Block}) {
 export function UiInputOTP({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
   const props = useBlockProps(block, inputOtpPropMap);
+  const events = useUiEvents(block, otpInputEvents);
   const [controlValue, setValue] = useControlValue(block, 'value', props.value);
 
   const handleInput = (values: string[]) => {
@@ -376,7 +385,9 @@ export function UiInputOTP({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -388,7 +399,7 @@ export function UiInputOTP({block}: {block: Block}) {
     status: props.status as InputStatus | undefined,
     variant: props.variant as Variant | undefined,
     separator: props.separator !== undefined ? renderUiNode(props.separator) : undefined,
-    onInput: handleInput,
+    onInput: events.onInput ? handleInput : undefined,
     onChange: handleChange,
   };
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});

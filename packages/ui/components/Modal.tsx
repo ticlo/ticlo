@@ -4,7 +4,7 @@ import type {LegacyButtonType} from 'antd/es/button/Button.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {mergeAddonRefs} from '../util/addons.tsx';
 import {
   UiOpenFunction,
@@ -43,6 +43,8 @@ const modalPropMap = {
 
 const modalOmitKeys = new Set(['children', 'ref', 'panelRef']);
 
+const modalEvents = ['onOk', 'onCancel', 'afterOpenChange', 'afterClose'] as const;
+
 export function UiModal({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
   const {
@@ -64,6 +66,7 @@ export function UiModal({block}: {block: Block}) {
     zIndex,
     getContainer,
   } = useBlockProps(block, modalPropMap);
+  const events = useUiEvents(block, modalEvents);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOk = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -71,7 +74,9 @@ export function UiModal({block}: {block: Block}) {
     if (typeof nativeProps?.onOk === 'function') {
       nativeProps.onOk(event);
     }
-    emitUiEvent(block, 'onOk', 'ok', {event: snapshotEvent(event)});
+    if (events.onOk) {
+      emitUiEvent(block, 'onOk', 'ok', {event: snapshotEvent(event)});
+    }
   };
 
   const handleCancel = (event: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLElement>) => {
@@ -79,7 +84,9 @@ export function UiModal({block}: {block: Block}) {
     if (typeof nativeProps?.onCancel === 'function') {
       nativeProps.onCancel(event);
     }
-    emitUiEvent(block, 'onCancel', 'cancel', {event: snapshotEvent(event)});
+    if (events.onCancel) {
+      emitUiEvent(block, 'onCancel', 'cancel', {event: snapshotEvent(event)});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -119,8 +126,8 @@ export function UiModal({block}: {block: Block}) {
     getContainer: getContainer as ModalProps['getContainer'],
     onOk: handleOk,
     onCancel: handleCancel,
-    afterOpenChange: handleAfterOpenChange,
-    afterClose: handleAfterClose,
+    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
+    afterClose: events.afterClose ? handleAfterClose : undefined,
     panelRef: mergeAddonRefs(
       ref as Ref<HTMLDivElement> | undefined,
       nativeProps?.panelRef as Ref<HTMLDivElement> | undefined

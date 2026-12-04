@@ -6,7 +6,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   UiOpenFunction,
   mergeUiProps,
@@ -74,6 +74,8 @@ function projectOption(option: unknown): unknown {
   return Object.keys(dto).length ? dto : undefined;
 }
 
+const selectEvents = ['onChange', 'onSelect', 'onDeselect', 'onOpenChange'] as const;
+
 export function UiSelect({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<RefSelectProps>(block, {
     noChildren: true,
@@ -93,6 +95,7 @@ export function UiSelect({block}: {block: Block}) {
     showSearch,
     open,
   } = useBlockProps(block, selectPropMap);
+  const events = useUiEvents(block, selectEvents);
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
@@ -103,10 +106,12 @@ export function UiSelect({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, option);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      value: nextValue,
-      option: projectOption(option),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        value: nextValue,
+        option: projectOption(option),
+      });
+    }
   };
 
   const handleSelect = (selectedValue: unknown, option: unknown) => {
@@ -134,7 +139,9 @@ export function UiSelect({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const isMultiMode = mode === 'multiple' || mode === 'tags';
@@ -152,8 +159,8 @@ export function UiSelect({block}: {block: Block}) {
     showSearch,
     open: Boolean(controlOpen),
     onChange: handleChange,
-    onSelect: handleSelect,
-    onDeselect: handleDeselect,
+    onSelect: events.onSelect ? handleSelect : undefined,
+    onDeselect: events.onDeselect ? handleDeselect : undefined,
     onOpenChange: handleOpenChange,
   };
 

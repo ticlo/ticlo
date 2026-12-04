@@ -4,7 +4,7 @@ import type {SliderRangeProps} from 'antd/es/slider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -30,6 +30,7 @@ const sliderPropMap = {
 };
 
 const sliderOmitKeys = new Set(['children', 'ref', 'style', 'className']);
+const sliderEvents = ['onChange', 'onChangeComplete'] as const;
 
 export function UiSlider({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
@@ -38,13 +39,16 @@ export function UiSlider({block}: {block: Block}) {
     sliderPropMap
   );
   const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const events = useUiEvents(block, sliderEvents);
 
   const handleChange = (nextValue: number | number[]) => {
     setValue(nextValue);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const handleChangeComplete = (nextValue: number | number[]) => {
@@ -74,7 +78,7 @@ export function UiSlider({block}: {block: Block}) {
     vertical,
     disabled,
     onChange: handleChange,
-    onChangeComplete: handleChangeComplete,
+    onChangeComplete: events.onChangeComplete ? handleChangeComplete : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: sliderOmitKeys});

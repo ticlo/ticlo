@@ -6,7 +6,7 @@ import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   UiOpenFunction,
@@ -66,6 +66,9 @@ const dateRangePickerPropMap = {
 
 const pickerOmitKeys = new Set(['children', 'ref']);
 
+const datePickerEvents = ['onChange', 'onOpenChange', 'onOk'] as const;
+const dateRangePickerEvents = ['onChange', 'onCalendarChange', 'onOpenChange', 'onOk'] as const;
+
 export function UiDatePicker({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
   const {
@@ -85,6 +88,7 @@ export function UiDatePicker({block}: {block: Block}) {
     needConfirm,
     open,
   } = useBlockProps(block, datePickerPropMap);
+  const events = useUiEvents(block, datePickerEvents);
 
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonDate(rawValue) : undefined), [rawValue]);
   const minDate = useMemo(() => parseLuxonDate(rawMinDate) ?? undefined, [rawMinDate]);
@@ -100,7 +104,9 @@ export function UiDatePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date, dateString);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -108,7 +114,9 @@ export function UiDatePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleOk = (date: DateTime) => {
@@ -134,7 +142,7 @@ export function UiDatePicker({block}: {block: Block}) {
     needConfirm,
     onChange: handleChange,
     onOpenChange: handleOpenChange,
-    onOk: handleOk,
+    onOk: events.onOk ? handleOk : undefined,
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
@@ -180,6 +188,7 @@ export function UiDateRangePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonRange(rawValue) : undefined), [rawValue]);
   const minDate = useMemo(() => parseLuxonDate(rawMinDate) ?? undefined, [rawMinDate]);
   const maxDate = useMemo(() => parseLuxonDate(rawMaxDate) ?? undefined, [rawMaxDate]);
+  const events = useUiEvents(block, dateRangePickerEvents);
   const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
@@ -191,7 +200,9 @@ export function UiDateRangePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(dates, dateStrings);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    }
   };
 
   const handleCalendarChange = (
@@ -214,7 +225,9 @@ export function UiDateRangePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleOk = (dates: [DateTime | null, DateTime | null]) => {
@@ -240,9 +253,9 @@ export function UiDateRangePicker({block}: {block: Block}) {
     placement: placement as RangePickerProps<DateTime>['placement'],
     needConfirm,
     onChange: handleChange,
-    onCalendarChange: handleCalendarChange,
+    onCalendarChange: events.onCalendarChange ? handleCalendarChange : undefined,
     onOpenChange: handleOpenChange,
-    onOk: handleOk,
+    onOk: events.onOk ? handleOk : undefined,
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;

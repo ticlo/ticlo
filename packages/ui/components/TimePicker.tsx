@@ -6,7 +6,7 @@ import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   UiOpenFunction,
@@ -64,6 +64,7 @@ const timeRangePickerPropMap = {
 };
 
 const timeOmitKeys = new Set(['children', 'ref', 'picker']);
+const timePickerEvents = ['onChange', 'onOpenChange'] as const;
 
 export function UiTimePicker({block}: {block: Block}) {
   const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
@@ -89,6 +90,7 @@ export function UiTimePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonDate(rawValue) : undefined), [rawValue]);
   const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const events = useUiEvents(block, timePickerEvents);
 
   const handleChange = (date: DateTime | null, dateString: string | string[]) => {
     const nextDate = date && DateTime.isDateTime(date) && date.isValid ? date : null;
@@ -98,7 +100,9 @@ export function UiTimePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date, dateString);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -106,7 +110,9 @@ export function UiTimePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -163,6 +169,7 @@ export function UiTimeRangePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonRange(rawValue) : undefined), [rawValue]);
   const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const events = useUiEvents(block, timePickerEvents);
 
   const handleChange = (dates: [DateTime | null, DateTime | null] | null, dateStrings: [string, string]) => {
     const nextRange: [DateTime | null, DateTime | null] | null = dates
@@ -177,7 +184,9 @@ export function UiTimeRangePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(dates, dateStrings);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -185,7 +194,9 @@ export function UiTimeRangePicker({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (events.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {

@@ -11,7 +11,7 @@ import {
   useControlValue,
 } from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -43,11 +43,14 @@ function resolveCheckboxElement(instance: CheckboxRef | null): Element | null {
   return el?.closest('.ant-checkbox-wrapper') ?? el;
 }
 
+const checkboxEvents = ['onChange'] as const;
+
 export function UiCheckbox({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<CheckboxRef>(block, {
     resolveElement: resolveCheckboxElement,
   });
   const {value, checked, indeterminate, disabled} = useBlockProps(block, checkboxPropMap);
+  const events = useUiEvents(block, checkboxEvents);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (event: CheckboxChangeEvent) => {
@@ -56,10 +59,12 @@ export function UiCheckbox({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      checked: nextChecked,
-      event: snapshotEvent(event),
-    });
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        checked: nextChecked,
+        event: snapshotEvent(event),
+      });
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -82,6 +87,7 @@ export function UiCheckbox({block}: {block: Block}) {
 export function UiCheckboxGroup({block}: {block: Block}) {
   const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
   const {options: rawOptions, value, disabled} = useBlockProps(block, checkboxGroupPropMap);
+  const events = useUiEvents(block, checkboxEvents);
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
@@ -90,7 +96,9 @@ export function UiCheckboxGroup({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(checkedValues);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: checkedValues});
+    if (events.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: checkedValues});
+    }
   };
 
   const groupStyle =

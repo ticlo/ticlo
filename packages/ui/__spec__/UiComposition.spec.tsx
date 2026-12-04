@@ -528,6 +528,7 @@ describe('ui container composition and designer usability', () => {
       },
       multiTip: {
         '#is': 'ui:button',
+        '#optional': ['onClick'],
         'content': 'MultiTip',
         '#addon': ['#-tipHover', '#-tipClick'],
         '#-tipHover': {
@@ -732,6 +733,7 @@ describe('ui container composition and designer usability', () => {
       src: {'#is': '', 'vals': ['alpha']},
       cbg: {
         '#is': 'ui:checkbox-group',
+        '#optional': ['onChange'],
         '~value': '##.src.vals',
         '#order': ['cb1', 'box'],
         'cb1': {'#is': 'ui:checkbox', 'content': 'Alpha', 'value': 'alpha'},
@@ -793,6 +795,7 @@ describe('ui container composition and designer usability', () => {
       single: {'#is': 'ui:radio', 'content': 'Single', 'checked': false},
       rg: {
         '#is': 'ui:radio-group',
+        '#optional': ['onChange'],
         'optionType': 'button',
         '~value': '##.src.choice',
         '#order': ['r1', 'wrap'],
