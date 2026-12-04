@@ -9,7 +9,7 @@ import {ComponentContext, type ComponentContextValue} from '@ticlo/react';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {loadPolicyTemplate, loadTemplate, removeLastTemplate, querySingle} from '@ticlo/editor/util/test-util.ts';
-import {initEditor} from '@ticlo/editor';
+import {BlockStage, initEditor} from '@ticlo/editor';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
 import {BlockStageTabButton, createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {StagePanelFocus} from '@ticlo/editor/dock/StagePanelFocus.tsx';
@@ -21,6 +21,8 @@ import {
 } from '../DesignerContext.tsx';
 import {DesignerApp} from '../DesignerApp.tsx';
 import {DesignerNodeTree} from '../DesignerNodeTree.tsx';
+import {BindingTargetsMenu} from '@ticlo/editor/popup/BindingTargetsMenu.tsx';
+import modalExample from '../../../examples/browser/ui/modal.ticlo?raw';
 import {NodeTree} from '@ticlo/editor/node-tree/NodeTree.tsx';
 import {FunctionTree} from '@ticlo/editor/function-selector/FunctionTree.tsx';
 import {EditPolicyProvider} from '@ticlo/editor/component/EditPolicyContext.tsx';
@@ -227,6 +229,99 @@ describe('DesignerStage', () => {
     expect(buttons.find((button) => button.textContent === 'Vertical').disabled).toBe(true);
     horizontal.click();
     await shouldHappen(() => (flow.getValue('#main') as Block)?.getValue('#is') === 'react:horizontal');
+  });
+
+  it('selects the closed modal in the outline from the example button’s binding target', async () => {
+    await import('../../ui/index.ts');
+    await initEditor();
+    const flow = Root.instance.addFlow(path, JSON.parse(modalExample));
+    const [, conn] = makeLocalConnection(Root.instance);
+    const editFlow = vi.fn();
+    const [, div] = loadTemplate(
+      <DesignerApp value={{editFlow}}>
+        <DesignerStage root={Root.instance} conn={conn} basePath={path} />
+        <DesignerNodeTree />
+        <BindingTargetsMenu
+          conn={conn}
+          path={`${path}.#main.page.demoCard.row.openBasicBtn.onClick`}
+          close={() => {}}
+        />
+      </DesignerApp>,
+      'editor'
+    );
+    const target = await shouldHappen(() =>
+      div.querySelector<HTMLButtonElement>(`[title="${path}.#main.basicModal.show"] button`)
+    );
+    target.click();
+    expect(editFlow).not.toHaveBeenCalled();
+    await shouldHappen(
+      () => div.querySelector('.ticl-e-tree-node-selected .ticl-e-tree-node-text')?.textContent === 'basicModal'
+    );
+    expect(flow.queryValue('#main.basicModal.open')).toBe(false);
+  });
+
+  it('opens a second design page for a target and falls back to its dataflow layer for an unrendered sibling', async () => {
+    const other = `${path}Second`;
+    const layer = `${other}.#main`;
+    Root.instance.addFlow(path, {'#main': {'#is': 'react:span'}});
+    Root.instance.addFlow(other, {
+      '#main': {
+        '#is': 'react:div',
+        '#order': ['deck'],
+        'deck': {
+          '#is': 'react:view-deck',
+          '#order': ['first', 'target'],
+          'first': {'#is': 'react:span', 'content': 'First'},
+          'target': {'#is': 'react:span', 'content': 'Target'},
+        },
+        'calculation': {'#is': 'add'},
+      },
+    });
+    const [, conn] = makeLocalConnection(Root.instance);
+    let context: React.ContextType<typeof TicloLayoutContextType>;
+    function Panel(): null {
+      context = useContext(TicloLayoutContextType);
+      return null;
+    }
+    const design = vi.fn();
+    function Host() {
+      const [page, setPage] = useState(path);
+      const [dataflow, setDataflow] = useState('');
+      return (
+        <DesignerApp
+          value={{
+            editFlow: setDataflow,
+            getBlockView: () => ({
+              kind: 'designer',
+              basePath: other,
+              open: () => {
+                design();
+                setPage(other);
+              },
+            }),
+          }}
+        >
+          {dataflow ? (
+            <BlockStage key={dataflow} conn={conn} basePath={dataflow} />
+          ) : (
+            <DesignerStage key={page} root={Root.instance} conn={conn} basePath={page} />
+          )}
+          <Panel />
+        </DesignerApp>
+      );
+    }
+    loadTemplate(<Host />);
+    await shouldHappen(() => context?.activeStage?.basePath === path);
+    context.revealBlock(`${layer}.deck.target`, conn);
+    await shouldHappen(() => context.activeStage?.selection.paths[0] === `${layer}.deck.target`);
+    expect(context.activeStage.kind).toBe('designer');
+    context.revealBlock(layer, conn);
+    await shouldHappen(() => context.activeStage?.selection.paths[0] === layer);
+    context.revealBlock(`${layer}.calculation`, conn);
+    await shouldHappen(() => context.activeStage?.selection.paths[0] === `${layer}.calculation`);
+    expect(context.activeStage.kind).toBe('dataflow');
+    expect(context.activeStage.basePath).toBe(layer);
+    expect(design).toHaveBeenCalledOnce();
   });
 
   it('reveals selected descendants in nested View Decks without saving selection or changing bindings', async () => {

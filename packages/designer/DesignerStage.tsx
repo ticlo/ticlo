@@ -1,7 +1,8 @@
-import React, {isValidElement, useContext, useEffect, useId, useMemo, useRef, useState} from 'react';
+import React, {isValidElement, useCallback, useContext, useEffect, useId, useMemo, useRef, useState} from 'react';
 import {Block, Flow, Root, voidFunction, type ClientConn, type DataMap} from '@ticlo/core';
 import {Library} from '@ticlo/core/block/Library.ts';
 import {FlowWithStatic} from '@ticlo/core/block/StaticBlock.ts';
+import {flushSync} from 'react-dom';
 import {Button} from 'antd';
 import {useEditPolicy} from '@ticlo/editor/component/EditPolicyContext.tsx';
 import {useTicloStage} from '@ticlo/editor/component/useTicloStage.ts';
@@ -24,7 +25,7 @@ import {useSelection} from './useSelection.ts';
 import {useStageInput} from './useStageInput.ts';
 import {DockContextType, DragDrop} from 'rc-dock';
 import {useStageDrop} from './useStageDrop.ts';
-import type {DesignerDropHandlers} from './StageDrop.ts';
+import {getBlockDesc, type DesignerDropHandlers} from './StageDrop.ts';
 import {useStageCommands} from './useStageCommands.ts';
 
 const defaultFunctionTreeTags = ['react-comp', 'react-svg', 'chart-series', 'ui-addon', 'ui-table-column'];
@@ -108,17 +109,47 @@ export function DesignerStage({
   }, [root, flow, dock, id, basePath]);
   const {selection, selectionRef, select, addSelection} = useSelection(root, flow);
   const {designMode = true, setDesignMode = voidFunction} = useContext(DesignerLayoutContextType);
+  const revealAncestors = useCallback(
+    (block: Block) => {
+      const ancestors: [Block, Block][] = [];
+      for (let child = block; child && child !== main && child !== flow;) {
+        const parent = child.getParent();
+        if (!parent) break;
+        ancestors.push([parent, child]);
+        child = parent;
+      }
+      for (const [parent, child] of ancestors.reverse()) revealChild(parent, child);
+    },
+    [flow, main]
+  );
+
   useEffect(() => {
-    if (!designMode) return;
-    const ancestors: [Block, Block][] = [];
-    for (let child = selection.blocks.at(-1); child && child !== main && child !== flow;) {
-      const parent = child.getParent();
-      if (!parent) break;
-      ancestors.push([parent, child]);
-      child = parent;
-    }
-    for (const [parent, child] of ancestors.reverse()) revealChild(parent, child);
-  }, [designMode, flow, main, selection]);
+    if (designMode) revealAncestors(selection.blocks.at(-1));
+  }, [designMode, revealAncestors, selection]);
+
+  const revealBlock = useCallback(
+    (path: string) => {
+      const block = root.queryValue(path);
+      if (!flow || !(block instanceof Block) || block._flow !== flow || block.getValue('@d-lock')) return false;
+      const element = () =>
+        elementMap.getElements(block)?.find((el) => stageRef.current?.contains(el) && el.getClientRects().length);
+      if (!element() && main && path.startsWith(`${main.getFullPath()}.`)) {
+        flushSync(() => revealAncestors(block));
+      }
+      const target = element();
+      if (!target) {
+        // Closed overlays and portal components can still be selected in the outline.
+        for (let node = block; node !== main; node = node.getParent()) {
+          if (node === flow || !getBlockDesc(node)?.tags?.some((tag) => nodeTreeTags.includes(tag))) return false;
+        }
+      }
+      setDesignMode(true);
+      select([block]);
+      target?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      return true;
+    },
+    [root, flow, main, elementMap, nodeTreeTags, revealAncestors, select, setDesignMode]
+  );
   const componentContext = useMemo(
     () => ({designMode, elementMap, select, addSelection}),
     [designMode, elementMap, select, addSelection]
@@ -138,6 +169,7 @@ export function DesignerStage({
       ...componentContext,
       setDesignMode,
       ...commands,
+      revealBlock,
     }),
     [
       id,
@@ -149,6 +181,7 @@ export function DesignerStage({
       componentContext,
       setDesignMode,
       commands,
+      revealBlock,
       functionTreeTags,
       nodeTreeTags,
     ]

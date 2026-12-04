@@ -158,7 +158,9 @@
 
 # popup/PropertyDropdown.tsx
 'Create Embedded Block': 创建嵌入块 # translated from: Create Embedded Block
-'Binding': 绑定 # translated from: Binding
+'Binding Path': 绑定路径 # translated from: Binding Path
+'Binding Targets': 绑定目标 # translated from: Binding Targets
+'No binding targets': 没有绑定目标 # translated from: No binding targets
 'Clear': 清空
 'Restore Saved Value': 恢复保存值 # translated from: Restore Saved Value
 'Insert at {{n}}': 在{{n}}处插入

@@ -20,6 +20,7 @@ function PopupTrigger(props: TriggerProps) {
 type ItemEventHandler = (event: 'show' | 'hide' | 'hover' | 'close') => void;
 
 interface SubMenuItemProps {
+  destroyPopupOnHide?: boolean;
   popup?: React.ReactElement | (() => React.ReactElement);
   popupVisible?: boolean;
   onItemEvent?: ItemEventHandler;
@@ -63,6 +64,7 @@ export class SubMenuItem extends React.PureComponent<SubMenuItemProps, SubMenuIt
     return (
       <PopupTrigger
         action={['click']}
+        getTriggerDOMNode={(node) => node as HTMLDivElement}
         popupAlign={{
           points: ['tl', 'tr'],
           offset: [3, 0],
@@ -70,6 +72,7 @@ export class SubMenuItem extends React.PureComponent<SubMenuItemProps, SubMenuIt
         }}
         prefixCls="ticl-e-dropdown"
         popupVisible={showPopup}
+        destroyPopupOnHide={this.props.destroyPopupOnHide}
         onPopupVisibleChange={this.showPopup}
         popup={popup}
       >

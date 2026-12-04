@@ -5,7 +5,7 @@ import '@ticlo/designer/style/index.css';
 import React, {StrictMode, useContext} from 'react';
 import {App as AntdApp, Switch} from 'antd';
 import {ContainerFilled, EditOutlined} from '@ant-design/icons';
-import {Root, Flow, Logger, PropDispatcher} from '@ticlo/core';
+import {Block, Root, Flow, Logger, PropDispatcher} from '@ticlo/core';
 import {ClientConnection} from '@ticlo/core/connect/ClientConnection.ts';
 import {makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {
@@ -345,6 +345,16 @@ class App extends React.PureComponent<Props, State> {
     language: this.lng,
     editFlow: this.editFlow,
     designFlow: this.openFlow,
+    getBlockView: (path) => {
+      const block = this.props.root.queryValue(path);
+      if (!(block instanceof Block) || block.getName().startsWith('#-')) return;
+      const flow = block._flow;
+      const basePath = flow.getFullPath();
+      const mainPath = `${basePath}.#main`;
+      if ((path === mainPath || path.startsWith(`${mainPath}.`)) && usesDesignerStage(flow)) {
+        return {basePath, kind: 'designer', open: () => this.openFlow(basePath)};
+      }
+    },
 
     ...createLayoutActions(
       () => this.layout,

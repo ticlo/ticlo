@@ -21,6 +21,7 @@ import {StringEditor} from '../property/value/StringEditor.tsx';
 import {AddCustomPropertyMenu} from '../property/AddCustomProperty.tsx';
 import {ClientConn, ValueSubscriber} from '@ticlo/core/connect/ClientConn.ts';
 import {CheckboxChangeEvent} from 'antd';
+import {BindingTargetsMenu} from './BindingTargetsMenu.tsx';
 import {CommandMenu} from './CommandMenu.tsx';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
 import {ExpandIcon} from '../component/Tree.tsx';
@@ -116,7 +117,6 @@ class PropertyMenu extends React.PureComponent<Props, State> {
     );
   }
   state: State = {visible: false};
-  private menuOpened = false;
 
   subscriber = new ValueSubscriber({
     onUpdate: (response: ValueUpdate) => {
@@ -137,12 +137,11 @@ class PropertyMenu extends React.PureComponent<Props, State> {
     this.subscriber.unsubscribe();
   }
 
-  closeMenu() {
+  closeMenu = () => {
     this.setState({visible: false});
-  }
+  };
 
   onMenuVisibleChange = (visible: boolean) => {
-    if (visible) this.menuOpened = true;
     this.setState({visible});
   };
 
@@ -291,7 +290,7 @@ class PropertyMenu extends React.PureComponent<Props, State> {
       if (this.can('bind')) {
         menuItems.push(
           <div key="deleteBinding" className="ticl-e-hbox">
-            <span style={{flex: '0 1 100%'}}>{t('Binding')}:</span>
+            <span style={{flex: '0 1 100%'}}>{t('Binding Path')}:</span>
             {bindingPath ? (
               <Button
                 className="ticl-e-icon-btn"
@@ -312,7 +311,20 @@ class PropertyMenu extends React.PureComponent<Props, State> {
           </div>
         );
       }
-
+    }
+    if (this.props.hasListener && paths.length === 1) {
+      const path = `${paths[0]}.${name}`;
+      menuItems.push(
+        <SubMenuItem
+          key="bindingTargets"
+          destroyPopupOnHide
+          popup={<BindingTargetsMenu key={path} path={path} conn={conn} close={this.closeMenu} />}
+        >
+          {t('Binding Targets')}
+        </SubMenuItem>
+      );
+    }
+    if (!propDesc.readonly) {
       // need this temporary variable to work around a compiler issue that () get removed and ?? and || can't be used together
       const resolvedValueDefined = valueDefined ?? valueDenfinedOverride;
       if ((resolvedValueDefined || bindingPath) && this.can('set')) {
@@ -470,7 +482,7 @@ class PropertyMenu extends React.PureComponent<Props, State> {
     const {visible} = this.state;
     return (
       <Popup
-        popup={this.menuOpened ? this.getMenu : null}
+        popup={visible ? this.getMenu : null}
         trigger={['contextMenu']}
         popupVisible={visible}
         onPopupVisibleChange={this.onMenuVisibleChange}

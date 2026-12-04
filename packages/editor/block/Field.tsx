@@ -590,6 +590,7 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
         funcDesc={item.block.desc}
         propDesc={item.desc}
         bindingPath={item._bindingPath}
+        hasListener={item.cache.hasListener}
         conn={item.getConn()}
         display={true}
         fromBlockStage
@@ -1001,6 +1002,7 @@ export class BlockItem extends BaseBlockItem {
 
   selected: boolean = false;
   selectedAddon: string | null = null;
+  revealOnRender = false;
 
   actualFields: string[] = [];
   headerCallField = false;

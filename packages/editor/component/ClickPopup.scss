@@ -79,3 +79,20 @@
     color: $text-color-light;
   }
 }
+
+.ticl-e-binding-targets {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 4px 12px;
+}
+
+.ticl-e-binding-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  button {
+    margin-inline-start: auto;
+  }
+}
