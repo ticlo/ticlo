@@ -7,6 +7,11 @@
   target:
     '@name': 目标
 
+hub:
+  '@name': 汇总 # translated from: Hub
+  default:
+    '@name': 默认值 # translated from: Default
+
 'managed-table':
   '@name': 可编辑表格 # translated from: Managed Table
   data:
