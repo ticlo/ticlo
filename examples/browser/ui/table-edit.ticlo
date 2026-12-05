@@ -288,6 +288,10 @@
         "cellTable": {
           "#is": "ui:table",
           "#optional": [
+            "editMode",
+            "allowAdd",
+            "allowDelete",
+            "newRowDefaults",
             "onEdit"
           ],
           "~dataSource": "##.##.##.##.managedTable.data",
@@ -323,6 +327,9 @@
           },
           "colName": {
             "#is": "ui:table-column",
+            "#optional": [
+              "editOptions"
+            ],
             "id": "name",
             "column": "name",
             "title": "Service",
@@ -338,6 +345,10 @@
           },
           "colPriority": {
             "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
             "id": "priority",
             "column": "priority",
             "title": "Priority",
@@ -360,6 +371,10 @@
           },
           "colProgress": {
             "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
             "id": "progress",
             "column": "progress",
             "title": "Progress",
@@ -395,6 +410,8 @@
         "rowTable": {
           "#is": "ui:table",
           "#optional": [
+            "editMode",
+            "allowDelete",
             "onEdit"
           ],
           "~dataSource": "##.##.##.##.managedTable.data",
@@ -422,6 +439,9 @@
           },
           "colName": {
             "#is": "ui:table-column",
+            "#optional": [
+              "editOptions"
+            ],
             "id": "name",
             "column": "name",
             "title": "Service",
@@ -437,6 +457,10 @@
           },
           "colPriority": {
             "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
             "id": "priority",
             "column": "priority",
             "title": "Priority",
@@ -459,6 +483,10 @@
           },
           "colProgress": {
             "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
             "id": "progress",
             "column": "progress",
             "title": "Progress",

@@ -6,7 +6,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -17,6 +17,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const transferStatuses = ['error', 'warning'] as const;
 
@@ -27,16 +28,22 @@ const transferPropMap = {
   titles: {value: UiValues.optionalArray},
   showSearch: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const transferOptionalMap = {
   oneWay: {value: UiValues.optionalBoolean},
   showSelectAll: {value: UiValues.optionalBoolean},
   pagination: {value: UiValues.any},
   status: {value: UiValues.optionalSelect, options: transferStatuses},
   labelField: {value: UiValues.optionalString},
   rowKeyField: {value: UiValues.optionalString},
+  selectedKeysOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onSelectChange: UiOptional.event,
+  onSearch: UiOptional.event,
 };
 
 const transferOmitKeys = new Set(['children', 'ref']);
-const transferEvents = ['onChange', 'onSelectChange', 'onSearch'] as const;
 
 const sampleTransferData: TransferItem[] = [
   {key: '1', title: 'Item 1'},
@@ -45,30 +52,17 @@ const sampleTransferData: TransferItem[] = [
 ];
 
 export function UiTransfer({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<TransferRef>(block, {noChildren: true});
-  const {
-    dataSource,
-    targetKeys,
-    selectedKeys,
-    titles,
-    showSearch,
-    disabled,
-    oneWay,
-    showSelectAll,
-    pagination,
-    status,
-    labelField,
-    rowKeyField,
-  } = useBlockProps(block, transferPropMap);
+  const {style, className, ref, wrap} = useUiComp<TransferRef>(block, {noChildren: true});
+  const {dataSource, targetKeys, selectedKeys, titles, showSearch, disabled} = useBlockProps(block, transferPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, transferOptionalMap);
 
   const [controlTargetKeys, setTargetKeys] = useControlValue(block, 'targetKeys', targetKeys);
   const [controlSelectedKeys, setSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys, {
-    outputName: 'selectedKeysOutput',
+    outputName: opt.selectedKeysOutput ? 'selectedKeysOutput' : false,
   });
-  const events = useUiEvents(block, transferEvents);
 
-  const resolvedLabelField = labelField ?? 'title';
-  const resolvedKeyField = rowKeyField ?? 'key';
+  const resolvedLabelField = opt.labelField ?? 'title';
+  const resolvedKeyField = opt.rowKeyField ?? 'key';
 
   const defaultRender = useCallback(
     (item: TransferItem) => {
@@ -91,7 +85,7 @@ export function UiTransfer({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextTargetKeys, direction, moveKeys);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         targetKeys: projectScalarObject(nextTargetKeys),
         direction,
@@ -103,11 +97,13 @@ export function UiTransfer({block}: {block: Block}) {
   const handleSelectChange = (sourceSelectedKeys: TransferKey[], targetSelectedKeys: TransferKey[]) => {
     const combined = [...sourceSelectedKeys, ...targetSelectedKeys];
     setSelectedKeys(combined);
-    block.updateValue('selectedKeysOutput', combined);
+    if (opt.selectedKeysOutput) {
+      block.updateValue('selectedKeysOutput', combined);
+    }
     if (typeof nativeProps?.onSelectChange === 'function') {
       nativeProps.onSelectChange(sourceSelectedKeys, targetSelectedKeys);
     }
-    if (events.onSelectChange) {
+    if (opt.onSelectChange) {
       emitUiEvent(block, 'onSelectChange', 'selectChange', {
         sourceSelectedKeys: projectScalarObject(sourceSelectedKeys),
         targetSelectedKeys: projectScalarObject(targetSelectedKeys),
@@ -129,15 +125,15 @@ export function UiTransfer({block}: {block: Block}) {
     titles: titles as React.ReactNode[] | undefined,
     showSearch,
     disabled,
-    oneWay,
-    showSelectAll,
-    pagination: pagination as TransferProps['pagination'],
-    status: status as InputStatus | undefined,
+    oneWay: opt.oneWay,
+    showSelectAll: opt.showSelectAll,
+    pagination: opt.pagination as TransferProps['pagination'],
+    status: opt.status as InputStatus | undefined,
     render: typeof nativeProps?.render === 'function' ? nativeProps.render : defaultRender,
     rowKey: typeof nativeProps?.rowKey === 'function' ? nativeProps.rowKey : defaultRowKey,
     onChange: handleChange,
     onSelectChange: handleSelectChange,
-    onSearch: events.onSearch ? handleSearch : undefined,
+    onSearch: opt.onSearch ? handleSearch : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: transferOmitKeys});

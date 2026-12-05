@@ -81,6 +81,10 @@
           },
           "steps": {
             "#is": "ui:progress",
+            "#optional": [
+              "steps",
+              "strokeColor"
+            ],
             "percent": 60,
             "steps": 5,
             "strokeColor": "#52c41a"

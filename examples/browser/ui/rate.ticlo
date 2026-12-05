@@ -92,6 +92,9 @@
           },
           "hearts": {
             "#is": "ui:rate",
+            "#optional": [
+              "character"
+            ],
             "value": 4,
             "character": {
               "#is": "ui:icon",
@@ -103,6 +106,9 @@
           },
           "tenStars": {
             "#is": "ui:rate",
+            "#optional": [
+              "size"
+            ],
             "count": 8,
             "value": 5,
             "size": "large"

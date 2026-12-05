@@ -74,6 +74,9 @@
           },
           "growth": {
             "#is": "ui:statistic",
+            "#optional": [
+              "props"
+            ],
             "title": "Active Rate",
             "value": 11.28,
             "precision": 2,

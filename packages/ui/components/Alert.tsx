@@ -4,7 +4,7 @@ import type {ErrorBoundaryProps} from 'antd/es/alert/ErrorBoundary.js';
 import {Block, defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {
   composeCallbacks,
@@ -16,6 +16,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const alertTypes = ['success', 'info', 'warning', 'error'] as const;
 
@@ -25,19 +26,25 @@ const alertPropMap = {
   type: {value: UiValues.optionalSelect, options: alertTypes},
   showIcon: {value: UiValues.optionalBoolean},
   closable: {value: UiValues.optionalBoolean},
+};
+
+const alertOptionalMap = {
   banner: {value: UiValues.optionalBoolean},
   icon: {value: UiValues.any},
   action: {value: UiValues.any},
+  onClose: UiOptional.event,
+  afterClose: UiOptional.event,
 };
 
 const alertOmitKeys = new Set(['children', 'ref', 'onClose', 'afterClose']);
 
-const alertEvents = ['onClose', 'afterClose'] as const;
-
 export function UiAlert({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
-  const {title, description, type, showIcon, closable, banner, icon, action} = useBlockProps(block, alertPropMap);
-  const events = useUiEvents(block, alertEvents);
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {title, description, type, showIcon, closable} = useBlockProps(block, alertPropMap);
+  const {
+    optional: {banner, icon, action, onClose: emitOnClose, afterClose: emitAfterClose},
+    nativeProps,
+  } = useUiOptional(block, alertOptionalMap);
 
   const handleClose: React.MouseEventHandler<HTMLButtonElement> = (event) => {
     emitUiEvent(block, 'onClose', 'close', {event: snapshotEvent(event)});
@@ -58,22 +65,22 @@ export function UiAlert({block}: {block: Block}) {
       onClose: composeCallbacks(
         nativeClosableObj.onClose as ((...args: unknown[]) => void) | undefined,
         nativeProps?.onClose as ((...args: unknown[]) => void) | undefined,
-        events.onClose ? handleClose : undefined
+        emitOnClose ? handleClose : undefined
       ),
       afterClose: composeCallbacks(
         nativeClosableObj.afterClose as ((...args: unknown[]) => void) | undefined,
         nativeProps?.afterClose as ((...args: unknown[]) => void) | undefined,
-        events.afterClose ? handleAfterClose : undefined
+        emitAfterClose ? handleAfterClose : undefined
       ),
     } as AlertProps['closable'];
   } else if (closable === true || nativeClosable === true) {
     const onClose = composeCallbacks(
       nativeProps?.onClose as ((...args: unknown[]) => void) | undefined,
-      events.onClose ? handleClose : undefined
+      emitOnClose ? handleClose : undefined
     );
     const afterClose = composeCallbacks(
       nativeProps?.afterClose as ((...args: unknown[]) => void) | undefined,
-      events.afterClose ? handleAfterClose : undefined
+      emitAfterClose ? handleAfterClose : undefined
     );
     resolvedClosable = onClose || afterClose ? ({onClose, afterClose} as AlertProps['closable']) : true;
   }
@@ -95,8 +102,6 @@ export function UiAlert({block}: {block: Block}) {
 }
 
 const alertOptional: Record<string, PropDesc> = {
-  showIcon: {name: 'showIcon', type: 'toggle'},
-  closable: {name: 'closable', type: 'toggle'},
   banner: {name: 'banner', type: 'toggle'},
   icon: {name: 'icon', type: 'any'},
   action: {name: 'action', type: 'any'},
@@ -117,11 +122,13 @@ globalFunctions.addFactory(
       {name: 'title', type: 'any'},
       {name: 'description', type: 'any'},
       {name: 'type', type: 'select', options: alertTypes, default: 'info'},
+      {name: 'showIcon', type: 'toggle'},
+      {name: 'closable', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: alertOptional,
-    optionalSuggestions: ['showIcon', 'closable', 'action', 'onClose'],
+    optionalSuggestions: ['action', 'onClose'],
     init: {title: 'Alert'},
   },
   'ui',
@@ -132,12 +139,18 @@ globalFunctions.addFactory(
 const errorBoundaryPropMap = {
   title: {value: UiValues.any},
   description: {value: UiValues.any},
+};
+
+const errorBoundaryOptionalMap = {
   id: {value: UiValues.optionalString},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
 };
 
 export function ErrorBoundaryAddon({block, children, ref: _externalRef, ...rest}: UiAddonProps) {
-  const {title, description, id, nativeProps} = useBlockProps(block, errorBoundaryPropMap);
+  const {title, description} = useBlockProps(block, errorBoundaryPropMap);
+  const {
+    optional: {id},
+    nativeProps,
+  } = useUiOptional(block, errorBoundaryOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     title: title !== undefined ? renderUiNode(title) : undefined,

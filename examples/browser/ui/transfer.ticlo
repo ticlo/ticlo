@@ -121,6 +121,9 @@
         ],
         "xfer": {
           "#is": "ui:transfer",
+          "#optional": [
+            "oneWay"
+          ],
           "~dataSource": "##.##.##.##.mockData",
           "targetKeys": [
             "1"

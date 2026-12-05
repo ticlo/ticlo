@@ -6,10 +6,10 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiLeafAttributes,
@@ -20,6 +20,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const autoCompleteSizes = ['small', 'medium', 'large'] as const;
 const autoCompleteStatuses = ['error', 'warning'] as const;
@@ -32,18 +33,23 @@ const autoCompletePropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: autoCompleteSizes},
+};
+
+const autoCompleteOptionalMap = {
   status: {value: UiValues.optionalSelect, options: autoCompleteStatuses},
   variant: {value: UiValues.optionalSelect, options: autoCompleteVariants},
   backfill: {value: UiValues.optionalBoolean},
   open: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onSelect: UiOptional.event,
+  onSearch: UiOptional.event,
+  onOpenChange: UiOptional.event,
 };
 
 const autoCompleteOmitKeys = new Set(['children', 'ref']);
 
-const autoCompleteEvents = ['onChange', 'onSelect', 'onSearch', 'onOpenChange'] as const;
-
 export function UiAutoComplete({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof AutoComplete>>(block, {
+  const {style, className, ref, wrap} = useUiComp<React.ComponentRef<typeof AutoComplete>>(block, {
     noChildren: true,
   });
   const {
@@ -53,15 +59,12 @@ export function UiAutoComplete({block}: {block: Block}) {
     allowClear,
     disabled,
     size,
-    status,
-    variant,
-    backfill,
-    open,
   } = useBlockProps(block, autoCompletePropMap);
-  const events = useUiEvents(block, autoCompleteEvents);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, autoCompleteOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (nextValue: string) => {
@@ -70,7 +73,7 @@ export function UiAutoComplete({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: normalized});
     }
   };
@@ -95,11 +98,11 @@ export function UiAutoComplete({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -112,23 +115,23 @@ export function UiAutoComplete({block}: {block: Block}) {
     allowClear,
     disabled,
     size: size as SizeType | undefined,
-    status: status as InputStatus | undefined,
-    variant: variant as Variant | undefined,
-    backfill,
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    backfill: opt.backfill,
     showSearch:
       nativeShowSearch === false
         ? false
-        : events.onSearch
+        : opt.onSearch
           ? {
               ...(nativeShowSearch && typeof nativeShowSearch === 'object' ? (nativeShowSearch as object) : undefined),
               onSearch: handleSearch,
             }
           : nativeShowSearch,
     onChange: handleChange,
-    onSelect: events.onSelect ? handleSelect : undefined,
-    onOpenChange: handleOpenChange,
+    onSelect: opt.onSelect ? handleSelect : undefined,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -152,7 +155,7 @@ const autoCompleteOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   {
     name: 'auto-complete',
     icon: 'antd:search',

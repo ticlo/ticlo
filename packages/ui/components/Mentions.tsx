@@ -7,7 +7,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -18,6 +18,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const mentionsPlacements = ['top', 'bottom'] as const;
 const mentionsStatuses = ['error', 'warning'] as const;
@@ -32,6 +33,9 @@ const mentionsPropMap = {
   placeholder: {value: UiValues.optionalString},
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const mentionsOptionalMap = {
   rows: {value: UiValues.optionalNumber},
   autoSize: {value: UiValues.any},
   placement: {value: UiValues.optionalSelect, options: mentionsPlacements},
@@ -40,14 +44,15 @@ const mentionsPropMap = {
   size: {value: UiValues.optionalSelect, options: mentionsSizes},
   readOnly: {value: UiValues.optionalBoolean},
   loading: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onSelect: UiOptional.event,
+  onSearch: UiOptional.event,
 };
 
 const mentionsOmitKeys = new Set(['children', 'ref']);
 
-const mentionsEvents = ['onChange', 'onSelect', 'onSearch'] as const;
-
 export function UiMentions({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<MentionsRef>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<MentionsRef>(block, {noChildren: true});
   const {
     options: rawOptions,
     value,
@@ -56,16 +61,8 @@ export function UiMentions({block}: {block: Block}) {
     placeholder,
     allowClear,
     disabled,
-    rows,
-    autoSize,
-    placement,
-    status,
-    variant,
-    size,
-    readOnly,
-    loading,
   } = useBlockProps(block, mentionsPropMap);
-  const events = useUiEvents(block, mentionsEvents);
+  const {optional: opt, nativeProps} = useUiOptional(block, mentionsOptionalMap);
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo<MentionsOptionProps[] | undefined>(() => {
@@ -82,7 +79,7 @@ export function UiMentions({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: nextValue});
     }
   };
@@ -112,17 +109,17 @@ export function UiMentions({block}: {block: Block}) {
     placeholder,
     allowClear,
     disabled,
-    rows,
-    autoSize: autoSize as MentionProps['autoSize'],
-    placement: placement as MentionProps['placement'],
-    status: status as InputStatus | undefined,
-    variant: variant as Variant | undefined,
-    size: size as SizeType | undefined,
-    readOnly,
-    loading,
+    rows: opt.rows,
+    autoSize: opt.autoSize as MentionProps['autoSize'],
+    placement: opt.placement as MentionProps['placement'],
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    size: opt.size as SizeType | undefined,
+    readOnly: opt.readOnly,
+    loading: opt.loading,
     onChange: handleChange,
-    onSelect: events.onSelect ? handleSelect : undefined,
-    onSearch: events.onSearch ? handleSearch : undefined,
+    onSelect: opt.onSelect ? handleSelect : undefined,
+    onSearch: opt.onSearch ? handleSearch : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: mentionsOmitKeys});

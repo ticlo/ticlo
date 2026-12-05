@@ -149,6 +149,9 @@
     },
     "backTop": {
       "#is": "ui:back-top",
+      "#optional": [
+        "tooltip"
+      ],
       "visibilityHeight": 0,
       "showProgress": true,
       "tooltip": "Back to Top",

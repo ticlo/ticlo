@@ -6,9 +6,9 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiLeafAttributes,
@@ -19,6 +19,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const colorFormats = ['hex', 'rgb', 'hsb'] as const;
 const colorSizes = ['small', 'medium', 'large'] as const;
@@ -46,11 +47,19 @@ const colorPickerPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   disabledAlpha: {value: UiValues.optionalBoolean},
-  disabledFormat: {value: UiValues.optionalBoolean},
+};
+
+const colorPickerOptionalMap = {
   trigger: {value: UiValues.optionalSelect, options: colorTriggers},
   placement: {value: UiValues.optionalSelect, options: colorPlacements},
   open: {value: UiValues.optionalBoolean},
   presets: {value: UiValues.optionalArray},
+  disabledFormat: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onChangeComplete: UiOptional.event,
+  onClear: UiOptional.event,
+  onFormatChange: UiOptional.event,
+  onOpenChange: UiOptional.event,
 };
 
 const colorPickerOmitKeys = new Set(['children', 'ref', 'style', 'className']);
@@ -67,29 +76,15 @@ function formatColorString(
   return css ?? color.toHexString();
 }
 
-const colorPickerEvents = ['onChange', 'onChangeComplete', 'onClear', 'onFormatChange', 'onOpenChange'] as const;
-
 export function UiColorPicker({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
-  const {
-    value,
-    format,
-    size,
-    showText,
-    allowClear,
-    disabled,
-    disabledAlpha,
-    disabledFormat,
-    trigger,
-    placement,
-    open,
-    presets,
-  } = useBlockProps(block, colorPickerPropMap);
-  const events = useUiEvents(block, colorPickerEvents);
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {value, format, size, showText, allowClear, disabled, disabledAlpha} = useBlockProps(block, colorPickerPropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, colorPickerOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const [controlFormat, setFormat] = useControlValue(block, 'format', format);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const activeFormat = (controlFormat as ColorFormatType | undefined) ?? 'hex';
 
@@ -99,7 +94,7 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(color, css);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: nextColor, format: activeFormat});
     }
   };
@@ -117,7 +112,7 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onClear === 'function') {
       nativeProps.onClear();
     }
-    if (events.onClear) {
+    if (opt.onClear) {
       emitUiEvent(block, 'onClear', 'clear', {});
     }
   };
@@ -127,17 +122,17 @@ export function UiColorPicker({block}: {block: Block}) {
     if (typeof nativeProps?.onFormatChange === 'function') {
       nativeProps.onFormatChange(nextFormat);
     }
-    if (events.onFormatChange) {
+    if (opt.onFormatChange) {
       emitUiEvent(block, 'onFormatChange', 'formatChange', {format: nextFormat});
     }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -150,17 +145,17 @@ export function UiColorPicker({block}: {block: Block}) {
     allowClear,
     disabled,
     disabledAlpha,
-    disabledFormat,
-    trigger: trigger as TriggerType | undefined,
-    placement: placement as TriggerPlacement | undefined,
-    presets: presets as ColorPickerProps['presets'],
+    disabledFormat: opt.disabledFormat,
+    trigger: opt.trigger as TriggerType | undefined,
+    placement: opt.placement as TriggerPlacement | undefined,
+    presets: opt.presets as ColorPickerProps['presets'],
     onChange: handleChange,
-    onChangeComplete: events.onChangeComplete ? handleChangeComplete : undefined,
+    onChangeComplete: opt.onChangeComplete ? handleChangeComplete : undefined,
     onClear: handleClear,
     onFormatChange: handleFormatChange,
-    onOpenChange: handleOpenChange,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -196,7 +191,7 @@ const colorPickerOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   {
     name: 'color-picker',
     icon: 'antd:bg-colors',

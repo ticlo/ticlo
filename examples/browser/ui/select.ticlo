@@ -176,6 +176,9 @@
           },
           "filled": {
             "#is": "ui:select",
+            "#optional": [
+              "variant"
+            ],
             "variant": "filled",
             "value": "Filled",
             "options": "Filled, Outlined",
@@ -185,6 +188,9 @@
           },
           "err": {
             "#is": "ui:select",
+            "#optional": [
+              "status"
+            ],
             "status": "error",
             "placeholder": "Error status",
             "options": "One, Two",

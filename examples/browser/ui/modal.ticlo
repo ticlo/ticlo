@@ -133,6 +133,7 @@
     "centeredModal": {
       "#is": "ui:modal",
       "#optional": [
+        "okType",
         "onOk"
       ],
       "open": false,

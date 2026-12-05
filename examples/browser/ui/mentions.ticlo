@@ -82,6 +82,9 @@
           },
           "multiPrefix": {
             "#is": "ui:mentions",
+            "#optional": [
+              "autoSize"
+            ],
             "prefix": [
               "@",
               "#"

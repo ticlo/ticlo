@@ -58,6 +58,9 @@
           },
           "cal": {
             "#is": "ui:calendar",
+            "#optional": [
+              "modeOutput"
+            ],
             "fullscreen": false,
             "value": "2026-06-15",
             "style": {

@@ -6,9 +6,9 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiLeafAttributes,
@@ -19,6 +19,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const selectModes = ['multiple', 'tags'] as const;
 const selectSizes = ['small', 'medium', 'large'] as const;
@@ -33,11 +34,18 @@ const selectPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: selectSizes},
+  showSearch: {value: UiValues.optionalBoolean},
+};
+
+const selectOptionalMap = {
   loading: {value: UiValues.optionalBoolean},
   status: {value: UiValues.optionalSelect, options: selectStatuses},
   variant: {value: UiValues.optionalSelect, options: selectVariants},
-  showSearch: {value: UiValues.optionalBoolean},
   open: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onSelect: UiOptional.event,
+  onDeselect: UiOptional.event,
+  onOpenChange: UiOptional.event,
 };
 
 const selectOmitKeys = new Set(['children', 'ref']);
@@ -74,10 +82,8 @@ function projectOption(option: unknown): unknown {
   return Object.keys(dto).length ? dto : undefined;
 }
 
-const selectEvents = ['onChange', 'onSelect', 'onDeselect', 'onOpenChange'] as const;
-
 export function UiSelect({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<RefSelectProps>(block, {
+  const {style, className, ref, wrap} = useUiComp<RefSelectProps>(block, {
     noChildren: true,
     resolveElement: resolveSelectElement,
   });
@@ -89,16 +95,13 @@ export function UiSelect({block}: {block: Block}) {
     allowClear,
     disabled,
     size,
-    loading,
-    status,
-    variant,
     showSearch,
-    open,
   } = useBlockProps(block, selectPropMap);
-  const events = useUiEvents(block, selectEvents);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, selectOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (nextValue: unknown, option: unknown) => {
@@ -106,7 +109,7 @@ export function UiSelect({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, option);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         value: nextValue,
         option: projectOption(option),
@@ -135,11 +138,11 @@ export function UiSelect({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -153,16 +156,18 @@ export function UiSelect({block}: {block: Block}) {
     allowClear,
     disabled,
     size: size as SizeType | undefined,
-    loading,
-    status: status as InputStatus | undefined,
-    variant: variant as Variant | undefined,
+    loading: opt.loading,
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
     showSearch,
-    open: Boolean(controlOpen),
     onChange: handleChange,
-    onSelect: events.onSelect ? handleSelect : undefined,
-    onDeselect: events.onDeselect ? handleDeselect : undefined,
-    onOpenChange: handleOpenChange,
+    onSelect: opt.onSelect ? handleSelect : undefined,
+    onDeselect: opt.onDeselect ? handleDeselect : undefined,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
+  if (hasOpen && controlOpen !== undefined) {
+    shortcuts.open = Boolean(controlOpen);
+  }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: selectOmitKeys});
 
@@ -173,7 +178,6 @@ const selectOptional: Record<string, PropDesc> = {
   loading: {name: 'loading', type: 'toggle'},
   status: {name: 'status', type: 'select', options: selectStatuses},
   variant: {name: 'variant', type: 'select', options: selectVariants},
-  showSearch: {name: 'showSearch', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,
   hide: uiHideProperty,
@@ -185,7 +189,7 @@ const selectOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   {
     name: 'select',
     icon: '13^:sel',
@@ -201,11 +205,12 @@ globalFunctions.addFactory(
       {name: 'allowClear', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
       {name: 'size', type: 'select', options: selectSizes},
+      {name: 'showSearch', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: selectOptional,
-    optionalSuggestions: ['onChange', 'showSearch', 'status', 'loading'],
+    optionalSuggestions: ['onChange', 'status', 'loading'],
   },
   'ui',
   undefined,

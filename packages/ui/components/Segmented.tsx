@@ -4,7 +4,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -14,6 +14,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const segmentedSizes = ['small', 'medium', 'large'] as const;
 const segmentedOrientations = ['horizontal', 'vertical'] as const;
@@ -23,28 +24,23 @@ const segmentedPropMap = {
   options: {value: UiValues.any},
   value: {value: UiValues.any},
   size: {value: UiValues.optionalSelect, options: segmentedSizes},
-  block: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const segmentedOptionalMap = {
+  block: {value: UiValues.optionalBoolean},
   orientation: {value: UiValues.optionalSelect, options: segmentedOrientations},
   shape: {value: UiValues.optionalSelect, options: segmentedShapes},
+  onChange: UiOptional.event,
 };
 
 const segmentedOmitKeys = new Set(['children', 'ref']);
-const segmentedEvents = ['onChange'] as const;
 
 export function UiSegmented({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
-  const {
-    options: rawOptions,
-    value,
-    size,
-    block: isBlock,
-    disabled,
-    orientation,
-    shape,
-  } = useBlockProps(block, segmentedPropMap);
+  const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {options: rawOptions, value, size, disabled} = useBlockProps(block, segmentedPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, segmentedOptionalMap);
   const [controlValue, setValue, isControlled] = useControlValue(block, 'value', value);
-  const events = useUiEvents(block, segmentedEvents);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
   const firstOpt = options?.[0];
   const firstOptionValue =
@@ -55,7 +51,7 @@ export function UiSegmented({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: nextValue});
     }
   };
@@ -65,10 +61,10 @@ export function UiSegmented({block}: {block: Block}) {
   const shortcuts: Record<string, unknown> = {
     options: (options ?? []) as SegmentedProps['options'],
     size: size as SizeType | undefined,
-    block: isBlock,
+    block: opt.block,
     disabled,
-    orientation: orientation as SegmentedProps['orientation'],
-    shape: shape as SegmentedProps['shape'],
+    orientation: opt.orientation as SegmentedProps['orientation'],
+    shape: opt.shape as SegmentedProps['shape'],
     onChange: handleChange,
   };
   if (resolvedValue !== undefined) {

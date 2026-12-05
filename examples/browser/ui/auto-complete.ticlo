@@ -69,6 +69,9 @@
             },
             "basic": {
               "#is": "ui:auto-complete",
+              "#optional": [
+                "backfill"
+              ],
               "placeholder": "Type email or city",
               "allowClear": true,
               "backfill": true,
@@ -79,6 +82,9 @@
             },
             "filled": {
               "#is": "ui:auto-complete",
+              "#optional": [
+                "variant"
+              ],
               "variant": "filled",
               "placeholder": "Filled variant",
               "options": "Alpha, Beta, Gamma",
@@ -88,6 +94,9 @@
             },
             "warning": {
               "#is": "ui:auto-complete",
+              "#optional": [
+                "status"
+              ],
               "status": "warning",
               "placeholder": "Warning status",
               "options": "Option 1, Option 2",

@@ -135,6 +135,9 @@
     "size": "small",
     "workerCol": {
      "#is": "ui:table-column",
+     "#optional": [
+      "rowAsObject"
+     ],
      "column": "status",
      "id": "status",
      "renderType": "worker",
@@ -205,6 +208,9 @@
     },
     "colStatus": {
      "#is": "ui:table-column",
+     "#optional": [
+      "autoFilters"
+     ],
      "autoFilters": true,
      "column": "status",
      "id": "status",
@@ -261,6 +267,9 @@
     ],
     "hideKey": {
      "#is": "ui:table-column",
+     "#optional": [
+      "hidden"
+     ],
      "column": "key",
      "hidden": true,
      "id": "key"

@@ -7,7 +7,7 @@ import type {LinkProps} from 'antd/es/typography/Link.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -17,20 +17,13 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const typographyTypes = ['secondary', 'success', 'warning', 'danger'] as const;
 const linkTargets = ['_self', '_blank', '_parent', '_top'] as const;
 
 const baseTypographyPropMap = {
   type: {value: UiValues.optionalSelect, options: typographyTypes},
-  disabled: {value: UiValues.optionalBoolean},
-  mark: {value: UiValues.optionalBoolean},
-  code: {value: UiValues.optionalBoolean},
-  keyboard: {value: UiValues.optionalBoolean},
-  underline: {value: UiValues.optionalBoolean},
-  delete: {value: UiValues.optionalBoolean},
-  italic: {value: UiValues.optionalBoolean},
-  ellipsis: {value: UiValues.any},
 };
 
 const textParagraphPropMap = {
@@ -44,29 +37,50 @@ const titlePropMap = {
 };
 
 const linkPropMap = {
-  ...textParagraphPropMap,
+  ...baseTypographyPropMap,
   href: {value: UiValues.optionalString},
   target: {value: UiValues.optionalSelect, options: linkTargets},
 };
 
+const commonFormatOptionalMap = {
+  disabled: {value: UiValues.optionalBoolean},
+  mark: {value: UiValues.optionalBoolean},
+  code: {value: UiValues.optionalBoolean},
+  keyboard: {value: UiValues.optionalBoolean},
+  underline: {value: UiValues.optionalBoolean},
+  delete: {value: UiValues.optionalBoolean},
+  italic: {value: UiValues.optionalBoolean},
+  ellipsis: {value: UiValues.any},
+};
+
+const strongFormatOptionalMap = {
+  ...commonFormatOptionalMap,
+  strong: {value: UiValues.optionalBoolean},
+};
+
+const linkOptionalMap = {
+  ...strongFormatOptionalMap,
+  onClick: UiOptional.event,
+};
+
 const typographyOmitKeys = new Set(['children', 'ref']);
-const linkEvents = ['onClick'] as const;
 
 export function UiText({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
   const props = useBlockProps(block, textParagraphPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, commonFormatOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     type: props.type as TextProps['type'],
-    disabled: props.disabled,
-    mark: props.mark,
-    code: props.code,
-    keyboard: props.keyboard,
-    underline: props.underline,
-    delete: props.delete,
+    disabled: opt.disabled,
+    mark: opt.mark,
+    code: opt.code,
+    keyboard: opt.keyboard,
+    underline: opt.underline,
+    delete: opt.delete,
     strong: props.strong,
-    italic: props.italic,
-    ellipsis: props.ellipsis as TextProps['ellipsis'],
+    italic: opt.italic,
+    ellipsis: opt.ellipsis as TextProps['ellipsis'],
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -79,20 +93,21 @@ export function UiText({block}: {block: Block}) {
 }
 
 export function UiTitle({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLElement>(block);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLElement>(block);
   const props = useBlockProps(block, titlePropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, commonFormatOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     level: props.level as TitleProps['level'],
     type: props.type as TitleProps['type'],
-    disabled: props.disabled,
-    mark: props.mark,
-    code: props.code,
-    keyboard: props.keyboard,
-    underline: props.underline,
-    delete: props.delete,
-    italic: props.italic,
-    ellipsis: props.ellipsis as TitleProps['ellipsis'],
+    disabled: opt.disabled,
+    mark: opt.mark,
+    code: opt.code,
+    keyboard: opt.keyboard,
+    underline: opt.underline,
+    delete: opt.delete,
+    italic: opt.italic,
+    ellipsis: opt.ellipsis as TitleProps['ellipsis'],
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -105,20 +120,21 @@ export function UiTitle({block}: {block: Block}) {
 }
 
 export function UiParagraph({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLElement>(block);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLElement>(block);
   const props = useBlockProps(block, textParagraphPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, commonFormatOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     type: props.type as ParagraphProps['type'],
-    disabled: props.disabled,
-    mark: props.mark,
-    code: props.code,
-    keyboard: props.keyboard,
-    underline: props.underline,
-    delete: props.delete,
+    disabled: opt.disabled,
+    mark: opt.mark,
+    code: opt.code,
+    keyboard: opt.keyboard,
+    underline: opt.underline,
+    delete: opt.delete,
     strong: props.strong,
-    italic: props.italic,
-    ellipsis: props.ellipsis as ParagraphProps['ellipsis'],
+    italic: opt.italic,
+    ellipsis: opt.ellipsis as ParagraphProps['ellipsis'],
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -131,9 +147,9 @@ export function UiParagraph({block}: {block: Block}) {
 }
 
 export function UiLink({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLElement>(block);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLElement>(block);
   const props = useBlockProps(block, linkPropMap);
-  const events = useUiEvents(block, linkEvents);
+  const {optional: opt, nativeProps} = useUiOptional(block, linkOptionalMap);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     if (typeof nativeProps?.onClick === 'function') {
@@ -146,16 +162,16 @@ export function UiLink({block}: {block: Block}) {
     href: props.href,
     target: props.target,
     type: props.type as LinkProps['type'],
-    disabled: props.disabled,
-    mark: props.mark,
-    code: props.code,
-    keyboard: props.keyboard,
-    underline: props.underline,
-    delete: props.delete,
-    strong: props.strong,
-    italic: props.italic,
-    ellipsis: props.ellipsis as LinkProps['ellipsis'],
-    onClick: events.onClick ? handleClick : undefined,
+    disabled: opt.disabled,
+    mark: opt.mark,
+    code: opt.code,
+    keyboard: opt.keyboard,
+    underline: opt.underline,
+    delete: opt.delete,
+    strong: opt.strong,
+    italic: opt.italic,
+    ellipsis: opt.ellipsis as LinkProps['ellipsis'],
+    onClick: opt.onClick ? handleClick : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -196,11 +212,12 @@ globalFunctions.addFactory(
     properties: [
       {name: 'content', type: 'any'},
       {name: 'type', type: 'select', options: typographyTypes},
+      {name: 'strong', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
-    optional: strongFormatOptional,
-    optionalSuggestions: ['strong', 'code', 'ellipsis'],
+    optional: commonFormatOptional,
+    optionalSuggestions: ['code', 'ellipsis'],
     init: {'content': 'Text', '@d-seal': true},
   },
   'ui',
@@ -245,11 +262,12 @@ globalFunctions.addFactory(
     properties: [
       {name: 'content', type: 'any'},
       {name: 'type', type: 'select', options: typographyTypes},
+      {name: 'strong', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
-    optional: strongFormatOptional,
-    optionalSuggestions: ['ellipsis', 'strong'],
+    optional: commonFormatOptional,
+    optionalSuggestions: ['ellipsis'],
     init: {'content': 'Paragraph', '@d-seal': true},
   },
   'ui',

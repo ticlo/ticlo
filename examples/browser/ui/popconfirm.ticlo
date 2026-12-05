@@ -80,6 +80,7 @@
             "#-confirm": {
               "#is": "ui:popconfirm",
               "#optional": [
+                "okType",
                 "onConfirm",
                 "onCancel"
               ],

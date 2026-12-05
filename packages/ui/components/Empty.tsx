@@ -12,6 +12,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const emptyPropMap = {
   description: {value: UiValues.any},
@@ -28,8 +29,9 @@ function resolveEmptyImage(image: unknown): React.ReactNode {
 }
 
 export function UiEmpty({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp(block);
+  const {style, className, children, ref, wrap} = useUiComp(block);
   const {description, image} = useBlockProps(block, emptyPropMap);
+  const {nativeProps} = useUiOptional(block);
 
   const shortcuts: Record<string, unknown> = {
     description:

@@ -48,6 +48,16 @@ export class UiOpenFunction extends BaseFunction<Block> {
   }
 }
 
+/** Variant of `UiOpenFunction` for controls whose `open`, `show`, and `hide` live in `#optional`. */
+export class UiOptionalOpenFunction extends UiOpenFunction {
+  inputChanged(input: BlockIO, val: unknown): boolean {
+    if (!this._data || this._data._disabled || !this._data._flow._enabled) return false;
+    const optional = this._data.getOptionalProps();
+    if (!optional.includes('open') || !optional.includes(input._name)) return false;
+    return super.inputChanged(input, val);
+  }
+}
+
 export const uiStyleProperty: PropDesc = {
   name: 'style',
   type: 'object',

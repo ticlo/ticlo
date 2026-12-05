@@ -4,7 +4,7 @@ import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
 import {
   UiOpenFunction,
@@ -15,6 +15,7 @@ import {
   uiShowProperty,
 } from '../util/props.ts';
 import {useUiChildren} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const popoverPlacements = [
   'top',
@@ -37,23 +38,22 @@ const popoverPropMap = {
   title: {value: UiValues.any},
   placement: {value: UiValues.optionalSelect, options: popoverPlacements},
   trigger: {value: UiValues.any},
-  color: {value: UiValues.optionalString},
   open: {value: UiValues.optionalBoolean},
+};
+
+const popoverOptionalMap = {
+  color: {value: UiValues.optionalString},
   arrow: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+  onOpenChange: UiOptional.event,
+  afterOpenChange: UiOptional.event,
 };
 
 const popoverOmitKeys = new Set(['children', 'ref']);
 
-const popoverEvents = ['onOpenChange', 'afterOpenChange'] as const;
-
 export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
-  const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
-    block,
-    popoverPropMap
-  );
-  const events = useUiEvents(block, popoverEvents);
+  const {title, placement, trigger, open} = useBlockProps(block, popoverPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, popoverOptionalMap);
   const popupChildren = useUiChildren(block, true);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
@@ -62,7 +62,7 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -79,12 +79,12 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     content: popupChildren.length ? renderChildren(popupChildren) : undefined,
     placement: placement as TooltipPlacement | undefined,
     trigger: trigger as PopoverProps['trigger'],
-    color,
+    color: opt.color,
     open: controlOpen !== undefined ? Boolean(controlOpen) : isControlled ? false : undefined,
-    arrow,
-    destroyOnHidden,
+    arrow: opt.arrow,
+    destroyOnHidden: opt.destroyOnHidden,
     onOpenChange: handleOpenChange,
-    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: popoverOmitKeys});

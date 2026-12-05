@@ -4,9 +4,10 @@ import type {ItemType} from 'antd/es/menu/interface.js';
 import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const dropdownPlacements = [
   'bottomLeft',
@@ -35,12 +36,17 @@ const dropdownPropMap = {
   trigger: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const dropdownOptionalMap = {
   arrow: {value: UiValues.any},
   autoFocus: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
   selectable: {value: UiValues.optionalBoolean},
   selectedKeys: {value: UiValues.optionalArray},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+  clickedKey: UiOptional.output,
+  onMenuClick: UiOptional.event,
+  onOpenChange: UiOptional.event,
 };
 
 const dropdownOmitKeys = new Set(['children', 'ref']);
@@ -76,23 +82,9 @@ const sampleDropdownItems = [
   {key: '2', label: 'Item 2'},
 ];
 
-const dropdownEvents = ['onMenuClick', 'onOpenChange'] as const;
-
 export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
-  const {
-    items,
-    placement,
-    trigger,
-    open,
-    disabled,
-    arrow,
-    autoFocus,
-    destroyOnHidden,
-    selectable,
-    selectedKeys,
-    nativeProps,
-  } = useBlockProps(block, dropdownPropMap);
-  const events = useUiEvents(block, dropdownEvents);
+  const {items, placement, trigger, open, disabled} = useBlockProps(block, dropdownPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, dropdownOptionalMap);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const normalizedItems = useMemo(
@@ -107,7 +99,7 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen, info);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, source: info?.source});
     }
   };
@@ -116,24 +108,30 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
     nativeProps?.menu && typeof nativeProps.menu === 'object'
       ? (nativeProps.menu as Record<string, unknown>)
       : undefined;
+  const nativeMenuClick = typeof nativeMenu?.onClick === 'function' ? nativeMenu.onClick : undefined;
+  const hasMenuClick = Boolean(nativeMenuClick || opt.clickedKey || opt.onMenuClick);
   const mergedMenu: NonNullable<DropdownProps['menu']> = {
     ...(nativeMenu as DropdownProps['menu']),
     ...(normalizedItems !== undefined ? {items: normalizedItems} : undefined),
-    ...(selectable !== undefined ? {selectable} : undefined),
-    ...(selectedKeys !== undefined ? {selectedKeys: selectedKeys.map(String)} : undefined),
-    onClick: (info) => {
-      if (typeof nativeMenu?.onClick === 'function') {
-        nativeMenu.onClick(info);
-      }
-      block.updateValue('clickedKey', info.key);
-      if (events.onMenuClick) {
-        emitUiEvent(block, 'onMenuClick', 'menuClick', {
-          key: info.key,
-          keyPath: Array.isArray(info.keyPath) ? [...info.keyPath] : [],
-          event: snapshotEvent(info.domEvent),
-        });
-      }
-    },
+    ...(opt.selectable !== undefined ? {selectable: opt.selectable} : undefined),
+    ...(opt.selectedKeys !== undefined ? {selectedKeys: opt.selectedKeys.map(String)} : undefined),
+    ...(hasMenuClick
+      ? {
+          onClick: (info) => {
+            nativeMenuClick?.(info);
+            if (opt.clickedKey) {
+              block.updateValue('clickedKey', info.key);
+            }
+            if (opt.onMenuClick) {
+              emitUiEvent(block, 'onMenuClick', 'menuClick', {
+                key: info.key,
+                keyPath: Array.isArray(info.keyPath) ? [...info.keyPath] : [],
+                event: snapshotEvent(info.domEvent),
+              });
+            }
+          },
+        }
+      : undefined),
   };
 
   const shortcuts: Record<string, unknown> = {
@@ -142,9 +140,9 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
     trigger: normalizedTrigger,
     open: controlOpen !== undefined ? Boolean(controlOpen) : isControlled ? false : undefined,
     disabled,
-    arrow: arrow as DropdownProps['arrow'],
-    autoFocus,
-    destroyOnHidden,
+    arrow: opt.arrow as DropdownProps['arrow'],
+    autoFocus: opt.autoFocus,
+    destroyOnHidden: opt.destroyOnHidden,
     onOpenChange: handleOpenChange,
   };
 

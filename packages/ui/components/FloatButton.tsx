@@ -15,7 +15,7 @@ import type {FloatButtonGroupProps, FloatButtonGroupRef} from 'antd/es/float-but
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   UiOpenFunction,
   composeCallbacks,
@@ -31,6 +31,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const floatButtonTypes = ['default', 'primary'] as const;
 const floatButtonShapes = ['circle', 'square'] as const;
@@ -65,29 +66,27 @@ const floatButtonPropMap = {
   type: {value: UiValues.optionalSelect, options: floatButtonTypes},
   shape: {value: UiValues.optionalSelect, options: floatButtonShapes},
   tooltip: {value: UiValues.any},
+};
+
+const floatButtonOptionalMap = {
   href: {value: UiValues.optionalString},
   target: {value: UiValues.optionalString},
   badge: {value: UiValues.optionalObject},
   disabled: {value: UiValues.optionalBoolean},
   htmlType: {value: UiValues.optionalSelect, options: floatButtonHtmlTypes},
+  onClick: UiOptional.event,
 };
 
 const floatButtonOmitKeys = new Set(['children', 'ref']);
 
-const clickOnlyEvents = ['onClick'] as const;
-const floatButtonGroupEvents = ['onOpenChange', 'onClick'] as const;
-
 export function UiFloatButton({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<FloatButtonElement>(block, {noChildren: true});
-  const {content, icon, type, shape, tooltip, href, target, badge, disabled, htmlType} = useBlockProps(
-    block,
-    floatButtonPropMap
-  );
-  const events = useUiEvents(block, clickOnlyEvents);
+  const {style, className, ref, wrap} = useUiComp<FloatButtonElement>(block, {noChildren: true});
+  const {content, icon, type, shape, tooltip} = useBlockProps(block, floatButtonPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, floatButtonOptionalMap);
 
   const onClick = composeCallbacks(
     nativeProps?.onClick,
-    events.onClick
+    opt.onClick
       ? (event: React.MouseEvent<FloatButtonElement>) => {
           emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
         }
@@ -100,11 +99,11 @@ export function UiFloatButton({block}: {block: Block}) {
     type: type as FloatButtonType | undefined,
     shape: shape as FloatButtonShape | undefined,
     tooltip: renderTooltipSlot(tooltip),
-    href,
-    target,
-    badge: badge as FloatButtonBadgeProps | undefined,
-    disabled,
-    htmlType: htmlType as ButtonHTMLType | undefined,
+    href: opt.href,
+    target: opt.target,
+    badge: opt.badge as FloatButtonBadgeProps | undefined,
+    disabled: opt.disabled,
+    htmlType: opt.htmlType as ButtonHTMLType | undefined,
     onClick,
   };
 
@@ -160,18 +159,20 @@ const floatButtonGroupPropMap = {
   placement: {value: UiValues.optionalSelect, options: floatButtonGroupPlacements},
   open: {value: UiValues.optionalBoolean},
   icon: {value: UiValues.any},
+};
+
+const floatButtonGroupOptionalMap = {
   closeIcon: {value: UiValues.any},
   tooltip: {value: UiValues.any},
   disabled: {value: UiValues.optionalBoolean},
+  onOpenChange: UiOptional.event,
+  onClick: UiOptional.event,
 };
 
 export function UiFloatButtonGroup({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<FloatButtonGroupRef>(block);
-  const {type, shape, trigger, placement, open, icon, closeIcon, tooltip, disabled} = useBlockProps(
-    block,
-    floatButtonGroupPropMap
-  );
-  const events = useUiEvents(block, floatButtonGroupEvents);
+  const {style, className, children, ref, wrap} = useUiComp<FloatButtonGroupRef>(block);
+  const {type, shape, trigger, placement, open, icon} = useBlockProps(block, floatButtonGroupPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, floatButtonGroupOptionalMap);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -179,14 +180,14 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
 
   const onClick = composeCallbacks(
     nativeProps?.onClick,
-    events.onClick
+    opt.onClick
       ? (event: React.MouseEvent<FloatButtonElement>) => {
           emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
         }
@@ -200,9 +201,9 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
     placement: placement as FloatButtonGroupProps['placement'],
     open: controlOpen !== undefined ? Boolean(controlOpen) : isControlled ? false : undefined,
     icon: icon !== undefined ? renderUiNode(icon) : undefined,
-    closeIcon: closeIcon !== undefined ? renderUiNode(closeIcon) : undefined,
-    tooltip: renderTooltipSlot(tooltip),
-    disabled,
+    closeIcon: opt.closeIcon !== undefined ? renderUiNode(opt.closeIcon) : undefined,
+    tooltip: renderTooltipSlot(opt.tooltip),
+    disabled: opt.disabled,
     onOpenChange: handleOpenChange,
     onClick,
   };
@@ -221,7 +222,6 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
 }
 
 const floatButtonGroupOptional: Record<string, PropDesc> = {
-  icon: {name: 'icon', type: 'any'},
   closeIcon: {name: 'closeIcon', type: 'any'},
   tooltip: {name: 'tooltip', type: 'any'},
   disabled: {name: 'disabled', type: 'toggle'},
@@ -248,11 +248,12 @@ globalFunctions.addFactory(
       {name: 'open', type: 'toggle'},
       uiShowProperty,
       uiHideProperty,
+      {name: 'icon', type: 'any'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: floatButtonGroupOptional,
-    optionalSuggestions: ['icon', 'closeIcon', 'onOpenChange', 'onClick'],
+    optionalSuggestions: ['closeIcon', 'onOpenChange', 'onClick'],
     init: {
       'shape': 'circle',
       '#order': ['btn1'],
@@ -277,24 +278,25 @@ const backTopPropMap = {
   showProgress: {value: UiValues.optionalBoolean},
   type: {value: UiValues.optionalSelect, options: floatButtonTypes},
   shape: {value: UiValues.optionalSelect, options: floatButtonShapes},
+};
+
+const backTopOptionalMap = {
   icon: {value: UiValues.any},
   content: {value: UiValues.any},
   tooltip: {value: UiValues.any},
   target: {value: UiValues.optionalString},
+  onClick: UiOptional.event,
 };
 
 export function UiBackTop({block}: {block: Block}) {
   const instanceRef = React.useRef<FloatButtonRef | null>(null);
   const [, setHydrated] = React.useState(0);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<FloatButtonRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<FloatButtonRef>(block, {
     noChildren: true,
     ref: instanceRef,
   });
-  const {visibilityHeight, duration, showProgress, type, shape, icon, content, tooltip, target} = useBlockProps(
-    block,
-    backTopPropMap
-  );
-  const events = useUiEvents(block, clickOnlyEvents);
+  const {visibilityHeight, duration, showProgress, type, shape} = useBlockProps(block, backTopPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, backTopOptionalMap);
 
   // BackTop's initial CSSMotion appear pass leaves internalRef null during its first useImperativeHandle;
   // when visible immediately (visibilityHeight === 0), one post-mount pass refreshes nativeElement for ElementMap.
@@ -305,16 +307,16 @@ export function UiBackTop({block}: {block: Block}) {
   }, [visibilityHeight]);
 
   const resolvedTarget = useMemo(() => {
-    if (typeof target === 'string' && target.trim()) {
-      const selector = target.trim();
+    if (typeof opt.target === 'string' && opt.target.trim()) {
+      const selector = opt.target.trim();
       return () => document.querySelector<HTMLElement>(selector) ?? window;
     }
     return undefined;
-  }, [target]);
+  }, [opt.target]);
 
   const onClick = composeCallbacks(
     nativeProps?.onClick,
-    events.onClick
+    opt.onClick
       ? (event: React.MouseEvent<FloatButtonElement>) => {
           emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
         }
@@ -327,9 +329,9 @@ export function UiBackTop({block}: {block: Block}) {
     showProgress,
     type: type as FloatButtonType | undefined,
     shape: shape as FloatButtonShape | undefined,
-    icon: icon !== undefined ? renderUiNode(icon) : undefined,
-    content: content !== undefined ? renderUiNode(content) : undefined,
-    tooltip: renderTooltipSlot(tooltip),
+    icon: opt.icon !== undefined ? renderUiNode(opt.icon) : undefined,
+    content: opt.content !== undefined ? renderUiNode(opt.content) : undefined,
+    tooltip: renderTooltipSlot(opt.tooltip),
     target: resolvedTarget,
     onClick,
   };

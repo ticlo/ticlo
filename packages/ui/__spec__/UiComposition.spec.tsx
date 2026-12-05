@@ -235,6 +235,7 @@ describe('ui container composition and designer usability', () => {
     flow.load({
       bdgBox: {
         '#is': 'ui:badge-box',
+        '#optional': ['props'],
         'count': 7,
         'class': 'custom-badge-root',
         'style': {
@@ -264,6 +265,7 @@ describe('ui container composition and designer usability', () => {
       },
       ribBox: {
         '#is': 'ui:ribbon-box',
+        '#optional': ['props'],
         'text': 'VIP',
         'class': 'custom-ribbon-root',
         'style': {

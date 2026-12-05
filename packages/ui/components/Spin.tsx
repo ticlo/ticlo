@@ -12,6 +12,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const spinSizes = ['small', 'medium', 'large'] as const;
 
@@ -19,6 +20,9 @@ const spinPropMap = {
   spinning: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: spinSizes},
   description: {value: UiValues.any},
+};
+
+const spinOptionalMap = {
   delay: {value: UiValues.optionalNumber},
   percent: {value: UiValues.any},
   fullscreen: {value: UiValues.optionalBoolean},
@@ -28,8 +32,12 @@ const spinPropMap = {
 const spinOmitKeys = new Set(['children', 'ref']);
 
 export function UiSpin({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp(block);
-  const {spinning, size, description, delay, percent, fullscreen, indicator} = useBlockProps(block, spinPropMap);
+  const {style, className, children, ref, wrap} = useUiComp(block);
+  const {spinning, size, description} = useBlockProps(block, spinPropMap);
+  const {
+    optional: {delay, percent, fullscreen, indicator},
+    nativeProps,
+  } = useUiOptional(block, spinOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     spinning,

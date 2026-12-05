@@ -89,6 +89,80 @@ describe('browser examples (layout & ui)', () => {
     }
   });
 
+  it('declares every used optional property in #optional across ui examples', () => {
+    const violations: string[] = [];
+
+    function auditNode(file: string, blockPath: string, node: unknown): void {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) auditNode(file, `${blockPath}[${i}]`, node[i]);
+        return;
+      }
+      const obj = node as Record<string, unknown>;
+      const id = obj['#is'];
+      if (typeof id === 'string' && id.startsWith('ui:')) {
+        const desc = globalFunctions.getDesc(id);
+        const optionalNames = new Set(Object.keys(desc?.optional ?? {}));
+        const declared = new Set(Array.isArray(obj['#optional']) ? (obj['#optional'] as string[]) : []);
+        const missing: string[] = [];
+        for (const key of Object.keys(obj)) {
+          if (key.startsWith('#')) continue;
+          const propName = key.startsWith('~') ? key.slice(1) : key;
+          if (optionalNames.has(propName) && !declared.has(propName)) {
+            missing.push(propName);
+          }
+        }
+        if (missing.length > 0) {
+          violations.push(`${file} ${blockPath} (${id}): missing #optional [${missing.join(', ')}]`);
+        }
+      }
+      for (const [key, value] of Object.entries(obj)) {
+        if (key === '#optional' || key === '#is') continue;
+        auditNode(file, `${blockPath}.${key}`, value);
+      }
+    }
+
+    for (const [path, raw] of Object.entries(uiModules)) {
+      const file = path.split('/').pop() ?? path;
+      const data = JSON.parse(raw) as DataMap;
+      auditNode(file, 'root', data);
+
+      const flow = new Flow();
+      flow.load(data);
+      const checkLiveBlock = (block: Block, node: DataMap, blockPath: string) => {
+        const id = block.getValue('#is');
+        if (typeof id === 'string' && id.startsWith('ui:')) {
+          const desc = globalFunctions.getDesc(id);
+          const optionalNames = new Set(Object.keys(desc?.optional ?? {}));
+          const declared = new Set(block.getOptionalProps());
+          for (const name of declared) {
+            if (!optionalNames.has(name)) {
+              violations.push(`${file} ${blockPath} (${id}): unknown #optional [${name}]`);
+            }
+          }
+          for (const opt of optionalNames) {
+            const prop = block.getProperty(opt, false);
+            if (prop && prop._listeners.size > 0 && !declared.has(opt)) {
+              violations.push(`${file} ${blockPath} (${id}): outgoing binding requires #optional [${opt}]`);
+            }
+          }
+        }
+        for (const key of Object.keys(node)) {
+          if (key === '#optional' || key === '#is' || key === '#order' || key === '#addon') continue;
+          const child = block.getValue(key);
+          const rawChild = node[key];
+          if (child instanceof Block && rawChild && typeof rawChild === 'object' && !Array.isArray(rawChild)) {
+            checkLiveBlock(child, rawChild as DataMap, `${blockPath}.${key}`);
+          }
+        }
+      };
+      checkLiveBlock(flow, data, 'root');
+      flow.destroy();
+    }
+
+    expect(violations, violations.join('\n')).toEqual([]);
+  });
+
   it('mounts and renders every layout and ui example without errors', async () => {
     const elementMap = new ElementMap();
     const allEntries = [...Object.entries(layoutModules), ...Object.entries(uiModules)];

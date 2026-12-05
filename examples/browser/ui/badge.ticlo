@@ -78,6 +78,9 @@
           },
           "bOverflow": {
             "#is": "ui:badge-box",
+            "#optional": [
+              "overflowCount"
+            ],
             "count": 120,
             "overflowCount": 99,
             "#order": [

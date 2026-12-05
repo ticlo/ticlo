@@ -8,7 +8,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -18,6 +18,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {resolveDefaultElement, useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const inputSizes = ['small', 'medium', 'large'] as const;
 const inputStatuses = ['error', 'warning'] as const;
@@ -29,17 +30,6 @@ const baseTextInputPropMap = {
   size: {value: UiValues.optionalSelect, options: inputSizes},
   disabled: {value: UiValues.optionalBoolean},
   allowClear: {value: UiValues.optionalBoolean},
-  status: {value: UiValues.optionalSelect, options: inputStatuses},
-  variant: {value: UiValues.optionalSelect, options: inputVariants},
-  maxLength: {value: UiValues.optionalNumber},
-  showCount: {value: UiValues.optionalBoolean},
-  readOnly: {value: UiValues.optionalBoolean},
-};
-
-const inputWithAffixesPropMap = {
-  ...baseTextInputPropMap,
-  prefix: {value: UiValues.any},
-  suffix: {value: UiValues.any},
 };
 
 const textAreaPropMap = {
@@ -48,13 +38,8 @@ const textAreaPropMap = {
   autoSize: {value: UiValues.any},
 };
 
-const inputPasswordPropMap = {
-  ...inputWithAffixesPropMap,
-  visibilityToggle: {value: UiValues.optionalBoolean},
-};
-
 const inputSearchPropMap = {
-  ...inputWithAffixesPropMap,
+  ...baseTextInputPropMap,
   enterButton: {value: UiValues.any},
   loading: {value: UiValues.optionalBoolean},
 };
@@ -65,9 +50,40 @@ const inputOtpPropMap = {
   mask: {value: UiValues.any},
   size: {value: UiValues.optionalSelect, options: inputSizes},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const commonTextInputOptionalMap = {
+  status: {value: UiValues.optionalSelect, options: inputStatuses},
+  variant: {value: UiValues.optionalSelect, options: inputVariants},
+  maxLength: {value: UiValues.optionalNumber},
+  showCount: {value: UiValues.optionalBoolean},
+  readOnly: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onPressEnter: UiOptional.event,
+};
+
+const affixOptionalMap = {
+  ...commonTextInputOptionalMap,
+  prefix: {value: UiValues.any},
+  suffix: {value: UiValues.any},
+};
+
+const inputPasswordOptionalMap = {
+  ...affixOptionalMap,
+  visibilityToggle: {value: UiValues.optionalBoolean},
+};
+
+const inputSearchOptionalMap = {
+  ...affixOptionalMap,
+  onSearch: UiOptional.event,
+};
+
+const inputOtpOptionalMap = {
   status: {value: UiValues.optionalSelect, options: inputStatuses},
   variant: {value: UiValues.optionalSelect, options: inputVariants},
   separator: {value: UiValues.any},
+  onChange: UiOptional.event,
+  onInput: UiOptional.event,
 };
 
 const inputOmitKeys = new Set(['children', 'ref']);
@@ -88,18 +104,14 @@ interface DraftState {
  * Shared text input handling for bindings, cursor position, IME composition, and Ticlo events
  * for `Input`, `Input.TextArea`, `Input.Password`, and `Input.Search`.
  */
-const textInputEvents = ['onChange', 'onPressEnter'] as const;
-const searchInputEvents = ['onSearch'] as const;
-const otpInputEvents = ['onChange', 'onInput'] as const;
-
 function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElement>(
   block: Block,
   value: string | undefined,
   getInputElement: () => El | null | undefined,
+  eventFlags: {onChange: boolean; onPressEnter: boolean},
   nativeProps?: Record<string, unknown>
 ) {
   const [, setValue, isControlled] = useControlValue(block, 'value', value);
-  const events = useUiEvents(block, textInputEvents);
   const composingRef = useRef(false);
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
   const [draft, setDraft] = useState<DraftState | undefined>();
@@ -155,7 +167,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    if (events.onChange) {
+    if (eventFlags.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         value: nextValue,
         event: snapshotEvent(event),
@@ -209,7 +221,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
       onChange: handleChange,
       onCompositionStart: handleCompositionStart,
       onCompositionEnd: handleCompositionEnd,
-      onPressEnter: events.onPressEnter ? handlePressEnter : undefined,
+      onPressEnter: eventFlags.onPressEnter ? handlePressEnter : undefined,
     },
   };
 }
@@ -220,6 +232,8 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
     size?: string;
     disabled?: boolean;
     allowClear?: boolean;
+  },
+  opt: {
     status?: string;
     variant?: string;
     maxLength?: number;
@@ -236,11 +250,11 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
     size: props.size as SizeType | undefined,
     disabled: props.disabled,
     allowClear: props.allowClear,
-    status: props.status as InputStatus | undefined,
-    variant: props.variant as Variant | undefined,
-    maxLength: props.maxLength,
-    showCount: props.showCount,
-    readOnly: props.readOnly,
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    maxLength: opt.maxLength,
+    showCount: opt.showCount,
+    readOnly: opt.readOnly,
     ...extra,
     ...handlers,
   };
@@ -248,20 +262,22 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
 
 export function UiInput({block}: {block: Block}) {
   const inputRef = useRef<InputRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<InputRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<InputRef>(block, {
     noChildren: true,
     ref: inputRef,
   });
-  const props = useBlockProps(block, inputWithAffixesPropMap);
+  const props = useBlockProps(block, baseTextInputPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, affixOptionalMap);
   const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
+    opt,
     nativeProps
   );
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
-    prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
-    suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -270,18 +286,20 @@ export function UiInput({block}: {block: Block}) {
 
 export function UiTextArea({block}: {block: Block}) {
   const textAreaRef = useRef<TextAreaRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<TextAreaRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<TextAreaRef>(block, {
     noChildren: true,
     ref: textAreaRef,
   });
   const props = useBlockProps(block, textAreaPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, commonTextInputOptionalMap);
   const {controlledValue, handlers} = useControlledTextInput<HTMLTextAreaElement>(
     block,
     props.value,
     () => textAreaRef.current?.resizableTextArea?.textArea,
+    opt,
     nativeProps
   );
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
     rows: props.rows,
     autoSize: props.autoSize,
   });
@@ -292,21 +310,23 @@ export function UiTextArea({block}: {block: Block}) {
 
 export function UiInputPassword({block}: {block: Block}) {
   const inputRef = useRef<InputRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<InputRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<InputRef>(block, {
     noChildren: true,
     ref: inputRef,
   });
-  const props = useBlockProps(block, inputPasswordPropMap);
+  const props = useBlockProps(block, baseTextInputPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, inputPasswordOptionalMap);
   const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
+    opt,
     nativeProps
   );
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
-    visibilityToggle: props.visibilityToggle,
-    prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
-    suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    visibilityToggle: opt.visibilityToggle,
+    prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -320,17 +340,18 @@ function resolveSearchElement(instance: InputRef | null): Element | null {
 
 export function UiInputSearch({block}: {block: Block}) {
   const inputRef = useRef<InputRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<InputRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<InputRef>(block, {
     noChildren: true,
     ref: inputRef,
     resolveElement: resolveSearchElement,
   });
   const props = useBlockProps(block, inputSearchPropMap);
-  const events = useUiEvents(block, searchInputEvents);
+  const {optional: opt, nativeProps} = useUiOptional(block, inputSearchOptionalMap);
   const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
+    opt,
     nativeProps
   );
   const handleSearch = (
@@ -348,7 +369,7 @@ export function UiInputSearch({block}: {block: Block}) {
     });
   };
 
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
     enterButton:
       props.enterButton !== undefined
         ? typeof props.enterButton === 'boolean'
@@ -356,9 +377,9 @@ export function UiInputSearch({block}: {block: Block}) {
           : renderUiNode(props.enterButton)
         : undefined,
     loading: props.loading,
-    prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
-    suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
-    onSearch: events.onSearch ? handleSearch : undefined,
+    prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
+    onSearch: opt.onSearch ? handleSearch : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -366,9 +387,9 @@ export function UiInputSearch({block}: {block: Block}) {
 }
 
 export function UiInputOTP({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
   const props = useBlockProps(block, inputOtpPropMap);
-  const events = useUiEvents(block, otpInputEvents);
+  const {optional: opt, nativeProps} = useUiOptional(block, inputOtpOptionalMap);
   const [controlValue, setValue] = useControlValue(block, 'value', props.value);
 
   const handleInput = (values: string[]) => {
@@ -385,7 +406,7 @@ export function UiInputOTP({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: nextValue});
     }
   };
@@ -396,10 +417,10 @@ export function UiInputOTP({block}: {block: Block}) {
     mask: props.mask as OTPProps['mask'],
     size: props.size as SizeType | undefined,
     disabled: props.disabled,
-    status: props.status as InputStatus | undefined,
-    variant: props.variant as Variant | undefined,
-    separator: props.separator !== undefined ? renderUiNode(props.separator) : undefined,
-    onInput: events.onInput ? handleInput : undefined,
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    separator: opt.separator !== undefined ? renderUiNode(opt.separator) : undefined,
+    onInput: opt.onInput ? handleInput : undefined,
     onChange: handleChange,
   };
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
@@ -459,13 +480,13 @@ globalFunctions.addFactory(
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
-    properties: commonTextInputProperties,
-    optional: {
-      ...commonTextInputOptional,
-      rows: {name: 'rows', type: 'number', min: 1, step: 1},
-      autoSize: {name: 'autoSize', type: 'any'},
-    },
-    optionalSuggestions: ['rows', 'autoSize', 'onChange', 'onPressEnter', 'status'],
+    properties: [
+      ...commonTextInputProperties,
+      {name: 'rows', type: 'number', min: 1, step: 1},
+      {name: 'autoSize', type: 'any'},
+    ],
+    optional: commonTextInputOptional,
+    optionalSuggestions: ['onChange', 'onPressEnter', 'status'],
   },
   'ui',
   undefined,
@@ -515,7 +536,7 @@ globalFunctions.addFactory(
       ...affixOptional,
       onSearch: {name: 'onSearch', type: 'event', readonly: true},
     },
-    optionalSuggestions: ['onSearch', 'onChange', 'enterButton', 'loading', 'status'],
+    optionalSuggestions: ['onSearch', 'onChange', 'status'],
   },
   'ui',
   undefined,

@@ -62,6 +62,9 @@
           },
           "banner": {
             "#is": "ui:alert",
+            "#optional": [
+              "banner"
+            ],
             "banner": true,
             "type": "info",
             "title": "Maintenance scheduled for Sunday 02:00 UTC."
@@ -76,6 +79,9 @@
           },
           "info": {
             "#is": "ui:alert",
+            "#optional": [
+              "action"
+            ],
             "type": "info",
             "showIcon": true,
             "title": "Informational Notice",

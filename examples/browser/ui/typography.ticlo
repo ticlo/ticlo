@@ -158,6 +158,9 @@
             },
             "tDis": {
               "#is": "ui:text",
+              "#optional": [
+                "disabled"
+              ],
               "disabled": true,
               "content": "Disabled"
             }
@@ -181,26 +184,41 @@
             },
             "tMark": {
               "#is": "ui:text",
+              "#optional": [
+                "mark"
+              ],
               "mark": true,
               "content": "Mark"
             },
             "tCode": {
               "#is": "ui:text",
+              "#optional": [
+                "code"
+              ],
               "code": true,
               "content": "Code"
             },
             "tKbd": {
               "#is": "ui:text",
+              "#optional": [
+                "keyboard"
+              ],
               "keyboard": true,
               "content": "Ctrl+S"
             },
             "tUnder": {
               "#is": "ui:text",
+              "#optional": [
+                "underline"
+              ],
               "underline": true,
               "content": "Underline"
             },
             "tDel": {
               "#is": "ui:text",
+              "#optional": [
+                "delete"
+              ],
               "delete": true,
               "content": "Deleted"
             },
@@ -211,6 +229,9 @@
             },
             "tItalic": {
               "#is": "ui:text",
+              "#optional": [
+                "italic"
+              ],
               "italic": true,
               "content": "Italic"
             },
@@ -244,6 +265,9 @@
           },
           "p2": {
             "#is": "ui:paragraph",
+            "#optional": [
+              "ellipsis"
+            ],
             "ellipsis": {
               "rows": 1,
               "expandable": true,

@@ -74,6 +74,9 @@
           },
           "blockSeg": {
             "#is": "ui:segmented",
+            "#optional": [
+              "block"
+            ],
             "block": true,
             "options": "Overview, Dataflow, Designer, Logs",
             "value": "Designer"
@@ -105,6 +108,9 @@
           },
           "roundSm": {
             "#is": "ui:segmented",
+            "#optional": [
+              "shape"
+            ],
             "size": "small",
             "shape": "round",
             "options": "Light, Dark, Compact",
@@ -112,6 +118,9 @@
           },
           "vert": {
             "#is": "ui:segmented",
+            "#optional": [
+              "orientation"
+            ],
             "orientation": "vertical",
             "options": "List, Grid, Table",
             "value": "Table"

@@ -192,24 +192,40 @@
           },
           "solid": {
             "#is": "ui:button",
+            "#optional": [
+              "color",
+              "variant"
+            ],
             "color": "cyan",
             "variant": "solid",
             "content": "Cyan Solid"
           },
           "outlined": {
             "#is": "ui:button",
+            "#optional": [
+              "color",
+              "variant"
+            ],
             "color": "green",
             "variant": "outlined",
             "content": "Green Outlined"
           },
           "filled": {
             "#is": "ui:button",
+            "#optional": [
+              "color",
+              "variant"
+            ],
             "color": "orange",
             "variant": "filled",
             "content": "Orange Filled"
           },
           "purple": {
             "#is": "ui:button",
+            "#optional": [
+              "color",
+              "variant"
+            ],
             "color": "purple",
             "variant": "dashed",
             "content": "Purple Dashed"
@@ -272,6 +288,9 @@
               ],
               "ghostBtn": {
                 "#is": "ui:button",
+                "#optional": [
+                  "ghost"
+                ],
                 "ghost": true,
                 "content": "Ghost"
               }
@@ -279,6 +298,9 @@
           },
           "full": {
             "#is": "ui:button",
+            "#optional": [
+              "block"
+            ],
             "type": "primary",
             "block": true,
             "content": "Full-width Block Button"

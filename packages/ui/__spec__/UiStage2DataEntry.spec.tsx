@@ -121,7 +121,7 @@ describe('ui stage 2 batch B3 components', () => {
     const startDate = DateTime.fromISO('2026-03-15T10:20:00Z');
     const dp = flow.createBlock('dp');
     dp.setValue('#is', 'ui:date-picker');
-    dp.setValue('#optional', ['onChange']);
+    dp.setValue('#optional', ['textOutput', 'onChange']);
     dp.setValue('value', startDate);
     dp.setValue('format', 'yyyy-MM-dd');
 
@@ -138,7 +138,7 @@ describe('ui stage 2 batch B3 components', () => {
 
     const cal = flow.createBlock('cal');
     cal.setValue('#is', 'ui:calendar');
-    cal.setValue('#optional', ['onSelect', 'onPanelChange']);
+    cal.setValue('#optional', ['modeOutput', 'onSelect', 'onPanelChange']);
     cal.setValue('fullscreen', false);
     cal.setValue('value', DateTime.fromISO('2026-04-10T00:00:00Z'));
 
@@ -205,7 +205,7 @@ describe('ui stage 2 batch B3 components', () => {
 
     const cp = flow.createBlock('cp');
     cp.setValue('#is', 'ui:color-picker');
-    cp.setValue('#optional', ['onClear']);
+    cp.setValue('#optional', ['allowClear', 'open', 'onClear']);
     cp.setValue('value', '#1677ff');
     cp.setValue('allowClear', true);
     cp.setValue('open', true);
@@ -234,13 +234,13 @@ describe('ui stage 2 batch B3 components', () => {
 
     const ac = flow.createBlock('ac');
     ac.setValue('#is', 'ui:auto-complete');
-    ac.setValue('#optional', ['onSearch', 'onSelect']);
+    ac.setValue('#optional', ['open', 'onSearch', 'onSelect']);
     ac.setValue('options', 'Apple, Apricot, Banana');
     ac.setValue('open', true);
 
     const cas = flow.createBlock('cas');
     cas.setValue('#is', 'ui:cascader');
-    cas.setValue('#optional', ['onChange']);
+    cas.setValue('#optional', ['open', 'selectedOptionsOutput', 'onChange']);
     cas.setValue('options', [
       {
         value: 'zhejiang',
@@ -352,7 +352,7 @@ describe('ui stage 2 batch B3 components', () => {
 
     const tr = flow.createBlock('tr');
     tr.setValue('#is', 'ui:tree');
-    tr.setValue('#optional', ['onSelect', 'onCheck']);
+    tr.setValue('#optional', ['checkStrictly', 'checkedKeysOutput', 'onSelect', 'onCheck']);
     tr.setValue('treeData', treeData);
     tr.setValue('checkable', true);
     tr.setValue('checkStrictly', true);
@@ -360,14 +360,14 @@ describe('ui stage 2 batch B3 components', () => {
 
     const ts = flow.createBlock('ts');
     ts.setValue('#is', 'ui:tree-select');
-    ts.setValue('#optional', ['onChange']);
+    ts.setValue('#optional', ['open', 'labelOutput', 'onChange']);
     ts.setValue('treeData', treeData);
     ts.setValue('treeDefaultExpandAll', true);
     ts.setValue('open', true);
 
     const trf = flow.createBlock('trf');
     trf.setValue('#is', 'ui:transfer');
-    trf.setValue('#optional', ['onChange']);
+    trf.setValue('#optional', ['selectedKeysOutput', 'onChange']);
     trf.setValue('dataSource', [
       {key: 'a', title: 'Alpha'},
       {key: 'b', title: 'Beta'},

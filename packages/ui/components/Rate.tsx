@@ -4,7 +4,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -14,6 +14,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const rateSizes = ['small', 'medium', 'large'] as const;
 
@@ -23,18 +24,21 @@ const ratePropMap = {
   allowHalf: {value: UiValues.optionalBoolean},
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const rateOptionalMap = {
   size: {value: UiValues.optionalSelect, options: rateSizes},
   character: {value: UiValues.any},
+  onChange: UiOptional.event,
+  onHoverChange: UiOptional.event,
 };
 
 const rateOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 
-const rateEvents = ['onChange', 'onHoverChange'] as const;
-
 export function UiRate({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
-  const {value, count, allowHalf, allowClear, disabled, size, character} = useBlockProps(block, ratePropMap);
-  const events = useUiEvents(block, rateEvents);
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {value, count, allowHalf, allowClear, disabled} = useBlockProps(block, ratePropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, rateOptionalMap);
   const [controlValue, setValue] = useControlValue(block, 'value', value);
 
   const handleChange = (nextValue: number) => {
@@ -42,7 +46,7 @@ export function UiRate({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: nextValue});
     }
   };
@@ -60,10 +64,10 @@ export function UiRate({block}: {block: Block}) {
     allowHalf,
     allowClear,
     disabled,
-    size: size as SizeType | undefined,
-    character: character !== undefined ? renderUiNode(character) : undefined,
+    size: opt.size as SizeType | undefined,
+    character: opt.character !== undefined ? renderUiNode(opt.character) : undefined,
     onChange: handleChange,
-    onHoverChange: events.onHoverChange ? handleHoverChange : undefined,
+    onHoverChange: opt.onHoverChange ? handleHoverChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: rateOmitKeys});

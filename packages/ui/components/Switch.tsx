@@ -4,7 +4,7 @@ import type {SwitchSize} from 'antd/es/switch/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -14,6 +14,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const switchSizes = ['small', 'medium'] as const;
 
@@ -26,14 +27,17 @@ const switchPropMap = {
   unCheckedChildren: {value: UiValues.any},
 };
 
+const switchOptionalMap = {
+  onChange: UiOptional.event,
+  onClick: UiOptional.event,
+};
+
 const switchOmitKeys = new Set(['children', 'ref']);
 
-const switchEvents = ['onChange', 'onClick'] as const;
-
 export function UiSwitch({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLButtonElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLButtonElement>(block, {noChildren: true});
   const {checked, disabled, loading, size, checkedChildren, unCheckedChildren} = useBlockProps(block, switchPropMap);
-  const events = useUiEvents(block, switchEvents);
+  const {optional: opt, nativeProps} = useUiOptional(block, switchOptionalMap);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (nextChecked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
@@ -41,7 +45,7 @@ export function UiSwitch({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked, event);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         checked: nextChecked,
         event: snapshotEvent(event),
@@ -67,7 +71,7 @@ export function UiSwitch({block}: {block: Block}) {
     checkedChildren: checkedChildren !== undefined ? renderUiNode(checkedChildren) : undefined,
     unCheckedChildren: unCheckedChildren !== undefined ? renderUiNode(unCheckedChildren) : undefined,
     onChange: handleChange,
-    onClick: events.onClick ? handleClick : undefined,
+    onClick: opt.onClick ? handleClick : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: switchOmitKeys});
@@ -76,8 +80,6 @@ export function UiSwitch({block}: {block: Block}) {
 }
 
 const switchOptional: Record<string, PropDesc> = {
-  checkedChildren: {name: 'checkedChildren', type: 'any'},
-  unCheckedChildren: {name: 'unCheckedChildren', type: 'any'},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onClick: {name: 'onClick', type: 'event', readonly: true},
   props: uiNativePropsProperty,
@@ -96,11 +98,13 @@ globalFunctions.addFactory(
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: switchSizes},
+      {name: 'checkedChildren', type: 'any'},
+      {name: 'unCheckedChildren', type: 'any'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: switchOptional,
-    optionalSuggestions: ['onChange', 'checkedChildren', 'unCheckedChildren'],
+    optionalSuggestions: ['onChange'],
   },
   'ui',
   undefined,

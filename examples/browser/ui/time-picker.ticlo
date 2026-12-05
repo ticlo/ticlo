@@ -71,6 +71,9 @@
             },
             "basic": {
               "#is": "ui:time-picker",
+              "#optional": [
+                "textOutput"
+              ],
               "value": "2026-01-01T09:30:00",
               "placeholder": "Select time"
             },

@@ -131,6 +131,10 @@
             },
             "hoverAny": {
               "#is": "ui:cascader",
+              "#optional": [
+                "expandTrigger",
+                "changeOnSelect"
+              ],
               "~options": "##.##.##.##.##.##.regionOptions",
               "expandTrigger": "hover",
               "changeOnSelect": true,

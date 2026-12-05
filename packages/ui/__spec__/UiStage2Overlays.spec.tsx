@@ -209,7 +209,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const dd = btn.createBlock('#-dd');
     dd.setValue('#is', 'ui:dropdown');
-    dd.setValue('#optional', ['onMenuClick']);
+    dd.setValue('#optional', ['clickedKey', 'onMenuClick']);
     dd.setValue('trigger', 'click');
     dd.setValue('items', [
       {key: 'edit', label: 'Edit Action'},
@@ -643,7 +643,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const carousel = flow.createBlock('carousel');
     carousel.setValue('#is', 'ui:carousel');
-    carousel.setValue('#optional', ['afterChange']);
+    carousel.setValue('#optional', ['speed', 'afterChange']);
     carousel.setValue('dotPlacement', 'top');
     carousel.setValue('speed', 20);
     carousel.setValue('#order', ['s1', 's2']);
@@ -715,6 +715,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const themeAddon = card.createBlock('#-theme');
     themeAddon.setValue('#is', 'ui:theme');
+    themeAddon.setValue('#optional', ['popupContainer', 'renderEmpty', 'props']);
     themeAddon.setValue('algorithm', ['dark', 'compact']);
     themeAddon.setValue('colorPrimary', '#ff4d4f');
     themeAddon.setValue('borderRadius', 10);
@@ -749,6 +750,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const select = card.createBlock('select');
     select.setValue('#is', 'ui:select');
+    select.setValue('#optional', ['open']);
     select.setValue('disabled', false);
     select.setValue('options', []);
 

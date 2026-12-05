@@ -73,6 +73,10 @@
               ],
               "#-dd": {
                 "#is": "ui:dropdown",
+                "#optional": [
+                  "arrow",
+                  "clickedKey"
+                ],
                 "arrow": true,
                 "items": [
                   {

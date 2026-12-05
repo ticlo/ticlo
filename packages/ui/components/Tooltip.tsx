@@ -4,9 +4,10 @@ import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
 import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
 import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const tooltipPlacements = [
   'top',
@@ -31,28 +32,28 @@ const tooltipPropMap = {
   trigger: {value: UiValues.any},
   color: {value: UiValues.optionalString},
   open: {value: UiValues.optionalBoolean},
+};
+
+const tooltipOptionalMap = {
   arrow: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+  onOpenChange: UiOptional.event,
+  afterOpenChange: UiOptional.event,
 };
 
 const tooltipOmitKeys = new Set(['children', 'ref']);
-const tooltipEvents = ['onOpenChange', 'afterOpenChange'] as const;
 
 export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
-  const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
-    block,
-    tooltipPropMap
-  );
+  const {title, placement, trigger, color, open} = useBlockProps(block, tooltipPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, tooltipOptionalMap);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
-  const events = useUiEvents(block, tooltipEvents);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -70,10 +71,10 @@ export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAdd
     trigger: trigger as TooltipProps['trigger'],
     color,
     open: Boolean(controlOpen),
-    arrow,
-    destroyOnHidden,
+    arrow: opt.arrow,
+    destroyOnHidden: opt.destroyOnHidden,
     onOpenChange: handleOpenChange,
-    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: tooltipOmitKeys});

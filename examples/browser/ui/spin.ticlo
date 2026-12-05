@@ -74,6 +74,9 @@
           },
           "pct": {
             "#is": "ui:spin",
+            "#optional": [
+              "percent"
+            ],
             "percent": 75
           }
         }

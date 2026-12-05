@@ -139,7 +139,6 @@ describe('ui:table and ui:table-column', () => {
     flow.load({
       tbl: {
         '#is': 'ui:table',
-        '#optional': ['onChange', 'onSelectChange', 'onRowClick'],
         'rowKey': 'id',
         'pagination': false,
         'dataSource': {
@@ -192,6 +191,7 @@ describe('ui:table and ui:table-column', () => {
     flow.load({
       tbl: {
         '#is': 'ui:table',
+        '#optional': ['visibleColumns'],
         'pagination': false,
         'dataSource': [{key: '1', name: 'Alice', role: 'Admin', score: 90}],
         '#order': ['overrideRole', 'extraRole', 'anon1', 'anon2', 'hiddenScore'],
@@ -203,7 +203,13 @@ describe('ui:table and ui:table-column', () => {
         'anon1': {'#is': 'ui:table-column', 'column': 'score', 'title': 'Anon Score 1'},
         'anon2': {'#is': 'ui:table-column', 'column': 'score', 'title': 'Anon Score 2'},
         // id === column with hidden: true -> suppresses default `score` without showing it
-        'hiddenScore': {'#is': 'ui:table-column', 'id': 'score', 'column': 'score', 'hidden': true},
+        'hiddenScore': {
+          '#is': 'ui:table-column',
+          '#optional': ['hidden'],
+          'id': 'score',
+          'column': 'score',
+          'hidden': true,
+        },
       },
     });
     const tbl = flow.getValue('tbl') as Block;
@@ -366,7 +372,17 @@ describe('ui:table and ui:table-column', () => {
     flow.load({
       tbl: {
         '#is': 'ui:table',
-        '#optional': ['onChange', 'onSelectChange', 'onRowClick'],
+        '#optional': [
+          'pageSize',
+          'sorterOutput',
+          'page',
+          'selectedRowKeys',
+          'selectedRows',
+          'rowAsObject',
+          'onChange',
+          'onSelectChange',
+          'onRowClick',
+        ],
         'rowKey': 'id',
         'columnMode': 'replace',
         'selectionType': 'checkbox',
@@ -540,6 +556,7 @@ describe('ui:table and ui:table-column', () => {
       flow.load({
         tbl: {
           '#is': 'ui:table',
+          '#optional': ['pageSize', 'rowAsObject', 'expandedRowWorker'],
           'rowKey': 'id',
           'columnMode': 'replace',
           'pageSize': 2,
@@ -552,6 +569,7 @@ describe('ui:table and ui:table-column', () => {
           // Default rowAsObject is false -> row is raw array
           'colDefaultArray': {
             '#is': 'ui:table-column',
+            '#optional': ['rowAsObject'],
             'id': 'status_arr',
             'column': 'status',
             'title': 'ArrWorker',
@@ -561,6 +579,7 @@ describe('ui:table and ui:table-column', () => {
           // Override rowAsObject: true -> row is converted object {id, name, status}
           'colAsObj': {
             '#is': 'ui:table-column',
+            '#optional': ['rowAsObject'],
             'id': 'status_obj',
             'column': 'status',
             'title': 'ObjWorker',
@@ -701,6 +720,7 @@ describe('ui:table and ui:table-column', () => {
       flow.load({
         tbl: {
           '#is': 'ui:table',
+          '#optional': ['props', 'callbackRefs'],
           'pagination': false,
           'columnMode': 'replace',
           'dataSource': [{key: '1', name: 'Alice'}],
@@ -709,6 +729,7 @@ describe('ui:table and ui:table-column', () => {
           '#order': ['col'],
           'col': {
             '#is': 'ui:table-column',
+            '#optional': ['callbackRefs'],
             'id': 'name',
             'column': 'name',
             'title': 'Name',
@@ -756,6 +777,7 @@ describe('ui:table and ui:table-column', () => {
       },
       tbl: {
         '#is': 'ui:table',
+        '#optional': ['editMode', 'onEdit'],
         'pagination': false,
         'editMode': 'cell',
         'columnMode': 'replace',
@@ -764,6 +786,7 @@ describe('ui:table and ui:table-column', () => {
         'keyCol': {'#is': 'ui:table-column', 'id': 'key', 'column': 'key', 'title': 'Key'},
         'nameCol': {
           '#is': 'ui:table-column',
+          '#optional': ['editOptions'],
           'id': 'name',
           'column': 'name',
           'title': 'Name',
@@ -785,6 +808,7 @@ describe('ui:table and ui:table-column', () => {
         },
         'roleCol': {
           '#is': 'ui:table-column',
+          '#optional': ['editType', 'editOptions'],
           'id': 'role',
           'column': 'role',
           'title': 'Role',
@@ -913,7 +937,7 @@ describe('ui:table and ui:table-column', () => {
       },
       tbl: {
         '#is': 'ui:table',
-        '#optional': ['onRowClick'],
+        '#optional': ['editMode', 'allowAdd', 'allowDelete', 'newRowDefaults', 'onEdit', 'onRowClick'],
         'pagination': false,
         'editMode': 'row',
         'allowAdd': true,
@@ -1014,12 +1038,14 @@ describe('ui:table and ui:table-column', () => {
       },
       tbl: {
         '#is': 'ui:table',
+        '#optional': ['editMode', 'onEdit'],
         'pagination': false,
         'editMode': 'inline',
         '~dataSource': '##.mt.data',
         '#order': ['nameCol', 'activeCol', 'lockedCol'],
         'nameCol': {
           '#is': 'ui:table-column',
+          '#optional': ['defaultSortOrder'],
           'id': 'name',
           'column': 'name',
           'title': 'Name',
@@ -1035,6 +1061,7 @@ describe('ui:table and ui:table-column', () => {
         },
         'lockedCol': {
           '#is': 'ui:table-column',
+          '#optional': ['editable'],
           'id': 'locked',
           'column': 'locked',
           'title': 'Locked',
@@ -1081,6 +1108,7 @@ describe('ui:table and ui:table-column', () => {
     unboundFlow.load({
       tbl: {
         '#is': 'ui:table',
+        '#optional': ['editMode', 'onEdit'],
         'pagination': false,
         'editMode': 'inline',
         'dataSource': [{key: 'u1', name: 'Original'}],
@@ -1286,6 +1314,7 @@ describe('ui:table and ui:table-column', () => {
         },
         tbl: {
           '#is': 'ui:table',
+          '#optional': ['rowAsObject', 'expandedRowWorker', 'onEdit'],
           'rowKey': 'id',
           'pagination': false,
           'columnMode': 'replace',

@@ -84,6 +84,12 @@
           },
           "colored": {
             "#is": "ui:qrcode",
+            "#optional": [
+              "color",
+              "bgColor",
+              "bordered",
+              "errorLevel"
+            ],
             "value": "https://ant.design",
             "type": "svg",
             "size": 140,

@@ -115,6 +115,9 @@
           },
           "marksSlider": {
             "#is": "ui:slider",
+            "#optional": [
+              "dots"
+            ],
             "value": 37,
             "dots": true,
             "step": 10,
@@ -130,6 +133,9 @@
           },
           "verticalSlider": {
             "#is": "ui:slider",
+            "#optional": [
+              "vertical"
+            ],
             "vertical": true,
             "value": 60,
             "style": {

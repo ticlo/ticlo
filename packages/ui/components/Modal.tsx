@@ -4,7 +4,7 @@ import type {LegacyButtonType} from 'antd/es/button/Button.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {mergeAddonRefs} from '../util/addons.tsx';
 import {
   UiOpenFunction,
@@ -18,6 +18,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const modalOkTypes = ['primary', 'default', 'dashed', 'link', 'text'] as const;
 
@@ -26,11 +27,14 @@ const modalPropMap = {
   title: {value: UiValues.any},
   width: {value: UiValues.any},
   centered: {value: UiValues.optionalBoolean},
-  confirmLoading: {value: UiValues.optionalBoolean},
   footer: {value: UiValues.any},
-  loading: {value: UiValues.optionalBoolean},
   okText: {value: UiValues.any},
   cancelText: {value: UiValues.any},
+};
+
+const modalOptionalMap = {
+  confirmLoading: {value: UiValues.optionalBoolean},
+  loading: {value: UiValues.optionalBoolean},
   okType: {value: UiValues.optionalSelect, options: modalOkTypes},
   closable: {value: UiValues.optionalBoolean},
   mask: {value: UiValues.any},
@@ -39,34 +43,18 @@ const modalPropMap = {
   forceRender: {value: UiValues.optionalBoolean},
   zIndex: {value: UiValues.optionalNumber},
   getContainer: {value: UiValues.any},
+  onOk: UiOptional.event,
+  onCancel: UiOptional.event,
+  afterOpenChange: UiOptional.event,
+  afterClose: UiOptional.event,
 };
 
 const modalOmitKeys = new Set(['children', 'ref', 'panelRef']);
 
-const modalEvents = ['onOk', 'onCancel', 'afterOpenChange', 'afterClose'] as const;
-
 export function UiModal({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
-  const {
-    open,
-    title,
-    width,
-    centered,
-    confirmLoading,
-    footer,
-    loading,
-    okText,
-    cancelText,
-    okType,
-    closable,
-    mask,
-    keyboard,
-    destroyOnHidden,
-    forceRender,
-    zIndex,
-    getContainer,
-  } = useBlockProps(block, modalPropMap);
-  const events = useUiEvents(block, modalEvents);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
+  const {open, title, width, centered, footer, okText, cancelText} = useBlockProps(block, modalPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, modalOptionalMap);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleOk = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -74,7 +62,7 @@ export function UiModal({block}: {block: Block}) {
     if (typeof nativeProps?.onOk === 'function') {
       nativeProps.onOk(event);
     }
-    if (events.onOk) {
+    if (opt.onOk) {
       emitUiEvent(block, 'onOk', 'ok', {event: snapshotEvent(event)});
     }
   };
@@ -84,7 +72,7 @@ export function UiModal({block}: {block: Block}) {
     if (typeof nativeProps?.onCancel === 'function') {
       nativeProps.onCancel(event);
     }
-    if (events.onCancel) {
+    if (opt.onCancel) {
       emitUiEvent(block, 'onCancel', 'cancel', {event: snapshotEvent(event)});
     }
   };
@@ -111,23 +99,23 @@ export function UiModal({block}: {block: Block}) {
     title: title !== undefined ? renderUiNode(title) : undefined,
     width: width as ModalProps['width'],
     centered,
-    confirmLoading,
+    confirmLoading: opt.confirmLoading,
     footer: resolvedFooter,
-    loading,
+    loading: opt.loading,
     okText: okText !== undefined ? renderUiNode(okText) : undefined,
     cancelText: cancelText !== undefined ? renderUiNode(cancelText) : undefined,
-    okType: okType as LegacyButtonType | undefined,
-    closable,
-    mask: mask as ModalProps['mask'],
-    keyboard,
-    destroyOnHidden,
-    forceRender,
-    zIndex,
-    getContainer: getContainer as ModalProps['getContainer'],
+    okType: opt.okType as LegacyButtonType | undefined,
+    closable: opt.closable,
+    mask: opt.mask as ModalProps['mask'],
+    keyboard: opt.keyboard,
+    destroyOnHidden: opt.destroyOnHidden,
+    forceRender: opt.forceRender,
+    zIndex: opt.zIndex,
+    getContainer: opt.getContainer as ModalProps['getContainer'],
     onOk: handleOk,
     onCancel: handleCancel,
-    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
-    afterClose: events.afterClose ? handleAfterClose : undefined,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
+    afterClose: opt.afterClose ? handleAfterClose : undefined,
     panelRef: mergeAddonRefs(
       ref as Ref<HTMLDivElement> | undefined,
       nativeProps?.panelRef as Ref<HTMLDivElement> | undefined
@@ -140,12 +128,8 @@ export function UiModal({block}: {block: Block}) {
 }
 
 const modalOptional: Record<string, PropDesc> = {
-  centered: {name: 'centered', type: 'toggle'},
   confirmLoading: {name: 'confirmLoading', type: 'toggle'},
-  footer: {name: 'footer', type: 'any'},
   loading: {name: 'loading', type: 'toggle'},
-  okText: {name: 'okText', type: 'any'},
-  cancelText: {name: 'cancelText', type: 'any'},
   okType: {name: 'okType', type: 'select', options: modalOkTypes, default: 'primary'},
   closable: {name: 'closable', type: 'toggle', default: true},
   mask: {name: 'mask', type: 'any', types: ['toggle', 'object'], default: true},
@@ -178,11 +162,15 @@ globalFunctions.addFactory(
       {name: 'title', type: 'any'},
       {name: 'content', type: 'any'},
       {name: 'width', type: 'any', types: ['number', 'string', 'object'], default: 520},
+      {name: 'okText', type: 'any'},
+      {name: 'cancelText', type: 'any'},
+      {name: 'centered', type: 'toggle'},
+      {name: 'footer', type: 'any'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: modalOptional,
-    optionalSuggestions: ['onOk', 'onCancel', 'confirmLoading', 'centered', 'footer'],
+    optionalSuggestions: ['onOk', 'onCancel', 'confirmLoading'],
     init: {title: 'Modal', content: 'Modal content'},
   },
   'ui',

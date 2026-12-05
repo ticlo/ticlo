@@ -72,6 +72,10 @@
           },
           "pgn": {
             "#is": "ui:pagination",
+            "#optional": [
+              "pageSizeOptions",
+              "pageSizeOutput"
+            ],
             "current": 2,
             "pageSize": 20,
             "total": 500,
@@ -128,6 +132,9 @@
           },
           "simplePgn": {
             "#is": "ui:pagination",
+            "#optional": [
+              "simple"
+            ],
             "simple": true,
             "current": 2,
             "total": 50

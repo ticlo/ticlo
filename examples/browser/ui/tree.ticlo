@@ -106,6 +106,10 @@
             },
             "tree": {
               "#is": "ui:tree",
+              "#optional": [
+                "showLine",
+                "checkedKeysOutput"
+              ],
               "~treeData": "##.##.##.##.##.##.sampleNodes",
               "checkable": true,
               "showLine": true,

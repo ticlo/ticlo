@@ -7,10 +7,10 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiLeafAttributes,
@@ -21,6 +21,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const cascaderSizes = ['small', 'medium', 'large'] as const;
 const cascaderStatuses = ['error', 'warning'] as const;
@@ -37,55 +38,53 @@ const cascaderPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: cascaderSizes},
+  showSearch: {value: UiValues.optionalBoolean},
+};
+
+const cascaderOptionalMap = {
   changeOnSelect: {value: UiValues.optionalBoolean},
   expandTrigger: {value: UiValues.optionalSelect, options: cascaderExpandTriggers},
-  showSearch: {value: UiValues.optionalBoolean},
   showCheckedStrategy: {value: UiValues.optionalSelect, options: cascaderCheckedStrategies},
   fieldNames: {value: UiValues.optionalObject},
   status: {value: UiValues.optionalSelect, options: cascaderStatuses},
   variant: {value: UiValues.optionalSelect, options: cascaderVariants},
   placement: {value: UiValues.optionalSelect, options: cascaderPlacements},
   open: {value: UiValues.optionalBoolean},
+  selectedOptionsOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onOpenChange: UiOptional.event,
 };
 
 const cascaderOmitKeys = new Set(['children', 'ref']);
 
-const cascaderEvents = ['onChange', 'onOpenChange'] as const;
-
 export function UiCascader({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<CascaderRef>(block, {noChildren: true});
-  const {
-    options,
-    value,
-    placeholder,
-    multiple,
-    allowClear,
-    disabled,
-    size,
-    changeOnSelect,
-    expandTrigger,
-    showSearch,
-    showCheckedStrategy,
-    fieldNames,
-    status,
-    variant,
-    placement,
-    open,
-  } = useBlockProps(block, cascaderPropMap);
-  const events = useUiEvents(block, cascaderEvents);
+  const {style, className, ref, wrap} = useUiComp<CascaderRef>(block, {noChildren: true});
+  const {options, value, placeholder, multiple, allowClear, disabled, size, showSearch} = useBlockProps(
+    block,
+    cascaderPropMap
+  );
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, cascaderOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (nextValue: unknown, selectedOptions: unknown) => {
     const normalized = Array.isArray(nextValue) ? nextValue : [];
-    const projectedOptions = selectedOptions ? (projectScalarObject(selectedOptions) as unknown[]) : [];
     setValue(normalized);
-    block.updateValue('selectedOptionsOutput', projectedOptions);
+    const projectedOptions =
+      opt.selectedOptionsOutput || opt.onChange
+        ? selectedOptions
+          ? (projectScalarObject(selectedOptions) as unknown[])
+          : []
+        : undefined;
+    if (opt.selectedOptionsOutput) {
+      block.updateValue('selectedOptionsOutput', projectedOptions);
+    }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, selectedOptions);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         value: normalized,
         selectedOptions: projectedOptions,
@@ -94,11 +93,11 @@ export function UiCascader({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -111,23 +110,23 @@ export function UiCascader({block}: {block: Block}) {
     allowClear,
     disabled,
     size: size as SizeType | undefined,
-    changeOnSelect,
-    expandTrigger: expandTrigger as CascaderProps['expandTrigger'],
+    changeOnSelect: opt.changeOnSelect,
+    expandTrigger: opt.expandTrigger as CascaderProps['expandTrigger'],
     showSearch,
     showCheckedStrategy:
-      showCheckedStrategy === 'SHOW_PARENT'
+      opt.showCheckedStrategy === 'SHOW_PARENT'
         ? Cascader.SHOW_PARENT
-        : showCheckedStrategy === 'SHOW_CHILD'
+        : opt.showCheckedStrategy === 'SHOW_CHILD'
           ? Cascader.SHOW_CHILD
           : undefined,
-    fieldNames: fieldNames as CascaderProps['fieldNames'],
-    status: status as InputStatus | undefined,
-    variant: variant as Variant | undefined,
-    placement: placement as CascaderProps['placement'],
+    fieldNames: opt.fieldNames as CascaderProps['fieldNames'],
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    placement: opt.placement as CascaderProps['placement'],
     onChange: handleChange,
-    onOpenChange: handleOpenChange,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -139,7 +138,6 @@ export function UiCascader({block}: {block: Block}) {
 const cascaderOptional: Record<string, PropDesc> = {
   changeOnSelect: {name: 'changeOnSelect', type: 'toggle'},
   expandTrigger: {name: 'expandTrigger', type: 'select', options: cascaderExpandTriggers, default: 'click'},
-  showSearch: {name: 'showSearch', type: 'toggle'},
   showCheckedStrategy: {name: 'showCheckedStrategy', type: 'select', options: cascaderCheckedStrategies},
   fieldNames: {name: 'fieldNames', type: 'object'},
   status: {name: 'status', type: 'select', options: cascaderStatuses},
@@ -155,7 +153,7 @@ const cascaderOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   {
     name: 'cascader',
     icon: 'antd:apartment',
@@ -171,11 +169,12 @@ globalFunctions.addFactory(
       {name: 'allowClear', type: 'toggle', default: true},
       {name: 'disabled', type: 'toggle'},
       {name: 'size', type: 'select', options: cascaderSizes},
+      {name: 'showSearch', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: cascaderOptional,
-    optionalSuggestions: ['selectedOptionsOutput', 'showSearch', 'changeOnSelect', 'onChange'],
+    optionalSuggestions: ['selectedOptionsOutput', 'changeOnSelect', 'onChange'],
   },
   'ui',
   undefined,

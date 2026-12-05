@@ -43,9 +43,10 @@ import {
   type TableRowEditContextValue,
 } from '../util/tableEdit.tsx';
 import {TableWorkerCell, TableWorkerPool} from '../util/tableWorker.tsx';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {renderUiNode, UiValues} from '../util/UiValues.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const tableSizes = ['large', 'medium', 'small'] as const;
 const tableLayouts = ['auto', 'fixed'] as const;
@@ -74,18 +75,34 @@ function readOptionalEnum<T extends string>(value: unknown, allowed: readonly T[
   return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
 }
 
+const regularTableColumnPropSet = new Set([
+  'id',
+  'column',
+  'title',
+  'renderType',
+  'renderOptions',
+  'worker',
+  'width',
+  'align',
+  'ellipsis',
+  'sorter',
+]);
+
 function readTableColumnSpec(colBlock: Block): TableColumnSpec {
+  const opt = new Set(colBlock.getOptionalProps());
+  const getOpt = (name: string) => (opt.has(name) ? colBlock.getValue(name) : undefined);
+
   const rawId = colBlock.getValue('id');
   const rawCol = colBlock.getValue('column');
   const rawRenderType = colBlock.getValue('renderType');
   const rawWidth = colBlock.getValue('width');
-  const rawMinWidth = colBlock.getValue('minWidth');
-  const rawColSpan = colBlock.getValue('colSpan');
-  const rawSorterMultiple = colBlock.getValue('sorterMultiple');
-  const rawProps = colBlock.getValue('props');
+  const rawMinWidth = getOpt('minWidth');
+  const rawColSpan = getOpt('colSpan');
+  const rawSorterMultiple = getOpt('sorterMultiple');
+  const rawProps = getOpt('props');
   const rawRenderOptions = colBlock.getValue('renderOptions');
-  const rawEditOptions = colBlock.getValue('editOptions');
-  const rawCallbackRefs = colBlock.getValue('callbackRefs');
+  const rawEditOptions = getOpt('editOptions');
+  const rawCallbackRefs = getOpt('callbackRefs');
 
   return {
     block: colBlock,
@@ -95,11 +112,11 @@ function readTableColumnSpec(colBlock: Block): TableColumnSpec {
     title: colBlock.getValue('title'),
     renderType: readOptionalEnum<TableRenderType>(rawRenderType, tableRenderTypes) ?? 'auto',
     worker: colBlock.getValue('worker'),
-    rowAsObject: UiValues.optionalBoolean.convert(colBlock.getValue('rowAsObject')),
-    dataIndex: colBlock.getValue('dataIndex'),
+    rowAsObject: UiValues.optionalBoolean.convert(getOpt('rowAsObject')),
+    dataIndex: getOpt('dataIndex'),
     renderOptions: isPlainObject(rawRenderOptions) ? rawRenderOptions : undefined,
-    editable: UiValues.optionalBoolean.convert(colBlock.getValue('editable')),
-    editType: readOptionalEnum<TableEditType>(colBlock.getValue('editType'), tableEditTypes),
+    editable: UiValues.optionalBoolean.convert(getOpt('editable')),
+    editType: readOptionalEnum<TableEditType>(getOpt('editType'), tableEditTypes),
     editOptions: isPlainObject(rawEditOptions) ? rawEditOptions : undefined,
     width:
       typeof rawWidth === 'string' || (typeof rawWidth === 'number' && Number.isFinite(rawWidth))
@@ -107,29 +124,27 @@ function readTableColumnSpec(colBlock: Block): TableColumnSpec {
         : undefined,
     minWidth: typeof rawMinWidth === 'number' && Number.isFinite(rawMinWidth) ? rawMinWidth : undefined,
     align: readOptionalEnum(colBlock.getValue('align'), columnAligns),
-    fixed: readOptionalEnum(colBlock.getValue('fixed'), columnFixedOptions),
+    fixed: readOptionalEnum(getOpt('fixed'), columnFixedOptions),
     ellipsis: colBlock.getValue('ellipsis') as ColumnType<unknown>['ellipsis'],
-    hidden: UiValues.optionalBoolean.convert(colBlock.getValue('hidden')),
+    hidden: UiValues.optionalBoolean.convert(getOpt('hidden')),
     colSpan: typeof rawColSpan === 'number' && Number.isFinite(rawColSpan) ? rawColSpan : undefined,
-    responsive: UiValues.optionalArray.convert(colBlock.getValue('responsive')) as ColumnType<unknown>['responsive'],
-    className: UiValues.optionalString.convert(colBlock.getValue('className')),
+    responsive: UiValues.optionalArray.convert(getOpt('responsive')) as ColumnType<unknown>['responsive'],
+    className: UiValues.optionalString.convert(getOpt('className')),
     sorter: readOptionalEnum<TableSorterMode>(colBlock.getValue('sorter'), tableSorterModes),
-    sortOrder: readOptionalEnum<SortOrder>(colBlock.getValue('sortOrder'), columnSortOrders),
-    defaultSortOrder: readOptionalEnum<SortOrder>(colBlock.getValue('defaultSortOrder'), columnSortOrders),
-    sortDirections: UiValues.optionalArray.convert(colBlock.getValue('sortDirections')) as SortOrder[] | undefined,
+    sortOrder: readOptionalEnum<SortOrder>(getOpt('sortOrder'), columnSortOrders),
+    defaultSortOrder: readOptionalEnum<SortOrder>(getOpt('defaultSortOrder'), columnSortOrders),
+    sortDirections: UiValues.optionalArray.convert(getOpt('sortDirections')) as SortOrder[] | undefined,
     sorterMultiple:
       typeof rawSorterMultiple === 'number' && Number.isFinite(rawSorterMultiple) ? rawSorterMultiple : undefined,
-    filters: UiValues.optionalArray.convert(colBlock.getValue('filters')),
-    autoFilters: UiValues.optionalBoolean.convert(colBlock.getValue('autoFilters')),
-    filterMatch: readOptionalEnum<TableFilterMatch>(colBlock.getValue('filterMatch'), tableFilterMatches),
-    filterMode: readOptionalEnum(colBlock.getValue('filterMode'), columnFilterModes),
-    filterMultiple: UiValues.optionalBoolean.convert(colBlock.getValue('filterMultiple')),
-    filterSearch: UiValues.optionalBoolean.convert(colBlock.getValue('filterSearch')),
-    filteredValue: UiValues.optionalArray.convert(
-      colBlock.getValue('filteredValue')
-    ) as ColumnType<unknown>['filteredValue'],
+    filters: UiValues.optionalArray.convert(getOpt('filters')),
+    autoFilters: UiValues.optionalBoolean.convert(getOpt('autoFilters')),
+    filterMatch: readOptionalEnum<TableFilterMatch>(getOpt('filterMatch'), tableFilterMatches),
+    filterMode: readOptionalEnum(getOpt('filterMode'), columnFilterModes),
+    filterMultiple: UiValues.optionalBoolean.convert(getOpt('filterMultiple')),
+    filterSearch: UiValues.optionalBoolean.convert(getOpt('filterSearch')),
+    filteredValue: UiValues.optionalArray.convert(getOpt('filteredValue')) as ColumnType<unknown>['filteredValue'],
     defaultFilteredValue: UiValues.optionalArray.convert(
-      colBlock.getValue('defaultFilteredValue')
+      getOpt('defaultFilteredValue')
     ) as ColumnType<unknown>['defaultFilteredValue'],
     callbackRefs: isPlainObject(rawCallbackRefs) ? rawCallbackRefs : undefined,
     nativeProps: isPlainObject(rawProps) ? rawProps : undefined,
@@ -183,6 +198,13 @@ function useTableColumns(block: Block): TableColumnSpec[] {
           const listener = {
             onChildChange(prop: {_name: string}) {
               if (prop._name.startsWith('#tableWorkers_')) return;
+              if (
+                prop._name !== '#optional' &&
+                !regularTableColumnPropSet.has(prop._name) &&
+                !child.getOptionalProps().includes(prop._name)
+              ) {
+                return;
+              }
               triggerUpdate();
             },
           };
@@ -240,18 +262,21 @@ const tablePropMap = {
   size: {value: UiValues.optionalSelect, options: tableSizes},
   bordered: {value: UiValues.optionalBoolean},
   loading: {value: UiValues.optionalBoolean},
+  pagination: {value: UiValues.any},
+  scroll: {value: UiValues.optionalObject},
+  selectionType: {value: UiValues.optionalSelect, options: tableSelectionTypes},
+};
+
+const tableOptionalMap = {
   visibleColumns: {value: UiValues.optionalArray},
   rowAsObject: {value: UiValues.optionalBoolean},
   showHeader: {value: UiValues.optionalBoolean},
   tableLayout: {value: UiValues.optionalSelect, options: tableLayouts},
-  pagination: {value: UiValues.any},
   page: {value: UiValues.optionalNumber},
   pageSize: {value: UiValues.optionalNumber},
   total: {value: UiValues.optionalNumber},
-  scroll: {value: UiValues.optionalObject},
   sticky: {value: UiValues.any},
   virtual: {value: UiValues.optionalBoolean},
-  selectionType: {value: UiValues.optionalSelect, options: tableSelectionTypes},
   selectedRowKeys: {value: UiValues.optionalArray},
   rowSelection: {value: UiValues.optionalObject},
   expandedRowKeys: {value: UiValues.optionalArray},
@@ -267,72 +292,67 @@ const tablePropMap = {
   allowDelete: {value: UiValues.optionalBoolean},
   newRowDefaults: {value: UiValues.optionalObject},
   callbackRefs: {value: UiValues.optionalObject},
+  pageSizeOutput: UiOptional.output,
+  selectedRows: UiOptional.output,
+  expandedRowKeysOutput: UiOptional.output,
+  sorterOutput: UiOptional.output,
+  filtersOutput: UiOptional.output,
+  onEdit: UiOptional.event,
+  onChange: UiOptional.event,
+  onRowClick: UiOptional.event,
+  onRowDoubleClick: UiOptional.event,
+  onSelectChange: UiOptional.event,
+  onExpand: UiOptional.event,
 };
 
 const tableOmitKeys = new Set(['children', 'ref']);
-const tableEvents = ['onSelectChange', 'onExpand', 'onChange', 'onRowClick', 'onRowDoubleClick'] as const;
 
 export function UiTable({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof Table>>(block, {
+  const {style, className, ref, wrap} = useUiComp<React.ComponentRef<typeof Table>>(block, {
     noChildren: true,
   });
-  const {
-    dataSource,
-    rowKey,
-    columnMode,
-    size,
-    bordered,
-    loading,
-    visibleColumns,
-    rowAsObject,
-    showHeader,
-    tableLayout,
-    pagination,
-    page,
-    pageSize,
-    total,
-    scroll,
-    sticky,
-    virtual,
-    selectionType,
-    selectedRowKeys,
-    rowSelection,
-    expandedRowKeys,
-    expandable,
-    expandedRowWorker,
-    title,
-    footer,
-    emptyText,
-    sortDirections,
-    showSorterTooltip,
-    editMode,
-    allowAdd,
-    allowDelete,
-    newRowDefaults,
-    callbackRefs,
-  } = useBlockProps(block, tablePropMap);
+  const {dataSource, rowKey, columnMode, size, bordered, loading, pagination, scroll, selectionType} = useBlockProps(
+    block,
+    tablePropMap
+  );
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, tableOptionalMap);
+  const hasPage = enabled.has('page');
+  const hasPageSize = enabled.has('pageSize');
+  const hasSelectedRowKeys = enabled.has('selectedRowKeys');
+  const hasExpandedRowKeys = enabled.has('expandedRowKeys');
 
   const columnSpecs = useTableColumns(block);
-  const events = useUiEvents(block, tableEvents);
   const [controlDataSource, setDataSource, isDataSourceBound] = useControlValue(block, 'dataSource', dataSource, {
     outputName: false,
   });
-  const [controlPage, setPage] = useControlValue(block, 'page', page);
-  const [controlPageSize, setPageSize] = useControlValue(block, 'pageSize', pageSize, {
-    outputName: 'pageSizeOutput',
+  const [controlPage, setPage] = useOptionalControlValue(block, 'page', opt.page, {enabled: hasPage});
+  const [controlPageSize, setPageSize] = useOptionalControlValue(block, 'pageSize', opt.pageSize, {
+    enabled: hasPageSize,
+    outputName: opt.pageSizeOutput ? 'pageSizeOutput' : false,
   });
-  const [controlSelectedRowKeys, setSelectedRowKeys] = useControlValue(block, 'selectedRowKeys', selectedRowKeys);
-  const [controlExpandedRowKeys, setExpandedRowKeys] = useControlValue(block, 'expandedRowKeys', expandedRowKeys, {
-    outputName: 'expandedRowKeysOutput',
-  });
+  const [controlSelectedRowKeys, setSelectedRowKeys] = useOptionalControlValue(
+    block,
+    'selectedRowKeys',
+    opt.selectedRowKeys,
+    {enabled: hasSelectedRowKeys}
+  );
+  const [controlExpandedRowKeys, setExpandedRowKeys] = useOptionalControlValue(
+    block,
+    'expandedRowKeys',
+    opt.expandedRowKeys,
+    {
+      enabled: hasExpandedRowKeys,
+      outputName: opt.expandedRowKeysOutput ? 'expandedRowKeysOutput' : false,
+    }
+  );
 
   const normalized = useMemo(() => normalizeTableData(controlDataSource), [controlDataSource]);
-  const tableRowAsObject = rowAsObject === true;
+  const tableRowAsObject = opt.rowAsObject === true;
   const effectiveRowKey = rowKey || 'key';
   const rowKeyFn = useMemo(() => createRowKeyFn(normalized, rowKey), [normalized, rowKey]);
-  const effectiveEditMode: TableEditMode = (editMode as TableEditMode | undefined) ?? 'none';
-  const effectiveAllowAdd = allowAdd === true;
-  const effectiveAllowDelete = allowDelete === true;
+  const effectiveEditMode: TableEditMode = (opt.editMode as TableEditMode | undefined) ?? 'none';
+  const effectiveAllowAdd = opt.allowAdd === true;
+  const effectiveAllowDelete = opt.allowDelete === true;
 
   const [editingRowKey, setEditingRowKey] = useState<React.Key | undefined>(undefined);
   const [draftValues, setDraftValues] = useState<Record<string, unknown>>({});
@@ -386,11 +406,11 @@ export function UiTable({block}: {block: Block}) {
       }
     }
 
-    if (isWorkerSourceSet(expandedRowWorker)) {
+    if (isWorkerSourceSet(opt.expandedRowWorker)) {
       if (expandedPoolRef.current) {
-        expandedPoolRef.current.setSource(expandedRowWorker);
+        expandedPoolRef.current.setSource(opt.expandedRowWorker);
       } else {
-        expandedPoolRef.current = new TableWorkerPool(block, expandedRowWorker);
+        expandedPoolRef.current = new TableWorkerPool(block, opt.expandedRowWorker);
         changed = true;
       }
     } else if (expandedPoolRef.current) {
@@ -402,7 +422,7 @@ export function UiTable({block}: {block: Block}) {
     if (changed) {
       setPoolsVersion((v) => v + 1);
     }
-  }, [block, columnSpecs, expandedRowWorker]);
+  }, [block, columnSpecs, opt.expandedRowWorker]);
 
   useEffect(() => {
     const columnPools = columnPoolsRef.current;
@@ -444,55 +464,57 @@ export function UiTable({block}: {block: Block}) {
         }
       }
 
-      let payload: Record<string, unknown>;
-      switch (action.action) {
-        case 'updateCell':
-          payload = {
-            action: 'updateCell',
-            ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
-            ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
-            column: action.column,
-            value: projectScalarObject(action.value),
-            prevValue: projectScalarObject(action.prevValue),
-            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
-          };
-          break;
-        case 'updateRow':
-          payload = {
-            action: 'updateRow',
-            ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
-            ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
-            values: projectScalarObject(action.values) as Record<string, unknown>,
-            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
-          };
-          break;
-        case 'addRow':
-          payload = {
-            action: 'addRow',
-            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
-            ...(action.index !== undefined ? {index: action.index} : undefined),
-            ...(action.position !== undefined ? {position: action.position} : undefined),
-          };
-          break;
-        case 'deleteRow':
-          payload = {
-            action: 'deleteRow',
-            ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
-            ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
-            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
-          };
-          break;
-        case 'replaceAll':
-          payload = {
-            action: 'replaceAll',
-            data: projectScalarObject(action.data),
-          };
-          break;
-      }
+      if (opt.onEdit) {
+        let payload: Record<string, unknown>;
+        switch (action.action) {
+          case 'updateCell':
+            payload = {
+              action: 'updateCell',
+              ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
+              ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
+              column: action.column,
+              value: projectScalarObject(action.value),
+              prevValue: projectScalarObject(action.prevValue),
+              ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+            };
+            break;
+          case 'updateRow':
+            payload = {
+              action: 'updateRow',
+              ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
+              ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
+              values: projectScalarObject(action.values) as Record<string, unknown>,
+              ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+            };
+            break;
+          case 'addRow':
+            payload = {
+              action: 'addRow',
+              ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+              ...(action.index !== undefined ? {index: action.index} : undefined),
+              ...(action.position !== undefined ? {position: action.position} : undefined),
+            };
+            break;
+          case 'deleteRow':
+            payload = {
+              action: 'deleteRow',
+              ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
+              ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
+              ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+            };
+            break;
+          case 'replaceAll':
+            payload = {
+              action: 'replaceAll',
+              data: projectScalarObject(action.data),
+            };
+            break;
+        }
 
-      emitUiEvent(block, 'onEdit', action.action, payload);
+        emitUiEvent(block, 'onEdit', action.action, payload);
+      }
     },
-    [block, controlDataSource, effectiveRowKey, isDataSourceBound, setDataSource]
+    [block, controlDataSource, effectiveRowKey, isDataSourceBound, opt.onEdit, setDataSource]
   );
 
   const renderWorkerCell = useCallback(
@@ -538,9 +560,9 @@ export function UiTable({block}: {block: Block}) {
   );
 
   const handleAddRow = useCallback(() => {
-    const initialRow = isPlainObject(newRowDefaults) ? {...newRowDefaults} : {};
+    const initialRow = isPlainObject(opt.newRowDefaults) ? {...opt.newRowDefaults} : {};
     dispatchEditAction({action: 'addRow', row: initialRow});
-  }, [dispatchEditAction, newRowDefaults]);
+  }, [dispatchEditAction, opt.newRowDefaults]);
 
   const rowEditContextValue = useMemo<TableRowEditContextValue | undefined>(() => {
     if (effectiveEditMode !== 'row' && !effectiveAllowDelete) return undefined;
@@ -677,7 +699,7 @@ export function UiTable({block}: {block: Block}) {
       normalized,
       columnSpecs,
       columnMode: effectiveMode,
-      visibleColumns,
+      visibleColumns: opt.visibleColumns,
       tableBlock: block,
       tableRowAsObject,
       resolveRowKey: rowKeyFn,
@@ -692,7 +714,7 @@ export function UiTable({block}: {block: Block}) {
     normalized,
     columnSpecs,
     effectiveMode,
-    visibleColumns,
+    opt.visibleColumns,
     block,
     tableRowAsObject,
     rowKeyFn,
@@ -712,7 +734,7 @@ export function UiTable({block}: {block: Block}) {
     isPlainObject(pagination) ||
     controlPage !== undefined ||
     controlPageSize !== undefined ||
-    total !== undefined ||
+    opt.total !== undefined ||
     nativeProps?.pagination !== undefined
   ) {
     if (
@@ -720,7 +742,7 @@ export function UiTable({block}: {block: Block}) {
       pagination === undefined &&
       controlPage === undefined &&
       controlPageSize === undefined &&
-      total === undefined
+      opt.total === undefined
     ) {
       resolvedPagination = false;
     } else {
@@ -731,7 +753,7 @@ export function UiTable({block}: {block: Block}) {
         ...customPag,
         ...(controlPage !== undefined ? {current: controlPage} : undefined),
         ...(controlPageSize !== undefined ? {pageSize: controlPageSize} : undefined),
-        ...(total !== undefined ? {total} : undefined),
+        ...(opt.total !== undefined ? {total: opt.total} : undefined),
       } as TableProps<unknown>['pagination'];
     }
   }
@@ -740,14 +762,14 @@ export function UiTable({block}: {block: Block}) {
   const hasSelection =
     selectionType === 'checkbox' ||
     selectionType === 'radio' ||
-    rowSelection !== undefined ||
+    opt.rowSelection !== undefined ||
     controlSelectedRowKeys !== undefined ||
     nativeProps?.rowSelection !== undefined;
   if (hasSelection && selectionType !== 'none') {
     const nativeSel = isPlainObject(nativeProps?.rowSelection)
       ? (nativeProps.rowSelection as TableProps<unknown>['rowSelection'])
       : undefined;
-    const customSel = rowSelection as TableProps<unknown>['rowSelection'];
+    const customSel = opt.rowSelection as TableProps<unknown>['rowSelection'];
     const baseSel = {...nativeSel, ...customSel};
     const nextType = selectionType === 'checkbox' || selectionType === 'radio' ? selectionType : baseSel.type;
     resolvedRowSelection = {
@@ -755,15 +777,19 @@ export function UiTable({block}: {block: Block}) {
       ...(nextType !== undefined ? {type: nextType} : undefined),
       ...(controlSelectedRowKeys !== undefined ? {selectedRowKeys: controlSelectedRowKeys as React.Key[]} : undefined),
       onChange: (nextKeys, nextRows, info) => {
-        const outRows = tableRowAsObject ? nextRows.map((r) => normalized.toRowObject(r)) : nextRows;
-        const projectedRows = projectScalarObject(outRows);
-        setSelectedRowKeys(nextKeys as unknown[]);
-        block.updateValue('selectedRows', projectedRows);
+        if (hasSelectedRowKeys) setSelectedRowKeys(nextKeys as unknown[]);
+        const projectedRows =
+          opt.selectedRows || opt.onSelectChange
+            ? projectScalarObject(tableRowAsObject ? nextRows.map((r) => normalized.toRowObject(r)) : nextRows)
+            : undefined;
+        if (opt.selectedRows) {
+          block.updateValue('selectedRows', projectedRows);
+        }
         nativeSel?.onChange?.(nextKeys, nextRows, info);
         if (customSel?.onChange && customSel.onChange !== nativeSel?.onChange) {
           customSel.onChange(nextKeys, nextRows, info);
         }
-        if (events.onSelectChange) {
+        if (opt.onSelectChange) {
           emitUiEvent(block, 'onSelectChange', 'selectChange', {
             selectedRowKeys: projectScalarObject(nextKeys),
             selectedRows: projectedRows,
@@ -775,9 +801,9 @@ export function UiTable({block}: {block: Block}) {
   }
 
   let resolvedExpandable: TableProps<unknown>['expandable'];
-  const hasExpandedWorker = isWorkerSourceSet(expandedRowWorker);
+  const hasExpandedWorker = isWorkerSourceSet(opt.expandedRowWorker);
   const hasExpandable =
-    expandable !== undefined ||
+    opt.expandable !== undefined ||
     hasExpandedWorker ||
     controlExpandedRowKeys !== undefined ||
     nativeProps?.expandable !== undefined;
@@ -785,7 +811,7 @@ export function UiTable({block}: {block: Block}) {
     const nativeExp = isPlainObject(nativeProps?.expandable)
       ? (nativeProps.expandable as TableProps<unknown>['expandable'])
       : undefined;
-    const customExp = expandable as TableProps<unknown>['expandable'];
+    const customExp = opt.expandable as TableProps<unknown>['expandable'];
     const baseExp = {...nativeExp, ...customExp};
     resolvedExpandable = {
       ...baseExp,
@@ -813,21 +839,23 @@ export function UiTable({block}: {block: Block}) {
           }
         : undefined),
       onExpandedRowsChange: (keys) => {
-        setExpandedRowKeys(keys as unknown[]);
-        block.updateValue('expandedRowKeysOutput', projectScalarObject(keys));
+        if (hasExpandedRowKeys) setExpandedRowKeys(keys as unknown[]);
+        if (opt.expandedRowKeysOutput) {
+          block.updateValue('expandedRowKeysOutput', projectScalarObject(keys));
+        }
         nativeExp?.onExpandedRowsChange?.(keys);
         if (customExp?.onExpandedRowsChange && customExp.onExpandedRowsChange !== nativeExp?.onExpandedRowsChange) {
           customExp.onExpandedRowsChange(keys);
         }
       },
-      ...(events.onExpand || nativeExp?.onExpand || customExp?.onExpand
+      ...(opt.onExpand || nativeExp?.onExpand || customExp?.onExpand
         ? {
             onExpand: (expanded, record) => {
               nativeExp?.onExpand?.(expanded, record);
               if (customExp?.onExpand && customExp.onExpand !== nativeExp?.onExpand) {
                 customExp.onExpand(expanded, record);
               }
-              if (events.onExpand) {
+              if (opt.onExpand) {
                 emitUiEvent(block, 'onExpand', 'expand', {
                   expanded,
                   row: projectScalarObject(tableRowAsObject ? normalized.toRowObject(record) : record),
@@ -841,23 +869,29 @@ export function UiTable({block}: {block: Block}) {
   }
 
   const handleTableChange: NonNullable<TableProps<unknown>['onChange']> = (nextPag, filters, sorter, extra) => {
-    const sanitizedSorter = projectSorter(sorter);
-    const sanitizedFilters = projectScalarObject(filters);
-    if (typeof nextPag?.current === 'number') {
+    const sanitizedSorter = opt.sorterOutput || opt.onChange ? projectSorter(sorter) : undefined;
+    const sanitizedFilters = opt.filtersOutput || opt.onChange ? projectScalarObject(filters) : undefined;
+    if (hasPage && typeof nextPag?.current === 'number') {
       setPage(nextPag.current);
     }
-    if (typeof nextPag?.pageSize === 'number') {
+    if (hasPageSize && typeof nextPag?.pageSize === 'number') {
       setPageSize(nextPag.pageSize);
+    }
+    if (opt.pageSizeOutput && typeof nextPag?.pageSize === 'number') {
       block.updateValue('pageSizeOutput', nextPag.pageSize);
     }
-    block.updateValue('sorterOutput', sanitizedSorter);
-    block.updateValue('filtersOutput', sanitizedFilters);
+    if (opt.sorterOutput) {
+      block.updateValue('sorterOutput', sanitizedSorter);
+    }
+    if (opt.filtersOutput) {
+      block.updateValue('filtersOutput', sanitizedFilters);
+    }
 
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextPag, filters, sorter, extra);
     }
 
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         action: extra?.action,
         pagination: nextPag
@@ -876,13 +910,13 @@ export function UiTable({block}: {block: Block}) {
 
   const nativeOnRow = typeof nativeProps?.onRow === 'function' ? nativeProps.onRow : undefined;
   const handleOnRow: TableProps<unknown>['onRow'] =
-    nativeOnRow || events.onRowClick || events.onRowDoubleClick
+    nativeOnRow || opt.onRowClick || opt.onRowDoubleClick
       ? (record, index) => {
           const baseRowProps = nativeOnRow ? nativeOnRow(record, index) : undefined;
           const rowIdx = index ?? -1;
           return {
             ...baseRowProps,
-            ...(events.onRowClick
+            ...(opt.onRowClick
               ? {
                   onClick: composeCallbacks(baseRowProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
                     emitUiEvent(block, 'onRowClick', 'rowClick', {
@@ -894,7 +928,7 @@ export function UiTable({block}: {block: Block}) {
                   }),
                 }
               : undefined),
-            ...(events.onRowDoubleClick
+            ...(opt.onRowDoubleClick
               ? {
                   onDoubleClick: composeCallbacks(
                     baseRowProps?.onDoubleClick,
@@ -917,29 +951,32 @@ export function UiTable({block}: {block: Block}) {
     rowKey === undefined && typeof nativeProps?.rowKey === 'function' ? nativeProps.rowKey : rowKeyFn;
 
   const resolvedLocale =
-    emptyText !== undefined
+    opt.emptyText !== undefined
       ? {
           ...(isPlainObject(nativeProps?.locale) ? nativeProps.locale : undefined),
-          emptyText: renderUiNode(emptyText),
+          emptyText: renderUiNode(opt.emptyText),
         }
       : undefined;
 
   const resolvedFooter =
-    footer !== undefined && effectiveAllowAdd
+    opt.footer !== undefined && effectiveAllowAdd
       ? () => (
           <>
-            {renderUiNode(footer)}
+            {renderUiNode(opt.footer)}
             <div style={{marginTop: 8}}>
               <TableAddRowFooter onAddRow={handleAddRow} />
             </div>
           </>
         )
-      : footer !== undefined
-        ? () => renderUiNode(footer)
+      : opt.footer !== undefined
+        ? () => renderUiNode(opt.footer)
         : effectiveAllowAdd
           ? () => <TableAddRowFooter onAddRow={handleAddRow} />
           : undefined;
 
+  const hasTableChangeHandler = Boolean(
+    hasPage || hasPageSize || opt.pageSizeOutput || opt.sorterOutput || opt.filtersOutput || opt.onChange
+  );
   const shortcuts: Record<string, unknown> = {
     dataSource: normalized.rows,
     columns: assembledColumns,
@@ -947,25 +984,25 @@ export function UiTable({block}: {block: Block}) {
     size: size as TableProps<unknown>['size'],
     bordered,
     loading,
-    showHeader,
-    tableLayout: tableLayout as TableProps<unknown>['tableLayout'],
+    showHeader: opt.showHeader,
+    tableLayout: opt.tableLayout as TableProps<unknown>['tableLayout'],
     pagination: resolvedPagination,
     scroll: scroll as TableProps<unknown>['scroll'],
-    sticky: sticky as TableProps<unknown>['sticky'],
-    virtual,
+    sticky: opt.sticky as TableProps<unknown>['sticky'],
+    virtual: opt.virtual,
     rowSelection: resolvedRowSelection,
     expandable: resolvedExpandable,
-    title: title !== undefined ? () => renderUiNode(title) : undefined,
+    title: opt.title !== undefined ? () => renderUiNode(opt.title) : undefined,
     footer: resolvedFooter,
     locale: resolvedLocale,
-    sortDirections: sortDirections as SortOrder[] | undefined,
-    showSorterTooltip: showSorterTooltip as TableProps<unknown>['showSorterTooltip'],
-    onChange: handleTableChange,
+    sortDirections: opt.sortDirections as SortOrder[] | undefined,
+    showSorterTooltip: opt.showSorterTooltip as TableProps<unknown>['showSorterTooltip'],
+    onChange: hasTableChangeHandler ? handleTableChange : undefined,
     onRow: handleOnRow,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: tableOmitKeys});
-  applyUiCallbackRefs(mergedProps, callbackRefs);
+  applyUiCallbackRefs(mergedProps, opt.callbackRefs);
 
   const tableEl = <Table ref={ref} {...(mergedProps as TableProps<unknown>)} />;
   return wrap(
@@ -982,15 +1019,12 @@ const tableOptional: Record<string, PropDesc> = {
   rowAsObject: {name: 'rowAsObject', type: 'toggle', default: false},
   showHeader: {name: 'showHeader', type: 'toggle', default: true},
   tableLayout: {name: 'tableLayout', type: 'select', options: tableLayouts},
-  pagination: {name: 'pagination', type: 'any', types: ['toggle', 'object']},
   page: {name: 'page', type: 'number', min: 1, step: 1},
   pageSize: {name: 'pageSize', type: 'number', min: 1, step: 1},
   total: {name: 'total', type: 'number', min: 0, step: 1},
   pageSizeOutput: {name: 'pageSizeOutput', type: 'number', readonly: true},
-  scroll: {name: 'scroll', type: 'object'},
   sticky: {name: 'sticky', type: 'any', types: ['toggle', 'object']},
   virtual: {name: 'virtual', type: 'toggle'},
-  selectionType: {name: 'selectionType', type: 'select', options: tableSelectionTypes},
   selectedRowKeys: {name: 'selectedRowKeys', type: 'array'},
   selectedRows: {name: 'selectedRows', type: 'array', readonly: true},
   rowSelection: {name: 'rowSelection', type: 'object'},
@@ -1035,6 +1069,9 @@ globalFunctions.addFactory(
       {name: 'size', type: 'select', options: tableSizes, default: 'large'},
       {name: 'bordered', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
+      {name: 'pagination', type: 'any', types: ['toggle', 'object']},
+      {name: 'scroll', type: 'object'},
+      {name: 'selectionType', type: 'select', options: tableSelectionTypes},
       uiStyleProperty,
       uiClassProperty,
     ],
@@ -1042,10 +1079,7 @@ globalFunctions.addFactory(
     optionalSuggestions: [
       'visibleColumns',
       'rowAsObject',
-      'pagination',
-      'selectionType',
       'selectedRowKeys',
-      'scroll',
       'editMode',
       'allowAdd',
       'allowDelete',
@@ -1063,19 +1097,15 @@ globalFunctions.addFactory(
 const tableColumnOptional: Record<string, PropDesc> = {
   rowAsObject: {name: 'rowAsObject', type: 'toggle'},
   dataIndex: {name: 'dataIndex', type: 'any', types: ['string', 'number', 'array']},
-  renderOptions: {name: 'renderOptions', type: 'object'},
   editable: {name: 'editable', type: 'toggle'},
   editType: {name: 'editType', type: 'select', options: tableEditTypes, default: 'auto'},
   editOptions: {name: 'editOptions', type: 'object'},
-  align: {name: 'align', type: 'select', options: columnAligns},
   fixed: {name: 'fixed', type: 'select', options: columnFixedOptions},
-  ellipsis: {name: 'ellipsis', type: 'any', types: ['toggle', 'object']},
   hidden: {name: 'hidden', type: 'toggle'},
   minWidth: {name: 'minWidth', type: 'number', min: 0},
   colSpan: {name: 'colSpan', type: 'number', min: 0, step: 1},
   responsive: {name: 'responsive', type: 'array'},
   className: {name: 'className', type: 'string'},
-  sorter: {name: 'sorter', type: 'select', options: tableSorterModes},
   sortOrder: {name: 'sortOrder', type: 'select', options: columnSortOrders},
   defaultSortOrder: {name: 'defaultSortOrder', type: 'select', options: columnSortOrders},
   sortDirections: {name: 'sortDirections', type: 'array'},
@@ -1104,23 +1134,15 @@ globalFunctions.addFactory(
       {name: 'column', type: 'string', pinned: true},
       {name: 'title', type: 'any'},
       {name: 'renderType', type: 'select', options: tableRenderTypes, default: 'auto'},
+      {name: 'renderOptions', type: 'object'},
       {name: 'worker', type: 'worker'},
       {name: 'width', type: 'any', types: ['number', 'string']},
+      {name: 'align', type: 'select', options: columnAligns},
+      {name: 'ellipsis', type: 'any', types: ['toggle', 'object']},
+      {name: 'sorter', type: 'select', options: tableSorterModes},
     ],
     optional: tableColumnOptional,
-    optionalSuggestions: [
-      'rowAsObject',
-      'renderOptions',
-      'editable',
-      'editType',
-      'editOptions',
-      'align',
-      'fixed',
-      'ellipsis',
-      'sorter',
-      'filters',
-      'hidden',
-    ],
+    optionalSuggestions: ['rowAsObject', 'editable', 'editType', 'editOptions', 'fixed', 'filters', 'hidden'],
     init: {},
   },
   'ui'

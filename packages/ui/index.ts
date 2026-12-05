@@ -103,6 +103,18 @@ export {UiLink, UiParagraph, UiText, UiTitle} from './components/Typography.tsx'
 export {UiWatermark} from './components/Watermark.tsx';
 
 export {useUiChildren, useUiComp, resolveDefaultElement, type UseUiCompOptions} from './util/useUiComp.tsx';
+export {
+  UiOptional,
+  useOptionalControlValue,
+  useUiOptional,
+  type UiOptionalEntry,
+  type UiOptionalFlag,
+  type UiOptionalInputEntry,
+  type UiOptionalMap,
+  type UiOptionalResult,
+  type UiOptionalValues,
+  type UseOptionalControlValueOptions,
+} from './util/useUiOptional.ts';
 export {UiValues, renderUiNode} from './util/UiValues.ts';
 export {
   normalizeTableData,
@@ -117,7 +129,7 @@ export {
   type TableRenderType,
 } from './util/tableData.tsx';
 export {registerUiCallback, unregisterUiCallback, getUiCallback, applyUiCallbackRefs} from './util/callbacks.ts';
-export {UiEvent, emitUiEvent, snapshotEvent, useUiEvents, type ScalarEventSnapshot} from './util/UiEvent.ts';
+export {UiEvent, emitUiEvent, snapshotEvent, type ScalarEventSnapshot} from './util/UiEvent.ts';
 export {
   luxonGenerateConfig,
   LuxonCalendar,
@@ -139,6 +151,7 @@ export {
 } from './util/addons.tsx';
 export {
   UiOpenFunction,
+  UiOptionalOpenFunction,
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,

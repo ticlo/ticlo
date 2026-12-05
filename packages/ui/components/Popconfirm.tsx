@@ -5,9 +5,10 @@ import type {TooltipPlacement, TooltipRef} from 'antd/es/tooltip/index.js';
 import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
 import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const popconfirmPlacements = [
   'top',
@@ -31,41 +32,30 @@ const popconfirmPropMap = {
   title: {value: UiValues.any},
   description: {value: UiValues.any},
   placement: {value: UiValues.optionalSelect, options: popconfirmPlacements},
-  trigger: {value: UiValues.any},
   okText: {value: UiValues.any},
   cancelText: {value: UiValues.any},
+  open: {value: UiValues.optionalBoolean},
+};
+
+const popconfirmOptionalMap = {
+  trigger: {value: UiValues.any},
   okType: {value: UiValues.optionalSelect, options: popconfirmOkTypes},
   showCancel: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   icon: {value: UiValues.any},
-  open: {value: UiValues.optionalBoolean},
   arrow: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+  onConfirm: UiOptional.event,
+  onCancel: UiOptional.event,
+  onOpenChange: UiOptional.event,
+  afterOpenChange: UiOptional.event,
 };
 
 const popconfirmOmitKeys = new Set(['children', 'ref']);
 
-const popconfirmEvents = ['onConfirm', 'onCancel', 'onOpenChange', 'afterOpenChange'] as const;
-
 export function PopconfirmAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
-  const {
-    title,
-    description,
-    placement,
-    trigger,
-    okText,
-    cancelText,
-    okType,
-    showCancel,
-    disabled,
-    icon,
-    open,
-    arrow,
-    destroyOnHidden,
-    nativeProps,
-  } = useBlockProps(block, popconfirmPropMap);
-  const events = useUiEvents(block, popconfirmEvents);
+  const {title, description, placement, okText, cancelText, open} = useBlockProps(block, popconfirmPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, popconfirmOptionalMap);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleConfirm = (event?: React.MouseEvent<HTMLElement>) => {
@@ -87,7 +77,7 @@ export function PopconfirmAddon({block, children, ref: externalRef, ...rest}: Ui
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -103,20 +93,20 @@ export function PopconfirmAddon({block, children, ref: externalRef, ...rest}: Ui
     title: title !== undefined ? renderUiNode(title) : undefined,
     description: description !== undefined ? renderUiNode(description) : undefined,
     placement: placement as TooltipPlacement | undefined,
-    trigger: trigger as PopconfirmProps['trigger'],
+    trigger: opt.trigger as PopconfirmProps['trigger'],
     okText: okText !== undefined ? renderUiNode(okText) : undefined,
     cancelText: cancelText !== undefined ? renderUiNode(cancelText) : undefined,
-    okType: okType as LegacyButtonType | undefined,
-    showCancel,
-    disabled,
-    icon: icon !== undefined ? renderUiNode(icon) : undefined,
+    okType: opt.okType as LegacyButtonType | undefined,
+    showCancel: opt.showCancel,
+    disabled: opt.disabled,
+    icon: opt.icon !== undefined ? renderUiNode(opt.icon) : undefined,
     open: controlOpen !== undefined ? Boolean(controlOpen) : isControlled ? false : undefined,
-    arrow,
-    destroyOnHidden,
-    onConfirm: events.onConfirm ? handleConfirm : undefined,
-    onCancel: events.onCancel ? handleCancel : undefined,
+    arrow: opt.arrow,
+    destroyOnHidden: opt.destroyOnHidden,
+    onConfirm: opt.onConfirm ? handleConfirm : undefined,
+    onCancel: opt.onCancel ? handleCancel : undefined,
     onOpenChange: handleOpenChange,
-    afterOpenChange: events.afterOpenChange ? handleAfterOpenChange : undefined,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: popconfirmOmitKeys});

@@ -6,10 +6,10 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiLeafAttributes,
@@ -20,6 +20,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const treeSelectSizes = ['small', 'medium', 'large'] as const;
 const treeSelectStatuses = ['error', 'warning'] as const;
@@ -36,23 +37,30 @@ const treeSelectPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: treeSelectSizes},
-  treeCheckStrictly: {value: UiValues.optionalBoolean},
   treeDefaultExpandAll: {value: UiValues.optionalBoolean},
-  treeLine: {value: UiValues.optionalBoolean},
   showSearch: {value: UiValues.optionalBoolean},
+};
+
+const treeSelectOptionalMap = {
+  treeCheckStrictly: {value: UiValues.optionalBoolean},
+  treeLine: {value: UiValues.optionalBoolean},
   showCheckedStrategy: {value: UiValues.optionalSelect, options: treeSelectCheckedStrategies},
   fieldNames: {value: UiValues.optionalObject},
   status: {value: UiValues.optionalSelect, options: treeSelectStatuses},
   variant: {value: UiValues.optionalSelect, options: treeSelectVariants},
   placement: {value: UiValues.optionalSelect, options: treeSelectPlacements},
   open: {value: UiValues.optionalBoolean},
+  labelOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onSelect: UiOptional.event,
+  onSearch: UiOptional.event,
+  onOpenChange: UiOptional.event,
 };
 
 const treeSelectOmitKeys = new Set(['children', 'ref']);
-const treeSelectEvents = ['onChange', 'onSelect', 'onSearch', 'onOpenChange'] as const;
 
 export function UiTreeSelect({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof TreeSelect>>(block, {
+  const {style, className, ref, wrap} = useUiComp<React.ComponentRef<typeof TreeSelect>>(block, {
     noChildren: true,
   });
   const {
@@ -64,32 +72,32 @@ export function UiTreeSelect({block}: {block: Block}) {
     allowClear,
     disabled,
     size,
-    treeCheckStrictly,
     treeDefaultExpandAll,
-    treeLine,
     showSearch,
-    showCheckedStrategy,
-    fieldNames,
-    status,
-    variant,
-    placement,
-    open,
   } = useBlockProps(block, treeSelectPropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, treeSelectOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const [controlValue, setValue] = useControlValue(block, 'value', value);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
-  const events = useUiEvents(block, treeSelectEvents);
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
   const isMultiMode = Boolean(multiple || treeCheckable);
 
   const handleChange: NonNullable<TreeSelectProps['onChange']> = (nextValue, labelList, extra) => {
     const normalizedValue = nextValue === undefined ? (isMultiMode ? [] : null) : projectScalarObject(nextValue);
-    const projectedLabels = Array.isArray(labelList) ? (projectScalarObject(labelList) as unknown[]) : [];
     setValue(normalizedValue);
-    block.updateValue('labelOutput', projectedLabels);
+    const projectedLabels =
+      opt.labelOutput || opt.onChange
+        ? Array.isArray(labelList)
+          ? (projectScalarObject(labelList) as unknown[])
+          : []
+        : undefined;
+    if (opt.labelOutput) {
+      block.updateValue('labelOutput', projectedLabels);
+    }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue, labelList, extra);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         value: normalizedValue,
         labels: projectedLabels,
@@ -124,11 +132,11 @@ export function UiTreeSelect({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    if (events.onOpenChange) {
+    if (opt.onOpenChange) {
       emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
     }
   };
@@ -142,11 +150,11 @@ export function UiTreeSelect({block}: {block: Block}) {
     allowClear,
     disabled,
     size: size as SizeType | undefined,
-    treeCheckStrictly,
+    treeCheckStrictly: opt.treeCheckStrictly,
     treeDefaultExpandAll,
-    treeLine,
+    treeLine: opt.treeLine,
     showSearch: showSearch
-      ? events.onSearch
+      ? opt.onSearch
         ? {
             ...(nativeProps?.showSearch && typeof nativeProps.showSearch === 'object'
               ? (nativeProps.showSearch as object)
@@ -158,22 +166,22 @@ export function UiTreeSelect({block}: {block: Block}) {
           : true
       : undefined,
     showCheckedStrategy:
-      showCheckedStrategy === 'SHOW_ALL'
+      opt.showCheckedStrategy === 'SHOW_ALL'
         ? TreeSelect.SHOW_ALL
-        : showCheckedStrategy === 'SHOW_PARENT'
+        : opt.showCheckedStrategy === 'SHOW_PARENT'
           ? TreeSelect.SHOW_PARENT
-          : showCheckedStrategy === 'SHOW_CHILD'
+          : opt.showCheckedStrategy === 'SHOW_CHILD'
             ? TreeSelect.SHOW_CHILD
             : undefined,
-    fieldNames: fieldNames as TreeSelectProps['fieldNames'],
-    status: status as InputStatus | undefined,
-    variant: variant as Variant | undefined,
-    placement: placement as TreeSelectProps['placement'],
+    fieldNames: opt.fieldNames as TreeSelectProps['fieldNames'],
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    placement: opt.placement as TreeSelectProps['placement'],
     onChange: handleChange,
-    onSelect: events.onSelect ? handleSelect : undefined,
-    onOpenChange: handleOpenChange,
+    onSelect: opt.onSelect ? handleSelect : undefined,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -184,9 +192,7 @@ export function UiTreeSelect({block}: {block: Block}) {
 
 const treeSelectOptional: Record<string, PropDesc> = {
   treeCheckStrictly: {name: 'treeCheckStrictly', type: 'toggle'},
-  treeDefaultExpandAll: {name: 'treeDefaultExpandAll', type: 'toggle'},
   treeLine: {name: 'treeLine', type: 'toggle'},
-  showSearch: {name: 'showSearch', type: 'toggle'},
   showCheckedStrategy: {name: 'showCheckedStrategy', type: 'select', options: treeSelectCheckedStrategies},
   fieldNames: {name: 'fieldNames', type: 'object'},
   status: {name: 'status', type: 'select', options: treeSelectStatuses},
@@ -204,7 +210,7 @@ const treeSelectOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  UiOpenFunction,
+  UiOptionalOpenFunction,
   {
     name: 'tree-select',
     icon: 'antd:apartment',
@@ -221,11 +227,13 @@ globalFunctions.addFactory(
       {name: 'allowClear', type: 'toggle'},
       {name: 'disabled', type: 'toggle'},
       {name: 'size', type: 'select', options: treeSelectSizes},
+      {name: 'showSearch', type: 'toggle'},
+      {name: 'treeDefaultExpandAll', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: treeSelectOptional,
-    optionalSuggestions: ['labelOutput', 'showSearch', 'treeDefaultExpandAll', 'onChange'],
+    optionalSuggestions: ['labelOutput', 'onChange'],
   },
   'ui',
   undefined,

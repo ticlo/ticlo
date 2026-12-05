@@ -67,6 +67,9 @@
           },
           "indeterminate": {
             "#is": "ui:checkbox",
+            "#optional": [
+              "indeterminate"
+            ],
             "indeterminate": true,
             "content": "Indeterminate"
           },

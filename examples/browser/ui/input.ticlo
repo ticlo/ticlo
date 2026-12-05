@@ -97,6 +97,12 @@
           },
           "affixInput": {
             "#is": "ui:input",
+            "#optional": [
+              "showCount",
+              "maxLength",
+              "prefix",
+              "suffix"
+            ],
             "value": "ticlo.dev",
             "allowClear": true,
             "showCount": true,
@@ -142,6 +148,9 @@
           },
           "filled": {
             "#is": "ui:input",
+            "#optional": [
+              "variant"
+            ],
             "variant": "filled",
             "placeholder": "Filled",
             "style": {
@@ -150,6 +159,9 @@
           },
           "borderless": {
             "#is": "ui:input",
+            "#optional": [
+              "variant"
+            ],
             "variant": "borderless",
             "placeholder": "Borderless",
             "style": {
@@ -158,6 +170,9 @@
           },
           "underlined": {
             "#is": "ui:input",
+            "#optional": [
+              "variant"
+            ],
             "variant": "underlined",
             "placeholder": "Underlined",
             "style": {
@@ -166,6 +181,9 @@
           },
           "warning": {
             "#is": "ui:input",
+            "#optional": [
+              "status"
+            ],
             "status": "warning",
             "placeholder": "Warning",
             "style": {
@@ -174,6 +192,9 @@
           },
           "error": {
             "#is": "ui:input",
+            "#optional": [
+              "status"
+            ],
             "status": "error",
             "placeholder": "Error",
             "style": {
@@ -200,6 +221,10 @@
           },
           "area": {
             "#is": "ui:textarea",
+            "#optional": [
+              "showCount",
+              "maxLength"
+            ],
             "placeholder": "Autosize textarea with character count",
             "showCount": true,
             "maxLength": 120,

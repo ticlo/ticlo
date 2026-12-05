@@ -16,6 +16,7 @@ import {useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const themeAlgorithms = ['default', 'dark', 'compact'] as const;
 const componentSizes = ['small', 'medium', 'large'] as const;
@@ -116,17 +117,20 @@ const themePropMap = {
   colorPrimary: {value: UiValues.optionalString},
   themeConfig: {value: UiValues.optionalObject},
   borderRadius: {value: UiValues.optionalNumber},
+  componentSize: {value: UiValues.optionalSelect, options: componentSizes},
+  componentDisabled: {value: UiValues.optionalBoolean},
+  variant: {value: UiValues.optionalSelect, options: componentVariants},
+  direction: {value: UiValues.optionalSelect, options: directionTypes},
+  locale: {value: UiValues.any},
+};
+
+const themeOptionalMap = {
   token: {value: UiValues.optionalObject},
   components: {value: UiValues.optionalObject},
   inherit: {value: UiValues.optionalBoolean},
   hashed: {value: UiValues.optionalBoolean},
   cssVar: {value: UiValues.any},
   zeroRuntime: {value: UiValues.optionalBoolean},
-  componentSize: {value: UiValues.optionalSelect, options: componentSizes},
-  componentDisabled: {value: UiValues.optionalBoolean},
-  variant: {value: UiValues.optionalSelect, options: componentVariants},
-  direction: {value: UiValues.optionalSelect, options: directionTypes},
-  locale: {value: UiValues.any},
   virtual: {value: UiValues.optionalBoolean},
   popupMatchSelectWidth: {value: UiValues.optionalBoolean},
   popupOverflow: {value: UiValues.optionalSelect, options: popupOverflows},
@@ -136,7 +140,6 @@ const themePropMap = {
   prefixCls: {value: UiValues.optionalString},
   iconPrefixCls: {value: UiValues.optionalString},
   csp: {value: UiValues.optionalObject},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
 };
 
 const themeOmitKeys = new Set(['children', 'ref']);
@@ -147,28 +150,32 @@ export function ThemeAddon({block, children, ref: _externalRef, ...rest}: UiAddo
     colorPrimary,
     themeConfig: rawThemeConfig,
     borderRadius,
-    token,
-    components,
-    inherit,
-    hashed,
-    cssVar,
-    zeroRuntime,
     componentSize,
     componentDisabled,
     variant,
     direction,
     locale,
-    virtual,
-    popupMatchSelectWidth,
-    popupOverflow,
-    wave,
-    renderEmpty,
-    popupContainer,
-    prefixCls,
-    iconPrefixCls,
-    csp,
-    nativeProps,
   } = useBlockProps(block, themePropMap);
+  const {
+    optional: {
+      token,
+      components,
+      inherit,
+      hashed,
+      cssVar,
+      zeroRuntime,
+      virtual,
+      popupMatchSelectWidth,
+      popupOverflow,
+      wave,
+      renderEmpty,
+      popupContainer,
+      prefixCls,
+      iconPrefixCls,
+      csp,
+    },
+    nativeProps,
+  } = useUiOptional(block, themeOptionalMap);
 
   const nativeTheme = isPlainObject(nativeProps?.theme) ? (nativeProps.theme as ThemeConfig) : undefined;
 
@@ -305,7 +312,6 @@ export function ThemeAddon({block, children, ref: _externalRef, ...rest}: UiAddo
 }
 
 const themeOptional: Record<string, PropDesc> = {
-  borderRadius: {name: 'borderRadius', type: 'number', min: 0, step: 1},
   token: {name: 'token', type: 'object'},
   components: {name: 'components', type: 'object'},
   inherit: {name: 'inherit', type: 'toggle', default: true},
@@ -335,6 +341,7 @@ globalFunctions.addFactory(
       {name: 'algorithm', type: 'any', types: ['select', 'array'], options: themeAlgorithms},
       {name: 'colorPrimary', type: 'color'},
       {name: 'themeConfig', type: 'object'},
+      {name: 'borderRadius', type: 'number', min: 0, step: 1},
       {name: 'componentSize', type: 'select', options: componentSizes},
       {name: 'componentDisabled', type: 'toggle'},
       {name: 'variant', type: 'select', options: componentVariants},
@@ -342,7 +349,7 @@ globalFunctions.addFactory(
       {name: 'locale', type: 'any', types: ['select', 'object'], options: builtInLocaleNames},
     ],
     optional: themeOptional,
-    optionalSuggestions: ['token', 'borderRadius', 'components', 'renderEmpty', 'wave', 'popupContainer', 'props'],
+    optionalSuggestions: ['token', 'components', 'renderEmpty', 'wave', 'popupContainer', 'props'],
     init: {},
   },
   'ui',

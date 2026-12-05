@@ -4,7 +4,7 @@ import type {DirectoryTreeProps, ExpandAction} from 'antd/es/tree/DirectoryTree.
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -15,6 +15,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const directoryExpandActions = ['click', 'doubleClick'] as const;
 
@@ -26,6 +27,9 @@ const treePropMap = {
   checkable: {value: UiValues.optionalBoolean},
   multiple: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const treeOptionalMap = {
   checkStrictly: {value: UiValues.optionalBoolean},
   selectable: {value: UiValues.optionalBoolean},
   showLine: {value: UiValues.optionalBoolean},
@@ -34,10 +38,14 @@ const treePropMap = {
   autoExpandParent: {value: UiValues.optionalBoolean},
   fieldNames: {value: UiValues.optionalObject},
   expandAction: {value: UiValues.any},
+  checkedKeysOutput: UiOptional.output,
+  expandedKeysOutput: UiOptional.output,
+  onSelect: UiOptional.event,
+  onCheck: UiOptional.event,
+  onExpand: UiOptional.event,
 };
 
 const treeOmitKeys = new Set(['children', 'ref', 'style', 'className']);
-const treeEvents = ['onSelect', 'onCheck', 'onExpand'] as const;
 
 const sampleTreeData: TreeDataNode[] = [
   {
@@ -63,7 +71,7 @@ function projectTreeNode(node: unknown): Record<string, unknown> | undefined {
 }
 
 function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {
     treeData,
     selectedKeys,
@@ -72,15 +80,8 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
     checkable,
     multiple,
     disabled,
-    checkStrictly,
-    selectable,
-    showLine,
-    showIcon,
-    blockNode,
-    autoExpandParent,
-    fieldNames,
-    expandAction,
   } = useBlockProps(block, treePropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, treeOptionalMap);
 
   const normalizedCheckedInput = useMemo(() => {
     if (Array.isArray(rawCheckedKeys)) return rawCheckedKeys;
@@ -96,19 +97,18 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
 
   const [controlSelectedKeys, setSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys);
   const [controlCheckedKeys, setCheckedKeys] = useControlValue(block, 'checkedKeys', normalizedCheckedInput, {
-    outputName: 'checkedKeysOutput',
+    outputName: opt.checkedKeysOutput ? 'checkedKeysOutput' : false,
   });
   const [controlExpandedKeys, setExpandedKeys] = useControlValue(block, 'expandedKeys', expandedKeys, {
-    outputName: 'expandedKeysOutput',
+    outputName: opt.expandedKeysOutput ? 'expandedKeysOutput' : false,
   });
-  const events = useUiEvents(block, treeEvents);
 
   const handleSelect: NonNullable<TreeProps['onSelect']> = (nextSelectedKeys, info) => {
     setSelectedKeys(nextSelectedKeys as unknown[]);
     if (typeof nativeProps?.onSelect === 'function') {
       nativeProps.onSelect(nextSelectedKeys, info);
     }
-    if (events.onSelect) {
+    if (opt.onSelect) {
       emitUiEvent(block, 'onSelect', 'select', {
         selectedKeys: projectScalarObject(nextSelectedKeys),
         selected: info?.selected,
@@ -118,13 +118,15 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
   };
 
   const handleCheck: NonNullable<TreeProps['onCheck']> = (nextChecked, info) => {
-    const projectedChecked = projectScalarObject(nextChecked);
     setCheckedKeys(nextChecked);
-    block.updateValue('checkedKeysOutput', projectedChecked);
+    const projectedChecked = opt.checkedKeysOutput || opt.onCheck ? projectScalarObject(nextChecked) : undefined;
+    if (opt.checkedKeysOutput) {
+      block.updateValue('checkedKeysOutput', projectedChecked);
+    }
     if (typeof nativeProps?.onCheck === 'function') {
       nativeProps.onCheck(nextChecked, info);
     }
-    if (events.onCheck) {
+    if (opt.onCheck) {
       emitUiEvent(block, 'onCheck', 'check', {
         checkedKeys: projectedChecked,
         halfCheckedKeys: projectScalarObject(info?.halfCheckedKeys),
@@ -136,11 +138,13 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
 
   const handleExpand: NonNullable<TreeProps['onExpand']> = (nextExpandedKeys, info) => {
     setExpandedKeys(nextExpandedKeys as unknown[]);
-    block.updateValue('expandedKeysOutput', nextExpandedKeys);
+    if (opt.expandedKeysOutput) {
+      block.updateValue('expandedKeysOutput', nextExpandedKeys);
+    }
     if (typeof nativeProps?.onExpand === 'function') {
       nativeProps.onExpand(nextExpandedKeys, info);
     }
-    if (events.onExpand) {
+    if (opt.onExpand) {
       emitUiEvent(block, 'onExpand', 'expand', {
         expandedKeys: projectScalarObject(nextExpandedKeys),
         expanded: info?.expanded,
@@ -154,13 +158,13 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
     checkable,
     multiple,
     disabled,
-    checkStrictly,
-    selectable,
-    showLine,
-    showIcon,
-    blockNode,
-    autoExpandParent,
-    fieldNames: fieldNames as TreeProps['fieldNames'],
+    checkStrictly: opt.checkStrictly,
+    selectable: opt.selectable,
+    showLine: opt.showLine,
+    showIcon: opt.showIcon,
+    blockNode: opt.blockNode,
+    autoExpandParent: opt.autoExpandParent,
+    fieldNames: opt.fieldNames as TreeProps['fieldNames'],
     onSelect: handleSelect,
     onCheck: handleCheck,
     onExpand: handleExpand,
@@ -174,8 +178,8 @@ function TreeBase({block, isDirectory}: {block: Block; isDirectory: boolean}) {
   if (controlExpandedKeys !== undefined) {
     shortcuts.expandedKeys = controlExpandedKeys as React.Key[];
   }
-  if (isDirectory && expandAction !== undefined) {
-    shortcuts.expandAction = expandAction as ExpandAction;
+  if (isDirectory && opt.expandAction !== undefined) {
+    shortcuts.expandAction = opt.expandAction as ExpandAction;
   }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: treeOmitKeys});

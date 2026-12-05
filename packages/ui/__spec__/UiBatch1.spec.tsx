@@ -263,6 +263,7 @@ describe('ui batch 1 components', () => {
 
     const num = flow.createBlock('num');
     num.setValue('#is', 'ui:input-number');
+    num.setValue('#optional', ['stringMode']);
     num.setValue('stringMode', true);
     num.setValue('value', '9007199254740993.123');
 
@@ -325,6 +326,7 @@ describe('ui batch 1 components', () => {
 
     const badgeHost = flow.createBlock('bdgHost');
     badgeHost.setValue('#is', 'ui:badge-box');
+    badgeHost.setValue('#optional', ['showZero']);
     badgeHost.setValue('count', 0);
     badgeHost.setValue('showZero', true);
     badgeHost.setValue('#order', ['sp']);
@@ -339,6 +341,7 @@ describe('ui batch 1 components', () => {
 
     const card = flow.createBlock('crd');
     card.setValue('#is', 'ui:card');
+    card.setValue('#optional', ['actions']);
     card.setValue('title', 'Profile');
     card.setValue('extra', 'More');
     card.setValue('#order', ['meta']);

@@ -72,6 +72,9 @@
             },
             "basic": {
               "#is": "ui:date-picker",
+              "#optional": [
+                "textOutput"
+              ],
               "value": "2026-06-15",
               "placeholder": "Select date"
             },
@@ -82,11 +85,17 @@
             },
             "filled": {
               "#is": "ui:date-picker",
+              "#optional": [
+                "variant"
+              ],
               "variant": "filled",
               "placeholder": "Filled"
             },
             "error": {
               "#is": "ui:date-picker",
+              "#optional": [
+                "status"
+              ],
               "status": "error",
               "placeholder": "Error"
             }

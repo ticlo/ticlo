@@ -110,6 +110,9 @@
         ],
         "presetPicker": {
           "#is": "ui:color-picker",
+          "#optional": [
+            "presets"
+          ],
           "value": "rgb(22, 119, 255)",
           "format": "rgb",
           "showText": true,

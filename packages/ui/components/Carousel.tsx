@@ -4,7 +4,7 @@ import type {CarouselEffect, CarouselRef, DotPlacement} from 'antd/es/carousel/i
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {getChildren, metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -14,6 +14,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const carouselDotPlacements = ['top', 'bottom', 'start', 'end'] as const;
 const carouselEffects = ['scrollx', 'fade'] as const;
@@ -24,35 +25,26 @@ const carouselPropMap = {
   dots: {value: UiValues.any},
   dotPlacement: {value: UiValues.optionalSelect, options: carouselDotPlacements},
   effect: {value: UiValues.optionalSelect, options: carouselEffects},
-  autoplaySpeed: {value: UiValues.optionalNumber},
   arrows: {value: UiValues.optionalBoolean},
+};
+
+const carouselOptionalMap = {
+  autoplaySpeed: {value: UiValues.optionalNumber},
   infinite: {value: UiValues.optionalBoolean},
   speed: {value: UiValues.optionalNumber},
   draggable: {value: UiValues.optionalBoolean},
   waitForAnimate: {value: UiValues.optionalBoolean},
+  beforeChange: UiOptional.event,
+  afterChange: UiOptional.event,
 };
 
 const carouselOmitKeys = new Set(['children', 'ref']);
 
-const carouselEvents = ['beforeChange', 'afterChange'] as const;
-
 export function UiCarousel({block}: {block: Block}) {
   const carouselRef = useRef<CarouselRef>(null);
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<CarouselRef>(block, {ref: carouselRef});
-  const {
-    current,
-    autoplay,
-    dots,
-    dotPlacement,
-    effect,
-    autoplaySpeed,
-    arrows,
-    infinite,
-    speed,
-    draggable,
-    waitForAnimate,
-  } = useBlockProps(block, carouselPropMap);
-  const events = useUiEvents(block, carouselEvents);
+  const {style, className, children, ref, wrap} = useUiComp<CarouselRef>(block, {ref: carouselRef});
+  const {current, autoplay, dots, dotPlacement, effect, arrows} = useBlockProps(block, carouselPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, carouselOptionalMap);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
   const lastSlideRef = useRef<number | undefined>(undefined);
 
@@ -72,7 +64,7 @@ export function UiCarousel({block}: {block: Block}) {
     if (typeof nativeProps?.beforeChange === 'function') {
       nativeProps.beforeChange(curr, next);
     }
-    if (events.beforeChange) {
+    if (opt.beforeChange) {
       emitUiEvent(block, 'beforeChange', 'beforeChange', {current: curr, next});
     }
   };
@@ -83,7 +75,7 @@ export function UiCarousel({block}: {block: Block}) {
     if (typeof nativeProps?.afterChange === 'function') {
       nativeProps.afterChange(curr);
     }
-    if (events.afterChange) {
+    if (opt.afterChange) {
       emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
     }
     if (curr === lastSlideRef.current && block.getProperty('current').isBound()) {
@@ -99,12 +91,12 @@ export function UiCarousel({block}: {block: Block}) {
     dots: dots as CarouselProps['dots'],
     dotPlacement: dotPlacement as DotPlacement | undefined,
     effect: effect as CarouselEffect | undefined,
-    autoplaySpeed,
+    autoplaySpeed: opt.autoplaySpeed,
     arrows,
-    infinite,
-    speed,
-    draggable,
-    waitForAnimate,
+    infinite: opt.infinite,
+    speed: opt.speed,
+    draggable: opt.draggable,
+    waitForAnimate: opt.waitForAnimate,
     beforeChange: handleBeforeChange,
     afterChange: handleAfterChange,
   };
@@ -120,7 +112,6 @@ export function UiCarousel({block}: {block: Block}) {
 
 const carouselOptional: Record<string, PropDesc> = {
   autoplaySpeed: {name: 'autoplaySpeed', type: 'number', default: 3000, min: 100, step: 100},
-  arrows: {name: 'arrows', type: 'toggle'},
   infinite: {name: 'infinite', type: 'toggle', default: true},
   speed: {name: 'speed', type: 'number', default: 500, min: 0, step: 50},
   draggable: {name: 'draggable', type: 'toggle'},
@@ -145,11 +136,12 @@ globalFunctions.addFactory(
       {name: 'dots', type: 'any', types: ['toggle', 'object'], default: true},
       {name: 'dotPlacement', type: 'select', options: carouselDotPlacements, default: 'bottom'},
       {name: 'effect', type: 'select', options: carouselEffects, default: 'scrollx'},
+      {name: 'arrows', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: carouselOptional,
-    optionalSuggestions: ['arrows', 'autoplaySpeed', 'beforeChange', 'afterChange', 'props'],
+    optionalSuggestions: ['autoplaySpeed', 'beforeChange', 'afterChange', 'props'],
     init: {
       'dots': true,
       '#order': ['slide1', 'slide2'],

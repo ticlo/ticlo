@@ -4,7 +4,7 @@ import type {QRCodeRef} from 'antd/es/qr-code/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useResolvedFilePath} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -15,6 +15,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const qrCodeTypes = ['canvas', 'svg'] as const;
 const qrCodeStatuses = ['active', 'expired', 'loading', 'scanned'] as const;
@@ -25,30 +26,29 @@ const qrCodePropMap = {
   type: {value: UiValues.optionalSelect, options: qrCodeTypes},
   size: {value: UiValues.optionalNumber},
   status: {value: UiValues.optionalSelect, options: qrCodeStatuses},
+};
+
+const qrCodeOptionalMap = {
   icon: {value: UiValues.optionalString},
   iconSize: {value: UiValues.any},
   color: {value: UiValues.optionalString},
   bgColor: {value: UiValues.optionalString},
   bordered: {value: UiValues.optionalBoolean},
   errorLevel: {value: UiValues.optionalSelect, options: qrCodeErrorLevels},
+  onRefresh: UiOptional.event,
 };
 
 const qrCodeOmitKeys = new Set(['children', 'ref']);
 
-const qrCodeEvents = ['onRefresh'] as const;
-
 export function UiQRCode({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<QRCodeRef>(block, {noChildren: true});
-  const {value, type, size, status, icon, iconSize, color, bgColor, bordered, errorLevel} = useBlockProps(
-    block,
-    qrCodePropMap
-  );
-  const events = useUiEvents(block, qrCodeEvents);
-  const resolvedIcon = useResolvedFilePath(block, icon);
+  const {style, className, ref, wrap} = useUiComp<QRCodeRef>(block, {noChildren: true});
+  const {value, type, size, status} = useBlockProps(block, qrCodePropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, qrCodeOptionalMap);
+  const resolvedIcon = useResolvedFilePath(block, opt.icon);
 
   const onRefresh = composeCallbacks(
     nativeProps?.onRefresh,
-    events.onRefresh
+    opt.onRefresh
       ? () => {
           emitUiEvent(block, 'onRefresh', 'refresh', {});
         }
@@ -61,11 +61,11 @@ export function UiQRCode({block}: {block: Block}) {
     size,
     status: status as QRCodeProps['status'],
     icon: resolvedIcon,
-    iconSize: iconSize as QRCodeProps['iconSize'],
-    color,
-    bgColor,
-    bordered,
-    errorLevel: errorLevel as QRCodeProps['errorLevel'],
+    iconSize: opt.iconSize as QRCodeProps['iconSize'],
+    color: opt.color,
+    bgColor: opt.bgColor,
+    bordered: opt.bordered,
+    errorLevel: opt.errorLevel as QRCodeProps['errorLevel'],
     onRefresh,
   };
 

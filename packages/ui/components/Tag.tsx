@@ -4,7 +4,7 @@ import type {CheckableTagProps} from 'antd/es/tag/CheckableTag.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, renderChildren, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
@@ -15,6 +15,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const tagVariants = ['filled', 'solid', 'outlined'] as const;
 
@@ -23,22 +24,24 @@ const tagPropMap = {
   variant: {value: UiValues.optionalSelect, options: tagVariants},
   closable: {value: UiValues.optionalBoolean},
   icon: {value: UiValues.any},
+};
+
+const tagOptionalMap = {
   disabled: {value: UiValues.optionalBoolean},
   href: {value: UiValues.optionalString},
+  onClose: UiOptional.event,
 };
 
 const tagOmitKeys = new Set(['children', 'ref']);
-const tagEvents = ['onClose'] as const;
-const checkableTagEvents = ['onChange', 'onClick'] as const;
 
 export function UiTag({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement | HTMLAnchorElement>(block);
-  const {color, variant, closable, icon, disabled, href} = useBlockProps(block, tagPropMap);
-  const events = useUiEvents(block, tagEvents);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLSpanElement | HTMLAnchorElement>(block);
+  const {color, variant, closable, icon} = useBlockProps(block, tagPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, tagOptionalMap);
 
   const onClose = composeCallbacks(
     nativeProps?.onClose,
-    events.onClose
+    opt.onClose
       ? (event: React.MouseEvent<HTMLElement>) => {
           emitUiEvent(block, 'onClose', 'close', snapshotEvent(event));
         }
@@ -52,8 +55,8 @@ export function UiTag({block}: {block: Block}) {
       variant: variant as TagProps['variant'],
       closable,
       icon: icon !== undefined ? renderUiNode(icon) : undefined,
-      disabled,
-      href,
+      disabled: opt.disabled,
+      href: opt.href,
       onClose,
     },
     {style, className, omitKeys: tagOmitKeys}
@@ -67,7 +70,6 @@ export function UiTag({block}: {block: Block}) {
 }
 
 const tagOptional: Record<string, PropDesc> = {
-  icon: {name: 'icon', type: 'any'},
   disabled: {name: 'disabled', type: 'toggle'},
   href: {name: 'href', type: 'string'},
   onClose: {name: 'onClose', type: 'event', readonly: true},
@@ -76,22 +78,27 @@ const tagOptional: Record<string, PropDesc> = {
 
 const checkableTagPropMap = {
   checked: {value: UiValues.optionalBoolean},
-  icon: {value: UiValues.any},
   disabled: {value: UiValues.optionalBoolean},
 };
 
+const checkableTagOptionalMap = {
+  icon: {value: UiValues.any},
+  onChange: UiOptional.event,
+  onClick: UiOptional.event,
+};
+
 export function UiCheckableTag({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
-  const {checked, icon, disabled} = useBlockProps(block, checkableTagPropMap);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
+  const {checked, disabled} = useBlockProps(block, checkableTagPropMap);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
-  const events = useUiEvents(block, checkableTagEvents);
+  const {optional: opt, nativeProps} = useUiOptional(block, checkableTagOptionalMap);
 
   const handleChange = (nextChecked: boolean) => {
     setChecked(nextChecked);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextChecked);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {checked: nextChecked});
     }
   };
@@ -107,10 +114,10 @@ export function UiCheckableTag({block}: {block: Block}) {
     nativeProps,
     {
       checked: Boolean(controlChecked),
-      icon: icon !== undefined ? renderUiNode(icon) : undefined,
+      icon: opt.icon !== undefined ? renderUiNode(opt.icon) : undefined,
       disabled,
       onChange: handleChange,
-      onClick: events.onClick ? handleClick : undefined,
+      onClick: opt.onClick ? handleClick : undefined,
     },
     {style, className, omitKeys: tagOmitKeys}
   );
@@ -136,11 +143,12 @@ globalFunctions.addFactory(
       {name: 'color', type: 'string'},
       {name: 'variant', type: 'select', options: tagVariants},
       {name: 'closable', type: 'toggle'},
+      {name: 'icon', type: 'any'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: tagOptional,
-    optionalSuggestions: ['icon', 'onClose'],
+    optionalSuggestions: ['onClose'],
     init: {'content': 'Tag', '@d-seal': true},
   },
   'ui',

@@ -325,6 +325,7 @@ describe('ui open/show/hide triggers', () => {
     const flow = new Flow();
     const select = flow.createBlock('select');
     select.setValue('#is', 'ui:select');
+    select.setValue('#optional', ['open', 'show', 'hide']);
     select.setValue('options', ['Alpha', 'Beta']);
     flow.applyChange();
 

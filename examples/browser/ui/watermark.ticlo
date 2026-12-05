@@ -78,6 +78,11 @@
         ],
         "wm": {
           "#is": "ui:watermark",
+          "#optional": [
+            "rotate",
+            "gap",
+            "font"
+          ],
           "content": [
             "Ticlo Studio",
             "Confidential"

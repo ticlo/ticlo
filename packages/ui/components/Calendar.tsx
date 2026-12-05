@@ -4,7 +4,7 @@ import type {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonCalendar, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
@@ -15,6 +15,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const calendarModes = ['month', 'year'] as const;
 
@@ -22,33 +23,40 @@ const calendarPropMap = {
   value: {value: UiValues.any},
   mode: {value: UiValues.optionalSelect, options: calendarModes},
   fullscreen: {value: UiValues.optionalBoolean},
+};
+
+const calendarOptionalMap = {
   validRange: {value: UiValues.any},
+  modeOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onSelect: UiOptional.event,
+  onPanelChange: UiOptional.event,
 };
 
 const calendarOmitKeys = new Set(['children', 'ref']);
 
-const calendarEvents = ['onChange', 'onSelect', 'onPanelChange'] as const;
-
 export function UiCalendar({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
-  const {value: rawValue, mode, fullscreen, validRange: rawValidRange} = useBlockProps(block, calendarPropMap);
-  const events = useUiEvents(block, calendarEvents);
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {value: rawValue, mode, fullscreen} = useBlockProps(block, calendarPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, calendarOptionalMap);
 
   const parsedValue = useMemo(() => parseLuxonDate(rawValue) ?? undefined, [rawValue]);
   const validRange = useMemo(() => {
-    const pair = parseLuxonRange(rawValidRange);
+    const pair = parseLuxonRange(opt.validRange);
     return pair && pair[0] && pair[1] ? ([pair[0], pair[1]] as [DateTime, DateTime]) : undefined;
-  }, [rawValidRange]);
+  }, [opt.validRange]);
 
   const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
-  const [controlMode, setMode] = useControlValue(block, 'mode', mode, {outputName: 'modeOutput'});
+  const [controlMode, setMode] = useControlValue(block, 'mode', mode, {
+    outputName: opt.modeOutput ? 'modeOutput' : false,
+  });
 
   const handleChange = (date: DateTime) => {
     setValue(date);
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date);
     }
-    if (events.onChange) {
+    if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {value: date});
     }
   };
@@ -58,7 +66,7 @@ export function UiCalendar({block}: {block: Block}) {
     if (typeof nativeProps?.onSelect === 'function') {
       nativeProps.onSelect(date, info);
     }
-    if (events.onSelect) {
+    if (opt.onSelect) {
       emitUiEvent(block, 'onSelect', 'select', {value: date, source: info?.source});
     }
   };
@@ -66,11 +74,13 @@ export function UiCalendar({block}: {block: Block}) {
   const handlePanelChange = (date: DateTime, nextMode: CalendarMode) => {
     setValue(date);
     setMode(nextMode);
-    block.updateValue('modeOutput', nextMode);
+    if (opt.modeOutput) {
+      block.updateValue('modeOutput', nextMode);
+    }
     if (typeof nativeProps?.onPanelChange === 'function') {
       nativeProps.onPanelChange(date, nextMode);
     }
-    if (events.onPanelChange) {
+    if (opt.onPanelChange) {
       emitUiEvent(block, 'onPanelChange', 'panelChange', {value: date, mode: nextMode});
     }
   };

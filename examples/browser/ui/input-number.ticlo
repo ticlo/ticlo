@@ -90,6 +90,10 @@
             },
             "currency": {
               "#is": "ui:input-number",
+              "#optional": [
+                "prefix",
+                "suffix"
+              ],
               "value": 99.95,
               "prefix": "$",
               "suffix": "USD",
@@ -150,16 +154,25 @@
           },
           "filled": {
             "#is": "ui:input-number",
+            "#optional": [
+              "variant"
+            ],
             "variant": "filled",
             "value": 25
           },
           "warning": {
             "#is": "ui:input-number",
+            "#optional": [
+              "status"
+            ],
             "status": "warning",
             "value": 80
           },
           "error": {
             "#is": "ui:input-number",
+            "#optional": [
+              "status"
+            ],
             "status": "error",
             "value": -1
           }

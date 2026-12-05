@@ -11,7 +11,7 @@ import {
   useControlValue,
 } from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
-import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
+import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -21,18 +21,27 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {resolveDefaultElement, useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const checkboxPropMap = {
   value: {value: UiValues.any},
   checked: {value: UiValues.optionalBoolean},
-  indeterminate: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const checkboxOptionalMap = {
+  indeterminate: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
 };
 
 const checkboxGroupPropMap = {
   options: {value: UiValues.any},
   value: {value: UiValues.optionalArray},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const checkboxGroupOptionalMap = {
+  onChange: UiOptional.event,
 };
 
 const checkboxOmitKeys = new Set(['children', 'ref']);
@@ -43,14 +52,15 @@ function resolveCheckboxElement(instance: CheckboxRef | null): Element | null {
   return el?.closest('.ant-checkbox-wrapper') ?? el;
 }
 
-const checkboxEvents = ['onChange'] as const;
-
 export function UiCheckbox({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<CheckboxRef>(block, {
+  const {style, className, children, ref, wrap} = useUiComp<CheckboxRef>(block, {
     resolveElement: resolveCheckboxElement,
   });
-  const {value, checked, indeterminate, disabled} = useBlockProps(block, checkboxPropMap);
-  const events = useUiEvents(block, checkboxEvents);
+  const {value, checked, disabled} = useBlockProps(block, checkboxPropMap);
+  const {
+    optional: {indeterminate, onChange: emitOnChange},
+    nativeProps,
+  } = useUiOptional(block, checkboxOptionalMap);
   const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
 
   const handleChange = (event: CheckboxChangeEvent) => {
@@ -59,7 +69,7 @@ export function UiCheckbox({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    if (events.onChange) {
+    if (emitOnChange) {
       emitUiEvent(block, 'onChange', 'change', {
         checked: nextChecked,
         event: snapshotEvent(event),
@@ -85,9 +95,12 @@ export function UiCheckbox({block}: {block: Block}) {
 }
 
 export function UiCheckboxGroup({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
   const {options: rawOptions, value, disabled} = useBlockProps(block, checkboxGroupPropMap);
-  const events = useUiEvents(block, checkboxEvents);
+  const {
+    optional: {onChange: emitOnChange},
+    nativeProps,
+  } = useUiOptional(block, checkboxGroupOptionalMap);
   const [controlValue, setValue] = useControlValue(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
@@ -96,7 +109,7 @@ export function UiCheckboxGroup({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(checkedValues);
     }
-    if (events.onChange) {
+    if (emitOnChange) {
       emitUiEvent(block, 'onChange', 'change', {value: checkedValues});
     }
   };

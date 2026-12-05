@@ -112,6 +112,10 @@
       },
       "metaCard": {
         "#is": "ui:card",
+        "#optional": [
+          "cover",
+          "actions"
+        ],
         "hoverable": true,
         "style": {
           "width": 280
