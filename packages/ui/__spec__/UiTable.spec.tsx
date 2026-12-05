@@ -742,12 +742,12 @@ describe('ui:table and ui:table-column', () => {
     el.dispatchEvent(new Event('input', {bubbles: true}));
   }
 
-  it('supports cell editing end-to-end with managed-table on object and matrix data (including validation and cancel)', async () => {
+  it('supports cell editing end-to-end with table:managed on object and matrix data (including validation and cancel)', async () => {
     const flow = new Flow();
     flow.load({
       mt: {
-        '#is': 'managed-table',
-        '#optional': ['dirty', 'lastAction'],
+        '#is': 'table:managed',
+        '#optional': ['lastAction'],
         'data': [
           {key: '1', name: 'Alice', age: 32, active: true, role: 'Admin'},
           {key: '2', name: 'Bob', age: 28, active: false, role: 'User'},
@@ -759,7 +759,7 @@ describe('ui:table and ui:table-column', () => {
         'pagination': false,
         'editMode': 'cell',
         'columnMode': 'replace',
-        '~dataSource': '##.mt.#output',
+        '~dataSource': '##.mt.data',
         '#order': ['keyCol', 'nameCol', 'ageCol', 'activeCol', 'roleCol'],
         'keyCol': {'#is': 'ui:table-column', 'id': 'key', 'column': 'key', 'title': 'Key'},
         'nameCol': {
@@ -818,7 +818,7 @@ describe('ui:table and ui:table-column', () => {
     });
     await root.waitRender();
     expect(row0Cells[1].querySelector<HTMLInputElement>('input')?.className).toContain('ant-input-status-error');
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].name).toBe('Alice');
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[0].name).toBe('Alice');
 
     await act(async () => {
       nameInput!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', code: 'Escape', bubbles: true}));
@@ -827,7 +827,7 @@ describe('ui:table and ui:table-column', () => {
     expect(row0Cells[1].querySelector('input')).toBeNull();
     expect(row0Cells[1].textContent).toBe('Alice');
 
-    // Edit Name and commit with Enter -> updates managed-table.
+    // Edit Name and commit with Enter -> updates table:managed.
     await act(async () => {
       row0Cells[1].querySelector<HTMLElement>('.ticl-table-editable-cell')!.click();
     });
@@ -839,8 +839,11 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].name).toBe('Alicia');
-    expect(mt.getValue('dirty')).toBe(true);
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[0].name).toBe('Alicia');
+    expect((flow.save().mt as Record<string, unknown>).data).toEqual([
+      {key: '1', name: 'Alicia', age: 32, active: true, role: 'Admin'},
+      {key: '2', name: 'Bob', age: 28, active: false, role: 'User'},
+    ]);
     expect(getRowCells(getBodyRows(root.div)[0])[1]).toBe('Alicia');
 
     // Edit Age (number) and commit on blur.
@@ -857,7 +860,7 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].age).toBe(35);
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[0].age).toBe(35);
 
     // Edit Active (boolean) -> Switch toggle commits immediately.
     await act(async () => {
@@ -871,9 +874,9 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].active).toBe(false);
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[0].active).toBe(false);
 
-    // Switch managed-table to matrix format and verify cell edit updates the matrix row cleanly.
+    // Switch table:managed to matrix format and verify cell edit updates the matrix row cleanly.
     await act(async () => {
       mt.setValue('format', 'matrix');
       Root.run();
@@ -891,17 +894,17 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    const matrixOut = mt.getValue('#output') as {columns: unknown[]; rows: unknown[][]};
+    const matrixOut = mt.getValue('data') as {columns: unknown[]; rows: unknown[][]};
     expect(matrixOut.rows[1][1]).toBe('Bobby');
 
     flow.destroy();
   });
 
-  it('supports row editing (draft, cancel, save) and add/delete rows with managed-table without firing onRowClick', async () => {
+  it('supports row editing (draft, cancel, save) and add/delete rows with table:managed without firing onRowClick', async () => {
     const flow = new Flow();
     flow.load({
       mt: {
-        '#is': 'managed-table',
+        '#is': 'table:managed',
         'data': [
           {key: '1', name: 'Alice', age: 32},
           {key: '2', name: 'Bob', age: 28},
@@ -916,7 +919,7 @@ describe('ui:table and ui:table-column', () => {
         'allowAdd': true,
         'allowDelete': true,
         'newRowDefaults': {name: 'New User', age: 20},
-        '~dataSource': '##.mt.#output',
+        '~dataSource': '##.mt.data',
         '#order': ['keyCol', 'nameCol', 'ageCol'],
         'keyCol': {'#is': 'ui:table-column', 'id': 'key', 'column': 'key', 'title': 'Key'},
         'nameCol': {'#is': 'ui:table-column', 'id': 'name', 'column': 'name', 'title': 'Name'},
@@ -948,10 +951,10 @@ describe('ui:table and ui:table-column', () => {
       findButton(getBodyRows(root.div)[0], 'Cancel')!.click();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].name).toBe('Alice');
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[0].name).toBe('Alice');
     expect(getBodyRows(root.div)[0].querySelectorAll('input')).toHaveLength(0);
 
-    // Edit again and Save -> single updateRow event updates managed-table.
+    // Edit again and Save -> single updateRow event updates table:managed.
     await act(async () => {
       findButton(getBodyRows(root.div)[0], 'Edit')!.click();
     });
@@ -966,7 +969,7 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0]).toEqual({
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[0]).toEqual({
       key: '1',
       name: 'Alicia',
       age: 33,
@@ -980,7 +983,7 @@ describe('ui:table and ui:table-column', () => {
     });
     await root.waitRender();
     expect(getBodyRows(root.div)).toHaveLength(3);
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[2]).toEqual({
+    expect((mt.getValue('data') as Array<Record<string, unknown>>)[2]).toEqual({
       key: 'row_1',
       name: 'New User',
       age: 20,
@@ -992,10 +995,7 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>).map((r) => r.name)).toEqual([
-      'Alicia',
-      'New User',
-    ]);
+    expect((mt.getValue('data') as Array<Record<string, unknown>>).map((r) => r.name)).toEqual(['Alicia', 'New User']);
     expect(tbl.getValue('onRowClick')).toBeUndefined();
 
     flow.destroy();
@@ -1005,7 +1005,7 @@ describe('ui:table and ui:table-column', () => {
     const flow = new Flow();
     flow.load({
       mt: {
-        '#is': 'managed-table',
+        '#is': 'table:managed',
         'data': [
           {key: '1', name: 'Charlie', active: false, locked: 'fixed-1'},
           {key: '2', name: 'Alice', active: true, locked: 'fixed-2'},
@@ -1016,7 +1016,7 @@ describe('ui:table and ui:table-column', () => {
         '#is': 'ui:table',
         'pagination': false,
         'editMode': 'inline',
-        '~dataSource': '##.mt.#output',
+        '~dataSource': '##.mt.data',
         '#order': ['nameCol', 'activeCol', 'lockedCol'],
         'nameCol': {
           '#is': 'ui:table-column',
@@ -1053,14 +1053,14 @@ describe('ui:table and ui:table-column', () => {
     expect(visualRows[0].dataset.rowKey).toBe('2');
     expect(visualRows[0].querySelectorAll('td')[3].querySelector('input')).toBeNull(); // locked column editable: false
 
-    // Toggle Switch in visual row 0 (Alice, key '2') -> updates key '2' in managed-table, not index 0 (Charlie).
+    // Toggle Switch in visual row 0 (Alice, key '2') -> updates key '2' in table:managed, not index 0 (Charlie).
     const aliceSwitch = visualRows[0].querySelector<HTMLButtonElement>('button[role="switch"]')!;
     await act(async () => {
       aliceSwitch.click();
       Root.run();
     });
     await root.waitRender();
-    const out = mt.getValue('#output') as Array<Record<string, unknown>>;
+    const out = mt.getValue('data') as Array<Record<string, unknown>>;
     expect(out.find((r) => r.key === '2')?.active).toBe(false);
     expect(out.find((r) => r.key === '1')?.active).toBe(false);
 
@@ -1073,7 +1073,7 @@ describe('ui:table and ui:table-column', () => {
       Root.run();
     });
     await root.waitRender();
-    expect((mt.getValue('#output') as Array<Record<string, unknown>>).find((r) => r.key === '2')?.name).toBe('Alicia');
+    expect((mt.getValue('data') as Array<Record<string, unknown>>).find((r) => r.key === '2')?.name).toBe('Alicia');
     flow.destroy();
 
     // Unbound ui:table updates runtime dataSource without mutating flow.save().

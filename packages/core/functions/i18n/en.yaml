@@ -13,6 +13,8 @@
     '@name': Repeat
   data:
     '@name': Data
+  table:
+    '@name': Table
   sql:
     '@name': SQL
   database:

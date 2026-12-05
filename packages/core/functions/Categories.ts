@@ -81,6 +81,13 @@ globalFunctions.addCategory({
 });
 
 globalFunctions.addCategory({
+  id: 'table',
+  name: 'table',
+  icon: 'antd:table',
+  color: '1bb',
+});
+
+globalFunctions.addCategory({
   id: 'date',
   name: 'date',
   icon: 'svg:clock',

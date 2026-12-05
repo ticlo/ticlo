@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(47);
+    expect(uiEntries.length).toBe(48);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -281,6 +281,85 @@ describe('browser examples (layout & ui)', () => {
         expect(cell).toBeInstanceOf(HTMLElement);
         expect(elementMap.findElementFromParent(cell, root.div)).toBe(el);
       }
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 6. ui/table-edit two tables modifying the same table:managed via hub
+    {
+      const setNativeInputValue = (el: HTMLInputElement, value: string) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, value);
+        el.dispatchEvent(new Event('input', {bubbles: true}));
+      };
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/table-edit.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const tables = [...root.div.querySelectorAll<HTMLElement>('.ant-table-wrapper')];
+      expect(tables).toHaveLength(2);
+      const [cellTable, rowTable] = tables;
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+
+      // Edit Service cell in Table 1 -> updates Table 2 and managedTable.data.
+      const cellRow0 = cellTable.querySelectorAll('tbody tr.ant-table-row')[0];
+      const nameEditable = cellRow0.querySelectorAll('.ticl-table-editable-cell')[0] as HTMLElement;
+      await act(async () => {
+        nameEditable.click();
+      });
+      await root.waitRender();
+      const cellInput = cellRow0.querySelector('input') as HTMLInputElement;
+      await act(async () => {
+        setNativeInputValue(cellInput, 'Gateway v2');
+        cellInput.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}));
+        Root.run();
+      });
+      await root.waitRender();
+      expect(rowTable.textContent).toContain('Gateway v2');
+      expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[0].name).toBe('Gateway v2');
+
+      // Edit row 2 in Table 2 -> updates Table 1 and managedTable.data.
+      const rowTableRow1 = rowTable.querySelectorAll('tbody tr.ant-table-row')[1];
+      const editBtn = [...rowTableRow1.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Edit')!;
+      await act(async () => {
+        editBtn.click();
+      });
+      await root.waitRender();
+      const ownerInput = rowTableRow1.querySelectorAll<HTMLInputElement>('input')[1];
+      await act(async () => {
+        setNativeInputValue(ownerInput, 'Bobby');
+      });
+      const saveBtn = [...rowTableRow1.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save')!;
+      await act(async () => {
+        saveBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect(cellTable.textContent).toContain('Bobby');
+      expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[1].owner).toBe('Bobby');
+
+      // Add Row in Table 1 -> both tables show 4 rows.
+      const addBtn = [...cellTable.querySelectorAll('button')].find((b) => b.textContent?.includes('Add Row'))!;
+      await act(async () => {
+        addBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+      expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+
+      // Delete Row in Table 2 -> both tables return to 3 rows.
+      const rowTableRow3 = rowTable.querySelectorAll('tbody tr.ant-table-row')[3];
+      const deleteBtn = [...rowTableRow3.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Delete')!;
+      await act(async () => {
+        deleteBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+
       await root.waitRender(<div />);
       flow.destroy();
     }

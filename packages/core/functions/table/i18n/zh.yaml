@@ -1,0 +1,16 @@
+managed:
+  '@name': 可编辑表格 # translated from: Managed Table
+  data:
+    '@name': 数据 # translated from: Data
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      auto: 自动 # translated from: Auto
+      object: 对象数组 # translated from: Object Array
+      matrix: 矩阵 # translated from: Matrix
+  rowKey:
+    '@name': 行主键 # translated from: Row Key
+  update:
+    '@name': 更新事件 # translated from: Update
+  lastAction:
+    '@name': 最近操作 # translated from: Last Action

@@ -1,6 +1,6 @@
 import {expect} from 'vitest';
 import '../Hub.ts';
-import '../ManagedTable.ts';
+import '../../table/ManagedTable.ts';
 import {Flow, Root} from '../../../block/Flow.ts';
 import {Event} from '../../../block/Event.ts';
 
@@ -93,7 +93,7 @@ describe('Hub', () => {
     flow.destroy();
   });
 
-  it('forwards changes immediately without queueing in #sync mode after first run, and merges events into managed-table', () => {
+  it('forwards changes immediately without queueing in #sync mode after first run, and merges events into table:managed', () => {
     const flow = new Flow();
     const hub = flow.createBlock('hub');
     hub._load({
@@ -125,7 +125,7 @@ describe('Hub', () => {
     expect(hub.getValue('#output')).toBe('sync-def');
     flow.destroy();
 
-    // End-to-end event merging into managed-table in the same tick.
+    // End-to-end event merging into table:managed in the same tick.
     const tableFlow = new Flow();
     tableFlow.load({
       hub: {
@@ -133,7 +133,7 @@ describe('Hub', () => {
         '#sync': true,
       },
       mt: {
-        '#is': 'managed-table',
+        '#is': 'table:managed',
         'data': [{key: '1', name: 'Alice', age: 30}],
         '~update': '##.hub.#output',
       },
@@ -149,7 +149,7 @@ describe('Hub', () => {
     eventHub.updateValue('1', new Event('updateCell', {action: 'updateCell', rowKey: '1', column: 'age', value: 31}));
     Root.run();
 
-    expect(mt.getValue('#output')).toEqual([
+    expect(mt.getValue('data')).toEqual([
       {key: '1', name: 'Alice', age: 31},
       {key: '2', name: 'Bob', age: 25},
     ]);

@@ -11,26 +11,3 @@ hub:
   '@name': Hub
   default:
     '@name': Default
-
-'managed-table':
-  '@name': Managed Table
-  data:
-    '@name': Data
-  format:
-    '@name': Format
-    '@options':
-      auto: Auto
-      object: Object Array
-      matrix: Matrix
-  rowKey:
-    '@name': Row Key
-  saveToData:
-    '@name': Save To Data
-  update:
-    '@name': Update
-  reset:
-    '@name': Reset
-  dirty:
-    '@name': Dirty
-  lastAction:
-    '@name': Last Action

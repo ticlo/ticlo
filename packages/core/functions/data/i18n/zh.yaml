@@ -11,26 +11,3 @@ hub:
   '@name': 汇总 # translated from: Hub
   default:
     '@name': 默认值 # translated from: Default
-
-'managed-table':
-  '@name': 可编辑表格 # translated from: Managed Table
-  data:
-    '@name': 数据 # translated from: Data
-  format:
-    '@name': 格式 # translated from: Format
-    '@options':
-      auto: 自动 # translated from: Auto
-      object: 对象数组 # translated from: Object Array
-      matrix: 矩阵 # translated from: Matrix
-  rowKey:
-    '@name': 行主键 # translated from: Row Key
-  saveToData:
-    '@name': 回写原始数据 # translated from: Save To Data
-  update:
-    '@name': 更新事件 # translated from: Update
-  reset:
-    '@name': 重置 # translated from: Reset
-  dirty:
-    '@name': 已修改 # translated from: Dirty
-  lastAction:
-    '@name': 最近操作 # translated from: Last Action

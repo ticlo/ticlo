@@ -1,0 +1,16 @@
+managed:
+  '@name': Managed Table
+  data:
+    '@name': Data
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      object: Object Array
+      matrix: Matrix
+  rowKey:
+    '@name': Row Key
+  update:
+    '@name': Update
+  lastAction:
+    '@name': Last Action
