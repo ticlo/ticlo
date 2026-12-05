@@ -766,7 +766,11 @@ describe('DesignerStage', () => {
         tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
         querySingle("//div.ticl-e-tree-node-text[text()='b']", tree())
     );
-    expect(querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree())).toBeNull();
+    expect(
+      Array.from(tree().querySelectorAll('.ticl-e-node-tree .ticl-e-tree-node-text')).find(
+        (el) => el.textContent === path
+      )
+    ).toBeUndefined();
     expect(querySingle("//div.ticl-e-tree-node-text[text()='outside']", tree())).toBeNull();
 
     const page = div.querySelector('.ticl-d-page');
@@ -841,7 +845,7 @@ describe('DesignerStage', () => {
       () =>
         activeStage.main === replacement &&
         tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
-        tree().querySelectorAll('.ticl-e-tree-node').length === 1
+        tree().querySelectorAll('.ticl-e-node-tree .ticl-e-tree-node').length === 1
     );
     expect(activeStage.selection.blocks).toEqual([]);
   });
@@ -1054,7 +1058,7 @@ describe('DesignerStage', () => {
     }
   });
 
-  it('opens the root dataflow from its designer tab and bulk closes only eligible siblings', async () => {
+  it('bulk closes only eligible sibling stage tabs and keeps a shared flow loaded', async () => {
     await initEditor();
     const root = new Root();
     const storage = new MemoryFlowStorage();
@@ -1073,13 +1077,9 @@ describe('DesignerStage', () => {
     const right = BlockStagePane.createDockTab(`${path}.right`, conn);
     const otherPanel = BlockStagePane.createDockTab(`${path}.#main`, conn);
     let layout: DockLayout;
-    const openFlow = vi.fn(() => {
-      if (!layout.updateTab(flowTab.id, null, true)) layout.dockMove(flowTab, 'main', 'middle');
-      return flowTab.id;
-    });
     const id = `designer:${path}`;
     const designer = createStageTab(
-      {id, path, conn, onSave: save, onOpenFlow: openFlow},
+      {id, path, conn, onSave: save},
       <DesignerStage root={root} conn={conn} basePath={path} stageId={id} />
     );
     try {
@@ -1092,7 +1092,10 @@ describe('DesignerStage', () => {
             defaultLayout={{
               dockbox: {
                 mode: 'horizontal',
-                children: [{id: 'main', tabs: [left, designer, dirty, right], activeId: left.id}, {tabs: [otherPanel]}],
+                children: [
+                  {id: 'main', tabs: [left, flowTab, designer, dirty, right], activeId: left.id},
+                  {tabs: [otherPanel]},
+                ],
               },
             }}
             style={{width: 1000, height: 500}}
@@ -1115,7 +1118,8 @@ describe('DesignerStage', () => {
         () =>
           div.querySelector('.ticl-d-page') &&
           dirty.stage.canCloseWithoutSaving() &&
-          designer.stage.canCloseWithoutSaving()
+          designer.stage.canCloseWithoutSaving() &&
+          flowTab.stage.canCloseWithoutSaving()
       );
       const closeRight = await menuItem(id, 'Close Tabs to the Right');
       await conn.setValue(`${dirtyPath}.value`, 2, true);
@@ -1123,21 +1127,12 @@ describe('DesignerStage', () => {
       closeRight.click();
       await shouldHappen(() => !layout.find(right.id));
       expect(layout.find(left.id)).toBeDefined();
+      expect(layout.find(flowTab.id)).toBeDefined();
+      expect(layout.find(designer.id)).toBeDefined();
       expect(layout.find(dirty.id)).toBeDefined();
 
-      (await menuItem(id, 'Open Flow')).click();
-      await shouldHappen(() => layout.find(flowTab.id) && flowTab.stage.canCloseWithoutSaving());
-      expect(openFlow).toHaveBeenCalledWith(path, save);
-      expect(layout.find(id)).toBeDefined();
-      const focused = (tabId: string) =>
-        div.querySelector(`[data-node-key="${tabId}"] .ticl-e-stage-panel-tab-focused`);
-      await shouldHappen(() => focused(flowTab.id));
-      div.querySelector<HTMLElement>(`[data-node-key="${otherPanel.id}"] .ticl-e-stage-panel-tab`).click();
-      await shouldHappen(() => focused(otherPanel.id));
-      (await menuItem(id, 'Open Flow')).click();
-      await shouldHappen(() => focused(flowTab.id));
       (await menuItem(flowTab.id, 'Close Other Tabs')).click();
-      await expect.poll(() => [left.id, id, flowTab.id].filter((id) => layout.find(id))).toEqual([flowTab.id]);
+      await expect.poll(() => [left.id, id, flowTab.id].filter((tabId) => layout.find(tabId))).toEqual([flowTab.id]);
       await shouldHappen(() => !div.querySelector('.ticl-d-stage'));
       expect(root.getFlowState({library: 'main', kind: 'flow', name: 'Page'})).toBe('enabled');
       for (const tab of [flowTab, dirty, otherPanel]) expect(layout.find(tab.id)).toBeDefined();

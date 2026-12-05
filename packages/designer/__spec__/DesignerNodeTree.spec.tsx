@@ -449,4 +449,141 @@ describe('designer outline columns and @d-hide', () => {
     expect(editFlow).toHaveBeenCalledTimes(1);
     expect(editFlow.mock.calls[0][0]).toBe(`${path}.#main.box`);
   });
+
+  it('renders unindented flow ancestor rows above a divider in Designer Outline with hidden toggle columns and type-based flow column', async () => {
+    const ancestorContainer = () => div.querySelector<HTMLElement>('.outline .ticl-e-node-tree-ancestors');
+    const divider = () => div.querySelector<HTMLElement>('.outline .ticl-e-node-tree-divider');
+    await shouldHappen(() => ancestorContainer() && divider());
+
+    const ancestorRows = Array.from(ancestorContainer().querySelectorAll<HTMLElement>('.ticl-e-tree-row'));
+    expect(ancestorRows.map((r) => r.querySelector('.ticl-e-tree-node-text')?.textContent)).toEqual([path]);
+    const flowRow = ancestorRows[0];
+    expect(flowRow.querySelector<HTMLElement>('.ticl-e-tree-node').style.marginLeft).toBe('0px');
+    expect(flowRow.querySelector('.ticl-e-tree-arr-expand')).toBeNull();
+
+    // Columns 1-3 are hidden spacers aligned with tree below; column 4 is empty while flow only has #main
+    for (const attr of ['lock', 'seal', 'hide'] as const) {
+      expect(col(path, attr).classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    }
+    expect(col(path, 'flow').classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    expect(col(path, 'lock').getBoundingClientRect().left).toBe(col('#main', 'lock').getBoundingClientRect().left);
+    expect(col(path, 'flow').getBoundingClientRect().left).toBe(col('#main', 'flow').getBoundingClientRect().left);
+
+    // Clicking the ancestor row does not select it
+    stage.select([`${path}.#main.box`]);
+    await shouldHappen(() => stage.selection.paths.includes(`${path}.#main.box`));
+    flowRow.querySelector<HTMLElement>('.ticl-e-tree-node-content').click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(stage.selection.paths).toEqual([`${path}.#main.box`]);
+    expect(flowRow.querySelector('.ticl-e-tree-node-selected')).toBeNull();
+
+    // Adding a tree-tagged sibling to the flow keeps column 4 empty and does not show the sibling in the tree
+    await conn.addBlock(`${path}.extraComp`, {'#is': 'react:div'});
+    await new Promise((r) => setTimeout(r, 20));
+    expect(col(path, 'flow').classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    expect(div.querySelector('.outline .ticl-e-node-tree')?.textContent).not.toContain('extraComp');
+
+    // Adding a non-tree BlockIO child activates column 4 on the ancestor row by type without expanding children
+    await conn.addBlock(`${path}.calc`, {'#is': 'add', '0': 1, '1': 2});
+    await shouldHappen(() => col(path, 'flow')?.classList.contains('ticl-d-outline-flow-active'));
+    expect(div.querySelector('.outline .ticl-e-node-tree')?.textContent).not.toContain('calc');
+
+    // Right-click context menu works on the ancestor row
+    flowRow
+      .querySelector<HTMLElement>('.ticl-e-tree-node-content')
+      .dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, button: 2, clientX: 50, clientY: 15}));
+    const openFlowItem = await shouldHappen(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.ticl-e-dropdown:not(.ticl-e-dropdown-hidden) .ticl-e-dropdown-menu-item'
+        )
+      ).find((el) => el.textContent?.includes('Open Flow'))
+    );
+    openFlowItem.click();
+    expect(editFlow).toHaveBeenCalledTimes(1);
+    expect(editFlow.mock.calls[0][0]).toBe(path);
+
+    // Double-click and column 4 click also open the ancestor's flow
+    flowRow
+      .querySelector<HTMLElement>('.ticl-e-tree-node-content')
+      .dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+    expect(editFlow).toHaveBeenCalledTimes(2);
+    expect(editFlow.mock.calls[1][0]).toBe(path);
+
+    col(path, 'flow').click();
+    expect(editFlow).toHaveBeenCalledTimes(3);
+    expect(editFlow.mock.calls[2][0]).toBe(path);
+  });
+
+  it('renders unindented ancestor rows above a divider in Dataflow Outline when viewing a nested block', async () => {
+    let setDataflowPath: (nextPath: string) => void;
+    const flowEditMock = vi.fn((targetPath: string, _onSave?: () => void) => setDataflowPath(targetPath));
+
+    removeLastTemplate();
+    function DataflowHarness() {
+      const [stagePath, setStagePath] = useState(path);
+      setDataflowPath = setStagePath;
+      return (
+        <DesignerApp value={{editFlow: flowEditMock}}>
+          <div className="flow" style={{width: 500, height: 300}}>
+            <BlockStagePane key={stagePath} conn={conn} basePath={stagePath} />
+          </div>
+          <div className="outline" style={{width: 360, height: 400}}>
+            <DesignerNodeTree />
+          </div>
+        </DesignerApp>
+      );
+    }
+
+    [, div] = loadTemplate(<DataflowHarness />, 'editor');
+    await shouldHappen(() => treeRow(path));
+    expect(div.querySelector('.outline .ticl-e-node-tree-ancestors')).toBeNull();
+    expect(div.querySelector('.outline .ticl-e-node-tree-divider')).toBeNull();
+
+    // Navigate to a nested block inside the flow
+    setDataflowPath(`${path}.#main.box`);
+    await shouldHappen(() => div.querySelector('.outline .ticl-e-node-tree-divider') && treeRow('box'));
+
+    const ancestorRows = Array.from(
+      div.querySelectorAll<HTMLElement>('.outline .ticl-e-node-tree-ancestors .ticl-e-tree-row')
+    );
+    expect(ancestorRows.map((r) => r.querySelector('.ticl-e-tree-node-text')?.textContent)).toEqual([path, '#main']);
+    for (const r of ancestorRows) {
+      expect(r.querySelector<HTMLElement>('.ticl-e-tree-node').style.marginLeft).toBe('0px');
+      expect(r.querySelector('.ticl-d-outline-cols')).toBeNull();
+    }
+
+    // Clicking an ancestor row in Dataflow Outline does not select it
+    const mainAncestorContent = ancestorRows[1].querySelector<HTMLElement>('.ticl-e-tree-node-content');
+    mainAncestorContent.click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(ancestorRows[1].querySelector('.ticl-e-tree-node-selected')).toBeNull();
+
+    // Double-clicking an ancestor row opens that ancestor's flow
+    mainAncestorContent.dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+    expect(flowEditMock).toHaveBeenCalledTimes(1);
+    expect(flowEditMock.mock.calls[0][0]).toBe(`${path}.#main`);
+    await shouldHappen(
+      () =>
+        div.querySelectorAll('.outline .ticl-e-node-tree-ancestors .ticl-e-tree-row').length === 1 && treeRow('#main')
+    );
+    const flowAncestor = div.querySelector<HTMLElement>('.outline .ticl-e-node-tree-ancestors .ticl-e-tree-row');
+    expect(flowAncestor.querySelector('.ticl-e-tree-node-text')?.textContent).toBe(path);
+
+    // Right-click menu works on ancestor rows in Dataflow Outline
+    flowAncestor
+      .querySelector<HTMLElement>('.ticl-e-tree-node-content')
+      .dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, button: 2, clientX: 50, clientY: 15}));
+    const openFlowItem = await shouldHappen(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.ticl-e-dropdown:not(.ticl-e-dropdown-hidden) .ticl-e-dropdown-menu-item'
+        )
+      ).find((el) => el.textContent?.includes('Open Flow'))
+    );
+    openFlowItem.click();
+    expect(flowEditMock).toHaveBeenCalledTimes(2);
+    expect(flowEditMock.mock.calls[1][0]).toBe(path);
+    await shouldHappen(() => treeRow(path) && !div.querySelector('.outline .ticl-e-node-tree-divider'));
+  });
 });

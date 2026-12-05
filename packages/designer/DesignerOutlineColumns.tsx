@@ -26,6 +26,14 @@ function attrTitle(attr: DesignerAttr, fallback: string): string {
 }
 
 function resolveBlock(flow: Flow | null, main: Block | null, key: string): Block | null {
+  if (flow) {
+    const flowPath = flow.getFullPath();
+    if (key === flowPath) return flow;
+    if (key.startsWith(`${flowPath}.`)) {
+      const value = flow.queryValue(key.slice(flowPath.length + 1));
+      return value instanceof Block ? value : null;
+    }
+  }
   if (main) {
     const mainPath = main.getFullPath();
     if (key === mainPath) return main;
@@ -209,6 +217,7 @@ export interface DesignerOutlineColumnsProps {
   flow: Flow | null;
   main: Block | null;
   tags?: readonly string[];
+  isAncestor?: boolean;
   onOpenFlow?: (path: string, onSave: () => void) => void;
 }
 
@@ -218,6 +227,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
   flow,
   main,
   tags,
+  isAncestor,
   onOpenFlow,
 }: DesignerOutlineColumnsProps) {
   useContext(TicloI18NContext);
@@ -231,7 +241,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
         path={item.key}
         attr="@d-lock"
         colClass="ticl-d-outline-col-lock"
-        supported={hasAttributeDesc(desc, '@d-lock')}
+        supported={!isAncestor && hasAttributeDesc(desc, '@d-lock')}
         title={attrTitle('@d-lock', 'Lock')}
         icon={<LockOutlined />}
       />
@@ -241,7 +251,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
         path={item.key}
         attr="@d-seal"
         colClass="ticl-d-outline-col-seal"
-        supported={hasAttributeDesc(desc, '@d-seal')}
+        supported={!isAncestor && hasAttributeDesc(desc, '@d-seal')}
         title={attrTitle('@d-seal', 'Seal')}
         icon={<SafetyOutlined />}
       />
@@ -251,7 +261,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
         path={item.key}
         attr="@d-hide"
         colClass="ticl-d-outline-col-hide"
-        supported={hasAttributeDesc(desc, '@d-hide')}
+        supported={!isAncestor && hasAttributeDesc(desc, '@d-hide')}
         title={attrTitle('@d-hide', 'Hide')}
         icon={<EyeInvisibleOutlined />}
       />

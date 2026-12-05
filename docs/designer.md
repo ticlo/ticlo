@@ -34,14 +34,16 @@ loaded while an open stage still uses it. Switching an empty Flow via
 `functionTreeTags` and `nodeTreeTags` independently filter descriptors by any
 matching tag. Both default to `react-comp`, `react-svg`, and `chart-series`.
 The Designer outline starts at `#main` and expands it by default. Its children
-are filtered by `nodeTreeTags`. When a Designer stage is active, each outline
-row renders four left-aligned columns outside the tree indentation: toggleable
-`@d-lock`, `@d-seal`, and `@d-hide` cells (left blank when omitted from the
-function descriptor's `attributes`), plus a square flow indicator shown when a
-block has direct `BlockIO` child blocks hidden from the outline tree (clicking
-it opens that block's flow). Dataflow stages leave filters and columns
-undefined. Choose **Open Flow** from a Designer tab's context menu to open its
-root dataflow.
+are filtered by `nodeTreeTags`. When the outline root is below the current
+Flow root (in either Designer or Dataflow mode), unindented ancestor rows appear
+above a divider without expanding their siblings or selecting on click, while
+supporting context menus and double-click opening. When a Designer stage is
+active, each outline row renders four left-aligned columns outside the tree
+indentation: toggleable `@d-lock`, `@d-seal`, and `@d-hide` cells (left blank
+when omitted from the function descriptor's `attributes` or on ancestor rows),
+plus a square flow indicator shown when a block has direct `BlockIO` child
+blocks whose function tags are outside `nodeTreeTags` (clicking it opens that
+block's flow). Dataflow stages leave filters and columns undefined.
 
 ## Selection and commands
 

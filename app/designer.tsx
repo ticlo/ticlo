@@ -417,7 +417,7 @@ class App extends React.PureComponent<Props, State> {
     const id = `designer:${path}`;
     return connectStageTab(
       createStageTab(
-        {id, path, conn: this.conn, icon: <ContainerFilled />, onSave, onOpenFlow: this.editFlow},
+        {id, path, conn: this.conn, icon: <ContainerFilled />, onSave},
         <DesignerStage
           root={this.props.root}
           conn={this.conn}

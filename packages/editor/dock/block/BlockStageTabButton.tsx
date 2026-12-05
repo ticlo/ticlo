@@ -19,7 +19,6 @@ interface Props {
   id: string;
   path: string;
   onSave?: () => void;
-  onOpenFlow?: (path: string, onSave?: () => void) => string;
 }
 
 export interface StageTabData extends TabData {
@@ -143,7 +142,7 @@ export class BlockStageTabButton extends LazyUpdateComponent<Props, State> {
   };
 
   renderImpl() {
-    const {path, title, icon, onSave, onOpenFlow} = this.props;
+    const {path, title, icon, onSave} = this.props;
     const {hasChange} = this.state;
     let closeButtun: React.ReactElement;
     if (onSave && hasChange) {
@@ -177,11 +176,6 @@ export class BlockStageTabButton extends LazyUpdateComponent<Props, State> {
             trigger={['contextMenu']}
             menu={{
               items: [
-                onOpenFlow && {
-                  key: 'open-flow',
-                  label: t('Open Flow'),
-                  onClick: () => currentFlow.activateStage(onOpenFlow(path, onSave)),
-                },
                 {key: 'close-others', label: t('Close Other Tabs'), onClick: () => this.closeTabs(false)},
                 {key: 'close-right', label: t('Close Tabs to the Right'), onClick: () => this.closeTabs(true)},
               ],
