@@ -649,7 +649,7 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     const {desc, error} = this.state;
     const dynamicStyle = this.styleListener.value;
     const displayName = this.nameListener.value;
-    const marginLeft = item.level * 20;
+    const marginLeft = item.level * 12;
     let contentClassName = 'ticl-e-tree-node-content';
     if (selected) {
       contentClassName += ' ticl-e-tree-node-selected';

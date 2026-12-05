@@ -41,7 +41,7 @@ export function StoredFlowRenderer({
     </div>
   );
   return (
-    <div className="ticl-e-tree-node" style={{...style, marginLeft: item.level * 20}}>
+    <div className="ticl-e-tree-node" style={{...style, marginLeft: item.level * 12}}>
       <ExpandIcon opened={folder ? (expanded ? 'opened' : 'closed') : 'disabled'} onClick={onExpand} />
       {folder ? (
         content
