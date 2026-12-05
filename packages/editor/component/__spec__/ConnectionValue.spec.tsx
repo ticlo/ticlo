@@ -251,7 +251,7 @@ describe('connection value subscriptions', () => {
     const context = {showObjectTree, closeObjectTree};
     const value = {number: 1};
     class RuntimeValue {
-      toArrow() {
+      toJsonEsc() {
         return value;
       }
     }

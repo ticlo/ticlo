@@ -1,4 +1,4 @@
-(Element.prototype as any).toArrow = function () {
+(Element.prototype as any).toJsonEsc = function () {
   const parts = ['\b:', this.tagName];
   if (this.id) {
     parts.push('#', this.id);

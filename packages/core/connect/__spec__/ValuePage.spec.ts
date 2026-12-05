@@ -82,7 +82,7 @@ describe('value pages', () => {
     const flow = root.addFlow('Main', {allowed: {rows: [[1]]}, secret: [2]});
     class RuntimeValue {
       internal = 'runtime only';
-      toArrow() {
+      toJsonEsc() {
         return {rows: [[3]]};
       }
     }

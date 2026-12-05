@@ -94,7 +94,7 @@ class ReactEvent extends Event<SyntheticEvent> {
     super(event.type || 'react', formChange ? Object.assign(event, formChange) : event);
   }
 
-  toArrow() {
+  toJsonEsc() {
     const data: Record<string, string | string[] | number | boolean> = {...this.formChange};
     for (const key of eventFields) {
       const value: unknown = Reflect.get(this.data, key);

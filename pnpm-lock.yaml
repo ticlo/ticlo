@@ -338,8 +338,8 @@ importers:
         specifier: ^4.13.18
         version: 4.13.18
       jsonesc:
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^2.0.0
+        version: 2.0.0
       oxfmt:
         specifier: ^0.67.0
         version: 0.67.0
@@ -588,8 +588,8 @@ importers:
         specifier: ^26.4.2
         version: 26.4.2(typescript@6.0.3)
       jsonesc:
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^2.0.0
+        version: 2.0.0
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
@@ -3714,8 +3714,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  jsonesc@0.5.0:
-    resolution: {integrity: sha512-QHoyFnywMI0Ovwchr1vHC0JN0G4VbRRvLEPdh4GFofVp3vW7bl1JV3Lx5kK/jHmll2czeCFypKHp9HtC2n2b/w==}
+  jsonesc@2.0.0:
+    resolution: {integrity: sha512-P9pq7aL0YeJsCysK/QlsVCfTrOPQtErbYz2O4SjiDpNIz49zuKN2y41Gb+4w6wzo1fdAqANQ9U3/NdWiDK+ecw==}
 
   kind-of@6.0.3:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
@@ -8045,7 +8045,7 @@ snapshots:
 
   json5@2.2.3: {}
 
-  jsonesc@0.5.0:
+  jsonesc@2.0.0:
     dependencies:
       base64-js: 1.5.1
 

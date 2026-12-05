@@ -1057,7 +1057,7 @@ export class Block implements Runnable, FunctionData, PropListener<FunctionFacto
     return this._destroyed;
   }
 
-  toArrow() {
+  toJsonEsc() {
     return `\b:Block:${this.getFullPath()}`;
   }
 
