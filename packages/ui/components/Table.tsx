@@ -418,33 +418,16 @@ export function UiTable({block}: {block: Block}) {
     };
   }, [block]);
 
-  const renderWorkerCell = useCallback(
-    (spec: TableColumnSpec, value: unknown, row: unknown, resolvedRowKey: React.Key, rowIndex: number) => {
-      void poolsVersion;
-      const pool = columnPoolsRef.current.get(spec.blockKey);
-      return (
-        <TableWorkerCell
-          pool={pool}
-          cellKey={String(resolvedRowKey)}
-          payload={{
-            value,
-            row,
-            column: spec.column,
-            columnId: spec.id,
-            rowKey: resolvedRowKey,
-            rowIndex,
-          }}
-        />
-      );
-    },
-    [poolsVersion]
-  );
-
-  const effectiveMode: TableColumnMode = (columnMode as TableColumnMode | undefined) ?? 'after';
-
   const getRealRowKey = useCallback(
     (record: unknown): string | number | undefined => {
-      const candidate = normalized.adapter.readByName(record, effectiveRowKey);
+      let candidate: unknown;
+      if (Array.isArray(record)) {
+        candidate = normalized.adapter.readByName(record, effectiveRowKey);
+      } else if (isPlainObject(record) && Object.hasOwn(record, effectiveRowKey)) {
+        candidate = Reflect.get(record, effectiveRowKey);
+      } else {
+        candidate = normalized.adapter.readByName(record, effectiveRowKey);
+      }
       if (typeof candidate === 'string' && candidate !== '') return candidate;
       if (typeof candidate === 'number' && Number.isFinite(candidate)) return candidate;
       return undefined;
@@ -511,6 +494,32 @@ export function UiTable({block}: {block: Block}) {
     },
     [block, controlDataSource, effectiveRowKey, isDataSourceBound, setDataSource]
   );
+
+  const renderWorkerCell = useCallback(
+    (spec: TableColumnSpec, value: unknown, row: unknown, resolvedRowKey: React.Key, rowIndex: number) => {
+      void poolsVersion;
+      const pool = columnPoolsRef.current.get(spec.blockKey);
+      return (
+        <TableWorkerCell
+          pool={pool}
+          cellKey={String(resolvedRowKey)}
+          realRowKey={getRealRowKey(row)}
+          onEditAction={dispatchEditAction}
+          payload={{
+            value,
+            row,
+            column: spec.column,
+            columnId: spec.id,
+            rowKey: resolvedRowKey,
+            rowIndex,
+          }}
+        />
+      );
+    },
+    [poolsVersion, getRealRowKey, dispatchEditAction]
+  );
+
+  const effectiveMode: TableColumnMode = (columnMode as TableColumnMode | undefined) ?? 'after';
 
   const handleCommitCell = useCallback(
     (column: string, nextValue: unknown, prevValue: unknown, row: unknown, _rKey: React.Key, rowIndex: number) => {
@@ -790,6 +799,8 @@ export function UiTable({block}: {block: Block}) {
                 <TableWorkerCell
                   pool={expandedPoolRef.current}
                   cellKey={String(key)}
+                  realRowKey={getRealRowKey(record)}
+                  onEditAction={dispatchEditAction}
                   payload={{
                     row: tableRowAsObject ? normalized.toRowObject(record) : record,
                     rowKey: key,

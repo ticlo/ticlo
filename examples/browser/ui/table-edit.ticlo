@@ -1,4 +1,197 @@
 {
+  "#functions": {
+    ":progress-editor": {
+      "type": "worker",
+      "worker": {
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "value",
+              "type": "number"
+            }
+          ]
+        },
+        "#is": "",
+        "draftHub": {
+          "#is": "hub",
+          "#sync": true,
+          "~default": "##.#inputs.value",
+          "~0": "##.#main.slider.onChange.data.value"
+        },
+        "#main": {
+          "#is": "react:horizontal",
+          "#order": [
+            "slider",
+            "valText"
+          ],
+          "style": {
+            "gap": 8,
+            "alignItems": "center"
+          },
+          "slider": {
+            "#is": "ui:slider",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "style": {
+              "flex": 1,
+              "minWidth": 80
+            },
+            "#optional": [
+              "onChange",
+              "onChangeComplete"
+            ],
+            "~value": "##.##.draftHub.#output"
+          },
+          "valText": {
+            "#is": "ui:text",
+            "style": {
+              "width": 40,
+              "textAlign": "right"
+            },
+            "~content": {
+              "#is": "join",
+              "~0": "##.##.##.draftHub.#output",
+              "1": "%"
+            }
+          }
+        },
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#main",
+          "~value": "##.draftHub.#output",
+          "~onCommit": "##.#main.slider.onChangeComplete"
+        }
+      }
+    },
+    ":row-actions": {
+      "type": "worker",
+      "worker": {
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "row",
+              "type": "object"
+            }
+          ]
+        },
+        "#is": "",
+        "nextProgress": {
+          "#is": "add",
+          "~0": "##.#inputs.row.progress",
+          "1": 10
+        },
+        "dupName": {
+          "#is": "join",
+          "~0": "##.#inputs.row.name",
+          "1": " Copy"
+        },
+        "dupRow": {
+          "#is": "create-object",
+          "#custom": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "owner",
+              "type": "string"
+            },
+            {
+              "name": "priority",
+              "type": "string"
+            },
+            {
+              "name": "progress",
+              "type": "number"
+            },
+            {
+              "name": "active",
+              "type": "toggle"
+            }
+          ],
+          "~name": "##.dupName.#output",
+          "~owner": "##.#inputs.row.owner",
+          "~priority": "##.#inputs.row.priority",
+          "~progress": "##.#inputs.row.progress",
+          "~active": "##.#inputs.row.active"
+        },
+        "boostEvent": {
+          "#is": "table:edit-event",
+          "action": "updateCell",
+          "column": "progress",
+          "~value": "##.nextProgress.#output",
+          "~#call": "##.#main.boostBtn.onClick"
+        },
+        "dupEvent": {
+          "#is": "table:edit-event",
+          "action": "addRow",
+          "~row": "##.dupRow.#output",
+          "~#call": "##.#main.dupBtn.onClick"
+        },
+        "actionHub": {
+          "#is": "hub",
+          "#sync": true,
+          "~0": "##.boostEvent.#output",
+          "~1": "##.dupEvent.#output"
+        },
+        "#main": {
+          "#is": "react:horizontal",
+          "#order": [
+            "boostBtn",
+            "dupBtn",
+            "delBtn"
+          ],
+          "style": {
+            "gap": 6
+          },
+          "boostBtn": {
+            "#is": "ui:button",
+            "size": "small",
+            "#optional": [
+              "onClick"
+            ],
+            "content": "+10%"
+          },
+          "dupBtn": {
+            "#is": "ui:button",
+            "size": "small",
+            "#optional": [
+              "onClick"
+            ],
+            "content": "Duplicate"
+          },
+          "delBtn": {
+            "#is": "ui:button",
+            "size": "small",
+            "danger": true,
+            "#optional": [
+              "onClick"
+            ],
+            "content": "Delete"
+          }
+        },
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#main",
+          "~onEdit": "##.actionHub.#output",
+          "~onDelete": "##.#main.delBtn.onClick"
+        }
+      }
+    }
+  },
   "#is": "",
   "managedTable": {
     "#is": "table:managed",
@@ -38,8 +231,10 @@
   "editHub": {
     "#is": "hub",
     "#sync": true,
+    "[]": 3,
     "~0": "##.#main.page.cellCard.cellTable.onEdit",
-    "~1": "##.#main.page.rowCard.rowTable.onEdit"
+    "~1": "##.#main.page.rowCard.rowTable.onEdit",
+    "~2": "##.#main.page.workerCard.workerTable.onEdit"
   },
   "#main": {
     "#is": "react:absolute",
@@ -51,7 +246,8 @@
       "#order": [
         "header",
         "cellCard",
-        "rowCard"
+        "rowCard",
+        "workerCard"
       ],
       "style": {
         "left": 24,
@@ -80,7 +276,7 @@
         "desc": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Two ui:table components (cell mode and row mode) editing the same table:managed block via a sync hub."
+          "content": "Three ui:table components (cell mode, row mode, and custom worker renderers) editing the same table:managed block via a sync hub."
         }
       },
       "cellCard": {
@@ -286,6 +482,62 @@
               "falseLabel": "No"
             },
             "width": 90
+          }
+        }
+      },
+      "workerCard": {
+        "#is": "ui:card",
+        "title": "Table 3: Custom Worker Renderers (onCommit / onEdit / onDelete)",
+        "#order": [
+          "workerTable"
+        ],
+        "workerTable": {
+          "#is": "ui:table",
+          "#optional": [
+            "onEdit"
+          ],
+          "~dataSource": "##.##.##.##.managedTable.data",
+          "rowKey": "id",
+          "size": "small",
+          "bordered": true,
+          "pagination": false,
+          "columnMode": "replace",
+          "#order": [
+            "colId",
+            "colName",
+            "colProgress",
+            "colActions"
+          ],
+          "colId": {
+            "#is": "ui:table-column",
+            "id": "id",
+            "column": "id",
+            "title": "ID",
+            "width": 70
+          },
+          "colName": {
+            "#is": "ui:table-column",
+            "id": "name",
+            "column": "name",
+            "title": "Service"
+          },
+          "colProgress": {
+            "#is": "ui:table-column",
+            "id": "progress",
+            "column": "progress",
+            "title": "Progress (Slider Worker)",
+            "renderType": "worker",
+            "worker": ":progress-editor",
+            "width": 220
+          },
+          "colActions": {
+            "#is": "ui:table-column",
+            "id": "actions",
+            "column": "",
+            "title": "Worker Actions",
+            "renderType": "worker",
+            "worker": ":row-actions",
+            "width": 240
           }
         }
       }

@@ -1099,4 +1099,317 @@ describe('ui:table and ui:table-column', () => {
     expect((unboundFlow.save().tbl as Record<string, unknown>).dataSource).toEqual([{key: 'u1', name: 'Original'}]);
     unboundFlow.destroy();
   });
+
+  it('forwards worker #outputs (onCommit, onDelete, onEdit with table:edit-event, and expandedRowWorker) into table:managed', async () => {
+    const flow = new Flow();
+    try {
+      // 1. Cell worker with internal ui:input + hub + ui:button -> #outputs.value + #outputs.onCommit
+      WorkerFunctionGen.registerType(
+        {
+          '#is': '',
+          '#inputs': {
+            '#is': '',
+            '#custom': [
+              {name: 'value', type: 'any'},
+              {name: 'row', type: 'any'},
+              {name: 'column', type: 'string'},
+            ],
+          },
+          'draftHub': {
+            '#is': 'hub',
+            '#sync': true,
+            '~default': '##.#inputs.value',
+            '~0': '##.#main.inp.onChange.data.value',
+          },
+          '#main': {
+            '#is': 'react:horizontal',
+            '#order': ['inp', 'btn'],
+            'inp': {
+              '#is': 'ui:input',
+              '#optional': ['onChange'],
+              '~value': '##.##.draftHub.#output',
+            },
+            'btn': {
+              '#is': 'ui:button',
+              '#optional': ['onClick'],
+              'content': 'Commit',
+            },
+          },
+          '#outputs': {
+            '#is': '',
+            '~#return': '##.#main',
+            '~value': '##.draftHub.#output',
+            '~onCommit': '##.#main.btn.onClick',
+          },
+        },
+        {id: ':commit-cell', name: 'commit-cell'},
+        undefined,
+        flow.getFuncModule()
+      );
+
+      // 2. Action worker with Delete button -> #outputs.onDelete, plus Duplicate & Set via table:edit-event -> #outputs.onEdit
+      WorkerFunctionGen.registerType(
+        {
+          '#is': '',
+          '#inputs': {
+            '#is': '',
+            '#custom': [
+              {name: 'value', type: 'any'},
+              {name: 'row', type: 'any'},
+              {name: 'column', type: 'string'},
+            ],
+          },
+          'dupEvent': {
+            '#is': 'table:edit-event',
+            'action': 'addRow',
+            '~#call': '##.#main.dupBtn.onClick',
+            'row': {name: 'Cloned', score: 99},
+          },
+          'setEvent': {
+            '#is': 'table:edit-event',
+            'action': 'updateCell',
+            'value': 'AutoFilled',
+            '~#call': '##.#main.fillBtn.onClick',
+          },
+          'hub': {
+            '#is': 'hub',
+            '#sync': true,
+            '~0': '##.dupEvent.#output',
+            '~1': '##.setEvent.#output',
+          },
+          '#main': {
+            '#is': 'react:horizontal',
+            '#order': ['delBtn', 'dupBtn', 'fillBtn'],
+            'delBtn': {
+              '#is': 'ui:button',
+              '#optional': ['onClick'],
+              'content': 'DelWorker',
+            },
+            'dupBtn': {
+              '#is': 'ui:button',
+              '#optional': ['onClick'],
+              'content': 'DupWorker',
+            },
+            'fillBtn': {
+              '#is': 'ui:button',
+              '#optional': ['onClick'],
+              'content': 'FillWorker',
+            },
+          },
+          '#outputs': {
+            '#is': '',
+            '~#return': '##.#main',
+            '~onDelete': '##.#main.delBtn.onClick',
+            '~onEdit': '##.hub.#output',
+          },
+        },
+        {id: ':action-cell', name: 'action-cell'},
+        undefined,
+        flow.getFuncModule()
+      );
+
+      // 3. Read-only worker (no edit outputs)
+      WorkerFunctionGen.registerType(
+        {
+          '#is': '',
+          '#inputs': {'#is': '', '#custom': [{name: 'value', type: 'any'}]},
+          '#main': {'#is': 'react:span', 'class': 'ro-worker', '~content': '##.#inputs.value'},
+          '#outputs': {'#is': '', '~#return': '##.#main'},
+        },
+        {id: ':ro-cell', name: 'ro-cell'},
+        undefined,
+        flow.getFuncModule()
+      );
+
+      // 4. Expanded row worker using #outputs.values + #outputs.onCommit for updateRow
+      WorkerFunctionGen.registerType(
+        {
+          '#is': '',
+          '#inputs': {'#is': '', '#custom': [{name: 'row', type: 'any'}]},
+          'nameHub': {
+            '#is': 'hub',
+            '#sync': true,
+            '~default': '##.#inputs.row.name',
+            '~0': '##.#main.nameInput.onChange.data.value',
+          },
+          'scoreHub': {
+            '#is': 'hub',
+            '#sync': true,
+            '~default': '##.#inputs.row.score',
+            '~0': '##.#main.scoreInput.onChange.data.value',
+          },
+          'patchObj': {
+            '#is': 'create-object',
+            '#custom': [
+              {name: 'name', type: 'string'},
+              {name: 'score', type: 'number'},
+            ],
+            '~name': '##.nameHub.#output',
+            '~score': '##.scoreHub.#output',
+          },
+          '#main': {
+            '#is': 'react:horizontal',
+            'class': 'exp-edit-panel',
+            '#order': ['nameInput', 'scoreInput', 'saveBtn'],
+            'nameInput': {'#is': 'ui:input', '#optional': ['onChange'], '~value': '##.##.nameHub.#output'},
+            'scoreInput': {'#is': 'ui:input-number', '#optional': ['onChange'], '~value': '##.##.scoreHub.#output'},
+            'saveBtn': {'#is': 'ui:button', '#optional': ['onClick'], 'content': 'SaveExpanded'},
+          },
+          '#outputs': {
+            '#is': '',
+            '~#return': '##.#main',
+            '~values': '##.patchObj.#output',
+            '~onCommit': '##.#main.saveBtn.onClick',
+          },
+        },
+        {id: ':expand-edit', name: 'expand-edit'},
+        undefined,
+        flow.getFuncModule()
+      );
+
+      flow.load({
+        mt: {
+          '#is': 'table:managed',
+          'rowKey': 'id',
+          'data': {
+            columns: [
+              {name: 'id', type: 'string'},
+              {name: 'name', type: 'string'},
+              {name: 'score', type: 'number'},
+            ],
+            rows: [
+              ['r1', 'Alice', 10],
+              ['r2', 'Bob', 20],
+            ],
+          },
+          '~update': '##.tbl.onEdit',
+        },
+        tbl: {
+          '#is': 'ui:table',
+          'rowKey': 'id',
+          'pagination': false,
+          'columnMode': 'replace',
+          'rowAsObject': true,
+          'expandedRowWorker': ':expand-edit',
+          '~dataSource': '##.mt.data',
+          '#order': ['colRo', 'colCommit', 'colActions'],
+          'colRo': {
+            '#is': 'ui:table-column',
+            'id': 'id',
+            'column': 'id',
+            'title': 'ID',
+            'renderType': 'worker',
+            'worker': ':ro-cell',
+          },
+          'colCommit': {
+            '#is': 'ui:table-column',
+            'id': 'name',
+            'column': 'name',
+            'title': 'Name',
+            'renderType': 'worker',
+            'worker': ':commit-cell',
+          },
+          'colActions': {
+            '#is': 'ui:table-column',
+            'id': 'actions',
+            'column': 'name',
+            'title': 'Actions',
+            'renderType': 'worker',
+            'worker': ':action-cell',
+          },
+        },
+      });
+      const mt = flow.getValue('mt') as Block;
+      const tbl = flow.getValue('tbl') as Block;
+
+      Root.run();
+      await root.waitRender(<TicloComp block={tbl} />);
+      Root.run();
+      await root.waitRender();
+
+      await vi.waitFor(() => {
+        expect(root.div.querySelectorAll('.ro-worker')).toHaveLength(2);
+      });
+      // Read-only worker emitted no onEdit event
+      expect(tbl.getValue('onEdit')).toBeUndefined();
+
+      // 1. Test #outputs.value + #outputs.onCommit on matrix data with rowAsObject: true
+      const row0 = getBodyRows(root.div)[0];
+      const commitInput = row0.querySelector('input') as HTMLInputElement;
+      const commitBtn = [...row0.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Commit')!;
+      await act(async () => {
+        setNativeInputValue(commitInput, 'AliceWorker');
+      });
+      await act(async () => {
+        commitBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((mt.getValue('data') as {rows: unknown[][]})['rows'][0]).toEqual(['r1', 'AliceWorker', 10]);
+
+      // 2. Test table:edit-event (updateCell with auto-filled rowKey & column) -> #outputs.onEdit
+      const fillBtn = [...getBodyRows(root.div)[0].querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'FillWorker'
+      )!;
+      await act(async () => {
+        fillBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((mt.getValue('data') as {rows: unknown[][]})['rows'][0]).toEqual(['r1', 'AutoFilled', 10]);
+
+      // 3. Test table:edit-event (addRow) -> #outputs.onEdit
+      const dupBtn = [...getBodyRows(root.div)[0].querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'DupWorker'
+      )!;
+      await act(async () => {
+        dupBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((mt.getValue('data') as {rows: unknown[][]})['rows']).toHaveLength(3);
+      expect((mt.getValue('data') as {rows: unknown[][]})['rows'][2]).toEqual(['row_1', 'Cloned', 99]);
+
+      // 4. Test #outputs.onDelete -> deletes row r2
+      const delBtn = [...getBodyRows(root.div)[1].querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'DelWorker'
+      )!;
+      await act(async () => {
+        delBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((mt.getValue('data') as {rows: unknown[][]})['rows'].map((r) => r[0])).toEqual(['r1', 'row_1']);
+
+      // 5. Test expandedRowWorker (#outputs.values + #outputs.onCommit -> updateRow)
+      const expandBtn = getBodyRows(root.div)[0].querySelector<HTMLButtonElement>('button.ant-table-row-expand-icon')!;
+      await act(async () => {
+        expandBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(root.div.querySelector('.exp-edit-panel')).toBeInstanceOf(HTMLElement);
+      });
+      const expPanel = root.div.querySelector('.exp-edit-panel')!;
+      const expInputs = expPanel.querySelectorAll<HTMLInputElement>('input');
+      const saveExpBtn = [...expPanel.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'SaveExpanded'
+      )!;
+      await act(async () => {
+        setNativeInputValue(expInputs[0], 'AliceExpanded');
+        setNativeInputValue(expInputs[1], '88');
+        Root.run();
+      });
+      await root.waitRender();
+      await act(async () => {
+        saveExpBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((mt.getValue('data') as {rows: unknown[][]})['rows'][0]).toEqual(['r1', 'AliceExpanded', 88]);
+    } finally {
+      flow.destroy();
+    }
+  });
 });

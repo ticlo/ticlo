@@ -297,12 +297,13 @@ describe('browser examples (layout & ui)', () => {
       await root.waitRender(<TicloPage block={flow} />);
 
       const tables = [...root.div.querySelectorAll<HTMLElement>('.ant-table-wrapper')];
-      expect(tables).toHaveLength(2);
-      const [cellTable, rowTable] = tables;
+      expect(tables).toHaveLength(3);
+      const [cellTable, rowTable, workerTable] = tables;
       expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
       expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
 
-      // Edit Service cell in Table 1 -> updates Table 2 and managedTable.data.
+      // Edit Service cell in Table 1 -> updates Table 2, Table 3, and managedTable.data.
       const cellRow0 = cellTable.querySelectorAll('tbody tr.ant-table-row')[0];
       const nameEditable = cellRow0.querySelectorAll('.ticl-table-editable-cell')[0] as HTMLElement;
       await act(async () => {
@@ -317,6 +318,7 @@ describe('browser examples (layout & ui)', () => {
       });
       await root.waitRender();
       expect(rowTable.textContent).toContain('Gateway v2');
+      expect(workerTable.textContent).toContain('Gateway v2');
       expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[0].name).toBe('Gateway v2');
 
       // Edit row 2 in Table 2 -> updates Table 1 and managedTable.data.
@@ -339,26 +341,53 @@ describe('browser examples (layout & ui)', () => {
       expect(cellTable.textContent).toContain('Bobby');
       expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[1].owner).toBe('Bobby');
 
-      // Add Row in Table 1 -> both tables show 4 rows.
-      const addBtn = [...cellTable.querySelectorAll('button')].find((b) => b.textContent?.includes('Add Row'))!;
+      // Table 3 custom workers: wait for worker controls to mount, then +10%, Duplicate, and Delete.
       await act(async () => {
-        addBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(workerTable.textContent).toContain('+10%');
+        expect(workerTable.textContent).toContain('90%');
+      });
+
+      const workerRow0 = workerTable.querySelectorAll('tbody tr.ant-table-row')[0];
+      const boostBtn = [...workerRow0.querySelectorAll('button')].find((b) => b.textContent?.trim() === '+10%')!;
+      await act(async () => {
+        boostBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[0].progress).toBe(100);
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')[0].textContent).toContain('100');
+
+      const dupBtn = [...workerRow0.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Duplicate')!;
+      await act(async () => {
+        dupBtn.click();
         Root.run();
       });
       await root.waitRender();
       expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
       expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+      expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+      expect(cellTable.textContent).toContain('Gateway v2 Copy');
 
-      // Delete Row in Table 2 -> both tables return to 3 rows.
-      const rowTableRow3 = rowTable.querySelectorAll('tbody tr.ant-table-row')[3];
-      const deleteBtn = [...rowTableRow3.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Delete')!;
       await act(async () => {
-        deleteBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      const workerRow3 = workerTable.querySelectorAll('tbody tr.ant-table-row')[3];
+      const workerDeleteBtn = [...workerRow3.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Delete'
+      )!;
+      await act(async () => {
+        workerDeleteBtn.click();
         Root.run();
       });
       await root.waitRender();
       expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
       expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
 
       await root.waitRender(<div />);
       flow.destroy();

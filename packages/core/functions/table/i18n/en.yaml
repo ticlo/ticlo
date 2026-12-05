@@ -14,3 +14,35 @@ managed:
     '@name': Update
   lastAction:
     '@name': Last Action
+
+'edit-event':
+  '@name': Edit Event
+  action:
+    '@name': Action
+    '@options':
+      updateCell: Update Cell
+      updateRow: Update Row
+      addRow: Add Row
+      deleteRow: Delete Row
+      replaceAll: Replace All
+  rowKey:
+    '@name': Row Key
+  column:
+    '@name': Column
+  value:
+    '@name': Value
+  values:
+    '@name': Values
+  row:
+    '@name': Row
+  rowIndex:
+    '@name': Row Index
+  position:
+    '@name': Position
+    '@options':
+      end: End
+      start: Start
+  index:
+    '@name': Index
+  data:
+    '@name': Data

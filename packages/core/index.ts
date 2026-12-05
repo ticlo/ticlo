@@ -66,6 +66,7 @@ export {consoleLogProvider, type FlowLogRecord, type LogProvider} from './functi
 export * from './functions/data/CreateObject.ts';
 export {HubFunction} from './functions/data/Hub.ts';
 export {ManagedTableFunction} from './functions/table/ManagedTable.ts';
+export {TableEditEventFunction} from './functions/table/EditEvent.ts';
 export type {
   SqlClient,
   SqlColumn,
