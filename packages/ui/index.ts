@@ -108,8 +108,12 @@ export {
   normalizeTableData,
   composeTableColumns,
   readCellValue,
+  tableEditModes,
+  tableEditTypes,
   type NormalizedTableData,
   type TableColumnSpec,
+  type TableEditMode,
+  type TableEditType,
   type TableRenderType,
 } from './util/tableData.tsx';
 export {registerUiCallback, unregisterUiCallback, getUiCallback, applyUiCallbackRefs} from './util/callbacks.ts';

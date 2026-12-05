@@ -736,4 +736,367 @@ describe('ui:table and ui:table-column', () => {
       flow.destroy();
     }
   });
+
+  function setNativeInputValue(el: HTMLInputElement, value: string) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, value);
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  it('supports cell editing end-to-end with managed-table on object and matrix data (including validation and cancel)', async () => {
+    const flow = new Flow();
+    flow.load({
+      mt: {
+        '#is': 'managed-table',
+        '#optional': ['dirty', 'lastAction'],
+        'data': [
+          {key: '1', name: 'Alice', age: 32, active: true, role: 'Admin'},
+          {key: '2', name: 'Bob', age: 28, active: false, role: 'User'},
+        ],
+        '~update': '##.tbl.onEdit',
+      },
+      tbl: {
+        '#is': 'ui:table',
+        'pagination': false,
+        'editMode': 'cell',
+        'columnMode': 'replace',
+        '~dataSource': '##.mt.#output',
+        '#order': ['keyCol', 'nameCol', 'ageCol', 'activeCol', 'roleCol'],
+        'keyCol': {'#is': 'ui:table-column', 'id': 'key', 'column': 'key', 'title': 'Key'},
+        'nameCol': {
+          '#is': 'ui:table-column',
+          'id': 'name',
+          'column': 'name',
+          'title': 'Name',
+          'editOptions': {required: true},
+        },
+        'ageCol': {
+          '#is': 'ui:table-column',
+          'id': 'age',
+          'column': 'age',
+          'title': 'Age',
+          'renderType': 'number',
+        },
+        'activeCol': {
+          '#is': 'ui:table-column',
+          'id': 'active',
+          'column': 'active',
+          'title': 'Active',
+          'renderType': 'boolean',
+        },
+        'roleCol': {
+          '#is': 'ui:table-column',
+          'id': 'role',
+          'column': 'role',
+          'title': 'Role',
+          'editType': 'select',
+          'editOptions': {options: ['Admin', 'User', 'Guest']},
+        },
+      },
+    });
+    const mt = flow.getValue('mt') as Block;
+    const tbl = flow.getValue('tbl') as Block;
+
+    Root.run();
+    await root.waitRender(<TicloComp block={tbl} />);
+
+    // rowKey column ('key') should be read-only by default.
+    const row0Cells = [...getBodyRows(root.div)[0].querySelectorAll('td')];
+    expect(row0Cells[0].querySelector('.ticl-table-editable-cell')).toBeNull();
+    expect(row0Cells[1].querySelector('.ticl-table-editable-cell')).toBeInstanceOf(HTMLElement);
+
+    // Click Name cell -> required validation blocks empty commit, Escape cancels.
+    await act(async () => {
+      row0Cells[1].querySelector<HTMLElement>('.ticl-table-editable-cell')!.click();
+    });
+    await root.waitRender();
+    let nameInput = row0Cells[1].querySelector<HTMLInputElement>('input');
+    expect(nameInput).toBeInstanceOf(HTMLInputElement);
+
+    await act(async () => {
+      setNativeInputValue(nameInput!, '');
+      nameInput!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}));
+    });
+    await root.waitRender();
+    expect(row0Cells[1].querySelector<HTMLInputElement>('input')?.className).toContain('ant-input-status-error');
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].name).toBe('Alice');
+
+    await act(async () => {
+      nameInput!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', code: 'Escape', bubbles: true}));
+    });
+    await root.waitRender();
+    expect(row0Cells[1].querySelector('input')).toBeNull();
+    expect(row0Cells[1].textContent).toBe('Alice');
+
+    // Edit Name and commit with Enter -> updates managed-table.
+    await act(async () => {
+      row0Cells[1].querySelector<HTMLElement>('.ticl-table-editable-cell')!.click();
+    });
+    await root.waitRender();
+    nameInput = row0Cells[1].querySelector<HTMLInputElement>('input');
+    await act(async () => {
+      setNativeInputValue(nameInput!, 'Alicia');
+      nameInput!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}));
+      Root.run();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].name).toBe('Alicia');
+    expect(mt.getValue('dirty')).toBe(true);
+    expect(getRowCells(getBodyRows(root.div)[0])[1]).toBe('Alicia');
+
+    // Edit Age (number) and commit on blur.
+    await act(async () => {
+      row0Cells[2].querySelector<HTMLElement>('.ticl-table-editable-cell')!.click();
+    });
+    await root.waitRender();
+    const ageInput = row0Cells[2].querySelector<HTMLInputElement>('input');
+    expect(ageInput).toBeInstanceOf(HTMLInputElement);
+    await act(async () => {
+      ageInput!.focus();
+      setNativeInputValue(ageInput!, '35');
+      ageInput!.blur();
+      Root.run();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].age).toBe(35);
+
+    // Edit Active (boolean) -> Switch toggle commits immediately.
+    await act(async () => {
+      row0Cells[3].querySelector<HTMLElement>('.ticl-table-editable-cell')!.click();
+    });
+    await root.waitRender();
+    const switchBtn = row0Cells[3].querySelector<HTMLButtonElement>('button[role="switch"]');
+    expect(switchBtn).toBeInstanceOf(HTMLButtonElement);
+    await act(async () => {
+      switchBtn!.click();
+      Root.run();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].active).toBe(false);
+
+    // Switch managed-table to matrix format and verify cell edit updates the matrix row cleanly.
+    await act(async () => {
+      mt.setValue('format', 'matrix');
+      Root.run();
+    });
+    await root.waitRender();
+    const matRow1Cell = [...getBodyRows(root.div)[1].querySelectorAll('td')][1];
+    await act(async () => {
+      matRow1Cell.querySelector<HTMLElement>('.ticl-table-editable-cell')!.click();
+    });
+    await root.waitRender();
+    const bobInput = matRow1Cell.querySelector<HTMLInputElement>('input');
+    await act(async () => {
+      setNativeInputValue(bobInput!, 'Bobby');
+      bobInput!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}));
+      Root.run();
+    });
+    await root.waitRender();
+    const matrixOut = mt.getValue('#output') as {columns: unknown[]; rows: unknown[][]};
+    expect(matrixOut.rows[1][1]).toBe('Bobby');
+
+    flow.destroy();
+  });
+
+  it('supports row editing (draft, cancel, save) and add/delete rows with managed-table without firing onRowClick', async () => {
+    const flow = new Flow();
+    flow.load({
+      mt: {
+        '#is': 'managed-table',
+        'data': [
+          {key: '1', name: 'Alice', age: 32},
+          {key: '2', name: 'Bob', age: 28},
+        ],
+        '~update': '##.tbl.onEdit',
+      },
+      tbl: {
+        '#is': 'ui:table',
+        '#optional': ['onRowClick'],
+        'pagination': false,
+        'editMode': 'row',
+        'allowAdd': true,
+        'allowDelete': true,
+        'newRowDefaults': {name: 'New User', age: 20},
+        '~dataSource': '##.mt.#output',
+        '#order': ['keyCol', 'nameCol', 'ageCol'],
+        'keyCol': {'#is': 'ui:table-column', 'id': 'key', 'column': 'key', 'title': 'Key'},
+        'nameCol': {'#is': 'ui:table-column', 'id': 'name', 'column': 'name', 'title': 'Name'},
+        'ageCol': {'#is': 'ui:table-column', 'id': 'age', 'column': 'age', 'title': 'Age', 'renderType': 'number'},
+      },
+    });
+    const mt = flow.getValue('mt') as Block;
+    const tbl = flow.getValue('tbl') as Block;
+
+    Root.run();
+    await root.waitRender(<TicloComp block={tbl} />);
+
+    // Click Edit on row 1 -> modifies draft then Cancel -> original data unchanged, no onRowClick.
+    const findButton = (container: Element, text: string) =>
+      [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === text);
+
+    await act(async () => {
+      findButton(getBodyRows(root.div)[0], 'Edit')!.click();
+    });
+    await root.waitRender();
+    expect(tbl.getValue('onRowClick')).toBeUndefined();
+
+    let inputs = getBodyRows(root.div)[0].querySelectorAll<HTMLInputElement>('input');
+    expect(inputs).toHaveLength(2);
+    await act(async () => {
+      setNativeInputValue(inputs[0], 'TempName');
+    });
+    await act(async () => {
+      findButton(getBodyRows(root.div)[0], 'Cancel')!.click();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0].name).toBe('Alice');
+    expect(getBodyRows(root.div)[0].querySelectorAll('input')).toHaveLength(0);
+
+    // Edit again and Save -> single updateRow event updates managed-table.
+    await act(async () => {
+      findButton(getBodyRows(root.div)[0], 'Edit')!.click();
+    });
+    await root.waitRender();
+    inputs = getBodyRows(root.div)[0].querySelectorAll<HTMLInputElement>('input');
+    await act(async () => {
+      setNativeInputValue(inputs[0], 'Alicia');
+      setNativeInputValue(inputs[1], '33');
+    });
+    await act(async () => {
+      findButton(getBodyRows(root.div)[0], 'Save')!.click();
+      Root.run();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[0]).toEqual({
+      key: '1',
+      name: 'Alicia',
+      age: 33,
+    });
+    expect((tbl.getValue('onEdit') as UiEvent).type).toBe('updateRow');
+
+    // Click Add Row footer button -> adds new row with newRowDefaults and generated key.
+    await act(async () => {
+      findButton(root.div, '+ Add Row')!.click();
+      Root.run();
+    });
+    await root.waitRender();
+    expect(getBodyRows(root.div)).toHaveLength(3);
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>)[2]).toEqual({
+      key: 'row_1',
+      name: 'New User',
+      age: 20,
+    });
+
+    // Click Delete on row 2 (Bob) -> removes Bob without triggering onRowClick.
+    await act(async () => {
+      findButton(getBodyRows(root.div)[1], 'Delete')!.click();
+      Root.run();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>).map((r) => r.name)).toEqual([
+      'Alicia',
+      'New User',
+    ]);
+    expect(tbl.getValue('onRowClick')).toBeUndefined();
+
+    flow.destroy();
+  });
+
+  it('supports inline editing, respects rowKey while sorted, column editable=false, and unbound runtime updates', async () => {
+    const flow = new Flow();
+    flow.load({
+      mt: {
+        '#is': 'managed-table',
+        'data': [
+          {key: '1', name: 'Charlie', active: false, locked: 'fixed-1'},
+          {key: '2', name: 'Alice', active: true, locked: 'fixed-2'},
+        ],
+        '~update': '##.tbl.onEdit',
+      },
+      tbl: {
+        '#is': 'ui:table',
+        'pagination': false,
+        'editMode': 'inline',
+        '~dataSource': '##.mt.#output',
+        '#order': ['nameCol', 'activeCol', 'lockedCol'],
+        'nameCol': {
+          '#is': 'ui:table-column',
+          'id': 'name',
+          'column': 'name',
+          'title': 'Name',
+          'sorter': 'string',
+          'defaultSortOrder': 'ascend',
+        },
+        'activeCol': {
+          '#is': 'ui:table-column',
+          'id': 'active',
+          'column': 'active',
+          'title': 'Active',
+          'renderType': 'boolean',
+        },
+        'lockedCol': {
+          '#is': 'ui:table-column',
+          'id': 'locked',
+          'column': 'locked',
+          'title': 'Locked',
+          'editable': false,
+        },
+      },
+    });
+    const mt = flow.getValue('mt') as Block;
+    const tbl = flow.getValue('tbl') as Block;
+
+    Root.run();
+    await root.waitRender(<TicloComp block={tbl} />);
+
+    // Sorted ascending by name -> visual row 0 is Alice (key: '2'), visual row 1 is Charlie (key: '1').
+    const visualRows = getBodyRows(root.div);
+    expect(visualRows[0].dataset.rowKey).toBe('2');
+    expect(visualRows[0].querySelectorAll('td')[3].querySelector('input')).toBeNull(); // locked column editable: false
+
+    // Toggle Switch in visual row 0 (Alice, key '2') -> updates key '2' in managed-table, not index 0 (Charlie).
+    const aliceSwitch = visualRows[0].querySelector<HTMLButtonElement>('button[role="switch"]')!;
+    await act(async () => {
+      aliceSwitch.click();
+      Root.run();
+    });
+    await root.waitRender();
+    const out = mt.getValue('#output') as Array<Record<string, unknown>>;
+    expect(out.find((r) => r.key === '2')?.active).toBe(false);
+    expect(out.find((r) => r.key === '1')?.active).toBe(false);
+
+    // Edit Name input in visual row 0 (Alice) and blur -> updates key '2'.
+    const aliceInput = getBodyRows(root.div)[0].querySelectorAll<HTMLInputElement>('input')[0];
+    await act(async () => {
+      aliceInput.focus();
+      setNativeInputValue(aliceInput, 'Alicia');
+      aliceInput.blur();
+      Root.run();
+    });
+    await root.waitRender();
+    expect((mt.getValue('#output') as Array<Record<string, unknown>>).find((r) => r.key === '2')?.name).toBe('Alicia');
+    flow.destroy();
+
+    // Unbound ui:table updates runtime dataSource without mutating flow.save().
+    const unboundFlow = new Flow();
+    unboundFlow.load({
+      tbl: {
+        '#is': 'ui:table',
+        'pagination': false,
+        'editMode': 'inline',
+        'dataSource': [{key: 'u1', name: 'Original'}],
+      },
+    });
+    const unboundTbl = unboundFlow.getValue('tbl') as Block;
+    await root.waitRender(<TicloComp block={unboundTbl} />);
+    const input = getBodyRows(root.div)[0].querySelector<HTMLInputElement>('input')!;
+    await act(async () => {
+      setNativeInputValue(input, 'RuntimeEdited');
+      input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}));
+    });
+    await root.waitRender();
+    expect(unboundTbl.getValue('dataSource')).toEqual([{key: 'u1', name: 'RuntimeEdited'}]);
+    expect((unboundTbl.getValue('onEdit') as UiEvent).type).toBe('updateCell');
+    expect((unboundFlow.save().tbl as Record<string, unknown>).dataSource).toEqual([{key: 'u1', name: 'Original'}]);
+    unboundFlow.destroy();
+  });
 });

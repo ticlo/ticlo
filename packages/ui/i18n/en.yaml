@@ -1847,6 +1847,21 @@ table:
     '@name': Sorter Output
   filtersOutput:
     '@name': Filters Output
+  editMode:
+    '@name': Edit Mode
+    '@options':
+      none: None
+      cell: Cell
+      row: Row
+      inline: Inline
+  allowAdd:
+    '@name': Allow Add
+  allowDelete:
+    '@name': Allow Delete
+  newRowDefaults:
+    '@name': New Row Defaults
+  onEdit:
+    '@name': On Edit
   onRowClick:
     '@name': On Row Click
   onRowDoubleClick:
@@ -1889,6 +1904,20 @@ table-column:
     '@name': Data Index
   renderOptions:
     '@name': Render Options
+  editable:
+    '@name': Editable
+  editType:
+    '@name': Edit Type
+    '@options':
+      auto: Auto
+      text: Text
+      number: Number
+      boolean: Boolean
+      select: Select
+      date: Date
+      color: Color
+  editOptions:
+    '@name': Edit Options
   align:
     '@name': Align
     '@options':

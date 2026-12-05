@@ -54,6 +54,7 @@ export * from './util/test-util.ts';
 export {scat} from './util/String.ts';
 export {TicloI18nSettings} from './util/i18n.ts';
 export * from './util/DescriptorHelper.ts';
+export * from './util/Table.ts';
 
 // Export for web-server package
 export * from './functions/web-server/HttpRequest.ts';
@@ -63,6 +64,7 @@ export {consoleLogProvider, type FlowLogRecord, type LogProvider} from './functi
 
 // Export common data functions
 export * from './functions/data/CreateObject.ts';
+export {ManagedTableFunction} from './functions/data/ManagedTable.ts';
 export type {
   SqlClient,
   SqlColumn,
@@ -137,6 +139,7 @@ import './functions/sql/LogProvider.ts';
 import './functions/history/History.ts';
 import './functions/script/Js.ts';
 import './functions/data/State.ts';
+import './functions/data/ManagedTable.ts';
 import './functions/date/index.ts';
 import './functions/time/Delay.ts';
 import './functions/time/Timer.ts';

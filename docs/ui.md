@@ -33,7 +33,7 @@ For custom worker components (`TicloPage` returning `#return`), `#addon` blocks 
 - **Theme merging order**: `props.theme` -> `themeConfig` (JSON `ThemeConfig`) -> explicit shortcuts (`algorithm`, `colorPrimary`, `borderRadius`, `token`, `components`, `inherit`, `hashed`, `cssVar`, `zeroRuntime`). String/array algorithm names (`'default'`, `'dark'`, `'compact'`) resolve both at top level and inside `components.<Name>.algorithm` without mutating input JSON.
 - **Global behavior props**: `componentSize`, `componentDisabled`, `variant`, `direction`, `locale` (`'en_US'`, `'zh_CN'`, registered names, or inline `Locale` objects), `virtual`, `popupMatchSelectWidth`, `popupOverflow`, `wave`, `renderEmpty`, `popupContainer` (`'body'`, `'parent'`, `'trigger'`, or CSS selector), `prefixCls`, `iconPrefixCls`, `csp`, plus full component-level config passthrough via `props`.
 
-`ui:table` and `ui:table-column` follow a similar composition pattern: `ui:table` normalizes both object-array and matrix (`{columns, rows}`) data sources, manages `#order`-ed `ui:table-column` definitions (anonymous or ID-mapped), and isolates custom cell/expanded-row worker instances per visible row.
+`ui:table` and `ui:table-column` follow a similar composition pattern: `ui:table` normalizes both object-array and matrix (`{columns, rows}`) data sources, manages `#order`-ed `ui:table-column` definitions (anonymous or ID-mapped), isolates custom cell/expanded-row worker instances per visible row, and supports `cell`, `row`, and `inline` editing (`editMode`, `allowAdd`, `allowDelete`, `onEdit`) pairing with `managed-table` in `@ticlo/core`.
 
 ## Implemented components and addons
 
@@ -72,7 +72,7 @@ Common contract: preserve native `items` object arrays with stable `key` values,
   - Synchronous callback registry (`callbackRefs`) for `InputNumber` (`formatter`/`parser`), `Select`/`AutoComplete`/`TreeSelect` (`filterOption`), `DatePicker`/`Calendar` (`disabledDate`), `Avatar` (`onError` policy), and `Tag` (`onClose` cancellation).
   - Interactive editing/copying on `Typography` (`editable`, `copyable`).
   - Asynchronous `Task`/Promise flows for `Popconfirm` confirmation and lazy `loadData` on `Cascader`, `Tree`, and `TreeSelect`.
-  - Editable/virtualized `Table` cells, custom `Transfer` item renderers, and `Calendar` cell templates.
+  - Virtualized `Table` cells, custom `Transfer` item renderers, and `Calendar` cell templates.
 
 ### 4. Excluded by design
 

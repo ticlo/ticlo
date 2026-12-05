@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Table, type TableProps} from 'antd';
 import type {ColumnType, FilterValue, SorterResult, SortOrder} from 'antd/es/table/interface.js';
-import {Block, getBlockOrder, globalFunctions, type PropDesc} from '@ticlo/core';
+import {applyTableEdit, Block, getBlockOrder, globalFunctions, type PropDesc, type TableEditAction} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {applyUiCallbackRefs} from '../util/callbacks.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
@@ -20,15 +20,28 @@ import {
   createRowKeyFn,
   normalizeTableData,
   tableColumnModes,
+  tableEditModes,
+  tableEditTypes,
   tableFilterMatches,
   tableRenderTypes,
   tableSorterModes,
+  type EditableCellContext,
   type TableColumnMode,
   type TableColumnSpec,
+  type TableEditMode,
+  type TableEditType,
   type TableFilterMatch,
   type TableRenderType,
   type TableSorterMode,
 } from '../util/tableData.tsx';
+import {
+  isEditValueEmpty,
+  TableAddRowFooter,
+  TableEditCell,
+  TableRowActions,
+  TableRowEditContext,
+  type TableRowEditContextValue,
+} from '../util/tableEdit.tsx';
 import {TableWorkerCell, TableWorkerPool} from '../util/tableWorker.tsx';
 import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {renderUiNode, UiValues} from '../util/UiValues.ts';
@@ -71,6 +84,7 @@ function readTableColumnSpec(colBlock: Block): TableColumnSpec {
   const rawSorterMultiple = colBlock.getValue('sorterMultiple');
   const rawProps = colBlock.getValue('props');
   const rawRenderOptions = colBlock.getValue('renderOptions');
+  const rawEditOptions = colBlock.getValue('editOptions');
   const rawCallbackRefs = colBlock.getValue('callbackRefs');
 
   return {
@@ -84,6 +98,9 @@ function readTableColumnSpec(colBlock: Block): TableColumnSpec {
     rowAsObject: UiValues.optionalBoolean.convert(colBlock.getValue('rowAsObject')),
     dataIndex: colBlock.getValue('dataIndex'),
     renderOptions: isPlainObject(rawRenderOptions) ? rawRenderOptions : undefined,
+    editable: UiValues.optionalBoolean.convert(colBlock.getValue('editable')),
+    editType: readOptionalEnum<TableEditType>(colBlock.getValue('editType'), tableEditTypes),
+    editOptions: isPlainObject(rawEditOptions) ? rawEditOptions : undefined,
     width:
       typeof rawWidth === 'string' || (typeof rawWidth === 'number' && Number.isFinite(rawWidth))
         ? rawWidth
@@ -245,6 +262,10 @@ const tablePropMap = {
   emptyText: {value: UiValues.any},
   sortDirections: {value: UiValues.optionalArray},
   showSorterTooltip: {value: UiValues.any},
+  editMode: {value: UiValues.optionalSelect, options: tableEditModes},
+  allowAdd: {value: UiValues.optionalBoolean},
+  allowDelete: {value: UiValues.optionalBoolean},
+  newRowDefaults: {value: UiValues.optionalObject},
   callbackRefs: {value: UiValues.optionalObject},
 };
 
@@ -284,11 +305,18 @@ export function UiTable({block}: {block: Block}) {
     emptyText,
     sortDirections,
     showSorterTooltip,
+    editMode,
+    allowAdd,
+    allowDelete,
+    newRowDefaults,
     callbackRefs,
   } = useBlockProps(block, tablePropMap);
 
   const columnSpecs = useTableColumns(block);
   const events = useUiEvents(block, tableEvents);
+  const [controlDataSource, setDataSource, isDataSourceBound] = useControlValue(block, 'dataSource', dataSource, {
+    outputName: false,
+  });
   const [controlPage, setPage] = useControlValue(block, 'page', page);
   const [controlPageSize, setPageSize] = useControlValue(block, 'pageSize', pageSize, {
     outputName: 'pageSizeOutput',
@@ -298,9 +326,36 @@ export function UiTable({block}: {block: Block}) {
     outputName: 'expandedRowKeysOutput',
   });
 
-  const normalized = useMemo(() => normalizeTableData(dataSource), [dataSource]);
+  const normalized = useMemo(() => normalizeTableData(controlDataSource), [controlDataSource]);
   const tableRowAsObject = rowAsObject === true;
+  const effectiveRowKey = rowKey || 'key';
   const rowKeyFn = useMemo(() => createRowKeyFn(normalized, rowKey), [normalized, rowKey]);
+  const effectiveEditMode: TableEditMode = (editMode as TableEditMode | undefined) ?? 'none';
+  const effectiveAllowAdd = allowAdd === true;
+  const effectiveAllowDelete = allowDelete === true;
+
+  const [editingRowKey, setEditingRowKey] = useState<React.Key | undefined>(undefined);
+  const [draftValues, setDraftValues] = useState<Record<string, unknown>>({});
+  const [rowErrors, setRowErrors] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (effectiveEditMode !== 'row') {
+      if (editingRowKey !== undefined) {
+        setEditingRowKey(undefined);
+        setDraftValues({});
+        setRowErrors({});
+      }
+      return;
+    }
+    if (editingRowKey !== undefined) {
+      const stillExists = normalized.rows.some((r) => rowKeyFn(r) === editingRowKey);
+      if (!stillExists) {
+        setEditingRowKey(undefined);
+        setDraftValues({});
+        setRowErrors({});
+      }
+    }
+  }, [effectiveEditMode, editingRowKey, normalized.rows, rowKeyFn]);
 
   const columnPoolsRef = useRef(new Map<string, TableWorkerPool>());
   const expandedPoolRef = useRef<TableWorkerPool | undefined>(undefined);
@@ -387,6 +442,224 @@ export function UiTable({block}: {block: Block}) {
 
   const effectiveMode: TableColumnMode = (columnMode as TableColumnMode | undefined) ?? 'after';
 
+  const getRealRowKey = useCallback(
+    (record: unknown): string | number | undefined => {
+      const candidate = normalized.adapter.readByName(record, effectiveRowKey);
+      if (typeof candidate === 'string' && candidate !== '') return candidate;
+      if (typeof candidate === 'number' && Number.isFinite(candidate)) return candidate;
+      return undefined;
+    },
+    [normalized, effectiveRowKey]
+  );
+
+  const dispatchEditAction = useCallback(
+    (action: TableEditAction) => {
+      if (!isDataSourceBound) {
+        const result = applyTableEdit(controlDataSource, action, {rowKey: effectiveRowKey});
+        if (result.changed) {
+          setDataSource(result.table);
+        }
+      }
+
+      let payload: Record<string, unknown>;
+      switch (action.action) {
+        case 'updateCell':
+          payload = {
+            action: 'updateCell',
+            ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
+            ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
+            column: action.column,
+            value: projectScalarObject(action.value),
+            prevValue: projectScalarObject(action.prevValue),
+            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+          };
+          break;
+        case 'updateRow':
+          payload = {
+            action: 'updateRow',
+            ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
+            ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
+            values: projectScalarObject(action.values) as Record<string, unknown>,
+            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+          };
+          break;
+        case 'addRow':
+          payload = {
+            action: 'addRow',
+            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+            ...(action.index !== undefined ? {index: action.index} : undefined),
+            ...(action.position !== undefined ? {position: action.position} : undefined),
+          };
+          break;
+        case 'deleteRow':
+          payload = {
+            action: 'deleteRow',
+            ...(action.rowKey !== undefined ? {rowKey: action.rowKey} : undefined),
+            ...(action.rowIndex !== undefined ? {rowIndex: action.rowIndex} : undefined),
+            ...(action.row !== undefined ? {row: projectScalarObject(action.row)} : undefined),
+          };
+          break;
+        case 'replaceAll':
+          payload = {
+            action: 'replaceAll',
+            data: projectScalarObject(action.data),
+          };
+          break;
+      }
+
+      emitUiEvent(block, 'onEdit', action.action, payload);
+    },
+    [block, controlDataSource, effectiveRowKey, isDataSourceBound, setDataSource]
+  );
+
+  const handleCommitCell = useCallback(
+    (column: string, nextValue: unknown, prevValue: unknown, row: unknown, _rKey: React.Key, rowIndex: number) => {
+      const realKey = getRealRowKey(row);
+      dispatchEditAction({
+        action: 'updateCell',
+        rowKey: realKey,
+        rowIndex,
+        column,
+        value: nextValue,
+        prevValue,
+        row,
+      });
+    },
+    [dispatchEditAction, getRealRowKey]
+  );
+
+  const handleAddRow = useCallback(() => {
+    const initialRow = isPlainObject(newRowDefaults) ? {...newRowDefaults} : {};
+    dispatchEditAction({action: 'addRow', row: initialRow});
+  }, [dispatchEditAction, newRowDefaults]);
+
+  const rowEditContextValue = useMemo<TableRowEditContextValue | undefined>(() => {
+    if (effectiveEditMode !== 'row' && !effectiveAllowDelete) return undefined;
+    return {
+      editingRowKey,
+      draftValues,
+      errors: rowErrors,
+      setDraftValue: (column, value) => {
+        setDraftValues((prev) => ({...prev, [column]: value}));
+        setRowErrors((prev) => {
+          if (!prev[column]) return prev;
+          const next = {...prev};
+          delete next[column];
+          return next;
+        });
+      },
+      startEdit: (rKey, record) => {
+        const obj = normalized.toRowObject(record);
+        setEditingRowKey(rKey);
+        setDraftValues(isPlainObject(obj) ? {...obj} : {});
+        setRowErrors({});
+      },
+      saveEdit: () => {
+        if (editingRowKey === undefined) return;
+        const rowIndex = normalized.rows.findIndex((r) => rowKeyFn(r) === editingRowKey);
+        if (rowIndex < 0) {
+          setEditingRowKey(undefined);
+          setDraftValues({});
+          setRowErrors({});
+          return;
+        }
+        const targetRecord = normalized.rows[rowIndex];
+        const nextErrors: Record<string, boolean> = {};
+        for (const spec of columnSpecs) {
+          const canEditSpec =
+            spec.column !== '' &&
+            (spec.editable === true || (spec.editable === undefined && spec.column !== effectiveRowKey));
+          if (canEditSpec && spec.editOptions?.required && isEditValueEmpty(draftValues[spec.column])) {
+            nextErrors[spec.column] = true;
+          }
+        }
+        if (Object.keys(nextErrors).length > 0) {
+          setRowErrors(nextErrors);
+          return;
+        }
+
+        const changedValues: Record<string, unknown> = {};
+        for (const [colName, nextVal] of Object.entries(draftValues)) {
+          const prevVal = normalized.adapter.readByName(targetRecord, colName);
+          if (!Object.is(prevVal, nextVal)) {
+            changedValues[colName] = nextVal;
+          }
+        }
+        setEditingRowKey(undefined);
+        setDraftValues({});
+        setRowErrors({});
+        if (Object.keys(changedValues).length > 0) {
+          dispatchEditAction({
+            action: 'updateRow',
+            rowKey: getRealRowKey(targetRecord),
+            rowIndex,
+            values: changedValues,
+            row: tableRowAsObject ? normalized.toRowObject(targetRecord) : targetRecord,
+          });
+        }
+      },
+      cancelEdit: () => {
+        setEditingRowKey(undefined);
+        setDraftValues({});
+        setRowErrors({});
+      },
+      deleteRow: (record, _rKey, rowIndex) => {
+        dispatchEditAction({
+          action: 'deleteRow',
+          rowKey: getRealRowKey(record),
+          rowIndex,
+          row: tableRowAsObject ? normalized.toRowObject(record) : record,
+        });
+      },
+    };
+  }, [
+    effectiveEditMode,
+    effectiveAllowDelete,
+    editingRowKey,
+    draftValues,
+    rowErrors,
+    normalized,
+    rowKeyFn,
+    columnSpecs,
+    effectiveRowKey,
+    dispatchEditAction,
+    getRealRowKey,
+    tableRowAsObject,
+  ]);
+
+  const renderEditableCell = useMemo(() => {
+    if (effectiveEditMode === 'none') return undefined;
+    return (ctx: EditableCellContext) => (
+      <TableEditCell
+        mode={effectiveEditMode}
+        displayNode={ctx.displayNode}
+        value={ctx.value}
+        row={ctx.row}
+        rowKey={ctx.rowKey}
+        rowIndex={ctx.rowIndex}
+        column={ctx.column}
+        editType={ctx.editType}
+        renderType={ctx.renderType}
+        editOptions={ctx.editOptions}
+        colDesc={ctx.colDesc}
+        onCommitCell={handleCommitCell}
+      />
+    );
+  }, [effectiveEditMode, handleCommitCell]);
+
+  const renderActionCell = useMemo(() => {
+    if (effectiveEditMode !== 'row' && !effectiveAllowDelete) return undefined;
+    return (record: unknown, rKey: React.Key, rowIndex: number) => (
+      <TableRowActions
+        editMode={effectiveEditMode}
+        allowDelete={effectiveAllowDelete}
+        row={record}
+        rowKey={rKey}
+        rowIndex={rowIndex}
+      />
+    );
+  }, [effectiveEditMode, effectiveAllowDelete]);
+
   const assembledColumns = useMemo(() => {
     if (columnSpecs.length === 0 && effectiveMode === 'replace' && Array.isArray(nativeProps?.columns)) {
       return nativeProps.columns as TableProps<unknown>['columns'];
@@ -400,6 +673,11 @@ export function UiTable({block}: {block: Block}) {
       tableRowAsObject,
       resolveRowKey: rowKeyFn,
       renderWorkerCell,
+      editMode: effectiveEditMode,
+      effectiveRowKey,
+      allowDelete: effectiveAllowDelete,
+      renderEditableCell,
+      renderActionCell,
     });
   }, [
     normalized,
@@ -410,6 +688,11 @@ export function UiTable({block}: {block: Block}) {
     tableRowAsObject,
     rowKeyFn,
     renderWorkerCell,
+    effectiveEditMode,
+    effectiveRowKey,
+    effectiveAllowDelete,
+    renderEditableCell,
+    renderActionCell,
     nativeProps?.columns,
   ]);
 
@@ -630,6 +913,22 @@ export function UiTable({block}: {block: Block}) {
         }
       : undefined;
 
+  const resolvedFooter =
+    footer !== undefined && effectiveAllowAdd
+      ? () => (
+          <>
+            {renderUiNode(footer)}
+            <div style={{marginTop: 8}}>
+              <TableAddRowFooter onAddRow={handleAddRow} />
+            </div>
+          </>
+        )
+      : footer !== undefined
+        ? () => renderUiNode(footer)
+        : effectiveAllowAdd
+          ? () => <TableAddRowFooter onAddRow={handleAddRow} />
+          : undefined;
+
   const shortcuts: Record<string, unknown> = {
     dataSource: normalized.rows,
     columns: assembledColumns,
@@ -646,7 +945,7 @@ export function UiTable({block}: {block: Block}) {
     rowSelection: resolvedRowSelection,
     expandable: resolvedExpandable,
     title: title !== undefined ? () => renderUiNode(title) : undefined,
-    footer: footer !== undefined ? () => renderUiNode(footer) : undefined,
+    footer: resolvedFooter,
     locale: resolvedLocale,
     sortDirections: sortDirections as SortOrder[] | undefined,
     showSorterTooltip: showSorterTooltip as TableProps<unknown>['showSorterTooltip'],
@@ -657,7 +956,14 @@ export function UiTable({block}: {block: Block}) {
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: tableOmitKeys});
   applyUiCallbackRefs(mergedProps, callbackRefs);
 
-  return wrap(<Table ref={ref} {...(mergedProps as TableProps<unknown>)} />);
+  const tableEl = <Table ref={ref} {...(mergedProps as TableProps<unknown>)} />;
+  return wrap(
+    rowEditContextValue ? (
+      <TableRowEditContext.Provider value={rowEditContextValue}>{tableEl}</TableRowEditContext.Provider>
+    ) : (
+      tableEl
+    )
+  );
 }
 
 const tableOptional: Record<string, PropDesc> = {
@@ -688,6 +994,11 @@ const tableOptional: Record<string, PropDesc> = {
   showSorterTooltip: {name: 'showSorterTooltip', type: 'any', types: ['toggle', 'object']},
   sorterOutput: {name: 'sorterOutput', type: 'any', readonly: true},
   filtersOutput: {name: 'filtersOutput', type: 'object', readonly: true},
+  editMode: {name: 'editMode', type: 'select', options: tableEditModes, default: 'none'},
+  allowAdd: {name: 'allowAdd', type: 'toggle', default: false},
+  allowDelete: {name: 'allowDelete', type: 'toggle', default: false},
+  newRowDefaults: {name: 'newRowDefaults', type: 'object'},
+  onEdit: {name: 'onEdit', type: 'event', readonly: true},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onRowClick: {name: 'onRowClick', type: 'event', readonly: true},
   onRowDoubleClick: {name: 'onRowDoubleClick', type: 'event', readonly: true},
@@ -724,6 +1035,10 @@ globalFunctions.addFactory(
       'selectionType',
       'selectedRowKeys',
       'scroll',
+      'editMode',
+      'allowAdd',
+      'allowDelete',
+      'onEdit',
       'onChange',
       'onRowClick',
     ],
@@ -738,6 +1053,9 @@ const tableColumnOptional: Record<string, PropDesc> = {
   rowAsObject: {name: 'rowAsObject', type: 'toggle'},
   dataIndex: {name: 'dataIndex', type: 'any', types: ['string', 'number', 'array']},
   renderOptions: {name: 'renderOptions', type: 'object'},
+  editable: {name: 'editable', type: 'toggle'},
+  editType: {name: 'editType', type: 'select', options: tableEditTypes, default: 'auto'},
+  editOptions: {name: 'editOptions', type: 'object'},
   align: {name: 'align', type: 'select', options: columnAligns},
   fixed: {name: 'fixed', type: 'select', options: columnFixedOptions},
   ellipsis: {name: 'ellipsis', type: 'any', types: ['toggle', 'object']},
@@ -780,7 +1098,19 @@ globalFunctions.addFactory(
       {name: 'width', type: 'any', types: ['number', 'string']},
     ],
     optional: tableColumnOptional,
-    optionalSuggestions: ['rowAsObject', 'renderOptions', 'align', 'fixed', 'ellipsis', 'sorter', 'filters', 'hidden'],
+    optionalSuggestions: [
+      'rowAsObject',
+      'renderOptions',
+      'editable',
+      'editType',
+      'editOptions',
+      'align',
+      'fixed',
+      'ellipsis',
+      'sorter',
+      'filters',
+      'hidden',
+    ],
     init: {},
   },
   'ui'

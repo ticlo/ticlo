@@ -1847,6 +1847,21 @@ table:
     '@name': 排序输出 # translated from: Sorter Output
   filtersOutput:
     '@name': 筛选输出 # translated from: Filters Output
+  editMode:
+    '@name': 编辑模式 # translated from: Edit Mode
+    '@options':
+      none: 无 # translated from: None
+      cell: 单元格 # translated from: Cell
+      row: 整行 # translated from: Row
+      inline: 内联 # translated from: Inline
+  allowAdd:
+    '@name': 允许新增行 # translated from: Allow Add
+  allowDelete:
+    '@name': 允许删除行 # translated from: Allow Delete
+  newRowDefaults:
+    '@name': 新增行默认值 # translated from: New Row Defaults
+  onEdit:
+    '@name': 编辑事件 # translated from: On Edit
   onRowClick:
     '@name': 行点击事件 # translated from: On Row Click
   onRowDoubleClick:
@@ -1889,6 +1904,20 @@ table-column:
     '@name': 数据路径 # translated from: Data Index
   renderOptions:
     '@name': 渲染选项 # translated from: Render Options
+  editable:
+    '@name': 可编辑 # translated from: Editable
+  editType:
+    '@name': 编辑类型 # translated from: Edit Type
+    '@options':
+      auto: 自动 # translated from: Auto
+      text: 文本 # translated from: Text
+      number: 数字 # translated from: Number
+      boolean: 布尔 # translated from: Boolean
+      select: 下拉选择 # translated from: Select
+      date: 日期 # translated from: Date
+      color: 颜色 # translated from: Color
+  editOptions:
+    '@name': 编辑选项 # translated from: Edit Options
   align:
     '@name': 对齐方式 # translated from: Align
     '@options':
