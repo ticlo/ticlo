@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useState} from 'react';
 import {App as AntdApp, Input, Modal, type MenuProps} from 'antd';
 import {
   BookOutlined,
@@ -6,6 +6,7 @@ import {
   DeploymentUnitOutlined,
   FileAddOutlined,
   FolderOpenOutlined,
+  HistoryOutlined,
   LayoutOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
@@ -18,10 +19,18 @@ import {flowStoragePath} from '@ticlo/core/util/FlowStoragePath.ts';
 import {FileManager} from '@ticlo/editor';
 import {TicloCurrentFlowContext} from '@ticlo/editor/component/LayoutContext.ts';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
+import {FileTicloOutlined} from '@ticlo/editor/icon/FileIcons.tsx';
 import {fileDestination, fileFlowPath} from './flow-path.ts';
 import {stageReadonly} from './AppLayout.ts';
 import {AppHeader} from './AppHeader.tsx';
 import {useLibraryMenu} from './LibraryMenu.tsx';
+import {
+  listVisibleRecentFlows,
+  parseRecentFlowRef,
+  recentHostKey,
+  recordRecentFlow,
+  subscribeRecentFlows,
+} from './recent-flows.ts';
 import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectDialog.tsx';
 
 type Dialog = 'open' | 'new-flow' | 'new-module' | 'save-as' | null;
@@ -32,6 +41,7 @@ export function FileMenuHeader({
   root,
   conn,
   files,
+  host,
   onOpen,
   onChange,
   onLibraryChange,
@@ -46,6 +56,7 @@ export function FileMenuHeader({
   root: Root;
   conn: ClientConn;
   files: {storage: ProjectFiles; project: string};
+  host?: string;
   onOpen: (path: string) => void;
   onChange?: () => void;
   onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
@@ -64,6 +75,11 @@ export function FileMenuHeader({
   const [selected, setSelected] = useState<FileEntry | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const hostKey = recentHostKey(host);
+  const [, setRecentVersion] = useState(0);
+  const refreshRecent = useCallback(() => setRecentVersion((v) => v + 1), []);
+  useEffect(() => subscribeRecentFlows(hostKey, refreshRecent), [hostKey, refreshRecent]);
+  const visibleRecent = listVisibleRecentFlows(hostKey, root);
   const libraryMenu = useLibraryMenu({
     conn,
     storage,
@@ -131,7 +147,23 @@ export function FileMenuHeader({
       if (!conn.getEditPolicyView().can({cmd: 'loadFlow', path: target.path}))
         throw new Error('Opening this flow is not permitted.');
       await root.loadFlow(target.ref);
+      recordRecentFlow(hostKey, root, target.path);
       onOpen(target.path);
+    });
+  const openRecent = (path: string) =>
+    run(async () => {
+      const ref = parseRecentFlowRef(path);
+      if (!ref) throw new Error('Select a .ticlo file.');
+      const state = root.getFlowState(ref);
+      if (state === 'unloaded') {
+        if (!conn.getEditPolicyView().can({cmd: 'loadFlow', path}))
+          throw new Error('Opening this flow is not permitted.');
+        await root.loadFlow(ref);
+      } else if (state === 'loading') {
+        await root.loadFlow(ref);
+      }
+      recordRecentFlow(hostKey, root, path);
+      onOpen(path);
     });
   const save = () =>
     run(async () => {
@@ -155,11 +187,26 @@ export function FileMenuHeader({
       await storage.uploadFile(destination.file, encodeSorted(data), {revision: null, backupOnFailure: true});
       if (!storage.subscribeFileChanges) onChange?.();
       await root.loadFlow(destination.ref);
+      recordRecentFlow(hostKey, root, destination.path);
       onOpen(destination.path);
     });
 
+  const recentItems: MenuProps['items'] = visibleRecent.map(({path, ref}) => ({
+    key: `recent:${path}`,
+    icon: ref.kind === 'module' ? <BookOutlined /> : <FileTicloOutlined />,
+    label: path,
+    onClick: () => void openRecent(path),
+  }));
+
   const items: MenuProps['items'] = [
     {key: 'open', icon: <FolderOpenOutlined />, label: t('Open'), onClick: () => show('open')},
+    {
+      key: 'open-recent',
+      icon: <HistoryOutlined />,
+      label: t('Open Recent'),
+      disabled: recentItems.length === 0,
+      children: recentItems,
+    },
     {
       key: 'new',
       icon: <FileAddOutlined />,
@@ -192,6 +239,9 @@ export function FileMenuHeader({
         language={language}
         onLanguageChange={onLanguageChange}
         fileItems={items}
+        onFileMenuOpenChange={(open) => {
+          if (open) refreshRecent();
+        }}
         libraryItems={libraryMenu.items}
         viewItems={viewItems}
       >
