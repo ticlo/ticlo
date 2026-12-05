@@ -1,14 +1,22 @@
 import React, {useContext, useState} from 'react';
 import {userEvent} from 'vitest/browser';
-import {Root, type ClientConn} from '@ticlo/core';
+import {Root, type ClientConn, type EditPolicy} from '@ticlo/core';
+import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {initEditor} from '@ticlo/editor';
-import {loadTemplate, removeLastTemplate} from '@ticlo/editor/util/test-util.ts';
+import {loadPolicyTemplate, loadTemplate, removeLastTemplate} from '@ticlo/editor/util/test-util.ts';
+import '@ticlo/ui';
+import '@ticlo/chart';
+import '../style/index.css';
 import {DesignerApp} from '../DesignerApp.tsx';
 import {DesignerNodeTree} from '../DesignerNodeTree.tsx';
 import {DesignerStage} from '../DesignerStage.tsx';
-import {useActiveDesignerStage, type DesignerStageContextValue} from '../DesignerContext.tsx';
+import {
+  DesignerLayoutContextType,
+  useActiveDesignerStage,
+  type DesignerStageContextValue,
+} from '../DesignerContext.tsx';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
 import {TicloCurrentFlowContext, type TicloCurrentFlow} from '@ticlo/editor/component/LayoutContext.ts';
 
@@ -129,5 +137,286 @@ describe('designer tree selection', () => {
     await shouldHappen(() => context.activeStage?.kind === 'dataflow' && selectedOutline() === '#main');
     expect(context.activeStage.selection.paths).toEqual([`${path}.#main`]);
     expect(row('calculation')).not.toBeNull();
+    expect(div.querySelector('.outline .ticl-d-outline-cols')).toBeNull();
+  });
+});
+
+describe('designer outline columns and @d-hide', () => {
+  const path = 'DesignerOutlineCols';
+  let stage: DesignerStageContextValue;
+  let conn: ClientConn;
+  let setDesignMode: (mode: boolean) => void;
+  let replacePolicy: (policy?: EditPolicy) => void;
+  let editFlow: ReturnType<typeof vi.fn<(path: string, onSave: () => void) => void>>;
+  let div: HTMLElement;
+
+  function treeRow(name: string): HTMLElement | null {
+    return (
+      Array.from(div.querySelectorAll('.outline .ticl-e-tree-node-text'))
+        .find((node) => node.textContent === name)
+        ?.closest<HTMLElement>('.ticl-e-tree-row') ?? null
+    );
+  }
+
+  function col(name: string, kind: 'lock' | 'seal' | 'hide' | 'flow'): HTMLElement | null {
+    return treeRow(name)?.querySelector<HTMLElement>(`.ticl-d-outline-col-${kind}`) ?? null;
+  }
+
+  beforeEach(async () => {
+    await initEditor();
+    const flow = Root.instance.addFlow(path, {
+      '#main': {
+        '#is': 'react:absolute',
+        '#order': ['box', 'uiBtn', 'chart', 'workerBox', 'table'],
+        'box': {
+          '#is': 'react:div',
+          '#order': ['img'],
+          'style': {position: 'absolute', left: 10, top: 10, width: 80, height: 80},
+          '~style': {'#is': 'html:create-style', 'width': 100},
+          '#-tip': {'#is': 'ui:tooltip', 'title': 'Tip'},
+          'img': {'#is': 'react:img', 'style': {width: 40, height: 40, visibility: 'visible'}},
+        },
+        'uiBtn': {
+          '#is': 'ui:button',
+          'content': 'UI',
+          'style': {position: 'absolute', left: 120, top: 10, width: 80, height: 32, visibility: 'visible'},
+        },
+        'chart': {
+          '#is': 'chart:chart',
+          '#order': ['s1'],
+          's1': {'#is': 'chart:series'},
+        },
+        'workerBox': {
+          '#is': ':cardWidget',
+          'style': {position: 'absolute', left: 220, top: 10, width: 80, height: 40},
+        },
+        'table': {
+          '#is': 'ui:table',
+          '#order': ['col1'],
+          'col1': {'#is': 'ui:table-column', 'column': 'name'},
+        },
+      },
+    });
+    WorkerFunctionGen.registerType(
+      {
+        '#is': '',
+        '#desc': {tags: ['react-comp']},
+        '#main': {'#is': 'react:div', 'content': 'Worker'},
+        '#outputs': {'#is': '', '~#return': '##.#main'},
+      },
+      {id: ':cardWidget', name: 'cardWidget'},
+      undefined,
+      flow.getFuncModule()
+    );
+    [, conn] = makeLocalConnection(Root.instance);
+    editFlow = vi.fn<(path: string, onSave: () => void) => void>();
+
+    function Harness(): null {
+      stage = useActiveDesignerStage();
+      setDesignMode = React.useContext(DesignerLayoutContextType).setDesignMode;
+      return null;
+    }
+
+    [replacePolicy, div] = loadPolicyTemplate(
+      conn,
+      (currentConn) => (
+        <DesignerApp value={{editFlow}}>
+          <DesignerStage root={Root.instance} conn={currentConn} basePath={path} />
+          <div className="outline" style={{width: 360, height: 400}}>
+            <DesignerNodeTree />
+          </div>
+          <Harness />
+        </DesignerApp>
+      ),
+      'editor'
+    );
+    await shouldHappen(() => stage && treeRow('box') && treeRow('workerBox'));
+  });
+
+  afterEach(() => {
+    removeLastTemplate();
+    destroyLastLocalConnection();
+    Root.instance.deleteValue(path);
+    stage = null;
+  });
+
+  it('aligns all 4 columns across nested levels and renders empty spacers for unsupported descriptors', async () => {
+    const boxRow = treeRow('box');
+    boxRow.querySelector<HTMLElement>('.ticl-e-tree-arr').click();
+    const chartRow = treeRow('chart');
+    chartRow.querySelector<HTMLElement>('.ticl-e-tree-arr').click();
+    const tableRow = treeRow('table');
+    tableRow.querySelector<HTMLElement>('.ticl-e-tree-arr').click();
+    await shouldHappen(() => treeRow('img') && treeRow('#-tip') && treeRow('s1') && treeRow('col1'));
+
+    const mainRects = (['lock', 'seal', 'hide', 'flow'] as const).map((k) => col('#main', k).getBoundingClientRect());
+    const boxRects = (['lock', 'seal', 'hide', 'flow'] as const).map((k) => col('box', k).getBoundingClientRect());
+    const imgRects = (['lock', 'seal', 'hide', 'flow'] as const).map((k) => col('img', k).getBoundingClientRect());
+    const tipRects = (['lock', 'seal', 'hide', 'flow'] as const).map((k) => col('#-tip', k).getBoundingClientRect());
+
+    for (let i = 0; i < 4; i++) {
+      expect(boxRects[i].left).toBe(mainRects[i].left);
+      expect(imgRects[i].left).toBe(mainRects[i].left);
+      expect(tipRects[i].left).toBe(mainRects[i].left);
+    }
+
+    // First 3 columns are narrower rectangles, 4th column is a wider square
+    expect(mainRects[0].width).toBeLessThan(mainRects[0].height);
+    expect(mainRects[3].width).toBe(mainRects[3].height);
+    expect(mainRects[3].width).toBeGreaterThan(mainRects[0].width);
+
+    // Leaf component omits @d-seal; non-DOM/addon/table-column/series omit all 3 attribute toggles
+    expect(col('img', 'lock').classList.contains('ticl-d-outline-col-empty')).toBe(false);
+    expect(col('img', 'seal').classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    expect(col('img', 'hide').classList.contains('ticl-d-outline-col-empty')).toBe(false);
+
+    for (const nonElement of ['#-tip', 's1', 'col1']) {
+      for (const attr of ['lock', 'seal', 'hide'] as const) {
+        expect(col(nonElement, attr).classList.contains('ticl-d-outline-col-empty'), `${nonElement}.${attr}`).toBe(
+          true
+        );
+      }
+    }
+
+    // Chart supports @d-lock and @d-hide, not @d-seal
+    expect(col('chart', 'lock').classList.contains('ticl-d-outline-col-empty')).toBe(false);
+    expect(col('chart', 'seal').classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    expect(col('chart', 'hide').classList.contains('ticl-d-outline-col-empty')).toBe(false);
+
+    // Worker leaf inherits @d-lock and @d-hide without @d-seal
+    expect(col('workerBox', 'lock').classList.contains('ticl-d-outline-col-empty')).toBe(false);
+    expect(col('workerBox', 'seal').classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    expect(col('workerBox', 'hide').classList.contains('ticl-d-outline-col-empty')).toBe(false);
+  });
+
+  it('toggles @d-lock, @d-seal, and @d-hide and enforces readonly EditPolicy', async () => {
+    const boxPath = `${path}.#main.box`;
+    col('box', 'lock').click();
+    await shouldHappen(() => Root.instance.queryValue(`${boxPath}.@d-lock`) === true);
+    expect(col('box', 'lock').classList.contains('ticl-d-outline-active')).toBe(true);
+
+    col('box', 'seal').click();
+    await shouldHappen(() => Root.instance.queryValue(`${boxPath}.@d-seal`) === true);
+    expect(col('box', 'seal').classList.contains('ticl-d-outline-active')).toBe(true);
+
+    col('box', 'hide').click();
+    await shouldHappen(() => Root.instance.queryValue(`${boxPath}.@d-hide`) === true);
+    expect(col('box', 'hide').classList.contains('ticl-d-outline-active')).toBe(true);
+
+    replacePolicy({readonly: true});
+    await shouldHappen(() => col('box', 'lock')?.classList.contains('ticl-d-outline-disabled'));
+    col('box', 'lock').click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(Root.instance.queryValue(`${boxPath}.@d-lock`)).toBe(true);
+
+    replacePolicy(undefined);
+    await shouldHappen(() => col('box', 'lock') && !col('box', 'lock').classList.contains('ticl-d-outline-disabled'));
+    col('box', 'lock').click();
+    await shouldHappen(() => Root.instance.queryValue(`${boxPath}.@d-lock`) === undefined);
+    expect(col('box', 'lock').classList.contains('ticl-d-outline-active')).toBe(false);
+  });
+
+  it('forces visibility: hidden in designMode for @d-hide across react, ui, and worker components and skips marquee selection', async () => {
+    const boxRow = treeRow('box');
+    boxRow.querySelector<HTMLElement>('.ticl-e-tree-arr').click();
+    await shouldHappen(() => treeRow('img'));
+
+    const imgEl = () => div.querySelector<HTMLImageElement>('.ticl-d-stage img');
+    const uiBtnEl = () => div.querySelector<HTMLButtonElement>('.ticl-d-stage button');
+    const workerEl = () =>
+      Array.from(div.querySelectorAll<HTMLElement>('.ticl-d-stage div')).find((el) => el.textContent === 'Worker');
+
+    await shouldHappen(() => imgEl() && uiBtnEl() && workerEl());
+    expect(getComputedStyle(imgEl()).visibility).toBe('visible');
+    expect(getComputedStyle(uiBtnEl()).visibility).toBe('visible');
+    expect(getComputedStyle(workerEl()).visibility).toBe('visible');
+
+    // Enable @d-hide via outline toggles
+    col('img', 'hide').click();
+    col('uiBtn', 'hide').click();
+    col('workerBox', 'hide').click();
+    await shouldHappen(
+      () =>
+        getComputedStyle(imgEl()).visibility === 'hidden' &&
+        getComputedStyle(uiBtnEl()).visibility === 'hidden' &&
+        getComputedStyle(workerEl()).visibility === 'hidden'
+    );
+
+    // Switching to Preview restores visibility while keeping columns mounted
+    setDesignMode(false);
+    await shouldHappen(
+      () =>
+        !stage.designMode &&
+        getComputedStyle(imgEl()).visibility === 'visible' &&
+        getComputedStyle(uiBtnEl()).visibility === 'visible' &&
+        getComputedStyle(workerEl()).visibility === 'visible'
+    );
+    expect(col('uiBtn', 'hide')).not.toBeNull();
+
+    // Switching back to Design mode re-applies @d-hide and skips hidden blocks in marquee selection
+    setDesignMode(true);
+    await shouldHappen(() => stage.designMode && getComputedStyle(uiBtnEl()).visibility === 'hidden');
+    const pageEl = div.querySelector<HTMLElement>('.ticl-d-stage .ticl-absolute');
+    const pageRect = pageEl.getBoundingClientRect();
+    stage.select([]);
+    pageEl.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        isPrimary: true,
+        pointerId: 1,
+        clientX: pageRect.left + 1,
+        clientY: pageRect.top + 1,
+      })
+    );
+    document.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        pointerId: 1,
+        clientX: pageRect.right - 1,
+        clientY: pageRect.bottom - 1,
+      })
+    );
+    document.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        button: 0,
+        pointerId: 1,
+        clientX: pageRect.right - 1,
+        clientY: pageRect.bottom - 1,
+      })
+    );
+    await shouldHappen(() => stage.selection.paths.includes(`${path}.#main.box`));
+    expect(stage.selection.paths).not.toContain(`${path}.#main.uiBtn`);
+    expect(stage.selection.paths).not.toContain(`${path}.#main.workerBox`);
+  });
+
+  it('tracks non-tree BlockIO children in column 4 while collapsed and opens flow on click', async () => {
+    // Initially box only has ~style (EmbeddedBlockSlot) and #-tip (BlockAddon) and img (react-comp) -> column 4 is empty
+    expect(col('box', 'flow').classList.contains('ticl-d-outline-col-empty')).toBe(true);
+    expect(col('box', 'flow').classList.contains('ticl-d-outline-flow-active')).toBe(false);
+
+    // Add a non-tree calculation block while box is collapsed
+    await conn.addBlock(`${path}.#main.box.calc`, {'#is': 'add', '0': 1, '1': 2});
+    await shouldHappen(() => col('box', 'flow')?.classList.contains('ticl-d-outline-flow-active'));
+
+    // Changing child #is to a tree-tagged component clears column 4
+    await conn.setValue(`${path}.#main.box.calc.#is`, 'react:div', true);
+    await shouldHappen(() => col('box', 'flow')?.classList.contains('ticl-d-outline-col-empty'));
+
+    // Changing child #is back to a non-tree block restores column 4
+    await conn.setValue(`${path}.#main.box.calc.#is`, 'add', true);
+    await shouldHappen(() => col('box', 'flow')?.classList.contains('ticl-d-outline-flow-active'));
+
+    // Deleting the hidden child clears column 4
+    await conn.deleteBlock(`${path}.#main.box.calc`);
+    await shouldHappen(() => col('box', 'flow')?.classList.contains('ticl-d-outline-col-empty'));
+
+    // Re-adding a non-tree child activates column 4, and clicking it opens that block's flow
+    await conn.addBlock(`${path}.#main.box.calc`, {'#is': 'add', '0': 1, '1': 2});
+    await shouldHappen(() => col('box', 'flow')?.classList.contains('ticl-d-outline-flow-active'));
+    col('box', 'flow').click();
+    expect(editFlow).toHaveBeenCalledTimes(1);
+    expect(editFlow.mock.calls[0][0]).toBe(`${path}.#main.box`);
   });
 });

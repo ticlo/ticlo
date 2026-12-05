@@ -68,7 +68,7 @@ import {
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -232,7 +232,7 @@ globalFunctions.addFactory(
     icon: 'antd:star',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'name', type: 'combo-box', options: defaultUiIconNames},
       {name: 'size', type: 'number', min: 1},

@@ -265,7 +265,12 @@ export const attributeDescs: {[key: string]: PropDesc} = {
   '@b-view': {name: '@b-view', type: 'select', options: ['default', 'source'], default: 'default'},
   '@d-lock': {name: '@d-lock', type: 'toggle', default: false},
   '@d-seal': {name: '@d-seal', type: 'toggle', default: false},
+  '@d-hide': {name: '@d-hide', type: 'toggle', default: false},
 };
+
+export function hasAttributeDesc(desc: FunctionDesc | null | undefined, name: string): boolean {
+  return Boolean(desc?.attributes?.some((attr) => (typeof attr === 'string' ? attr === name : attr.name === name)));
+}
 
 export const attributeList: PropDesc[] = [
   attributeDescs['#label'],

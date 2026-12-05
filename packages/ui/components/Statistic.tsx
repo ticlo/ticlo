@@ -8,7 +8,7 @@ import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -68,7 +68,7 @@ globalFunctions.addFactory(
     icon: 'antd:stock',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'title', type: 'any'},
       {name: 'value', type: 'any', types: ['number', 'string']},
@@ -158,7 +158,7 @@ globalFunctions.addFactory(
     icon: '^:tmr',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'type', type: 'select', options: timerTypes, default: 'countdown'},
       {name: 'title', type: 'any'},

@@ -12,7 +12,7 @@ import {
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
@@ -152,7 +152,7 @@ globalFunctions.addFactory(
     icon: 'antd:picture',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'src', type: 'file-path'},
       {name: 'alt', type: 'string'},

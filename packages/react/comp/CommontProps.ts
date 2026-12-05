@@ -4,7 +4,8 @@ import {PropMap} from './PropType.ts';
 
 export const elementConfigs = defaultConfigs.concat('#order');
 
-export const elementAttributes = ['@d-lock', '@d-seal'];
+export const elementAttributes = ['@d-lock', '@d-seal', '@d-hide'];
+export const elementLeafAttributes = ['@d-lock', '@d-hide'];
 
 export const elementStyleProperty: PropDesc = {
   name: 'style',

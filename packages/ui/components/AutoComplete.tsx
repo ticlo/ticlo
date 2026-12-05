@@ -12,7 +12,7 @@ import {
   UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
@@ -159,7 +159,7 @@ globalFunctions.addFactory(
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       selectOptionsProperty,
       {name: 'value', type: 'string', pinned: true},

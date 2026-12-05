@@ -8,7 +8,7 @@ import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -98,7 +98,7 @@ globalFunctions.addFactory(
     icon: 'antd:menu',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       selectOptionsProperty,
       {name: 'value', type: 'any', pinned: true},

@@ -10,7 +10,7 @@ import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -151,7 +151,7 @@ globalFunctions.addFactory(
     icon: 'antd:number',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'any', types: ['number', 'string'], pinned: true},
       {name: 'min', type: 'any', types: ['number', 'string']},

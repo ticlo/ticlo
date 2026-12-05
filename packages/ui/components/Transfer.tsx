@@ -11,7 +11,7 @@ import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -166,7 +166,7 @@ globalFunctions.addFactory(
     icon: 'antd:swap',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'dataSource', type: 'array'},
       {name: 'targetKeys', type: 'array', pinned: true},

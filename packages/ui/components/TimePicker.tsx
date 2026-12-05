@@ -12,7 +12,7 @@ import {
   UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
@@ -250,7 +250,7 @@ globalFunctions.addFactory(
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date', pinned: true},
       {name: 'format', type: 'string'},
@@ -285,7 +285,7 @@ globalFunctions.addFactory(
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date-range', pinned: true},
       {name: 'format', type: 'string'},

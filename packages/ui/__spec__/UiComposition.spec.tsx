@@ -107,6 +107,7 @@ describe('ui container composition and designer usability', () => {
       expect(desc, id).toBeDefined();
       expect(desc.childrenTags, id).toEqual(['react-comp']);
       expect(desc.configs, id).toContain('#order');
+      expect(desc.attributes, id).toEqual(['@d-lock', '@d-seal', '@d-hide']);
       expect((desc.init as DataMap | undefined)?.['@d-seal'], id).toBeUndefined();
     }
 
@@ -115,6 +116,7 @@ describe('ui container composition and designer usability', () => {
       expect(desc, id).toBeDefined();
       expect(desc.childrenTags, id).toEqual(['react-comp']);
       expect(desc.configs, id).toContain('#order');
+      expect(desc.attributes, id).toEqual(['@d-lock', '@d-seal', '@d-hide']);
       expect(
         desc.properties?.some((prop) => 'name' in prop && prop.name === 'content'),
         `${id} content property`
@@ -126,8 +128,13 @@ describe('ui container composition and designer usability', () => {
     for (const id of pureLeafControls) {
       const desc = getDesc(id);
       expect(desc, id).toBeDefined();
+      expect(desc.attributes, id).toEqual(['@d-lock', '@d-hide']);
       expect((desc.init as DataMap | undefined)?.['@d-seal'], `${id} leaf @d-seal`).toBeUndefined();
     }
+
+    expect(getDesc('ui:table')?.attributes).toEqual(['@d-lock', '@d-hide']);
+    expect(getDesc('ui:table-column')?.attributes).toBeUndefined();
+    expect(getDesc('ui:tooltip')?.attributes).toBeUndefined();
 
     for (const id of formControls) {
       expect(getOutputDesc(getDesc(id)), id).toBeNull();

@@ -10,7 +10,7 @@ import {
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -112,7 +112,7 @@ globalFunctions.addFactory(
     icon: 'antd:exclamation-circle',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'title', type: 'any'},
       {name: 'description', type: 'any'},

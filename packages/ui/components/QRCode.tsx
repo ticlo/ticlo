@@ -9,7 +9,7 @@ import {
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -92,7 +92,7 @@ globalFunctions.addFactory(
     icon: 'antd:appstore',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'string'},
       {name: 'type', type: 'select', options: qrCodeTypes, default: 'canvas'},

@@ -20,7 +20,7 @@ import {useBlockValue} from '../hooks/useBlockValue.ts';
 import {useTicloComp} from '../hooks/useTicloComp.ts';
 import {useValue} from '../hooks/useValue.ts';
 import {optionalHtmlSuggestions} from '../elements/HtmlAttributes.ts';
-import {elementAttributes, elementClassProperty, elementStyleProperty} from './CommontProps.ts';
+import {elementClassProperty, elementLeafAttributes, elementStyleProperty} from './CommontProps.ts';
 import {metaKey} from './Component.tsx';
 import {TicloPage} from './TicloPage.tsx';
 import {Values} from './Values.ts';
@@ -183,7 +183,7 @@ globalFunctions.addFactory(
     icon: '14^:[ ]',
     base: 'react:element',
     optionalSuggestions: optionalHtmlSuggestions,
-    attributes: elementAttributes,
+    attributes: elementLeafAttributes,
     tags: ['react-comp'],
     dynamicProps: true,
     properties: [

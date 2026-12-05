@@ -24,6 +24,7 @@ import {
   uiCommonAttributes,
   uiCommonConfigs,
   uiHideProperty,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiShowProperty,
@@ -133,7 +134,7 @@ globalFunctions.addFactory(
     icon: '13^:btn',
     tags: ['react-comp', 'react-overlay'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'content', type: 'any'},
       {name: 'icon', type: 'any'},
@@ -358,7 +359,7 @@ globalFunctions.addFactory(
     icon: 'antd:vertical-align-top',
     tags: ['react-comp', 'react-overlay'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'visibilityHeight', type: 'number', default: 400, min: 0, step: 50},
       {name: 'duration', type: 'number', default: 450, min: 0, step: 50},

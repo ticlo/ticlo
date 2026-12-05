@@ -22,6 +22,7 @@ globalFunctions.addFactory(
     tags: ['react-comp'],
     childrenTags: ['chart-series'],
     configs: ['#order'],
+    attributes: ['@d-lock', '@d-hide'],
     properties: [
       {
         name: 'type',

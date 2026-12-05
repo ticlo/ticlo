@@ -9,7 +9,7 @@ import {LuxonCalendar, parseLuxonDate, parseLuxonRange} from '../util/luxonPicke
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -108,7 +108,7 @@ globalFunctions.addFactory(
     icon: 'antd:calendar',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date', pinned: true},
       {name: 'mode', type: 'select', options: calendarModes, default: 'month'},

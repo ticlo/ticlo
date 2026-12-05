@@ -18,6 +18,7 @@ import {Values} from '../comp/Values.ts';
 import {ComponentContext} from '../ComponentContext.ts';
 import {useBlockConfigs} from './useBlockConfigs.ts';
 import {useComponentRef} from './useComponentRef.ts';
+import {useDesignHiddenStyle} from './useDesignHidden.ts';
 import {identityWrap, useUiAddons, wrapWithAddons} from '../util/addons.tsx';
 import {useMemoUpdate, useValueRef} from '../util/react-tools.ts';
 
@@ -261,9 +262,11 @@ export function useTicloComp(
     return () => owner.unwatch(listener);
   }, [block, orderList, updateResolvedChildren]);
 
+  const resolvedStyle = useDesignHiddenStyle(block, style as CSSProperties | undefined);
+
   return {
     className,
-    style: style as CSSProperties | undefined,
+    style: resolvedStyle,
     children: resolvedChildren,
     optionalHandlers: handlers,
     wrap,

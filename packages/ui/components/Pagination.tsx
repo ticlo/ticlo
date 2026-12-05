@@ -7,7 +7,7 @@ import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -132,7 +132,7 @@ globalFunctions.addFactory(
     icon: '^:pgn',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'current', type: 'number', min: 1, step: 1, pinned: true},
       {name: 'pageSize', type: 'number', min: 1, step: 1},

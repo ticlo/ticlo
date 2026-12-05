@@ -8,6 +8,7 @@ import {
   type ModuleAutoLoad,
   type NodeTreeFunctionDrag,
   type NodeTreeOpenAction,
+  type NodeTreePrefixRenderer,
 } from './NodeRenderer.tsx';
 import {LazyUpdateComponent} from '../component/LazyUpdateComponent.tsx';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
@@ -16,6 +17,8 @@ import {StoredFlowRenderer, type StoredFlowItem} from './StoredFlowItem.tsx';
 
 export type {NodeTreeOpenAction} from './NodeRenderer.tsx';
 export type {ModuleAutoLoad} from './NodeRenderer.tsx';
+export type {NodeTreePrefixRenderer} from './NodeRenderer.tsx';
+export {NodeTreeItem} from './NodeRenderer.tsx';
 
 interface Props {
   conn: ClientConn;
@@ -28,6 +31,7 @@ interface Props {
   /** Open these nodes initially and when the requested paths change. */
   expandPaths?: string[];
   onSelect?: (keys: string[]) => void;
+  renderItemPrefix?: NodeTreePrefixRenderer;
   /** Custom open actions; double-click uses the first action. */
   openActions?: readonly NodeTreeOpenAction[];
   moduleAutoLoad?: ModuleAutoLoad;
@@ -333,6 +337,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
         style={style}
         selected={selectedKeys.includes(item.key)}
         onClick={this.onItemClick}
+        renderItemPrefix={this.props.renderItemPrefix}
         openActions={this.props.openActions}
         moduleAutoLoad={this.props.moduleAutoLoad}
         onUnloadFlow={this.props.showStoredFlows ? this.onUnloadFlow : undefined}

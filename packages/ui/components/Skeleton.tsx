@@ -14,6 +14,7 @@ import {
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -208,7 +209,7 @@ globalFunctions.addFactory(
     icon: '^:ska',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'active', type: 'toggle'},
       {name: 'size', type: 'any', types: ['number', 'string']},
@@ -230,7 +231,7 @@ globalFunctions.addFactory(
     icon: '^:skb',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'active', type: 'toggle'},
       {name: 'size', type: 'select', options: skeletonSizes, default: 'medium'},
@@ -253,7 +254,7 @@ globalFunctions.addFactory(
     icon: '^:ski',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'active', type: 'toggle'},
       {name: 'size', type: 'select', options: skeletonSizes, default: 'medium'},
@@ -275,7 +276,7 @@ globalFunctions.addFactory(
     icon: '^:skm',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [{name: 'active', type: 'toggle'}, uiStyleProperty, uiClassProperty],
     optional: commonSkeletonOptional,
   },

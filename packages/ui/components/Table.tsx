@@ -9,8 +9,8 @@ import {
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
   uiCommonConfigs,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -1027,7 +1027,7 @@ globalFunctions.addFactory(
     tags: ['react-comp'],
     childrenTags: ['ui-table-column'],
     configs: uiCommonConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'dataSource', type: 'table', pinned: true},
       {name: 'rowKey', type: 'string'},
@@ -1099,7 +1099,6 @@ globalFunctions.addFactory(
     icon: 'antd:insert-row-right',
     tags: ['ui-table-column'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
     properties: [
       {name: 'id', type: 'string'},
       {name: 'column', type: 'string', pinned: true},

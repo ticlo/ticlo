@@ -1,6 +1,19 @@
 @use '../style/variables' as *;
 
+.ticl-e-tree-row {
+  height: 100%;
+}
+
+.ticl-e-tree-row.ticl-e-tree-row-drop {
+  overflow: visible;
+}
+
 .ticl-e-tree-node {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   cursor: default;
 }
 

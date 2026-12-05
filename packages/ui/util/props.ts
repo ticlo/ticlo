@@ -1,7 +1,8 @@
 import type {CSSProperties} from 'react';
 import {BaseFunction, Block, BlockIO, defaultConfigs, Event, EventType, NO_EMIT, type PropDesc} from '@ticlo/core';
 
-export const uiCommonAttributes = ['@d-lock', '@d-seal'];
+export const uiCommonAttributes = ['@d-lock', '@d-seal', '@d-hide'];
+export const uiLeafAttributes = ['@d-lock', '@d-hide'];
 export const uiCommonConfigs = defaultConfigs.concat('#order');
 export const uiLeafConfigs = defaultConfigs;
 

@@ -8,6 +8,7 @@ import {
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -123,7 +124,7 @@ globalFunctions.addFactory(
     icon: 'antd:idcard',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'avatar', type: 'any'},
       {name: 'title', type: 'any'},

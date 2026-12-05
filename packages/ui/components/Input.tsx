@@ -12,7 +12,7 @@ import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -441,7 +441,7 @@ globalFunctions.addFactory(
     icon: '^:in',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTextInputProperties,
     optional: affixOptional,
     optionalSuggestions: ['onChange', 'onPressEnter', 'prefix', 'suffix', 'status'],
@@ -458,7 +458,7 @@ globalFunctions.addFactory(
     icon: 'antd:edit',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTextInputProperties,
     optional: {
       ...commonTextInputOptional,
@@ -479,7 +479,7 @@ globalFunctions.addFactory(
     icon: 'antd:lock',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTextInputProperties,
     optional: {
       ...affixOptional,
@@ -499,7 +499,7 @@ globalFunctions.addFactory(
     icon: 'antd:search',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'string', pinned: true},
       {name: 'placeholder', type: 'string'},
@@ -529,7 +529,7 @@ globalFunctions.addFactory(
     icon: '^:otp',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'string', pinned: true},
       {name: 'length', type: 'number', default: 6, min: 1, step: 1},

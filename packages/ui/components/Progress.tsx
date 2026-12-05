@@ -6,7 +6,7 @@ import {UiValues} from '../util/UiValues.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -72,7 +72,7 @@ globalFunctions.addFactory(
     icon: '^:pct',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'percent', type: 'number', default: 0, min: 0, max: 100},
       {name: 'type', type: 'select', options: progressTypes, default: 'line'},

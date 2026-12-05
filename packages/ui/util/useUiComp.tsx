@@ -9,6 +9,7 @@ import {
   resolveDefaultElement,
   useBlockProps,
   useComponentRef,
+  useDesignHiddenStyle,
   useUiAddons,
   wrapWithAddons,
 } from '@ticlo/react';
@@ -125,8 +126,10 @@ export function useUiComp<RefType = Element>(
     [addons]
   );
 
+  const resolvedStyle = useDesignHiddenStyle(block, style as React.CSSProperties | undefined);
+
   return {
-    style,
+    style: resolvedStyle,
     className,
     nativeProps,
     children,

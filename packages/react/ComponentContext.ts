@@ -26,4 +26,5 @@ export const ComponentRenderContext = createContext<{
   main: Block | undefined;
   owner: Block | undefined;
   addons?: readonly Block[];
+  hidden?: boolean;
 } | null>(null);

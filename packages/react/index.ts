@@ -6,6 +6,7 @@ export {ComponentContext} from './ComponentContext.ts';
 export type {ComponentContextValue} from './ComponentContext.ts';
 export {ElementMap} from './util/ElementMap.ts';
 export {getChildren, useTicloComp} from './hooks/useTicloComp.ts';
+export {useDesignHidden, useDesignHiddenStyle} from './hooks/useDesignHidden.ts';
 export {useComponentRef} from './hooks/useComponentRef.ts';
 export {useResolvedFilePath} from './hooks/useResolvedFilePath.ts';
 export {useFilteredBlocks} from './hooks/useFilteredBlocks.tsx';

@@ -9,7 +9,7 @@ import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -239,7 +239,7 @@ globalFunctions.addFactory(
     icon: 'antd:apartment',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTreeProperties,
     optional: commonTreeOptional,
     optionalSuggestions: ['checkedKeysOutput', 'expandedKeysOutput', 'showLine', 'onSelect', 'onCheck'],
@@ -257,7 +257,7 @@ globalFunctions.addFactory(
     icon: 'antd:folder-open',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTreeProperties,
     optional: {
       expandAction: {name: 'expandAction', type: 'any', types: ['select', 'toggle'], options: directoryExpandActions},

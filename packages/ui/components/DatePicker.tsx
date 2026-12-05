@@ -12,7 +12,7 @@ import {
   UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
@@ -293,7 +293,7 @@ globalFunctions.addFactory(
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date', pinned: true},
       {name: 'picker', type: 'select', options: pickerKinds, default: 'date'},
@@ -325,7 +325,7 @@ globalFunctions.addFactory(
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date-range', pinned: true},
       {name: 'picker', type: 'select', options: pickerKinds, default: 'date'},

@@ -5,6 +5,7 @@ import {
   elementClassProperty,
   elementConfigs,
   elementContentProperty,
+  elementLeafAttributes,
   elementStyleProperty,
 } from '../comp/CommontProps.ts';
 import {metaKey, renderChildren} from '../comp/Component.tsx';
@@ -36,7 +37,7 @@ function registerSvgElement({name, icon, init, suggestions, childrenTags, conten
       name,
       icon,
       base: 'react:svg-element',
-      attributes: elementAttributes,
+      attributes: childrenTags ? elementAttributes : elementLeafAttributes,
       tags: name === 'svg' ? ['react-comp', 'react-svg'] : ['react-svg'],
       childrenTags,
       configs: hasChildren ? elementConfigs : undefined,

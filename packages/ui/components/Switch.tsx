@@ -8,7 +8,7 @@ import {emitUiEvent, snapshotEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -90,7 +90,7 @@ globalFunctions.addFactory(
     icon: '14^:sw',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'checked', type: 'toggle', pinned: true},
       {name: 'disabled', type: 'toggle'},

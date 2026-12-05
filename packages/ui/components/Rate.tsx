@@ -8,7 +8,7 @@ import {emitUiEvent, useUiEvents} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
@@ -96,7 +96,7 @@ globalFunctions.addFactory(
     icon: 'antd:star',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'number', default: 0, pinned: true},
       {name: 'count', type: 'number', default: 5, min: 1, step: 1},
