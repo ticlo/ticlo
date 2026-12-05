@@ -1,6 +1,10 @@
 import React, {useContext, useState} from 'react';
 import {userEvent} from 'vitest/browser';
 import {Root, type ClientConn, type EditPolicy} from '@ticlo/core';
+import {i18next} from '@ticlo/core/editor.ts';
+import enCore from '../../../i18n/core/en.json' with {type: 'json'};
+import zhCore from '../../../i18n/core/zh.json' with {type: 'json'};
+import zhEditor from '../../../i18n/editor/zh.json' with {type: 'json'};
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
@@ -30,6 +34,10 @@ describe('designer tree selection', () => {
 
   beforeEach(async () => {
     await initEditor();
+    i18next.addResourceBundle('en', 'ticlo-core', enCore);
+    i18next.addResourceBundle('zh', 'ticlo-core', zhCore);
+    i18next.addResourceBundle('zh', 'ticlo-editor', zhEditor);
+    await i18next.changeLanguage('en');
     Root.instance.addFlow(path, {
       'calculation': {'#is': 'add', '0': 1, '1': 2},
       '#main': {
@@ -164,6 +172,10 @@ describe('designer outline columns and @d-hide', () => {
 
   beforeEach(async () => {
     await initEditor();
+    i18next.addResourceBundle('en', 'ticlo-core', enCore);
+    i18next.addResourceBundle('zh', 'ticlo-core', zhCore);
+    i18next.addResourceBundle('zh', 'ticlo-editor', zhEditor);
+    await i18next.changeLanguage('en');
     const flow = Root.instance.addFlow(path, {
       '#main': {
         '#is': 'react:absolute',
@@ -290,6 +302,10 @@ describe('designer outline columns and @d-hide', () => {
   });
 
   it('toggles @d-lock, @d-seal, and @d-hide and enforces readonly EditPolicy', async () => {
+    expect(col('box', 'lock').title).toBe('Lock');
+    expect(col('box', 'seal').title).toBe('Seal');
+    expect(col('box', 'hide').title).toBe('Hide');
+
     const boxPath = `${path}.#main.box`;
     col('box', 'lock').click();
     await shouldHappen(() => Root.instance.queryValue(`${boxPath}.@d-lock`) === true);
@@ -415,6 +431,20 @@ describe('designer outline columns and @d-hide', () => {
     // Re-adding a non-tree child activates column 4, and clicking it opens that block's flow
     await conn.addBlock(`${path}.#main.box.calc`, {'#is': 'add', '0': 1, '1': 2});
     await shouldHappen(() => col('box', 'flow')?.classList.contains('ticl-d-outline-flow-active'));
+    expect(col('box', 'flow').title).toBe('Open Flow');
+    expect(col('box', 'flow').querySelector('.anticon-block')).not.toBeNull();
+
+    // Switching language updates all 4 column titles reactively
+    await i18next.changeLanguage('zh');
+    replacePolicy(undefined);
+    await shouldHappen(() => col('box', 'hide')?.title === '隐藏');
+    expect(col('box', 'lock').title).toBe('锁定');
+    expect(col('box', 'seal').title).toBe('封装');
+    expect(col('box', 'flow').title).toBe('打开数据流');
+    await i18next.changeLanguage('en');
+    replacePolicy(undefined);
+    await shouldHappen(() => col('box', 'hide')?.title === 'Hide');
+
     col('box', 'flow').click();
     expect(editFlow).toHaveBeenCalledTimes(1);
     expect(editFlow.mock.calls[0][0]).toBe(`${path}.#main.box`);

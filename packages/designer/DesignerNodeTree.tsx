@@ -1,5 +1,5 @@
 import React, {useContext, useMemo} from 'react';
-import {BuildOutlined, PlaySquareOutlined} from '@ant-design/icons';
+import {BlockOutlined, PlaySquareOutlined} from '@ant-design/icons';
 import {NodeTree, type NodeTreeOpenAction, type NodeTreePrefixRenderer} from '@ticlo/editor/node-tree/NodeTree.tsx';
 import {NodeTreePane} from '@ticlo/editor/dock/node-tree/NodeTreePane.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
@@ -19,7 +19,7 @@ function useOpenActions(designFirst = false): NodeTreeOpenAction[] {
       onOpen: designFlow,
       functionIds: ['flow:main', 'flow:worker'],
     };
-    const flow = {key: 'open-flow', label: t('Open Flow'), icon: <BuildOutlined />, onOpen: editFlow};
+    const flow = {key: 'open-flow', label: t('Open Flow'), icon: <BlockOutlined />, onOpen: editFlow};
     return (designFirst ? [design, flow] : [flow, design]).filter((action) => action.onOpen);
   }, [designFirst, designFlow, editFlow]);
 }

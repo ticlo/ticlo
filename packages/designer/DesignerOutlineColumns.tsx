@@ -1,5 +1,5 @@
-import React, {useMemo, useSyncExternalStore} from 'react';
-import {BuildOutlined, EyeInvisibleOutlined, LockOutlined, SafetyOutlined} from '@ant-design/icons';
+import React, {useContext, useMemo, useSyncExternalStore} from 'react';
+import {BlockOutlined, EyeInvisibleOutlined, LockOutlined, SafetyOutlined} from '@ant-design/icons';
 import {
   Block,
   BlockIO,
@@ -9,15 +9,21 @@ import {
   type Flow,
   type FunctionDesc,
 } from '@ticlo/core';
-import {translateEditor} from '@ticlo/core/editor.ts';
+import {translateEditor, translateProperty} from '@ticlo/core/editor.ts';
 import type {PropListener} from '@ticlo/core/block/Dispatcher.ts';
 import {Library} from '@ticlo/core/block/Library.ts';
 import {useBlockValue} from '@ticlo/react';
+import {TicloI18NContext} from '@ticlo/editor/component/LayoutContext.ts';
 import type {NodeTreeItem} from '@ticlo/editor/node-tree/NodeTree.tsx';
 import {requestCallbacks} from '@ticlo/editor/util/RequestCallbacks.ts';
 import {getBlockDesc} from './StageDrop.ts';
 
 type DesignerAttr = '@d-lock' | '@d-seal' | '@d-hide';
+
+function attrTitle(attr: DesignerAttr, fallback: string): string {
+  const translated = translateProperty('', attr);
+  return translated === attr ? fallback : translated;
+}
 
 function resolveBlock(flow: Flow | null, main: Block | null, key: string): Block | null {
   if (main) {
@@ -160,11 +166,13 @@ const HiddenChildrenCell = React.memo(function HiddenChildrenCell({
   block,
   tags,
   item,
+  title,
   onOpenFlow,
 }: {
   block: Block | null;
   tags?: readonly string[];
   item: NodeTreeItem;
+  title: string;
   onOpenFlow?: (path: string, onSave: () => void) => void;
 }) {
   const hasHidden = useHasHiddenChildren(block, tags);
@@ -187,10 +195,10 @@ const HiddenChildrenCell = React.memo(function HiddenChildrenCell({
   return (
     <div
       className={`ticl-d-outline-col-flow ticl-d-outline-flow-active${canOpen ? '' : ' ticl-d-outline-disabled'}`}
-      title={translateEditor('Open Flow')}
+      title={title}
       onClick={onClick}
     >
-      <BuildOutlined />
+      <BlockOutlined />
     </div>
   );
 });
@@ -212,6 +220,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
   tags,
   onOpenFlow,
 }: DesignerOutlineColumnsProps) {
+  useContext(TicloI18NContext);
   const block = resolveBlock(flow, main, item.key);
   const conn = item.getConn();
   return (
@@ -223,7 +232,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
         attr="@d-lock"
         colClass="ticl-d-outline-col-lock"
         supported={hasAttributeDesc(desc, '@d-lock')}
-        title="@d-lock"
+        title={attrTitle('@d-lock', 'Lock')}
         icon={<LockOutlined />}
       />
       <AttributeToggleCell
@@ -233,7 +242,7 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
         attr="@d-seal"
         colClass="ticl-d-outline-col-seal"
         supported={hasAttributeDesc(desc, '@d-seal')}
-        title="@d-seal"
+        title={attrTitle('@d-seal', 'Seal')}
         icon={<SafetyOutlined />}
       />
       <AttributeToggleCell
@@ -243,10 +252,16 @@ export const DesignerOutlineColumns = React.memo(function DesignerOutlineColumns
         attr="@d-hide"
         colClass="ticl-d-outline-col-hide"
         supported={hasAttributeDesc(desc, '@d-hide')}
-        title="@d-hide"
+        title={attrTitle('@d-hide', 'Hide')}
         icon={<EyeInvisibleOutlined />}
       />
-      <HiddenChildrenCell block={block} tags={tags} item={item} onOpenFlow={onOpenFlow} />
+      <HiddenChildrenCell
+        block={block}
+        tags={tags}
+        item={item}
+        title={translateEditor('Open Flow')}
+        onOpenFlow={onOpenFlow}
+      />
     </div>
   );
 });

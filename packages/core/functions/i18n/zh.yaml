@@ -96,6 +96,12 @@
     '@name': 组件
     '@options':
       'web-authorization': 网页授权 # translated from: Web Authorization
+  '@d-lock':
+    '@name': 锁定 # translated from: Lock
+  '@d-seal':
+    '@name': 封装 # translated from: Seal
+  '@d-hide':
+    '@name': 隐藏 # translated from: Hide
 
 log:
   '@name': 日志 # translated from: Log
