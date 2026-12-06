@@ -81,6 +81,21 @@ Preserve saved layout when editing:
 
 `@has-change` and `@save-error` are runtime status, not saved layout.
 
+## Authoring examples and flow tests
+
+Keep `.ticlo` examples and flow tests clear in Dataflow view:
+
+- **Logic placement**: In UI flows, place logic Blocks inside the UI component that triggers or consumes them, or next to the non-visual Block that uses them (such as inside a worker or alongside a shared data Block) instead of grouping all logic Blocks at the flow root. Keep container `#order` limited to rendered children.
+- **Pin bound properties**: Always include every property with an input binding (`~prop`, including `#call`) or targeted by an output binding in `@b-p`. On embedded Blocks (`~prop: {"#is": ...}`), omit `#output` from `@b-p`, while pinning any extra outputs bound externally (such as `authorized` or `status`).
+- **Function-related Block names**: Name logic Blocks so the name includes or reflects its function name (for example `addCounter`, `setCounterState`, `joinPath`, `driveHttpClient`, `fetchDriveUser`, `draftHub`) rather than relying only on icons.
+- **Pin common logic properties**: On logic Blocks, pin common properties and configured values relevant to the flow (for example `separator`, `target0`, `action`, `url`, `method`, `key`, `use`).
+- **Embedded Blocks without nesting**: Embed `hub` and `auth:oauth` Blocks when they serve a single parent Block (such as `table:managed.~update` or `http:client.~auth`). Avoid nested levels of embedded Blocks — split multi-step transforms into sibling child Blocks instead. When a parent Block forwards authorization commands (`http:client` or `mqtt:client` with embedded `~auth`), place `@b-widget: "web-authorization"` on the parent Block.
+- **Left-to-right Dataflow layout**:
+  - Prefer relative `##.` paths over `#flow.` so Dataflow wires resolve cleanly.
+  - Place Blocks with output properties to the left of the Blocks that bind from them, and align connected properties vertically so binding wires run horizontally.
+  - An expanded Block (`w > 0`) places displayed row index `i` (counting `@b-p` entries plus each `@b-p` entry of an unhidden embedded sub-Block) at `y + 37 + viewH + i * 24` (`viewH = 48` for `button` or `web-authorization` widgets, `0` otherwise), and its footer self-output (`~#return: "##.#main"`) at row `N` (total displayed rows). Source row `i_src` aligns horizontally with target row `i_dst` when `y_dst = y_src + (viewH_src - viewH_dst) + (i_src - i_dst) * 24`.
+  - Whenever any direct child Block in a container specifies `@b-xyw`, assign non-overlapping `@b-xyw` coordinates to all direct child Blocks in that container so unpositioned siblings do not overlap on auto-placement.
+
 ## Examples
 
 ### Arithmetic

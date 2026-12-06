@@ -13,6 +13,7 @@
 - Protect runtime semantics, data integrity, wrong-target edits, undo/redo, permissions, and complex interactions with representative tests and reusable fixtures.
 - Remove obsolete or duplicate tests. Wording, icons, spacing, menu order, visibility, and exact default layouts do not need tests unless they protect a distinct functional risk.
 - Validate the affected package first. Broaden for shared behavior; repeat passed checks only after new changes or failures. Commands and test routing are in `docs/development.md`.
+- Follow `docs/flow-format.md#authoring-examples-and-flow-tests` when authoring or updating example and test `.ticlo` files.
 
 ## Documentation
 
