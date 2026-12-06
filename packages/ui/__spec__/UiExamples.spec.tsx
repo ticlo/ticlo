@@ -467,4 +467,33 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
   });
+
+  it('reuses cssVar.key across shared dark groups in ui/theme example with readable dark tokens', async () => {
+    const flow = new Flow();
+    flow.load(JSON.parse(uiModules['../../../examples/browser/ui/theme.ticlo']) as DataMap);
+    Root.run();
+    await root.waitRender(<TicloPage block={flow} />);
+
+    const cards = [...root.div.querySelectorAll<HTMLElement>('.ant-card')];
+    expect(cards).toHaveLength(3);
+    const [customCard, darkCard, sharedDarkCard] = cards;
+
+    expect(customCard.classList.contains('shared-dark-purple')).toBe(false);
+    expect(darkCard.classList.contains('shared-dark-purple')).toBe(true);
+    expect(sharedDarkCard.classList.contains('shared-dark-purple')).toBe(true);
+
+    const tokenStyles = [...document.head.querySelectorAll('style[data-token-hash="shared-dark-purple"]')].filter(
+      (style) => style.textContent?.includes('--ant-color-primary:')
+    );
+    expect(tokenStyles).toHaveLength(1);
+
+    for (const card of [darkCard, sharedDarkCard]) {
+      const styles = getComputedStyle(card);
+      expect(styles.getPropertyValue('--ant-color-bg-container').trim().toLowerCase()).toBe('#141414');
+      expect(styles.getPropertyValue('--ant-color-text-heading').trim()).toMatch(/^rgba\(\s*255,\s*255,\s*255/);
+    }
+
+    await root.waitRender(<div />);
+    flow.destroy();
+  });
 });

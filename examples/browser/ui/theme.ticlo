@@ -1,5 +1,16 @@
 {
   "#is": "",
+  "sharedDarkTheme": {
+    "algorithm": "dark",
+    "inherit": false,
+    "token": {
+      "colorPrimary": "#722ed1",
+      "borderRadius": 8
+    },
+    "cssVar": {
+      "key": "shared-dark-purple"
+    }
+  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -10,7 +21,9 @@
       "#order": [
         "header",
         "customCard",
-        "darkCard"
+        "darkCard",
+        "sharedDarkCard",
+        "footer"
       ],
       "style": {
         "left": 24,
@@ -39,17 +52,21 @@
         "desc": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Scoped Ant Design ConfigProvider overriding primary color, border radius, algorithm, size, and disabled state."
+          "content": "Three widget groups: one with a standalone green compact theme, and two sharing the same dark purple themeConfig and cssVar.key."
         }
       },
       "customCard": {
         "#is": "ui:card",
-        "title": "Custom Primary Color, Radius & Compact Algorithm",
+        "title": "Group 1: Green Compact Theme",
         "#addon": [
           "#-theme"
         ],
         "#-theme": {
           "#is": "ui:theme",
+          "#optional": [
+            "inherit"
+          ],
+          "inherit": false,
           "colorPrimary": "#00b96b",
           "borderRadius": 12,
           "algorithm": "compact",
@@ -98,14 +115,16 @@
       },
       "darkCard": {
         "#is": "ui:card",
-        "title": "Scoped Dark Theme & Disabled Mode",
+        "title": "Group 2: Shared Dark Purple Theme (cssVar.key: shared-dark-purple)",
         "#addon": [
           "#-dark"
         ],
         "#-dark": {
           "#is": "ui:theme",
-          "algorithm": "dark",
-          "colorPrimary": "#722ed1"
+          "~themeConfig": "##.##.##.##.sharedDarkTheme",
+          "@b-p": [
+            "themeConfig"
+          ]
         },
         "#order": [
           "row"
@@ -147,6 +166,89 @@
               "componentDisabled": true
             }
           }
+        }
+      },
+      "sharedDarkCard": {
+        "#is": "ui:card",
+        "title": "Group 3: Shared Dark Purple Theme (Reusing cssVar.key: shared-dark-purple)",
+        "#addon": [
+          "#-dark"
+        ],
+        "#-dark": {
+          "#is": "ui:theme",
+          "~themeConfig": "##.##.##.##.sharedDarkTheme",
+          "@b-p": [
+            "themeConfig"
+          ]
+        },
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "btn",
+            "sw",
+            "inp",
+            "tag",
+            "prog"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "btn": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Shared Action"
+          },
+          "sw": {
+            "#is": "ui:switch",
+            "checked": true
+          },
+          "inp": {
+            "#is": "ui:input",
+            "placeholder": "Shared dark input",
+            "style": {
+              "width": 180
+            }
+          },
+          "tag": {
+            "#is": "ui:tag",
+            "color": "purple",
+            "content": "cssVar: shared-dark-purple"
+          },
+          "prog": {
+            "#is": "ui:progress",
+            "percent": 85,
+            "style": {
+              "width": 160
+            }
+          }
+        }
+      },
+      "footer": {
+        "#is": "react:horizontal",
+        "#order": [
+          "hint",
+          "editorLink"
+        ],
+        "style": {
+          "gap": 6,
+          "alignItems": "center",
+          "flexWrap": "wrap"
+        },
+        "hint": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Design and export your own Ant Design theme JSON using the"
+        },
+        "editorLink": {
+          "#is": "ui:link",
+          "href": "https://ant.design/theme-editor",
+          "target": "_blank",
+          "content": "Ant Design Theme Editor (ant.design/theme-editor)"
         }
       }
     }
