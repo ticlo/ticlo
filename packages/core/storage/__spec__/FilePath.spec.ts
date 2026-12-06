@@ -15,6 +15,7 @@ describe('FilePath helpers', () => {
     expect(classifyFilePath('http://example.com/a.txt')).toBe('url');
     expect(classifyFilePath('https://example.com/a.txt')).toBe('url');
     expect(classifyFilePath('//cdn.example.com/a.txt')).toBe('url');
+    expect(classifyFilePath('data:image/png;base64,AAA')).toBe('url');
 
     expect(classifyFilePath('/assets/a.txt')).toBe('external');
     expect(classifyFilePath('./a.txt')).toBe('external');
@@ -33,6 +34,7 @@ describe('FilePath helpers', () => {
     expect(classifyFilePath('sub/file2.txt')).toBeUndefined();
     expect(classifyFilePath('.hidden')).toBeUndefined();
     expect(classifyFilePath('http-file.txt')).toBeUndefined();
+    expect(classifyFilePath('data-file.txt')).toBeUndefined();
   });
 
   it('matches isRelativeProjectFilePath identically to non-empty +/ relative paths', () => {
@@ -42,6 +44,7 @@ describe('FilePath helpers', () => {
       'http://example.com/a',
       'https://example.com/a',
       '//cdn.example.com/a',
+      'data:image/png;base64,AAA',
       '/abs/a',
       './rel/a',
       '../rel/a',
@@ -64,6 +67,11 @@ describe('FilePath helpers', () => {
     expect(normalizeLibraryId('+#root')).toBe('#root');
     expect(normalizeLibraryId('+proj2')).toBe('proj2');
     expect(normalizeLibraryId('proj2')).toBe('proj2');
+
+    expect(parseFilePath('data:image/png;base64,AAA')).toEqual({
+      kind: 'url',
+      path: 'data:image/png;base64,AAA',
+    });
 
     expect(parseFilePath('+/file2.txt', '+proj2')).toEqual({
       kind: 'project',
@@ -147,6 +155,7 @@ describe('FilePath helpers', () => {
     expect(resolveSubflowFilePath('++proj3/file.txt', '+proj1', '+proj2')).toBe('++proj3/file.txt');
     expect(resolveSubflowFilePath('https://a.com/x', '+proj1', '+proj2')).toBe('https://a.com/x');
     expect(resolveSubflowFilePath('//a.com/x', '+proj1', '+proj2')).toBe('//a.com/x');
+    expect(resolveSubflowFilePath('data:image/png;base64,AAA', '+proj1', '+proj2')).toBe('data:image/png;base64,AAA');
     expect(resolveSubflowFilePath('/abs/x', '+proj1', '+proj2')).toBe('/abs/x');
     expect(resolveSubflowFilePath('./rel/x', '+proj1', '+proj2')).toBe('./rel/x');
     expect(resolveSubflowFilePath('../rel/x', '+proj1', '+proj2')).toBe('../rel/x');

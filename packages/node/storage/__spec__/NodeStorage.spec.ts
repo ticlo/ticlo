@@ -142,6 +142,7 @@ describe('NodeStorage', () => {
     expect(storage.resolveFilePath('http://example.com/a.txt', '+main')).toBeUndefined();
     expect(storage.resolveFilePath('https://example.com/a.txt', '+main')).toBeUndefined();
     expect(storage.resolveFilePath('//cdn.example.com/a.txt', '+main')).toBeUndefined();
+    expect(storage.resolveFilePath('data:image/png;base64,AAA', '+main')).toBeUndefined();
     expect(storage.resolveFilePath('/etc/passwd', '+main')).toBeUndefined();
     expect(storage.resolveFilePath('./a.txt', '+main')).toBeUndefined();
     expect(storage.resolveFilePath('../a.txt', '+main')).toBeUndefined();
@@ -239,6 +240,7 @@ describe('NodeStorage', () => {
       'http://127.0.0.1:8010/file/serv/other/icon%231.svg'
     );
     expect(urlStorage.resolveFileUrl('https://cdn.example.com/a.png', '+proj1')).toBe('https://cdn.example.com/a.png');
+    expect(urlStorage.resolveFileUrl('data:image/png;base64,AAA', '+proj1')).toBe('data:image/png;base64,AAA');
     expect(urlStorage.resolveFileUrl('./local.png', '+proj1')).toBe('./local.png');
     expect(storage.resolveFileUrl('+/img/logo.png', '+proj1')).toBeUndefined();
 

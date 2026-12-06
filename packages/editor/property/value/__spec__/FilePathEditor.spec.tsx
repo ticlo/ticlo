@@ -93,6 +93,7 @@ describe('FilePathEditor', () => {
     for (const sample of [
       'https://a.com/x.png',
       '//cdn.a.com/x.png',
+      'data:image/svg+xml;utf8,%3Csvg%3E%3C/svg%3E',
       '/abs/x.png',
       './rel.png',
       '../up.png',

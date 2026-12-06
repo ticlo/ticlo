@@ -39,7 +39,7 @@
         "desc": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Previewable images and multi-image gallery wrapped by the ui:image-preview-group addon."
+          "content": "Previewable images and multi-image gallery using project assets and data URLs with the ui:image-preview-group addon."
         }
       },
       "singleCard": {
@@ -60,15 +60,15 @@
           "previewImg": {
             "#is": "ui:image",
             "width": 160,
-            "alt": "Previewable SVG",
-            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect width='200' height='150' rx='10' fill='%231677ff'/%3E%3Ccircle cx='65' cy='60' r='22' fill='%23ffd666'/%3E%3Cpath d='M20 130 L85 75 L130 110 L160 85 L185 130 Z' fill='%2369c0ff'/%3E%3C/svg%3E"
+            "alt": "Ticlo Abstract",
+            "src": "+/assets/ticlo-abstract.webp"
           },
           "staticImg": {
             "#is": "ui:image",
             "width": 160,
             "preview": false,
-            "alt": "Static SVG",
-            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect width='200' height='150' rx='10' fill='%2352c41a'/%3E%3Ctext x='100' y='82' font-family='sans-serif' font-size='18' fill='white' text-anchor='middle'%3ENo Preview%3C/text%3E%3C/svg%3E"
+            "alt": "Ticlo Ray",
+            "src": "+/assets/ticlo-ray.webp"
           }
         }
       },
@@ -97,17 +97,20 @@
           "img1": {
             "#is": "ui:image",
             "width": 120,
-            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Crect width='160' height='120' fill='%23ff7875'/%3E%3Ctext x='80' y='66' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle'%3EPhoto 1%3C/text%3E%3C/svg%3E"
+            "alt": "Ticlo Abstract",
+            "src": "+/assets/ticlo-abstract.webp"
           },
           "img2": {
             "#is": "ui:image",
             "width": 120,
-            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Crect width='160' height='120' fill='%23597ef7'/%3E%3Ctext x='80' y='66' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle'%3EPhoto 2%3C/text%3E%3C/svg%3E"
+            "alt": "Ticlo Ray",
+            "src": "+/assets/ticlo-ray.webp"
           },
           "img3": {
             "#is": "ui:image",
             "width": 120,
-            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Crect width='160' height='120' fill='%239254de'/%3E%3Ctext x='80' y='66' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle'%3EPhoto 3%3C/text%3E%3C/svg%3E"
+            "alt": "Data URL SVG",
+            "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0.33' y2='1'%3E%3Cstop offset='0' stop-color='%237cb0e5'/%3E%3Cstop offset='1' stop-color='%233f8cd9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='160' fill='url(%23g)'/%3E%3Ctext x='80' y='80' font-family='sans-serif' font-size='20' fill='white' text-anchor='middle' dominant-baseline='central' transform='rotate(30 80 80)'%3EData URL%3C/text%3E%3C/svg%3E"
           }
         }
       }

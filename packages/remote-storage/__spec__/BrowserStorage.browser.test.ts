@@ -400,6 +400,7 @@ describe('mixed browser storage', () => {
   it('resolves StaticStorage URLs and BrowserLocal async ObjectURLs with cache invalidation', async () => {
     expect(storage.resolveFilePath('https://example.com/a.png')).toBe('https://example.com/a.png');
     expect(storage.resolveFilePath('//cdn.example.com/a.png')).toBe('//cdn.example.com/a.png');
+    expect(storage.resolveFilePath('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
     expect(storage.resolveFilePath('./rel.png', '+main')).toBe('./rel.png');
     expect(storage.resolveFilePath('+/entry.ticlo', '+main')).toBe(
       'https://static.example/files/proj/main/entry.ticlo'

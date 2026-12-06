@@ -231,11 +231,8 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
       ...(controlCurrent !== undefined ? {current: controlCurrent} : undefined),
       onOpenChange: (nextOpen: boolean, info: {current: number}) => {
         setOpen(nextOpen);
-        if (typeof info?.current === 'number') {
-          setCurrent(info.current);
-          if (opt.currentOutput) {
-            block.updateValue('currentOutput', info.current);
-          }
+        if (!nextOpen && typeof info?.current === 'number' && opt.currentOutput) {
+          block.updateValue('currentOutput', info.current);
         }
         if (typeof nativePreview?.onOpenChange === 'function') {
           nativePreview.onOpenChange(nextOpen, info);
@@ -248,7 +245,9 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
         }
       },
       onChange: (nextCurrent: number, prevCurrent: number) => {
-        setCurrent(nextCurrent);
+        if (controlCurrent !== undefined) {
+          setCurrent(nextCurrent);
+        }
         if (opt.currentOutput) {
           block.updateValue('currentOutput', nextCurrent);
         }

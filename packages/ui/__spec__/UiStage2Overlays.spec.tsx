@@ -1,7 +1,7 @@
 import React, {act, useContext} from 'react';
 import {theme as antdTheme} from 'antd';
 import {vi} from 'vitest';
-import {Flow, globalFunctions, type DataMap} from '@ticlo/core';
+import {Flow, globalFunctions, shouldHappen, type DataMap} from '@ticlo/core';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {ComponentContext, ElementMap, metaKey, revealChild, TicloComp} from '@ticlo/react';
 import '../../react/style/index.css';
@@ -325,7 +325,7 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
 
     const pg = group.createBlock('#-pg');
     pg.setValue('#is', 'ui:image-preview-group');
-    pg.setValue('#optional', ['onOpenChange']);
+    pg.setValue('#optional', ['currentOutput', 'onOpenChange', 'onChange']);
 
     const tip = group.createBlock('#-tip');
     tip.setValue('#is', 'ui:tooltip');
@@ -334,21 +334,26 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     group.setValue('#addon', ['#-pg', '#-tip']);
     group.setValue('#order', ['img1', 'img2']);
 
+    const src1 =
+      "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='red' width='10' height='10'/%3E%3C/svg%3E";
+    const src2 =
+      "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='blue' width='10' height='10'/%3E%3C/svg%3E";
+
     const img1 = group.createBlock('img1');
     img1.setValue('#is', 'ui:image');
-    img1.setValue('src', 'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+    img1.setValue('src', src1);
     img1.setValue('alt', 'First');
     img1.setValue('width', 80);
 
     const img2 = group.createBlock('img2');
     img2.setValue('#is', 'ui:image');
-    img2.setValue('src', 'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+    img2.setValue('src', src2);
     img2.setValue('alt', 'Second');
     img2.setValue('width', 80);
 
     const standalone = flow.createBlock('single');
     standalone.setValue('#is', 'ui:image');
-    standalone.setValue('src', 'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+    standalone.setValue('src', src1);
     standalone.setValue('alt', 'Standalone');
     standalone.setValue('preview', false);
 
@@ -376,13 +381,73 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     });
     expect(document.body.querySelector('.ant-image-preview')).toBeNull();
 
-    // Clicking first image opens PreviewGroup preview
+    // Clicking second image opens PreviewGroup preview on the second image (not the first)
+    await act(async () => {
+      (imageWrappers[1] as HTMLElement).click();
+    });
+    flow.applyChange();
+    expect(pg.getValue('open')).toBe(true);
+    expect(pg.getValue('current')).toBeUndefined();
+    expect((pg.getValue('onOpenChange') as UiEvent).data?.open).toBe(true);
+    await shouldHappen(() => document.body.querySelector<HTMLImageElement>('.ant-image-preview-img')?.src === src2);
+
+    // Switching to previous image updates the preview image and currentOutput/onChange without forcing controlled current
+    await act(async () => {
+      document.body.querySelector<HTMLButtonElement>('.ant-image-preview-switch-prev')?.click();
+    });
+    flow.applyChange();
+    await shouldHappen(() => document.body.querySelector<HTMLImageElement>('.ant-image-preview-img')?.src === src1);
+    expect(pg.getValue('current')).toBeUndefined();
+    expect(pg.getValue('currentOutput')).toBe(0);
+    expect((pg.getValue('onChange') as UiEvent).data?.current).toBe(0);
+
+    // Close preview and click second image again — still opens at the clicked image
+    await act(async () => {
+      document.body.querySelector<HTMLButtonElement>('.ant-image-preview-close')?.click();
+    });
+    flow.applyChange();
+    expect(pg.getValue('open')).toBe(false);
+
+    await act(async () => {
+      (imageWrappers[1] as HTMLElement).click();
+    });
+    flow.applyChange();
+    expect(pg.getValue('open')).toBe(true);
+    await shouldHappen(() => document.body.querySelector<HTMLImageElement>('.ant-image-preview-img')?.src === src2);
+
+    // Close preview and click first image — opens at the first image
+    await act(async () => {
+      document.body.querySelector<HTMLButtonElement>('.ant-image-preview-close')?.click();
+    });
+    flow.applyChange();
     await act(async () => {
       (imageWrappers[0] as HTMLElement).click();
     });
     flow.applyChange();
-    expect(pg.getValue('open')).toBe(true);
-    expect((pg.getValue('onOpenChange') as UiEvent).data?.open).toBe(true);
+    await shouldHappen(() => document.body.querySelector<HTMLImageElement>('.ant-image-preview-img')?.src === src1);
+
+    // Close preview before testing controlled current
+    await act(async () => {
+      document.body.querySelector<HTMLButtonElement>('.ant-image-preview-close')?.click();
+    });
+    flow.applyChange();
+
+    // Controlled current: setting current=1 and open=true opens at img2, and switching updates current to 0
+    pg.setValue('current', 1);
+    pg.setValue('open', true);
+    flow.applyChange();
+    await shouldHappen(() => document.body.querySelector<HTMLImageElement>('.ant-image-preview-img')?.src === src2);
+    await act(async () => {
+      document.body.querySelector<HTMLButtonElement>('.ant-image-preview-switch-prev')?.click();
+    });
+    flow.applyChange();
+    expect(pg.getValue('current')).toBe(0);
+    await shouldHappen(() => document.body.querySelector<HTMLImageElement>('.ant-image-preview-img')?.src === src1);
+
+    await act(async () => {
+      document.body.querySelector<HTMLButtonElement>('.ant-image-preview-close')?.click();
+    });
+    flow.applyChange();
 
     // Standalone preview uses its configured previewOpen
     standalone.setValue('preview', true);
