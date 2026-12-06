@@ -1,4 +1,5 @@
 import React from 'react';
+import {userEvent} from 'vitest/browser';
 import {Flow, Root} from '@ticlo/core';
 import {Chart} from 'chart.js';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
@@ -65,13 +66,8 @@ describe('chart renderer', () => {
       expect(jan.dataset.interactive).toBe('true');
       expect(Number.parseFloat(jan.style.width)).toBeGreaterThan(0);
       expect(Number.parseFloat(jan.style.height)).toBeGreaterThan(0);
-      jan.dispatchEvent(
-        new PointerEvent('pointermove', {
-          bubbles: true,
-          clientX: jan.getBoundingClientRect().left + 2,
-          clientY: jan.getBoundingClientRect().top + 2,
-        })
-      );
+      await userEvent.hover(view.div.querySelector('canvas'), {position: {x: 5, y: 5}});
+      await userEvent.hover(jan);
       await view.waitRender();
       await vi.waitFor(() =>
         expect((view.div.querySelector('.ticl-chart-tooltip') as HTMLElement).style.display).toBe('block')
