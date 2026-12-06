@@ -46,6 +46,7 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium --with-deps
       - run: mkdir -p coverage css
+      - run: pnpm run build-i18n
       - run: pnpm run build-icons
       - run: pnpm run build-css
       - run: pnpm run build-antd-style
