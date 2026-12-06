@@ -74,14 +74,30 @@
               "max": 100,
               "style": {
                 "width": 360
-              }
+              },
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                180
+              ]
             },
             "progress": {
               "#is": "ui:progress",
               "~percent": "##.slider.value",
               "style": {
                 "width": 260
-              }
+              },
+              "@b-p": [
+                "percent"
+              ],
+              "@b-xyw": [
+                288,
+                36,
+                180
+              ]
             }
           },
           "rangeSlider": {

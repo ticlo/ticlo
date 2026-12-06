@@ -111,6 +111,11 @@
               "hoverAny",
               "multi"
             ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ],
             "style": {
               "gap": 12,
               "flexWrap": "wrap"
@@ -125,6 +130,15 @@
               ],
               "showSearch": true,
               "placeholder": "Please select",
+              "@b-p": [
+                "options",
+                "value"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                168
+              ],
               "style": {
                 "width": 240
               }
@@ -139,6 +153,14 @@
               "expandTrigger": "hover",
               "changeOnSelect": true,
               "placeholder": "Hover / select any level",
+              "@b-p": [
+                "options"
+              ],
+              "@b-xyw": [
+                36,
+                156,
+                168
+              ],
               "style": {
                 "width": 240
               }
@@ -148,6 +170,14 @@
               "~options": "##.##.##.##.##.##.regionOptions",
               "multiple": true,
               "placeholder": "Multiple paths",
+              "@b-p": [
+                "options"
+              ],
+              "@b-xyw": [
+                36,
+                252,
+                168
+              ],
               "style": {
                 "width": 280
               }
@@ -156,14 +186,45 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
-            "~content": {
+            "~content": "joinText.#output",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              204
+            ],
+            "joinPath": {
+              "#is": "join",
+              "[]": 1,
+              "separator": " / ",
+              "~0": "##.##.row.basic.value",
+              "@b-p": [
+                "0",
+                "separator",
+                "#output"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                192
+              ]
+            },
+            "joinText": {
               "#is": "join",
               "0": "Path: ",
-              "~1": {
-                "#is": "join",
-                "separator": " / ",
-                "~0": "##.##.##.row.basic.value"
-              }
+              "~1": "##.joinPath.#output",
+              "@b-p": [
+                "0",
+                "1",
+                "#output"
+              ],
+              "@b-xyw": [
+                300,
+                60,
+                192
+              ]
             }
           }
         }

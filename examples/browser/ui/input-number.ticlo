@@ -77,7 +77,10 @@
               "step": 1,
               "style": {
                 "width": 140
-              }
+              },
+              "@b-p": [
+                "value"
+              ]
             },
             "decimal": {
               "#is": "ui:input-number",
@@ -114,10 +117,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Bounded value: ",
-              "~1": "##.##.row.bounded.value"
+              "~1": "##.##.row.bounded.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

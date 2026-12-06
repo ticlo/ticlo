@@ -78,7 +78,15 @@
             "placeholder": "Type @ to mention someone",
             "style": {
               "width": 460
-            }
+            },
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ]
           },
           "multiPrefix": {
             "#is": "ui:mentions",
@@ -97,15 +105,32 @@
             "placeholder": "Type @ or # to trigger suggestions",
             "style": {
               "width": 460
-            }
+            },
+            "@b-xyw": [
+              36,
+              192,
+              180
+            ]
           },
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Text: ",
-              "~1": "##.##.basic.value"
+              "~1": "##.##.basic.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

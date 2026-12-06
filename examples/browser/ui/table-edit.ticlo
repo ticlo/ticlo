@@ -15,6 +15,14 @@
               "name": "value",
               "type": "number"
             }
+          ],
+          "@b-p": [
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
           ]
         },
         "#is": "",
@@ -22,13 +30,29 @@
           "#is": "hub",
           "#sync": true,
           "~default": "##.#inputs.value",
-          "~0": "##.#main.slider.onChange.data.value"
+          "~0": "##.#main.slider.onChange.data.value",
+          "@b-p": [
+            "default",
+            "0",
+            "#output"
+          ],
+          "@b-xyw": [
+            264,
+            36,
+            216
+          ]
         },
         "#main": {
           "#is": "react:horizontal",
           "#order": [
             "slider",
             "valText"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            264,
+            180,
+            168
           ],
           "style": {
             "gap": 8,
@@ -47,7 +71,17 @@
               "onChange",
               "onChangeComplete"
             ],
-            "~value": "##.##.draftHub.#output"
+            "~value": "##.##.draftHub.#output",
+            "@b-p": [
+              "value",
+              "onChange",
+              "onChangeComplete"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              192
+            ]
           },
           "valText": {
             "#is": "ui:text",
@@ -55,10 +89,22 @@
               "width": 40,
               "textAlign": "right"
             },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              192
+            ],
             "~content": {
               "#is": "join",
               "~0": "##.##.##.draftHub.#output",
-              "1": "%"
+              "1": "%",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         },
@@ -66,7 +112,17 @@
           "#is": "",
           "~#return": "##.#main",
           "~value": "##.draftHub.#output",
-          "~onCommit": "##.#main.slider.onChangeComplete"
+          "~onCommit": "##.#main.slider.onChangeComplete",
+          "@b-p": [
+            "value",
+            "onCommit",
+            "#return"
+          ],
+          "@b-xyw": [
+            552,
+            84,
+            192
+          ]
         }
       }
     },
@@ -85,20 +141,48 @@
               "name": "row",
               "type": "object"
             }
+          ],
+          "@b-p": [
+            "row"
+          ],
+          "@b-xyw": [
+            36,
+            60,
+            156
           ]
         },
         "#is": "",
-        "nextProgress": {
+        "addProgress": {
           "#is": "add",
           "~0": "##.#inputs.row.progress",
-          "1": 10
+          "1": 10,
+          "@b-p": [
+            "0",
+            "1",
+            "#output"
+          ],
+          "@b-xyw": [
+            264,
+            60,
+            168
+          ]
         },
-        "dupName": {
+        "joinCopyName": {
           "#is": "join",
           "~0": "##.#inputs.row.name",
-          "1": " Copy"
+          "1": " Copy",
+          "@b-p": [
+            "0",
+            "1",
+            "#output"
+          ],
+          "@b-xyw": [
+            264,
+            240,
+            168
+          ]
         },
-        "dupRow": {
+        "createDupRow": {
           "#is": "create-object",
           "#custom": [
             {
@@ -122,30 +206,43 @@
               "type": "toggle"
             }
           ],
-          "~name": "##.dupName.#output",
+          "~name": "##.joinCopyName.#output",
           "~owner": "##.#inputs.row.owner",
           "~priority": "##.#inputs.row.priority",
           "~progress": "##.#inputs.row.progress",
-          "~active": "##.#inputs.row.active"
+          "~active": "##.#inputs.row.active",
+          "@b-p": [
+            "name",
+            "owner",
+            "priority",
+            "progress",
+            "active",
+            "#output"
+          ],
+          "@b-xyw": [
+            504,
+            288,
+            180
+          ]
         },
-        "boostEvent": {
+        "editEventBoost": {
           "#is": "table:edit-event",
           "action": "updateCell",
           "column": "progress",
-          "~value": "##.nextProgress.#output",
-          "~#call": "##.#main.boostBtn.onClick"
-        },
-        "dupEvent": {
-          "#is": "table:edit-event",
-          "action": "addRow",
-          "~row": "##.dupRow.#output",
-          "~#call": "##.#main.dupBtn.onClick"
-        },
-        "actionHub": {
-          "#is": "hub",
-          "#sync": true,
-          "~0": "##.boostEvent.#output",
-          "~1": "##.dupEvent.#output"
+          "~value": "##.addProgress.#output",
+          "~#call": "##.#main.boostBtn.onClick",
+          "@b-p": [
+            "#call",
+            "action",
+            "column",
+            "value",
+            "#output"
+          ],
+          "@b-xyw": [
+            756,
+            36,
+            204
+          ]
         },
         "#main": {
           "#is": "react:horizontal",
@@ -153,6 +250,12 @@
             "boostBtn",
             "dupBtn",
             "delBtn"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            756,
+            228,
+            168
           ],
           "style": {
             "gap": 6
@@ -163,7 +266,16 @@
             "#optional": [
               "onClick"
             ],
-            "content": "+10%"
+            "content": "+10%",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ]
           },
           "dupBtn": {
             "#is": "ui:button",
@@ -171,7 +283,16 @@
             "#optional": [
               "onClick"
             ],
-            "content": "Duplicate"
+            "content": "Duplicate",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              156,
+              168
+            ]
           },
           "delBtn": {
             "#is": "ui:button",
@@ -180,14 +301,59 @@
             "#optional": [
               "onClick"
             ],
-            "content": "Delete"
+            "content": "Delete",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              276,
+              168
+            ]
           }
+        },
+        "editEventDup": {
+          "#is": "table:edit-event",
+          "action": "addRow",
+          "~row": "##.createDupRow.#output",
+          "~#call": "##.#main.dupBtn.onClick",
+          "@b-p": [
+            "#call",
+            "action",
+            "row",
+            "#output"
+          ],
+          "@b-xyw": [
+            756,
+            360,
+            204
+          ]
         },
         "#outputs": {
           "#is": "",
           "~#return": "##.#main",
-          "~onEdit": "##.actionHub.#output",
-          "~onDelete": "##.#main.delBtn.onClick"
+          "~onEdit": {
+            "#is": "hub",
+            "#sync": true,
+            "~0": "##.##.editEventBoost.#output",
+            "~1": "##.##.editEventDup.#output",
+            "@b-p": [
+              "0",
+              "1"
+            ]
+          },
+          "~onDelete": "##.#main.delBtn.onClick",
+          "@b-p": [
+            "onEdit",
+            "onDelete",
+            "#return"
+          ],
+          "@b-xyw": [
+            1032,
+            108,
+            216
+          ]
         }
       }
     }
@@ -226,18 +392,38 @@
         "active": false
       }
     ],
-    "~update": "##.editHub.#output"
-  },
-  "editHub": {
-    "#is": "hub",
-    "#sync": true,
-    "[]": 3,
-    "~0": "##.#main.page.cellCard.cellTable.onEdit",
-    "~1": "##.#main.page.rowCard.rowTable.onEdit",
-    "~2": "##.#main.page.workerCard.workerTable.onEdit"
+    "~update": {
+      "#is": "hub",
+      "#sync": true,
+      "[]": 3,
+      "~0": "##.##.#main.page.cellCard.cellTable.onEdit",
+      "~1": "##.##.#main.page.rowCard.rowTable.onEdit",
+      "~2": "##.##.#main.page.workerCard.workerTable.onEdit",
+      "@b-p": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "@b-p": [
+      "data",
+      "format",
+      "rowKey",
+      "update"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      264
+    ]
   },
   "#main": {
     "#is": "react:absolute",
+    "@b-xyw": [
+      372,
+      36,
+      168
+    ],
     "#order": [
       "page"
     ],
@@ -295,6 +481,10 @@
             "onEdit"
           ],
           "~dataSource": "##.##.##.##.managedTable.data",
+          "@b-p": [
+            "dataSource",
+            "onEdit"
+          ],
           "rowKey": "id",
           "size": "small",
           "bordered": true,
@@ -415,6 +605,10 @@
             "onEdit"
           ],
           "~dataSource": "##.##.##.##.managedTable.data",
+          "@b-p": [
+            "dataSource",
+            "onEdit"
+          ],
           "rowKey": "id",
           "size": "small",
           "bordered": true,
@@ -525,6 +719,10 @@
             "onEdit"
           ],
           "~dataSource": "##.##.##.##.managedTable.data",
+          "@b-p": [
+            "dataSource",
+            "onEdit"
+          ],
           "rowKey": "id",
           "size": "small",
           "bordered": true,

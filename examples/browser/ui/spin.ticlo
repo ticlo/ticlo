@@ -102,6 +102,11 @@
               "lbl",
               "sw"
             ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ],
             "style": {
               "gap": 8,
               "alignItems": "center"
@@ -112,13 +117,24 @@
             },
             "sw": {
               "#is": "ui:switch",
-              "checked": true
+              "checked": true,
+              "@b-p": [
+                "checked"
+              ]
             }
           },
           "spinBox": {
             "#is": "ui:spin",
             "~spinning": "##.ctrl.sw.checked",
             "description": "Loading data...",
+            "@b-p": [
+              "spinning"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              168
+            ],
             "#order": [
               "alert"
             ],

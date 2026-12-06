@@ -17,6 +17,14 @@
               "name": "value",
               "type": "number"
             }
+          ],
+          "@b-p": [
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
           ]
         },
         "#main": {
@@ -32,11 +40,27 @@
             "borderRadius": 6,
             "fontWeight": 600
           },
-          "~content": "##.#inputs.value"
+          "~content": "##.#inputs.value",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            264,
+            36,
+            168
+          ]
         },
         "#outputs": {
           "#is": "",
-          "~#return": "##.#main"
+          "~#return": "##.#main",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            504,
+            60,
+            156
+          ]
         }
       }
     }

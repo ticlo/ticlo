@@ -1,23 +1,5 @@
 {
   "#is": "",
-  "counter": 0,
-  "inc": {
-    "#is": "add",
-    "~0": "##.counter",
-    "1": 1
-  },
-  "increment": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.interactiveCard.row.counterBtn.onClick",
-    "~input0": "##.counter",
-    "~target0": "##.inc.#output"
-  },
-  "reset": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.interactiveCard.row.resetBtn.onClick",
-    "~input0": "##.counter",
-    "target0": 0
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -315,6 +297,17 @@
         ],
         "row": {
           "#is": "react:horizontal",
+          "#custom": [
+            {
+              "name": "counter",
+              "type": "number",
+              "pinned": true
+            }
+          ],
+          "counter": 0,
+          "@b-p": [
+            "counter"
+          ],
           "#order": [
             "counterBtn",
             "resetBtn",
@@ -331,9 +324,54 @@
             ],
             "type": "primary",
             "content": "Click Me",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
+            ],
             "icon": {
               "#is": "ui:icon",
-              "name": "plus"
+              "name": "plus",
+              "@b-xyw": [
+                36,
+                192,
+                168
+              ]
+            },
+            "addCounter": {
+              "#is": "add",
+              "~0": "##.##.counter",
+              "1": 1,
+              "@b-p": [
+                "0",
+                "1",
+                "#output"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                168
+              ]
+            },
+            "setCounterState": {
+              "#is": "set-state",
+              "~#call": "##.onClick",
+              "~input0": "##.##.counter",
+              "~target0": "##.addCounter.#output",
+              "@b-p": [
+                "#call",
+                "input0",
+                "target0"
+              ],
+              "@b-xyw": [
+                276,
+                36,
+                204
+              ]
             }
           },
           "resetBtn": {
@@ -341,15 +379,52 @@
             "#optional": [
               "onClick"
             ],
-            "content": "Reset"
+            "content": "Reset",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              156,
+              180
+            ],
+            "resetCounterState": {
+              "#is": "set-state",
+              "~#call": "##.onClick",
+              "~input0": "##.##.counter",
+              "target0": 0,
+              "@b-p": [
+                "#call",
+                "input0",
+                "target0"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                204
+              ]
+            }
           },
           "readout": {
             "#is": "ui:text",
             "strong": true,
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Clicks: ",
-              "~1": "##.##.##.##.##.##.counter"
+              "~1": "##.##.counter",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

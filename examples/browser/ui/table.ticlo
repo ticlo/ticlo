@@ -19,22 +19,52 @@
       "type": "object"
      }
     ],
-    "#is": ""
+    "#is": "",
+    "@b-p": [
+     "row",
+     "value"
+    ],
+    "@b-xyw": [
+     36,
+     60,
+     156
+    ]
    },
    "#is": "",
    "#main": {
     "#is": "ui:tag",
     "color": "blue",
+    "@b-p": [
+     "content"
+    ],
+    "@b-xyw": [
+     264,
+     36,
+     204
+    ],
     "~content": {
      "#is": "join",
      "separator": " · ",
      "~0": "##.##.#inputs.row.name",
-     "~1": "##.##.#inputs.value"
+     "~1": "##.##.#inputs.value",
+     "@b-p": [
+      "0",
+      "1",
+      "separator"
+     ]
     }
    },
    "#outputs": {
     "#is": "",
-    "~#return": "##.#main"
+    "~#return": "##.#main",
+    "@b-p": [
+     "#return"
+    ],
+    "@b-xyw": [
+     540,
+     132,
+     156
+    ]
    }
   }
  }

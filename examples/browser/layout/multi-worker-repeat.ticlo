@@ -25,6 +25,16 @@
               "name": "value",
               "type": "number"
             }
+          ],
+          "@b-p": [
+            "id",
+            "label",
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
           ]
         },
         "#main": {
@@ -32,6 +42,12 @@
           "#order": [
             "name",
             "amount"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            264,
+            36,
+            156
           ],
           "style": {
             "width": 360,
@@ -43,11 +59,27 @@
           },
           "name": {
             "#is": "react:span",
-            "~content": "##.##.#inputs.label"
+            "~content": "##.##.#inputs.label",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ]
           },
           "amount": {
             "#is": "react:span",
             "~content": "##.##.#inputs.value",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              36,
+              120,
+              168
+            ],
             "style": {
               "fontWeight": 700
             }
@@ -55,7 +87,15 @@
         },
         "#outputs": {
           "#is": "",
-          "~#return": "##.#main"
+          "~#return": "##.#main",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            492,
+            36,
+            156
+          ]
         }
       }
     }
@@ -84,11 +124,24 @@
     ],
     "list": {
       "#is": "react:vertical",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        216
+      ],
       "~content": {
         "#is": "multi-worker",
         "~input": "##.##.##.items",
         "key": "id",
-        "use": ":item"
+        "use": ":item",
+        "@b-p": [
+          "input",
+          "key",
+          "use"
+        ]
       },
       "style": {
         "left": 24,

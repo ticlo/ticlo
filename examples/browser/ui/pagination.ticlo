@@ -86,24 +86,41 @@
               20,
               50,
               100
+            ],
+            "@b-p": [
+              "current",
+              "pageSizeOutput"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
             ]
           },
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              228
+            ],
             "~content": {
               "#is": "join",
-              "separator": " | ",
-              "~0": {
-                "#is": "join",
-                "0": "Page: ",
-                "~1": "##.##.##.pgn.current"
-              },
-              "~1": {
-                "#is": "join",
-                "0": "Page Size: ",
-                "~1": "##.##.##.pgn.pageSizeOutput"
-              }
+              "[]": 4,
+              "0": "Page: ",
+              "~1": "##.##.pgn.current",
+              "2": " | Page Size: ",
+              "~3": "##.##.pgn.pageSizeOutput",
+              "@b-p": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ]
             }
           }
         }

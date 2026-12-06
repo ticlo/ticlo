@@ -78,6 +78,9 @@
                   "clickedKey"
                 ],
                 "arrow": true,
+                "@b-p": [
+                  "clickedKey"
+                ],
                 "items": [
                   {
                     "key": "edit",
@@ -130,10 +133,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Last clicked key: ",
-              "~1": "##.##.row.hoverMenu.#-dd.clickedKey"
+              "~1": "##.##.row.hoverMenu.#-dd.clickedKey",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

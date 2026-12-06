@@ -8,6 +8,11 @@
     ],
     "page": {
       "#is": "react:vertical",
+      "@b-xyw": [
+        36,
+        36,
+        168
+      ],
       "#order": [
         "header",
         "demoCard"
@@ -66,7 +71,10 @@
               "top",
               "bottom"
             ],
-            "value": "right"
+            "value": "right",
+            "@b-p": [
+              "value"
+            ]
           },
           "openBtn": {
             "#is": "ui:button",
@@ -74,7 +82,11 @@
               "onClick"
             ],
             "type": "primary",
-            "content": "Open Drawer"
+            "content": "Open Drawer",
+            "@b-p": [
+              "content",
+              "onClick"
+            ]
           }
         }
       }
@@ -86,6 +98,16 @@
       "~show": "##.page.demoCard.row.openBtn.onClick",
       "~hide": "extra.onClick",
       "title": "Drawer Panel",
+      "@b-p": [
+        "placement",
+        "show",
+        "hide"
+      ],
+      "@b-xyw": [
+        276,
+        36,
+        192
+      ],
       "extra": {
         "#is": "ui:button",
         "#optional": [
@@ -93,13 +115,27 @@
         ],
         "type": "primary",
         "size": "small",
-        "content": "Done"
+        "content": "Done",
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ]
       },
       "#order": [
         "body"
       ],
       "body": {
         "#is": "react:vertical",
+        "@b-xyw": [
+          36,
+          156,
+          168
+        ],
         "#order": [
           "p1",
           "p2"
@@ -114,10 +150,17 @@
         "p2": {
           "#is": "ui:text",
           "type": "secondary",
+          "@b-p": [
+            "content"
+          ],
           "~content": {
             "#is": "join",
             "0": "Current placement: ",
-            "~1": "##.##.##.placement"
+            "~1": "##.##.##.placement",
+            "@b-p": [
+              "0",
+              "1"
+            ]
           }
         }
       }

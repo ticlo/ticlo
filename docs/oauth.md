@@ -98,10 +98,10 @@ An existing usable grant also emits `authorized` when the Block loads.
    Enable the Drive API and add your account as a test user if the app is in
    Testing. See [Google's web server OAuth setup](https://developers.google.com/identity/protocols/oauth2/web-server).
 2. Run `pnpm dev` and open **Examples → oauth → google-drive** in the local Editor.
-3. Select `googleDriveAuth`. Paste the matching Google Client Secret into
+3. Select `driveHttpClient.~auth`. Paste the matching Google Client Secret into
    `#secret` in the Properties panel, press Enter, and save the Flow.
-4. Click **Connect Google Drive** and complete authorization in the Google popup.
-   After consent, `getDriveUser.#output` displays the Drive account's name and email.
+4. Click **Connect Google Drive** on `driveHttpClient` and complete authorization in the Google popup.
+   After consent, `fetchDriveUser.#output` displays the Drive account's name and email.
 
 The development host binds to loopback and stores encrypted grants under
 `app/server/files/.oauth-grants`. It creates a browser session when the

@@ -61,15 +61,35 @@
           "stars": {
             "#is": "ui:rate",
             "value": 3.5,
-            "allowHalf": true
+            "allowHalf": true,
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ]
           },
           "readout": {
             "#is": "ui:text",
             "strong": true,
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Score: ",
-              "~1": "##.##.stars.value"
+              "~1": "##.##.stars.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

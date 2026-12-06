@@ -111,7 +111,15 @@
             "value": 68,
             "style": {
               "width": 320
-            }
+            },
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
+            ]
           },
           "row": {
             "#is": "react:horizontal",
@@ -120,6 +128,11 @@
               "dashboard",
               "smallCircle"
             ],
+            "@b-xyw": [
+              288,
+              36,
+              168
+            ],
             "style": {
               "gap": 24,
               "alignItems": "center"
@@ -127,18 +140,39 @@
             "circle": {
               "#is": "ui:progress",
               "type": "circle",
-              "~percent": "##.##.slider.value"
+              "~percent": "##.##.slider.value",
+              "@b-p": [
+                "percent"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                168
+              ]
             },
             "dashboard": {
               "#is": "ui:progress",
               "type": "dashboard",
-              "~percent": "##.##.slider.value"
+              "~percent": "##.##.slider.value",
+              "@b-p": [
+                "percent"
+              ],
+              "@b-xyw": [
+                36,
+                132,
+                168
+              ]
             },
             "smallCircle": {
               "#is": "ui:progress",
               "type": "circle",
               "percent": 100,
-              "size": 80
+              "size": 80,
+              "@b-xyw": [
+                36,
+                228,
+                168
+              ]
             }
           }
         }

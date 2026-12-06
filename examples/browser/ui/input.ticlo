@@ -66,6 +66,11 @@
               "md",
               "sm"
             ],
+            "@b-xyw": [
+              36,
+              192,
+              168
+            ],
             "style": {
               "gap": 8
             },
@@ -114,15 +119,35 @@
             "suffix": ".org",
             "style": {
               "width": 360
-            }
+            },
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ]
           },
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Current value: ",
-              "~1": "##.##.affixInput.value"
+              "~1": "##.##.affixInput.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

@@ -61,15 +61,35 @@
           "seg": {
             "#is": "ui:segmented",
             "options": "Daily, Weekly, Monthly, Quarterly, Yearly",
-            "value": "Weekly"
+            "value": "Weekly",
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ]
           },
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Selected interval: ",
-              "~1": "##.##.seg.value"
+              "~1": "##.##.seg.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           },
           "blockSeg": {
@@ -79,7 +99,12 @@
             ],
             "block": true,
             "options": "Overview, Dataflow, Designer, Logs",
-            "value": "Designer"
+            "value": "Designer",
+            "@b-xyw": [
+              36,
+              192,
+              180
+            ]
           }
         }
       },

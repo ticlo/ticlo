@@ -64,6 +64,11 @@
               "r1",
               "r2"
             ],
+            "@b-xyw": [
+              36,
+              192,
+              168
+            ],
             "style": {
               "gap": 16
             },
@@ -81,6 +86,14 @@
           "group": {
             "#is": "ui:radio-group",
             "value": "react",
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ],
             "#order": [
               "a",
               "b",
@@ -105,10 +118,22 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Selected: ",
-              "~1": "##.##.group.value"
+              "~1": "##.##.group.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

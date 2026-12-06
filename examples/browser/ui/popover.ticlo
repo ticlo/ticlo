@@ -60,6 +60,11 @@
           "hoverBtn": {
             "#is": "ui:button",
             "content": "Hover me",
+            "@b-xyw": [
+              36,
+              168,
+              168
+            ],
             "#addon": [
               "#-pop"
             ],
@@ -75,6 +80,11 @@
             "#is": "ui:button",
             "type": "primary",
             "content": "Click for Rich Content",
+            "@b-xyw": [
+              276,
+              36,
+              192
+            ],
             "#addon": [
               "#-pop"
             ],
@@ -85,6 +95,10 @@
               "placement": "right",
               "~show": "##.##.showBtn.onClick",
               "~hide": "body.closeBtn.onClick",
+              "@b-p": [
+                "show",
+                "hide"
+              ],
               "#order": [
                 "body"
               ],
@@ -113,7 +127,11 @@
                     "onClick"
                   ],
                   "size": "small",
-                  "content": "Close"
+                  "content": "Close",
+                  "@b-p": [
+                    "content",
+                    "onClick"
+                  ]
                 }
               }
             }
@@ -123,7 +141,16 @@
             "#optional": [
               "onClick"
             ],
-            "content": "Open via show"
+            "content": "Open via show",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ]
           }
         }
       }

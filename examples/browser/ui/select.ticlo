@@ -95,7 +95,10 @@
               ],
               "style": {
                 "width": 180
-              }
+              },
+              "@b-p": [
+                "value"
+              ]
             },
             "multi": {
               "#is": "ui:select",
@@ -128,10 +131,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Single selected: ",
-              "~1": "##.##.row.single.value"
+              "~1": "##.##.row.single.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

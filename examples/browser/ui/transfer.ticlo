@@ -96,19 +96,59 @@
               "Available",
               "Enabled"
             ],
-            "showSearch": true
+            "showSearch": true,
+            "@b-p": [
+              "dataSource",
+              "targetKeys"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
+            ]
           },
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
-            "~content": {
+            "~content": "joinText.#output",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
+            "joinKeys": {
+              "#is": "join",
+              "[]": 1,
+              "separator": ", ",
+              "~0": "##.##.xfer.targetKeys",
+              "@b-p": [
+                "0",
+                "separator",
+                "#output"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                192
+              ]
+            },
+            "joinText": {
               "#is": "join",
               "0": "Target keys: ",
-              "~1": {
-                "#is": "join",
-                "separator": ", ",
-                "~0": "##.##.##.xfer.targetKeys"
-              }
+              "~1": "##.joinKeys.#output",
+              "@b-p": [
+                "0",
+                "1",
+                "#output"
+              ],
+              "@b-xyw": [
+                300,
+                60,
+                192
+              ]
             }
           }
         }
@@ -132,6 +172,9 @@
           "titles": [
             "Source",
             "Selected"
+          ],
+          "@b-p": [
+            "dataSource"
           ]
         }
       }

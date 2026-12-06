@@ -78,7 +78,10 @@
               "options": "Burns Bay Road, Downing Street, Wall Street, Market Street",
               "style": {
                 "width": 240
-              }
+              },
+              "@b-p": [
+                "value"
+              ]
             },
             "filled": {
               "#is": "ui:auto-complete",
@@ -108,10 +111,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Current input: ",
-              "~1": "##.##.row.basic.value"
+              "~1": "##.##.row.basic.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

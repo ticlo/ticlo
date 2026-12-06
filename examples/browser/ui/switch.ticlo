@@ -110,21 +110,50 @@
             "#is": "ui:switch",
             "checked": false,
             "checkedChildren": "Locked",
-            "unCheckedChildren": "Enabled"
+            "unCheckedChildren": "Enabled",
+            "@b-p": [
+              "checked"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              168
+            ]
           },
           "targetBtn": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Action Button",
-            "~disabled": "##.toggle.checked"
+            "~disabled": "##.toggle.checked",
+            "@b-p": [
+              "disabled",
+              "content"
+            ],
+            "@b-xyw": [
+              276,
+              192,
+              168
+            ]
           },
           "label": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Disabled: ",
-              "~1": "##.##.toggle.checked"
+              "~1": "##.##.toggle.checked",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

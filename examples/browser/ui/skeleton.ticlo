@@ -63,6 +63,11 @@
               "label",
               "loadingSwitch"
             ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ],
             "style": {
               "gap": 8,
               "alignItems": "center"
@@ -73,7 +78,10 @@
             },
             "loadingSwitch": {
               "#is": "ui:switch",
-              "checked": true
+              "checked": true,
+              "@b-p": [
+                "checked"
+              ]
             }
           },
           "skel": {
@@ -84,6 +92,14 @@
             "paragraph": {
               "rows": 3
             },
+            "@b-p": [
+              "loading"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              168
+            ],
             "#order": [
               "loaded"
             ],

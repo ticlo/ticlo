@@ -76,7 +76,10 @@
                 "textOutput"
               ],
               "value": "2026-06-15",
-              "placeholder": "Select date"
+              "placeholder": "Select date",
+              "@b-p": [
+                "textOutput"
+              ]
             },
             "withTime": {
               "#is": "ui:date-picker",
@@ -136,10 +139,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Selected text: ",
-              "~1": "##.##.row1.basic.textOutput"
+              "~1": "##.##.row1.basic.textOutput",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

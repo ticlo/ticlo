@@ -178,7 +178,11 @@
             "movies": {
               "#is": "ui:checkable-tag",
               "checked": true,
-              "content": "Movies"
+              "content": "Movies",
+              "@b-p": [
+                "content",
+                "checked"
+              ]
             },
             "books": {
               "#is": "ui:checkable-tag",
@@ -199,10 +203,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Movies checked: ",
-              "~1": "##.##.row.movies.checked"
+              "~1": "##.##.row.movies.checked",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

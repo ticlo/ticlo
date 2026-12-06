@@ -1,18 +1,5 @@
 {
   "#is": "",
-  "status": "Waiting for confirmation",
-  "onConfirmed": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.demoCard.row.delBtn.#-confirm.onConfirm",
-    "~input0": "##.status",
-    "target0": "Confirmed deletion!"
-  },
-  "onCancelled": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.demoCard.row.delBtn.#-confirm.onCancel",
-    "~input0": "##.status",
-    "target0": "Cancelled deletion"
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -88,13 +75,53 @@
               "description": "Are you sure you want to delete this task?",
               "okText": "Yes",
               "cancelText": "No",
-              "okType": "primary"
+              "okType": "primary",
+              "@b-p": [
+                "title",
+                "onConfirm",
+                "onCancel"
+              ],
+              "setConfirmState": {
+                "#is": "set-state",
+                "~#call": "##.onConfirm",
+                "~input0": "##.##.##.readout.content",
+                "target0": "Confirmed deletion!",
+                "@b-p": [
+                  "#call",
+                  "input0",
+                  "target0"
+                ],
+                "@b-xyw": [
+                  36,
+                  36,
+                  240
+                ]
+              },
+              "setCancelState": {
+                "#is": "set-state",
+                "~#call": "##.onCancel",
+                "~input0": "##.##.##.readout.content",
+                "target0": "Cancelled deletion",
+                "@b-p": [
+                  "#call",
+                  "input0",
+                  "target0"
+                ],
+                "@b-xyw": [
+                  36,
+                  180,
+                  240
+                ]
+              }
             }
           },
           "readout": {
             "#is": "ui:tag",
             "color": "blue",
-            "~content": "##.##.##.##.##.status"
+            "content": "Waiting for confirmation",
+            "@b-p": [
+              "content"
+            ]
           }
         }
       }

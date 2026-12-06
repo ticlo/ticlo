@@ -71,7 +71,15 @@
             "qr": {
               "#is": "ui:qrcode",
               "~value": "##.urlInput.value",
-              "size": 140
+              "size": 140,
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                288,
+                36,
+                180
+              ]
             },
             "urlInput": {
               "#is": "ui:input",
@@ -79,7 +87,15 @@
               "placeholder": "Enter URL or text",
               "style": {
                 "width": 220
-              }
+              },
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                180
+              ]
             }
           },
           "colored": {

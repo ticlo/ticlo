@@ -287,7 +287,7 @@ it('authorizes and calls Google Drive when the Designer example button is clicke
     await context.route(`${origin}/storage/proj/examples/oauth/google-drive.ticlo`, async (route) => {
       const response = await route.fetch();
       const flow = await response.json();
-      flow.googleDriveAuth.appOrigin = origin;
+      flow.driveHttpClient['~auth'].appOrigin = origin;
       await route.fulfill({response, json: flow});
     });
     await context.route('https://accounts.google.com/gsi/client', (route) =>
@@ -356,7 +356,7 @@ it('authorizes and calls Google Drive when the Designer example button is clicke
     await page.addScriptTag({
       type: 'module',
       content: `import {Root} from '${moduleUrl('../../core/index.ts')}';
-        const profile = Root.instance.queryValue('+examples.oauth.google-drive.googleDriveAuth.#output');
+        const profile = Root.instance.queryValue('+examples.oauth.google-drive.driveHttpClient.~auth.#output');
         document.body.dataset.authPreview = JSON.stringify(profile);`,
     });
     await expect.poll(() => page.locator('body').getAttribute('data-auth-preview')).toBe('"\\b:auth:oauth"');

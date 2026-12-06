@@ -1,62 +1,58 @@
 {
   "#is": "",
-  "googleDriveAuth": {
-    "#is": "auth:oauth",
-    "source": "browser",
-    "provider": "google",
-    "clientId": "218591242507-ri5lbt729mok7n0tkbst69lhcb3kpele.apps.googleusercontent.com",
-    "scope": "https://www.googleapis.com/auth/drive.file",
-    "appOrigin": "http://localhost:5476",
-    "resourceOrigin": "https://www.googleapis.com",
-    "@b-xyw": [
-      48,
-      104,
-      258
-    ],
-    "@b-p": [
-      "#call",
-      "source",
-      "provider",
-      "scope",
-      "status",
-      "authorized",
-      "#output"
-    ],
-    "~#call": "##.#main.connectGoogleDrive.onClick"
-  },
-  "driveClient": {
+  "driveHttpClient": {
     "#is": "http:client",
-    "~auth": "##.googleDriveAuth.#output",
     "url": "https://www.googleapis.com",
     "@b-xyw": [
-      328,
-      104,
-      246
+      36,
+      36,
+      264
     ],
     "@b-p": [
-      "auth",
       "url",
+      "auth",
       "#output"
-    ]
+    ],
+    "~auth": {
+      "#is": "auth:oauth",
+      "source": "browser",
+      "provider": "google",
+      "clientId": "218591242507-ri5lbt729mok7n0tkbst69lhcb3kpele.apps.googleusercontent.com",
+      "scope": "https://www.googleapis.com/auth/drive.file",
+      "appOrigin": "http://localhost:5476",
+      "resourceOrigin": "https://www.googleapis.com",
+      "@b-p": [
+        "#call",
+        "source",
+        "provider",
+        "scope",
+        "status",
+        "authorized"
+      ],
+      "~#call": "##.##.#main.connectGoogleDrive.onClick"
+    }
   },
-  "getDriveUser": {
+  "fetchDriveUser": {
     "#is": "http:fetch",
     "#mode": "onCall",
-    "~#call": "##.googleDriveAuth.authorized",
-    "~client": "##.driveClient.#output",
+    "~#call": "##.driveHttpClient.~auth.authorized",
+    "~client": "##.driveHttpClient.#output",
     "url": "/drive/v3/about",
     "method": "GET",
     "params": {
       "fields": "user(displayName,emailAddress)"
     },
     "@b-xyw": [
-      610,
-      104,
-      246
+      372,
+      204,
+      252
     ],
     "@b-p": [
+      "#call",
       "client",
       "url",
+      "method",
+      "params",
       "status",
       "#output"
     ]
@@ -84,7 +80,15 @@
       "style": {
         "fontSize": 22,
         "fontWeight": 600
-      }
+      },
+      "@b-xyw": [
+        36,
+        36,
+        192
+      ],
+      "@b-p": [
+        "content"
+      ]
     },
     "connectGoogleDrive": {
       "#is": "react:button",
@@ -94,27 +98,60 @@
       "content": "Connect Google Drive",
       "style": {
         "alignSelf": "start"
-      }
+      },
+      "@b-xyw": [
+        36,
+        144,
+        192
+      ],
+      "@b-p": [
+        "content",
+        "onClick"
+      ]
     },
     "authorizationStatus": {
       "#is": "react:div",
-      "~content": "#flow.googleDriveAuth.status"
+      "~content": "##.##.driveHttpClient.~auth.status",
+      "@b-xyw": [
+        36,
+        276,
+        192
+      ],
+      "@b-p": [
+        "content"
+      ]
     },
     "accountName": {
       "#is": "react:div",
-      "~content": "#flow.getDriveUser.#output.user.displayName",
+      "~content": "##.##.fetchDriveUser.#output.user.displayName",
       "style": {
         "fontWeight": 600
-      }
+      },
+      "@b-xyw": [
+        36,
+        384,
+        192
+      ],
+      "@b-p": [
+        "content"
+      ]
     },
     "accountEmail": {
       "#is": "react:div",
-      "~content": "#flow.getDriveUser.#output.user.emailAddress"
+      "~content": "##.##.fetchDriveUser.#output.user.emailAddress",
+      "@b-xyw": [
+        36,
+        492,
+        192
+      ],
+      "@b-p": [
+        "content"
+      ]
     },
     "@b-xyw": [
-      910,
-      104,
-      238
+      696,
+      36,
+      204
     ]
   }
 }

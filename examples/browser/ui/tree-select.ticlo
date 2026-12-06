@@ -108,7 +108,11 @@
               "placeholder": "Select a node",
               "style": {
                 "width": 280
-              }
+              },
+              "@b-p": [
+                "treeData",
+                "value"
+              ]
             },
             "checkable": {
               "#is": "ui:tree-select",
@@ -122,16 +126,26 @@
               "placeholder": "Check nodes",
               "style": {
                 "width": 320
-              }
+              },
+              "@b-p": [
+                "treeData"
+              ]
             }
           },
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Selected single value: ",
-              "~1": "##.##.row.single.value"
+              "~1": "##.##.row.single.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

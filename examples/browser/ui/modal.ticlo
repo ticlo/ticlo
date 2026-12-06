@@ -1,24 +1,5 @@
 {
   "#is": "",
-  "lastResult": "No dialog action yet",
-  "recordBasicOk": {
-    "#is": "set-state",
-    "~#call": "##.#main.basicModal.onOk",
-    "~input0": "##.lastResult",
-    "target0": "Basic Modal: Confirmed (OK)"
-  },
-  "recordBasicCancel": {
-    "#is": "set-state",
-    "~#call": "##.#main.basicModal.onCancel",
-    "~input0": "##.lastResult",
-    "target0": "Basic Modal: Cancelled"
-  },
-  "recordCenteredOk": {
-    "#is": "set-state",
-    "~#call": "##.#main.centeredModal.onOk",
-    "~input0": "##.lastResult",
-    "target0": "Centered Modal: Saved"
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -28,6 +9,11 @@
     ],
     "page": {
       "#is": "react:vertical",
+      "@b-xyw": [
+        36,
+        36,
+        168
+      ],
       "#order": [
         "header",
         "demoCard"
@@ -86,19 +72,30 @@
               "onClick"
             ],
             "type": "primary",
-            "content": "Open Basic Modal"
+            "content": "Open Basic Modal",
+            "@b-p": [
+              "content",
+              "onClick"
+            ]
           },
           "openCenteredBtn": {
             "#is": "ui:button",
             "#optional": [
               "onClick"
             ],
-            "content": "Open Centered Modal"
+            "content": "Open Centered Modal",
+            "@b-p": [
+              "content",
+              "onClick"
+            ]
           },
           "status": {
             "#is": "ui:tag",
             "color": "blue",
-            "~content": "##.##.##.##.##.lastResult"
+            "content": "No dialog action yet",
+            "@b-p": [
+              "content"
+            ]
           }
         }
       }
@@ -114,20 +111,72 @@
       "title": "Basic Modal",
       "okText": "Confirm",
       "cancelText": "Cancel",
+      "@b-p": [
+        "show",
+        "onOk",
+        "onCancel"
+      ],
+      "@b-xyw": [
+        276,
+        36,
+        204
+      ],
       "#order": [
         "p1",
         "p2"
       ],
       "p1": {
         "#is": "ui:paragraph",
-        "content": "Some contents inside ui:modal..."
+        "content": "Some contents inside ui:modal...",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ]
       },
       "p2": {
         "#is": "ui:paragraph",
         "content": "Click Confirm or Cancel to update the status tag.",
         "style": {
           "margin": 0
-        }
+        },
+        "@b-xyw": [
+          36,
+          120,
+          168
+        ]
+      },
+      "setOkState": {
+        "#is": "set-state",
+        "~#call": "##.onOk",
+        "~input0": "##.##.page.demoCard.row.status.content",
+        "target0": "Basic Modal: Confirmed (OK)",
+        "@b-p": [
+          "#call",
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": [
+          276,
+          36,
+          240
+        ]
+      },
+      "setCancelState": {
+        "#is": "set-state",
+        "~#call": "##.onCancel",
+        "~input0": "##.##.page.demoCard.row.status.content",
+        "target0": "Basic Modal: Cancelled",
+        "@b-p": [
+          "#call",
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": [
+          276,
+          180,
+          240
+        ]
       }
     },
     "centeredModal": {
@@ -144,13 +193,28 @@
       "title": "Centered Settings Dialog",
       "okText": "Save",
       "okType": "primary",
+      "@b-p": [
+        "show",
+        "hide",
+        "onOk"
+      ],
+      "@b-xyw": [
+        276,
+        192,
+        204
+      ],
       "#order": [
         "note",
         "closeBtn"
       ],
       "note": {
         "#is": "ui:text",
-        "content": "Vertically centered dialog with custom width."
+        "content": "Vertically centered dialog with custom width.",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ]
       },
       "closeBtn": {
         "#is": "ui:button",
@@ -159,10 +223,35 @@
         ],
         "size": "small",
         "content": "Close via hide trigger",
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          120,
+          180
+        ],
         "style": {
           "marginTop": 12,
           "display": "block"
         }
+      },
+      "setOkState": {
+        "#is": "set-state",
+        "~#call": "##.onOk",
+        "~input0": "##.##.page.demoCard.row.status.content",
+        "target0": "Centered Modal: Saved",
+        "@b-p": [
+          "#call",
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": [
+          288,
+          36,
+          240
+        ]
       }
     }
   }

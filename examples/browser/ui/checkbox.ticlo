@@ -109,12 +109,25 @@
             "value": [
               "Apple",
               "Orange"
+            ],
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
             ]
           },
           "childGroup": {
             "#is": "ui:checkbox-group",
             "value": [
               "design"
+            ],
+            "@b-xyw": [
+              36,
+              144,
+              180
             ],
             "#order": [
               "cb1",
@@ -141,14 +154,45 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
-            "~content": {
+            "~content": "joinText.#output",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
+            "joinSelected": {
+              "#is": "join",
+              "[]": 1,
+              "separator": ", ",
+              "~0": "##.##.optGroup.value",
+              "@b-p": [
+                "0",
+                "separator",
+                "#output"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                192
+              ]
+            },
+            "joinText": {
               "#is": "join",
               "0": "Options group selected: ",
-              "~1": {
-                "#is": "join",
-                "separator": ", ",
-                "~0": "##.##.##.optGroup.value"
-              }
+              "~1": "##.joinSelected.#output",
+              "@b-p": [
+                "0",
+                "1",
+                "#output"
+              ],
+              "@b-xyw": [
+                300,
+                60,
+                216
+              ]
             }
           }
         }

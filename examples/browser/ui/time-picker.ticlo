@@ -75,7 +75,10 @@
                 "textOutput"
               ],
               "value": "2026-01-01T09:30:00",
-              "placeholder": "Select time"
+              "placeholder": "Select time",
+              "@b-p": [
+                "textOutput"
+              ]
             },
             "twelveHr": {
               "#is": "ui:time-picker",
@@ -98,10 +101,17 @@
           "readout": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Selected time: ",
-              "~1": "##.##.row.basic.textOutput"
+              "~1": "##.##.row.basic.textOutput",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

@@ -314,11 +314,14 @@ it('serves linked browser examples separately from Node.js examples', async () =
     const nodeOAuthFlow = join(nodeProject, 'oauth/google-drive.ticlo');
     expect(await realpath(browserProject)).toBe(await realpath(source));
     expect((await lstat(nodeProject)).isDirectory()).toBe(true);
-    expect(JSON.parse(await readFile(nodeOAuthFlow, 'utf8')).googleDriveAuth).toMatchObject({
-      '#is': 'auth:oauth',
-      'source': 'server',
-      'connection': 'google-drive',
+    expect(JSON.parse(await readFile(nodeOAuthFlow, 'utf8')).driveHttpClient).toMatchObject({
+      '#is': 'http:client',
       '@b-widget': 'web-authorization',
+      '~auth': {
+        '#is': 'auth:oauth',
+        'source': 'server',
+        'connection': 'google-drive',
+      },
     });
 
     const browserCatalog = await app.request('/file?op=listProj&scope=proj');
