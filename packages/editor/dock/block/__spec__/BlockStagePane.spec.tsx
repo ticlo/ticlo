@@ -284,4 +284,121 @@ describe('BlockStagePane', () => {
       );
     }
   });
+
+  it('shows red close icon by default when dirty and expands save/close on first touch tap', async () => {
+    const root = new Root();
+    const storage = new MemoryFlowStorage();
+    const dirtyPathA = '+main.DirtyA';
+    const dirtyPathB = '+main.DirtyB';
+    const cleanPath = '+main.Clean';
+    await storage.saveLibraryMetadata('main', {});
+    await storage.saveFlow(null, {value: 1}, dirtyPathA);
+    await storage.saveFlow(null, {value: 1}, dirtyPathB);
+    await storage.saveFlow(null, {value: 1}, cleanPath);
+    await root.setStorage(storage);
+    await root.start({main: {flows: ['DirtyA', 'DirtyB', 'Clean']}});
+    const [, conn] = makeLocalConnection(root);
+    const saveA = vi.fn();
+    const saveB = vi.fn();
+    const saveClean = vi.fn();
+    const tabA = BlockStagePane.createDockTab(dirtyPathA, conn, undefined, saveA);
+    const tabB = BlockStagePane.createDockTab(dirtyPathB, conn, undefined, saveB);
+    const cleanTab = BlockStagePane.createDockTab(cleanPath, conn, undefined, saveClean);
+    let layout: DockLayout;
+    try {
+      const [, div] = loadTemplate(
+        <TicloApp value={{}}>
+          <DockLayout
+            ref={(value) => {
+              layout = value;
+            }}
+            defaultLayout={{
+              dockbox: {mode: 'horizontal', children: [{tabs: [tabA, tabB, cleanTab]}]},
+            }}
+            style={{width: 1000, height: 500}}
+          />
+        </TicloApp>,
+        'editor'
+      );
+
+      await conn.setValue(`${dirtyPathA}.value`, 2, true);
+      await conn.setValue(`${dirtyPathB}.value`, 2, true);
+      const saveBoxA = await shouldHappen(() =>
+        div.querySelector<HTMLElement>(`[data-node-key="${tabA.id}"] .ticl-e-stage-panel-save`)
+      );
+      const saveBoxB = await shouldHappen(() =>
+        div.querySelector<HTMLElement>(`[data-node-key="${tabB.id}"] .ticl-e-stage-panel-save`)
+      );
+      const closeBtnA = saveBoxA.querySelector('.anticon-close').closest('button');
+      const saveBtnA = saveBoxA.querySelector('.anticon-save').closest('button');
+
+      // Default collapsed state: red close icon is visible, save icon is clipped to the left.
+      await shouldHappen(() => {
+        const boxRect = saveBoxA.getBoundingClientRect();
+        const closeRect = closeBtnA.getBoundingClientRect();
+        const saveRect = saveBtnA.getBoundingClientRect();
+        return (
+          boxRect.width > 0 &&
+          closeRect.left >= boxRect.left &&
+          closeRect.right <= boxRect.right &&
+          saveRect.left < boxRect.left
+        );
+      });
+
+      const dispatchTouchTap = (target: Element) => {
+        target.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true, pointerType: 'touch'}));
+        target.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, cancelable: true, pointerType: 'touch'}));
+        target.dispatchEvent(new PointerEvent('click', {bubbles: true, cancelable: true, pointerType: 'touch'}));
+      };
+
+      // First touch tap expands instead of closing and reveals the save button.
+      dispatchTouchTap(closeBtnA);
+      await shouldHappen(() => saveBoxA.classList.contains('ticl-e-stage-panel-save-expanded'));
+      expect(layout.find(tabA.id)).toBeDefined();
+      await shouldHappen(
+        () => saveBtnA.getBoundingClientRect().left >= saveBoxA.getBoundingClientRect().left,
+        1000,
+        'save button becomes visible after expansion'
+      );
+
+      // Touching outside collapses the expanded save box.
+      div.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true, pointerType: 'touch'}));
+      await shouldHappen(() => !saveBoxA.classList.contains('ticl-e-stage-panel-save-expanded'));
+
+      // WebKit-style touchstart + MouseEvent click also expands first; clicking save triggers onSave and collapses.
+      const touch = new Touch({identifier: 1, target: closeBtnA, clientX: 0, clientY: 0, screenX: 0, screenY: 0});
+      closeBtnA.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, cancelable: true, touches: [touch]}));
+      closeBtnA.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
+      await shouldHappen(() => saveBoxA.classList.contains('ticl-e-stage-panel-save-expanded'));
+      expect(layout.find(tabA.id)).toBeDefined();
+      saveBtnA.click();
+      expect(saveA).toHaveBeenCalledTimes(1);
+      await shouldHappen(() => !saveBoxA.classList.contains('ticl-e-stage-panel-save-expanded'));
+
+      // Expanding via touch tap, then tapping close a second time closes the tab.
+      dispatchTouchTap(closeBtnA);
+      await shouldHappen(() => saveBoxA.classList.contains('ticl-e-stage-panel-save-expanded'));
+      dispatchTouchTap(closeBtnA);
+      await shouldHappen(() => !layout.find(tabA.id));
+
+      // Mouse click on a collapsed dirty close button closes immediately.
+      const closeBtnB = saveBoxB.querySelector('.anticon-close').closest('button');
+      closeBtnB.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true, pointerType: 'mouse'}));
+      closeBtnB.dispatchEvent(new PointerEvent('click', {bubbles: true, cancelable: true, pointerType: 'mouse'}));
+      await shouldHappen(() => !layout.find(tabB.id));
+
+      // Touch tap on a clean tab's close button closes immediately.
+      const cleanClose = await shouldHappen(() =>
+        div.querySelector<HTMLElement>(`[data-node-key="${cleanTab.id}"] .dock-tab-close-btn`)
+      );
+      dispatchTouchTap(cleanClose);
+      await shouldHappen(() => !layout.find(cleanTab.id));
+    } finally {
+      removeLastTemplate();
+      conn.destroy();
+      destroyLastLocalConnection();
+      await root.stop({discardChanges: true});
+      root.destroy();
+    }
+  });
 });

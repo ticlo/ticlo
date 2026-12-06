@@ -428,4 +428,21 @@ describe('mixed browser storage', () => {
     await storage.deleteFile('BrowserLocal/pic.txt');
     expect(await storage.resolveFilePath('+/pic.txt', '+BrowserLocal')).toBeUndefined();
   });
+
+  it('creates BrowserLocal files when crypto.randomUUID is unavailable', async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(Crypto.prototype, 'randomUUID');
+    Object.defineProperty(Crypto.prototype, 'randomUUID', {value: undefined, configurable: true});
+    try {
+      const first = await storage.uploadFile('BrowserLocal/no-random-uuid.ticlo', '{"value":1}');
+      expect(first.revision).toBeTruthy();
+      const second = await storage.uploadFile('BrowserLocal/no-random-uuid.ticlo', '{"value":2}', {
+        revision: first.revision,
+      });
+      expect(second.revision).toBeTruthy();
+      expect(second.revision).not.toBe(first.revision);
+      expect(await storage.loadFlow('+BrowserLocal.no-random-uuid')).toEqual({value: 2});
+    } finally {
+      if (descriptor) Object.defineProperty(Crypto.prototype, 'randomUUID', descriptor);
+    }
+  });
 });

@@ -14,4 +14,5 @@ export * from './util/DateTime.ts';
 export {Logger} from './util/Logger.ts';
 export {stopPropagation, voidFunction} from './util/Functions.ts';
 export {PropDispatcher} from './block/Dispatcher.ts';
+export {randomId} from './util/Uid.ts';
 export * from './util/Path.ts';
