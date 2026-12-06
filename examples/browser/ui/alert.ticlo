@@ -115,9 +115,11 @@
           "guarded"
         ],
         "guarded": {
-          "#is": "ui:card",
-          "size": "small",
-          "title": "Protected Subtree",
+          "#is": "react:vertical",
+          "style": {
+            "gap": 8,
+            "alignItems": "flex-start"
+          },
           "#addon": [
             "#-boundary"
           ],
@@ -127,11 +129,24 @@
             "description": "Caught by ui:error-boundary addon."
           },
           "#order": [
-            "msg"
+            "msg",
+            "crashBtn"
           ],
           "msg": {
             "#is": "ui:text",
-            "content": "This card is wrapped by ui:error-boundary via #addon."
+            "content": "This container is wrapped by ui:error-boundary via #addon. Click the button below to trigger a render error."
+          },
+          "crashBtn": {
+            "#is": "react:jsx",
+            "script": "const {style, className, optionalHandlers} = useTicloComp(block, {noChildren: true});\nconst [crashed, setCrashed] = useState(false);\nif (crashed) {\n  throw new Error('Demo render error');\n}\nreturn (\n  <button type=\"button\" className={className} style={style} {...optionalHandlers} onClick={() => setCrashed(true)}>\n    Trigger Error\n  </button>\n);",
+            "style": {
+              "padding": "4px 15px",
+              "borderRadius": 6,
+              "border": "1px solid #ff4d4f",
+              "background": "#fff2f0",
+              "color": "#cf1322",
+              "cursor": "pointer"
+            }
           }
         }
       }
