@@ -15,6 +15,7 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -122,7 +123,7 @@ globalFunctions.addFactory(
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'danger', type: 'toggle'},
-      {name: 'icon', type: 'any'},
+      uiBlockSlot('icon'),
       uiStyleProperty,
       uiClassProperty,
     ],

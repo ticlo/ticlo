@@ -1,5 +1,29 @@
 import type {CSSProperties} from 'react';
-import {BaseFunction, Block, BlockIO, defaultConfigs, Event, EventType, NO_EMIT, type PropDesc} from '@ticlo/core';
+import {
+  BaseFunction,
+  Block,
+  BlockIO,
+  defaultConfigs,
+  Event,
+  EventType,
+  NO_EMIT,
+  type PropDesc,
+  type ValueType,
+} from '@ticlo/core';
+
+export const uiReactCompTags = ['react-comp'] as const;
+
+export function uiBlockSlot(name: string): PropDesc {
+  return {name, type: 'block', blockTags: uiReactCompTags};
+}
+
+export function uiNodeSlot(
+  name: string,
+  types: ValueType[] = ['string', 'block'],
+  extra?: Partial<PropDesc>
+): PropDesc {
+  return {name, type: 'any', types, blockTags: uiReactCompTags, ...extra};
+}
 
 export const uiCommonAttributes = ['@d-lock', '@d-seal', '@d-hide'];
 export const uiLeafAttributes = ['@d-lock', '@d-hide'];

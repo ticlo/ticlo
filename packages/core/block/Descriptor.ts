@@ -95,6 +95,9 @@ export interface PropDesc {
   // allowed types in editor for dynamic types
   types?: ValueType[];
 
+  // tags of functions allowed as a direct child Block in this property slot
+  blockTags?: readonly string[];
+
   // table editor
   rowType?: 'object' | 'array';
   columns?: TableColumnDesc[];

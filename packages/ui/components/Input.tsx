@@ -15,6 +15,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {resolveDefaultElement, useUiComp} from '../util/useUiComp.tsx';
@@ -451,8 +452,8 @@ const commonTextInputOptional: Record<string, PropDesc> = {
 
 const affixOptional: Record<string, PropDesc> = {
   ...commonTextInputOptional,
-  prefix: {name: 'prefix', type: 'any'},
-  suffix: {name: 'suffix', type: 'any'},
+  prefix: uiNodeSlot('prefix'),
+  suffix: uiNodeSlot('suffix'),
 };
 
 globalFunctions.addFactory(
@@ -524,7 +525,7 @@ globalFunctions.addFactory(
     properties: [
       {name: 'value', type: 'string', pinned: true},
       {name: 'placeholder', type: 'string'},
-      {name: 'enterButton', type: 'any'},
+      uiNodeSlot('enterButton', ['toggle', 'string', 'block']),
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: inputSizes},
       {name: 'disabled', type: 'toggle'},
@@ -563,7 +564,7 @@ globalFunctions.addFactory(
     optional: {
       status: {name: 'status', type: 'select', options: inputStatuses},
       variant: {name: 'variant', type: 'select', options: inputVariants},
-      separator: {name: 'separator', type: 'any'},
+      separator: uiNodeSlot('separator'),
       onChange: {name: 'onChange', type: 'event', readonly: true},
       onInput: {name: 'onInput', type: 'event', readonly: true},
       props: uiNativePropsProperty,

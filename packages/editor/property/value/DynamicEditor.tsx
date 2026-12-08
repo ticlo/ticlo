@@ -1,7 +1,7 @@
 import React from 'react';
 import {Menu, Dropdown} from 'antd';
 import {ValueEditorProps} from './ValueEditorBase.ts';
-import {ValueType, arrayEqual, deepEqual, isColorStr, isDataTruncated} from '@ticlo/core/editor.ts';
+import {ValueType, arrayEqual, deepEqual, getBlockRefPath, isColorStr, isDataTruncated} from '@ticlo/core/editor.ts';
 import {NumberEditor} from './NumberEditor.tsx';
 import {StringEditor} from './StringEditor.tsx';
 import {ToggleEditor} from './ToggleEditor.tsx';
@@ -11,6 +11,7 @@ import {DateRangeEditor} from './DateRangeEditor.tsx';
 import {ReadonlyEditor} from './ReadonlyEditor.tsx';
 import {ObjectEditor} from './ObjectEditor.tsx';
 import {SelectEditor} from './SelectEditor.tsx';
+import {BlockEditor} from './BlockEditor.tsx';
 import {TableEditor, canEditTable, convertValueToTable, isTableValue} from './TableEditor.tsx';
 import {DateTime} from 'luxon';
 
@@ -27,6 +28,7 @@ export const dynamicEditorMap: {[key: string]: any} = {
   'object': ObjectEditor,
   'array': ObjectEditor,
   'table': TableEditor,
+  'block': BlockEditor,
 };
 
 const dynamicTypeIcon: {[key: string]: React.ReactElement} = {
@@ -40,6 +42,7 @@ const dynamicTypeIcon: {[key: string]: React.ReactElement} = {
   'object': <div className="tico-txt tico-small-txt">{'{}'}</div>,
   'array': <div className="tico-txt tico-small-txt">[]</div>,
   'table': <div className="tico-txt">▦</div>,
+  'block': <div className="tico-txt">▣</div>,
 };
 
 const dynamicTypeMenuItem: {[key: string]: {key: string; label: React.ReactElement}} = {};
@@ -68,6 +71,12 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
     this._mounted = true;
   }
 
+  componentDidUpdate(prevProps: ValueEditorProps) {
+    if (this.props.childBlock !== prevProps.childBlock && this.state.currentType !== undefined) {
+      this.setState({currentType: undefined});
+    }
+  }
+
   componentWillUnmount() {
     this._mounted = false;
     ++this.tableConvertId;
@@ -76,6 +85,9 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
   static getTypeFromValue(value: any, options?: readonly (string | number)[]): ValueType {
     if (value == null) {
       return null;
+    }
+    if (getBlockRefPath(value) !== undefined) {
+      return 'block';
     }
     switch (typeof value) {
       case 'number': {
@@ -187,7 +199,11 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
     const EditorClass = dynamicEditorMap[currentType];
     let editor: React.ReactNode;
     if (EditorClass) {
-      editor = <EditorClass {...this.props} onChange={onChange ? this.onValueChange : undefined} />;
+      const editorProps =
+        currentType !== 'block' && getBlockRefPath(this.props.value) !== undefined
+          ? {...this.props, value: undefined}
+          : this.props;
+      editor = <EditorClass {...editorProps} onChange={onChange ? this.onValueChange : undefined} />;
     }
     let typeIcon = (
       <div className="ticl-e-dynamic-type-icon" title={'Change Type'}>

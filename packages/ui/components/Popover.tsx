@@ -12,6 +12,7 @@ import {
   uiCommonConfigs,
   uiHideProperty,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
 } from '../util/props.ts';
 import {useUiChildren} from '../util/useUiComp.tsx';
@@ -115,7 +116,7 @@ globalFunctions.addFactory(
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'content', type: 'any'},
       {name: 'placement', type: 'select', options: popoverPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: popoverTriggers},

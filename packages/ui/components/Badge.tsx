@@ -10,6 +10,7 @@ import {
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -140,12 +141,12 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'count', type: 'any', types: ['number', 'string']},
+      uiNodeSlot('count', ['number', 'string', 'block']),
       {name: 'showZero', type: 'toggle'},
       {name: 'dot', type: 'toggle'},
       {name: 'status', type: 'select', options: badgeStatuses},
       {name: 'color', type: 'color'},
-      {name: 'text', type: 'any'},
+      uiNodeSlot('text'),
       uiStyleProperty,
       uiClassProperty,
     ],
@@ -172,7 +173,7 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'text', type: 'any'},
+      uiNodeSlot('text'),
       {name: 'color', type: 'color'},
       {name: 'placement', type: 'select', options: ribbonPlacements, default: 'end'},
       uiStyleProperty,

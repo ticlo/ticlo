@@ -16,6 +16,10 @@ export interface ValueEditorProps {
   onChange?: (value: any, field: string) => void;
   onEditValue?: (desc: PropDesc, mime?: string) => void;
   addSubBlock?: (id: string, desc?: FunctionDesc, data?: any) => void;
+  childBlock?: boolean;
+  childBlockFuncId?: string;
+  addChildBlock?: (id: string, desc?: FunctionDesc, data?: any) => void;
+  onChangeChildBlockFunc?: (funcId: string) => void;
   onConvertToEmbeddedBlock?: () => void;
   onConvertToObject?: () => void;
   funcModule?: string;

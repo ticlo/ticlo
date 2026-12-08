@@ -5,10 +5,12 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -55,7 +57,7 @@ export function UiResult({block}: {block: Block}) {
 }
 
 const resultOptional: Record<string, PropDesc> = {
-  icon: {name: 'icon', type: 'any'},
+  icon: uiBlockSlot('icon'),
   props: uiNativePropsProperty,
 };
 
@@ -70,9 +72,9 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'status', type: 'select', options: resultStatuses, default: 'info'},
-      {name: 'title', type: 'any'},
-      {name: 'subTitle', type: 'any'},
-      {name: 'extra', type: 'any'},
+      uiNodeSlot('title'),
+      uiNodeSlot('subTitle'),
+      uiNodeSlot('extra'),
       uiStyleProperty,
       uiClassProperty,
     ],

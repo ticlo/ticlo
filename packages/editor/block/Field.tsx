@@ -19,13 +19,15 @@ import {
   ValueSubscriber,
   voidFunction,
   getDisplayName,
+  getBlockRefPath,
+  type DataMap,
 } from '@ticlo/core/editor.ts';
 import {TIcon} from '../icon/Icon.tsx';
 import {DragDropDiv, DragDrop, DragState} from 'rc-dock';
 import type {DragHandler} from 'rc-dock/lib/dragdrop/DragManager.js';
 import {Tooltip} from 'antd';
 import {FieldValue, InlineFieldValue, getInlineEditorDesc} from './FieldValue.tsx';
-import {isBindable, propAcceptsBlock} from '@ticlo/core';
+import {isBindable, propAcceptsBlock, propMatchesBlockTags} from '@ticlo/core';
 import {LocalizedPropertyName} from '../component/LocalizedLabel.tsx';
 import {PropertyDropdown} from '../popup/PropertyDropdown.tsx';
 import {BlockDropdown} from '../popup/BlockDropdown.tsx';
@@ -110,24 +112,47 @@ export class FieldItem extends DataRendererItem {
     return this.block.isSourceBlock && !(this.name === '#call' && (this.block as BlockItem).headerCallField);
   }
 
+  syncSubBlock() {
+    let nextPath: string;
+    let nextIsChildBlock = false;
+    if (this._bindingTargetPath && this._bindingPath === `~${this.name}.#output`) {
+      nextPath = `${this.block.path}.~${this.name}`;
+    } else if (
+      this.name &&
+      !this._bindingPath &&
+      !this.hideInputBinding &&
+      getBlockRefPath(this.cache.value) === `${this.block.path}.${this.name}`
+    ) {
+      nextPath = `${this.block.path}.${this.name}`;
+      nextIsChildBlock = true;
+    }
+    if (
+      (this.subBlock == null && nextPath == null) ||
+      (this.subBlock && this.subBlock.path === nextPath && this.subBlock.isChildBlock === nextIsChildBlock)
+    ) {
+      return false;
+    }
+    if (this.subBlock) {
+      this.subBlock.destroy();
+      this.subBlock = null;
+    }
+    if (nextPath) {
+      this.subBlock = new SubBlockItem(this.block.stage, nextPath, this, nextIsChildBlock);
+    }
+    this.block.onFieldsChanged();
+    return true;
+  }
+
   setBindingPath(str: string, force = false) {
     if (str !== this._bindingPath || force) {
       if (this._bindingTargetPath) {
         this.block.stage.unlinkField(this._bindingTargetPath, this);
-      }
-      if (this.subBlock) {
-        // subBlock can only exist on one binding path, it always disappears when binding path change
-        this.subBlock.destroy();
-        this.subBlock = null;
-        this.block.onFieldsChanged();
       }
       this._bindingPath = str;
       this._bindingTargetPath = this.hideInputBinding ? null : resolvePath(this.block.path, this._bindingPath);
 
       if (this._bindingTargetPath) {
         if (this._bindingPath === `~${this.name}.#output`) {
-          // binding block
-          this.subBlock = new SubBlockItem(this.block.stage, `${this.block.path}.~${this.name}`, this);
           this.removeInWire();
         } else {
           // binding wire
@@ -136,6 +161,7 @@ export class FieldItem extends DataRendererItem {
       } else {
         this.removeInWire();
       }
+      this.syncSubBlock();
       return true;
     }
     return false;
@@ -213,10 +239,10 @@ export class FieldItem extends DataRendererItem {
       const change = response.change;
       if (!deepEqual(response.cache, this.cache)) {
         this.cache = response.cache;
-        if (
-          (Object.hasOwn(change, 'bindingPath') && this.setBindingPath(response.cache.bindingPath)) ||
-          Object.hasOwn(change, 'hasListener')
-        ) {
+        const bindingChanged = Object.hasOwn(change, 'bindingPath') && this.setBindingPath(response.cache.bindingPath);
+        const childChanged =
+          (Object.hasOwn(change, 'value') || Object.hasOwn(change, 'bindingPath')) && this.syncSubBlock();
+        if (bindingChanged || childChanged || Object.hasOwn(change, 'hasListener')) {
           this.forceUpdate();
         }
       }
@@ -257,7 +283,12 @@ export class FieldItem extends DataRendererItem {
   render(): React.ReactNode {
     if (this.subBlock) {
       return (
-        <div key={this.path} className="ticl-e-field-subblock">
+        <div
+          key={this.path}
+          className={
+            this.subBlock.isChildBlock ? 'ticl-e-field-subblock ticl-e-field-subblock-child' : 'ticl-e-field-subblock'
+          }
+        >
           <FieldView key={this.path} item={this} />
           {this.subBlock.renderFields()}
         </div>
@@ -469,6 +500,20 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
     this.dragWire = null;
     this.forceUpdate();
   };
+  private getDropBlockData(): DataMap | null {
+    const {item} = this.props;
+    const blockData = DragState.getData('blockData', item.getBaseConn());
+    if (blockData && Object.hasOwn(blockData, '#is')) {
+      const draggedDesc = item
+        .getConn()
+        .watchDesc(blockData['#is'], getDescModule(blockData['#is'], item.block.stage.getFuncModule()));
+      if (propMatchesBlockTags(item.desc, draggedDesc) && this.context.canCreateBlock(item.path, blockData['#is'])) {
+        return blockData;
+      }
+    }
+    return null;
+  }
+
   onDragOver = (e: DragState) => {
     const {item} = this.props;
     if (e.dragType === 'right') {
@@ -497,6 +542,10 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
           e.accept('tico-svg-link');
           return;
         }
+        if (this.getDropBlockData()) {
+          e.accept('tico-txt-plus');
+          return;
+        }
       }
     }
 
@@ -520,6 +569,10 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
           item.getConn().setBinding(item.path, movingBlockPath, true);
           // return 'field' to indicate the value is dropped on a property, this reset the moving block to original position
           return 'field';
+        }
+        const blockData = this.getDropBlockData();
+        if (blockData) {
+          void item.getConn().addBlock(item.path, blockData);
         }
       }
     }
@@ -576,6 +629,12 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
       } else {
         inBoundClass += ' ticl-e-inbound-path';
         inBoundText = item.cache.bindingPath;
+      }
+    } else if (item.subBlock) {
+      if (item.subBlock.hidden) {
+        fieldClass = 'ticl-e-field ticl-e-field-close';
+      } else {
+        inBoundClass = null;
       }
     } else if (item.desc?.readonly || !this.context.canBindField(item.path)) {
       inBoundClass = null;
@@ -634,7 +693,9 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
           ) : null}
           {propName}
         </div>
-        {inlineDesc ? (
+        {item.subBlock?.isChildBlock ? (
+          <div className="ticl-e-field-value">{item.subBlock.isValue ?? ''}</div>
+        ) : inlineDesc ? (
           <InlineFieldValue
             key={item.path}
             conn={item.getConn()}
@@ -912,7 +973,12 @@ class BlockSelfFieldItem extends FieldItem {
 class SubBlockItem extends BaseBlockItem {
   parentField: FieldItem;
 
-  constructor(stage: Stage, path: string, field: FieldItem) {
+  constructor(
+    stage: Stage,
+    path: string,
+    field: FieldItem,
+    readonly isChildBlock = false
+  ) {
     super(stage, path);
     this.parentField = field;
     this.startSubscribe();

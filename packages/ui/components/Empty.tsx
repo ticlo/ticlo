@@ -9,6 +9,7 @@ import {
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -65,7 +66,12 @@ globalFunctions.addFactory(
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
-    properties: [{name: 'description', type: 'any'}, {name: 'image', type: 'any'}, uiStyleProperty, uiClassProperty],
+    properties: [
+      uiNodeSlot('description'),
+      uiNodeSlot('image', ['select', 'string', 'block'], {options: ['default', 'simple']}),
+      uiStyleProperty,
+      uiClassProperty,
+    ],
     optional: emptyOptional,
     init: {},
   },

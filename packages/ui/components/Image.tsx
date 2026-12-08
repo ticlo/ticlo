@@ -11,6 +11,7 @@ import {
   UiOpenFunction,
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiLeafAttributes,
   uiHideProperty,
@@ -155,7 +156,7 @@ export function UiImage({block}: {block: Block}) {
 
 const imageOptional: Record<string, PropDesc> = {
   fallback: {name: 'fallback', type: 'file-path'},
-  placeholder: {name: 'placeholder', type: 'any'},
+  placeholder: uiBlockSlot('placeholder'),
   previewOpen: {name: 'previewOpen', type: 'toggle'},
   onPreviewOpenChange: {name: 'onPreviewOpenChange', type: 'event', readonly: true},
   onLoad: {name: 'onLoad', type: 'event', readonly: true},

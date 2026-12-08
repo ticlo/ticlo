@@ -13,6 +13,7 @@ import {
   uiCommonConfigs,
   uiHideProperty,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -130,7 +131,7 @@ globalFunctions.addFactory(
       {name: 'open', type: 'toggle'},
       uiShowProperty,
       uiHideProperty,
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'content', type: 'any'},
       {name: 'placement', type: 'select', options: drawerPlacements, default: 'right'},
       {
@@ -140,8 +141,8 @@ globalFunctions.addFactory(
         options: drawerSizes,
         default: 'default',
       },
-      {name: 'extra', type: 'any'},
-      {name: 'footer', type: 'any'},
+      uiNodeSlot('extra'),
+      uiNodeSlot('footer', ['toggle', 'string', 'block']),
       uiStyleProperty,
       uiClassProperty,
     ],

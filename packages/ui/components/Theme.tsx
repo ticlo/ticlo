@@ -15,7 +15,7 @@ import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
+import {mergeUiProps, uiBlockSlot, uiNativePropsProperty} from '../util/props.ts';
 import {useUiOptional} from '../util/useUiOptional.ts';
 
 const themeAlgorithms = ['default', 'dark', 'compact'] as const;
@@ -322,7 +322,7 @@ const themeOptional: Record<string, PropDesc> = {
   popupMatchSelectWidth: {name: 'popupMatchSelectWidth', type: 'toggle'},
   popupOverflow: {name: 'popupOverflow', type: 'select', options: popupOverflows},
   wave: {name: 'wave', type: 'any', types: ['toggle', 'object']},
-  renderEmpty: {name: 'renderEmpty', type: 'any'},
+  renderEmpty: uiBlockSlot('renderEmpty'),
   popupContainer: {name: 'popupContainer', type: 'any', types: ['select', 'string'], options: popupContainers},
   prefixCls: {name: 'prefixCls', type: 'string'},
   iconPrefixCls: {name: 'iconPrefixCls', type: 'string'},

@@ -11,6 +11,7 @@ import {ScheduleEditor} from './ScheduleEditor.tsx';
 import {TimeEditor} from './TimeEditor.tsx';
 import {TableEditor} from './TableEditor.tsx';
 import {FilePathEditor} from './FilePathEditor.tsx';
+import {BlockEditor} from './BlockEditor.tsx';
 
 export const typeEditorMap: {[key: string]: any} = {
   ...dynamicEditorMap,
@@ -23,6 +24,7 @@ export const typeEditorMap: {[key: string]: any} = {
   'radio-button': RadioButtonEditor,
   'time': TimeEditor,
   'type': FunctionEditor,
+  'block': BlockEditor,
   'worker': WorkerEditor,
   'none': ReadonlyEditor,
   'any': DynamicEditor,

@@ -6,6 +6,7 @@ import {metaKey, renderChildren, useBlockProps, useResolvedFilePath} from '@ticl
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -79,7 +80,7 @@ globalFunctions.addFactory(
     properties: [
       {name: 'content', type: 'any'},
       {name: 'src', type: 'file-path'},
-      {name: 'icon', type: 'any'},
+      uiBlockSlot('icon'),
       {name: 'size', type: 'any', types: ['number', 'string', 'object']},
       {name: 'shape', type: 'select', options: avatarShapes, default: 'circle'},
       uiStyleProperty,

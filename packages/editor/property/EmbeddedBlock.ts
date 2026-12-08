@@ -49,22 +49,45 @@ function getEmbeddedBlockData(
 
 type EmbeddedBlockTarget = {conn: ClientConn; paths: string[]; name: string; funcModule?: string};
 
-export async function addSubBlock(
+async function addPropertyBlock(
   {conn, paths, name, funcModule}: EmbeddedBlockTarget,
   policy: EditPolicyView,
   id: string,
+  embedded: boolean,
   desc?: FunctionDesc,
   data?: DataMap
 ) {
   if (!data) {
     desc ??= conn.watchDesc(id, getDescModule(id, funcModule));
     if (!desc) return false;
-    data = getSubBlockFuncData(getDefaultFuncData(desc));
+    const defaultData = getDefaultFuncData(desc);
+    data = embedded ? getSubBlockFuncData(defaultData) : defaultData;
   }
-  const targets = paths.map((path) => `${path}.~${name}`);
+  const targetName = embedded ? `~${name}` : name;
+  const targets = paths.map((path) => `${path}.${targetName}`);
   if (!targets.length || !targets.every((path) => policy.can({cmd: 'addBlock', path, data}))) return false;
   for (const path of targets) await conn.addBlock(path, data);
   return true;
+}
+
+export function addSubBlock(
+  target: EmbeddedBlockTarget,
+  policy: EditPolicyView,
+  id: string,
+  desc?: FunctionDesc,
+  data?: DataMap
+) {
+  return addPropertyBlock(target, policy, id, true, desc, data);
+}
+
+export function addChildBlock(
+  target: EmbeddedBlockTarget,
+  policy: EditPolicyView,
+  id: string,
+  desc?: FunctionDesc,
+  data?: DataMap
+) {
+  return addPropertyBlock(target, policy, id, false, desc, data);
 }
 
 export function hasEmbeddedBlockTypes(desc: PropDesc) {

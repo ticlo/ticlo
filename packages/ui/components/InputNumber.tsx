@@ -13,6 +13,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {resolveDefaultElement, useUiComp} from '../util/useUiComp.tsx';
@@ -122,8 +123,8 @@ const inputNumberOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: inputNumberStatuses},
   variant: {name: 'variant', type: 'select', options: inputNumberVariants},
   controls: {name: 'controls', type: 'toggle', default: true},
-  prefix: {name: 'prefix', type: 'any'},
-  suffix: {name: 'suffix', type: 'any'},
+  prefix: uiNodeSlot('prefix'),
+  suffix: uiNodeSlot('suffix'),
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onStep: {name: 'onStep', type: 'event', readonly: true},
   onPressEnter: {name: 'onPressEnter', type: 'event', readonly: true},

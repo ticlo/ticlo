@@ -11,6 +11,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -72,11 +73,11 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'value', type: 'any', types: ['number', 'string']},
       {name: 'precision', type: 'number', min: 0, step: 1},
-      {name: 'prefix', type: 'any'},
-      {name: 'suffix', type: 'any'},
+      uiNodeSlot('prefix'),
+      uiNodeSlot('suffix'),
       uiStyleProperty,
       uiClassProperty,
     ],
@@ -169,11 +170,11 @@ globalFunctions.addFactory(
     attributes: uiLeafAttributes,
     properties: [
       {name: 'type', type: 'select', options: timerTypes, default: 'countdown'},
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'value', type: 'any', types: ['number', 'string', 'date']},
       {name: 'format', type: 'string'},
-      {name: 'prefix', type: 'any'},
-      {name: 'suffix', type: 'any'},
+      uiNodeSlot('prefix'),
+      uiNodeSlot('suffix'),
       uiStyleProperty,
       uiClassProperty,
     ],

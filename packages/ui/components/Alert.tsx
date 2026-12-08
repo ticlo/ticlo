@@ -9,10 +9,12 @@ import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addo
 import {
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -103,8 +105,8 @@ export function UiAlert({block}: {block: Block}) {
 
 const alertOptional: Record<string, PropDesc> = {
   banner: {name: 'banner', type: 'toggle'},
-  icon: {name: 'icon', type: 'any'},
-  action: {name: 'action', type: 'any'},
+  icon: uiBlockSlot('icon'),
+  action: uiBlockSlot('action'),
   onClose: {name: 'onClose', type: 'event', readonly: true},
   afterClose: {name: 'afterClose', type: 'event', readonly: true},
   props: uiNativePropsProperty,
@@ -119,8 +121,8 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
     properties: [
-      {name: 'title', type: 'any'},
-      {name: 'description', type: 'any'},
+      uiNodeSlot('title'),
+      uiNodeSlot('description'),
       {name: 'type', type: 'select', options: alertTypes, default: 'info'},
       {name: 'showIcon', type: 'toggle'},
       {name: 'closable', type: 'toggle'},
@@ -179,10 +181,7 @@ globalFunctions.addFactory(
     icon: 'antd:warning',
     tags: ['ui-addon'],
     configs: defaultConfigs,
-    properties: [
-      {name: 'title', type: 'any'},
-      {name: 'description', type: 'any'},
-    ],
+    properties: [uiNodeSlot('title'), uiNodeSlot('description')],
     optional: errorBoundaryOptional,
     optionalSuggestions: ['id', 'props'],
     init: {},

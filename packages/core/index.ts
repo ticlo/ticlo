@@ -36,7 +36,7 @@ export * from './connect/PolicyConnection.ts';
 export * from './connect/LocalConnection.ts';
 export * from './policy/EditPolicy.ts';
 export {Uid, randomId} from './util/Uid.ts';
-export {escapedObject} from './util/NoSerialize.ts';
+export {escapedObject, SerializedBlock, getBlockRefPath, type BlockRef} from './util/NoSerialize.ts';
 export {arrowReplacer, arrowReviver} from './util/Serialize.ts';
 export {deepEqual, shallowEqual} from './util/Compare.ts';
 export {deepEqualTransport} from './util/TransportValue.ts';

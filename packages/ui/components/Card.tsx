@@ -5,12 +5,14 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -89,7 +91,7 @@ export function UiCardMeta({block}: {block: Block}) {
 }
 
 const cardOptional: Record<string, PropDesc> = {
-  cover: {name: 'cover', type: 'any'},
+  cover: uiBlockSlot('cover'),
   actions: {name: 'actions', type: 'array'},
   props: uiNativePropsProperty,
 };
@@ -104,8 +106,8 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'title', type: 'any'},
-      {name: 'extra', type: 'any'},
+      uiNodeSlot('title'),
+      uiNodeSlot('extra'),
       {name: 'size', type: 'select', options: cardSizes, default: 'medium'},
       {name: 'variant', type: 'select', options: cardVariants, default: 'outlined'},
       {name: 'hoverable', type: 'toggle'},
@@ -135,9 +137,9 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
     properties: [
-      {name: 'avatar', type: 'any'},
-      {name: 'title', type: 'any'},
-      {name: 'description', type: 'any'},
+      uiBlockSlot('avatar'),
+      uiNodeSlot('title'),
+      uiNodeSlot('description'),
       uiStyleProperty,
       uiClassProperty,
     ],

@@ -20,6 +20,7 @@ import {
   UiOpenFunction,
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -27,6 +28,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -135,11 +137,11 @@ globalFunctions.addFactory(
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
     properties: [
-      {name: 'content', type: 'any'},
-      {name: 'icon', type: 'any'},
+      uiNodeSlot('content'),
+      uiBlockSlot('icon'),
       {name: 'type', type: 'select', options: floatButtonTypes, default: 'default'},
       {name: 'shape', type: 'select', options: floatButtonShapes, default: 'circle'},
-      {name: 'tooltip', type: 'any'},
+      uiNodeSlot('tooltip'),
       uiStyleProperty,
       uiClassProperty,
     ],
@@ -222,8 +224,8 @@ export function UiFloatButtonGroup({block}: {block: Block}) {
 }
 
 const floatButtonGroupOptional: Record<string, PropDesc> = {
-  closeIcon: {name: 'closeIcon', type: 'any'},
-  tooltip: {name: 'tooltip', type: 'any'},
+  closeIcon: uiBlockSlot('closeIcon'),
+  tooltip: uiNodeSlot('tooltip'),
   disabled: {name: 'disabled', type: 'toggle'},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   onClick: {name: 'onClick', type: 'event', readonly: true},
@@ -248,7 +250,7 @@ globalFunctions.addFactory(
       {name: 'open', type: 'toggle'},
       uiShowProperty,
       uiHideProperty,
-      {name: 'icon', type: 'any'},
+      uiBlockSlot('icon'),
       uiStyleProperty,
       uiClassProperty,
     ],
@@ -346,9 +348,9 @@ export function UiBackTop({block}: {block: Block}) {
 }
 
 const backTopOptional: Record<string, PropDesc> = {
-  icon: {name: 'icon', type: 'any'},
-  content: {name: 'content', type: 'any'},
-  tooltip: {name: 'tooltip', type: 'any'},
+  icon: uiBlockSlot('icon'),
+  content: uiNodeSlot('content'),
+  tooltip: uiNodeSlot('tooltip'),
   target: {name: 'target', type: 'string'},
   onClick: {name: 'onClick', type: 'event', readonly: true},
   props: uiNativePropsProperty,

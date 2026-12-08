@@ -11,6 +11,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -87,7 +88,7 @@ export function UiRate({block}: {block: Block}) {
 
 const rateOptional: Record<string, PropDesc> = {
   size: {name: 'size', type: 'select', options: rateSizes},
-  character: {name: 'character', type: 'any'},
+  character: uiNodeSlot('character'),
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onHoverChange: {name: 'onHoverChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,

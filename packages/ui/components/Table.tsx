@@ -13,6 +13,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {
@@ -1032,9 +1033,9 @@ const tableOptional: Record<string, PropDesc> = {
   expandedRowKeysOutput: {name: 'expandedRowKeysOutput', type: 'array', readonly: true},
   expandable: {name: 'expandable', type: 'object'},
   expandedRowWorker: {name: 'expandedRowWorker', type: 'worker'},
-  title: {name: 'title', type: 'any'},
-  footer: {name: 'footer', type: 'any'},
-  emptyText: {name: 'emptyText', type: 'any'},
+  title: uiNodeSlot('title'),
+  footer: uiNodeSlot('footer'),
+  emptyText: uiNodeSlot('emptyText'),
   sortDirections: {name: 'sortDirections', type: 'array'},
   showSorterTooltip: {name: 'showSorterTooltip', type: 'any', types: ['toggle', 'object']},
   sorterOutput: {name: 'sorterOutput', type: 'any', readonly: true},
@@ -1132,7 +1133,7 @@ globalFunctions.addFactory(
     properties: [
       {name: 'id', type: 'string'},
       {name: 'column', type: 'string', pinned: true},
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'renderType', type: 'select', options: tableRenderTypes, default: 'auto'},
       {name: 'renderOptions', type: 'object'},
       {name: 'worker', type: 'worker'},

@@ -8,6 +8,7 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -143,7 +144,7 @@ globalFunctions.addFactory(
       {name: 'color', type: 'string'},
       {name: 'variant', type: 'select', options: tagVariants},
       {name: 'closable', type: 'toggle'},
-      {name: 'icon', type: 'any'},
+      uiBlockSlot('icon'),
       uiStyleProperty,
       uiClassProperty,
     ],
@@ -173,7 +174,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: {
-      icon: {name: 'icon', type: 'any'},
+      icon: uiBlockSlot('icon'),
       onChange: {name: 'onChange', type: 'event', readonly: true},
       onClick: {name: 'onClick', type: 'event', readonly: true},
       props: uiNativePropsProperty,

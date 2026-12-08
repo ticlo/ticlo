@@ -11,6 +11,7 @@ import {
   uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -98,8 +99,8 @@ globalFunctions.addFactory(
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: switchSizes},
-      {name: 'checkedChildren', type: 'any'},
-      {name: 'unCheckedChildren', type: 'any'},
+      uiNodeSlot('checkedChildren'),
+      uiNodeSlot('unCheckedChildren'),
       uiStyleProperty,
       uiClassProperty,
     ],

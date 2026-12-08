@@ -1,12 +1,13 @@
 import Arrow from 'jsonesc';
 import {DateTime} from 'luxon';
 import {decodeDateTime, encodeDateTime, formatDate} from './DateTime.ts';
-import {decodeUnknown, encodeUnknown, NoSerialize} from './NoSerialize.ts';
+import {decodeUnknown, encodeUnknown, NoSerialize, SerializedBlock} from './NoSerialize.ts';
 import {ErrorEvent, WarningEvent} from '../block/Event.ts';
 
 const arrow = new Arrow({encodeDate: false, encodeBigInt: true});
 arrow.registerRaw('Ts', DateTime, encodeDateTime, decodeDateTime);
 arrow.registerRaw('', NoSerialize, encodeUnknown, decodeUnknown);
+arrow.registerRaw(null, SerializedBlock, encodeUnknown, null);
 
 function encodeError(error: Error & {code?: string | number}): string {
   const data: unknown[] = [error.message];

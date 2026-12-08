@@ -7,7 +7,15 @@ import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
+import {
+  UiOpenFunction,
+  mergeUiProps,
+  uiBlockSlot,
+  uiHideProperty,
+  uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
+} from '../util/props.ts';
 import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const popconfirmPlacements = [
@@ -127,7 +135,7 @@ const popconfirmOptional: Record<string, PropDesc> = {
   okType: {name: 'okType', type: 'select', options: popconfirmOkTypes, default: 'primary'},
   showCancel: {name: 'showCancel', type: 'toggle', default: true},
   disabled: {name: 'disabled', type: 'toggle'},
-  icon: {name: 'icon', type: 'any'},
+  icon: uiBlockSlot('icon'),
   arrow: {name: 'arrow', type: 'toggle'},
   destroyOnHidden: {name: 'destroyOnHidden', type: 'toggle'},
   onConfirm: {name: 'onConfirm', type: 'event', readonly: true},
@@ -146,11 +154,11 @@ globalFunctions.addFactory(
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
-      {name: 'title', type: 'any'},
-      {name: 'description', type: 'any'},
+      uiNodeSlot('title'),
+      uiNodeSlot('description'),
       {name: 'placement', type: 'select', options: popconfirmPlacements},
-      {name: 'okText', type: 'any'},
-      {name: 'cancelText', type: 'any'},
+      uiNodeSlot('okText'),
+      uiNodeSlot('cancelText'),
       {name: 'open', type: 'toggle'},
       uiShowProperty,
       uiHideProperty,

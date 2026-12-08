@@ -5,10 +5,12 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
@@ -62,7 +64,7 @@ const spinOptional: Record<string, PropDesc> = {
   delay: {name: 'delay', type: 'number', min: 0, step: 50},
   percent: {name: 'percent', type: 'any', types: ['number', 'string']},
   fullscreen: {name: 'fullscreen', type: 'toggle'},
-  indicator: {name: 'indicator', type: 'any'},
+  indicator: uiBlockSlot('indicator'),
   props: uiNativePropsProperty,
 };
 
@@ -78,7 +80,7 @@ globalFunctions.addFactory(
     properties: [
       {name: 'spinning', type: 'toggle', default: true},
       {name: 'size', type: 'select', options: spinSizes},
-      {name: 'description', type: 'any'},
+      uiNodeSlot('description'),
       uiStyleProperty,
       uiClassProperty,
     ],

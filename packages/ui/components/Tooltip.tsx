@@ -6,7 +6,14 @@ import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
+import {
+  UiOpenFunction,
+  mergeUiProps,
+  uiHideProperty,
+  uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
+} from '../util/props.ts';
 import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const tooltipPlacements = [
@@ -103,7 +110,7 @@ globalFunctions.addFactory(
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'placement', type: 'select', options: tooltipPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: tooltipTriggers},
       {name: 'color', type: 'color'},
