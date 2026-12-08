@@ -3,13 +3,13 @@
   "#main": {
     "#is": "react:absolute",
     "#order": [
-      "demo"
+      "demoColumn"
     ],
-    "demo": {
+    "demoColumn": {
       "#is": "react:vertical",
       "#order": [
-        "note",
-        "deck"
+        "noteDiv",
+        "viewDeck"
       ],
       "style": {
         "left": 24,
@@ -17,16 +17,16 @@
         "gap": 12,
         "padding": 20
       },
-      "note": {
+      "noteDiv": {
         "#is": "react:div",
         "content": "Change selectedIndex on the view deck between 0 and 1."
       },
-      "deck": {
+      "viewDeck": {
         "#is": "react:view-deck",
         "selectedIndex": 0,
         "#order": [
-          "first",
-          "second"
+          "firstDiv",
+          "secondDiv"
         ],
         "style": {
           "width": 480,
@@ -34,7 +34,7 @@
           "border": "1px solid #ddd",
           "borderRadius": 10
         },
-        "first": {
+        "firstDiv": {
           "#is": "react:div",
           "content": "Page 1",
           "style": {
@@ -47,7 +47,7 @@
             "boxSizing": "border-box"
           }
         },
-        "second": {
+        "secondDiv": {
           "#is": "react:div",
           "content": "Page 2",
           "style": {

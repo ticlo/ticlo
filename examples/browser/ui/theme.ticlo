@@ -23,7 +23,7 @@
         "customCard",
         "darkCard",
         "sharedDarkCard",
-        "footer"
+        "footerRow"
       ],
       "style": {
         "left": 24,
@@ -36,7 +36,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -49,7 +49,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Three widget groups: one with a standalone green compact theme, and two sharing the same dark purple themeConfig and cssVar.key."
@@ -78,33 +78,33 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "btn",
-            "sw",
-            "inp",
-            "prog"
+            "button",
+            "switch",
+            "input",
+            "progress"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "btn": {
+          "button": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Green Compact"
           },
-          "sw": {
+          "switch": {
             "#is": "ui:switch",
             "checked": true
           },
-          "inp": {
+          "input": {
             "#is": "ui:input",
             "placeholder": "Rounded small input",
             "style": {
               "width": 180
             }
           },
-          "prog": {
+          "progress": {
             "#is": "ui:progress",
             "percent": 70,
             "style": {
@@ -117,9 +117,9 @@
         "#is": "ui:card",
         "title": "Group 2: Shared Dark Purple Theme (cssVar.key: shared-dark-purple)",
         "#addon": [
-          "#-dark"
+          "#-darkTheme"
         ],
-        "#-dark": {
+        "#-darkTheme": {
           "#is": "ui:theme",
           "~themeConfig": "##.##.##.##.sharedDarkTheme",
           "@b-p": [
@@ -132,21 +132,21 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "btn",
-            "sel",
-            "disabledScope"
+            "button",
+            "select",
+            "disabledButton"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "btn": {
+          "button": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Dark Purple"
           },
-          "sel": {
+          "select": {
             "#is": "ui:select",
             "value": "Dark",
             "options": "Dark, Light",
@@ -154,14 +154,14 @@
               "width": 140
             }
           },
-          "disabledScope": {
+          "disabledButton": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Disabled by Theme",
             "#addon": [
-              "#-dis"
+              "#-disabledTheme"
             ],
-            "#-dis": {
+            "#-disabledTheme": {
               "#is": "ui:theme",
               "componentDisabled": true
             }
@@ -172,9 +172,9 @@
         "#is": "ui:card",
         "title": "Group 3: Shared Dark Purple Theme (Reusing cssVar.key: shared-dark-purple)",
         "#addon": [
-          "#-dark"
+          "#-darkTheme"
         ],
-        "#-dark": {
+        "#-darkTheme": {
           "#is": "ui:theme",
           "~themeConfig": "##.##.##.##.sharedDarkTheme",
           "@b-p": [
@@ -187,27 +187,27 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "btn",
-            "sw",
-            "inp",
+            "button",
+            "switch",
+            "input",
             "tag",
-            "prog"
+            "progress"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "btn": {
+          "button": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Shared Action"
           },
-          "sw": {
+          "switch": {
             "#is": "ui:switch",
             "checked": true
           },
-          "inp": {
+          "input": {
             "#is": "ui:input",
             "placeholder": "Shared dark input",
             "style": {
@@ -219,7 +219,7 @@
             "color": "purple",
             "content": "cssVar: shared-dark-purple"
           },
-          "prog": {
+          "progress": {
             "#is": "ui:progress",
             "percent": 85,
             "style": {
@@ -228,10 +228,10 @@
           }
         }
       },
-      "footer": {
+      "footerRow": {
         "#is": "react:horizontal",
         "#order": [
-          "hint",
+          "hintText",
           "editorLink"
         ],
         "style": {
@@ -239,7 +239,7 @@
           "alignItems": "center",
           "flexWrap": "wrap"
         },
-        "hint": {
+        "hintText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Design and export your own Ant Design theme JSON using the"

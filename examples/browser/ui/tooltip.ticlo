@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Hover or click tooltips with custom placements and colors."
@@ -51,57 +51,57 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "top",
-            "left",
-            "right",
-            "bottom"
+            "topButton",
+            "leftButton",
+            "rightButton",
+            "bottomButton"
           ],
           "style": {
             "gap": 12
           },
-          "top": {
+          "topButton": {
             "#is": "ui:button",
             "content": "Top",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Top tooltip",
               "placement": "top"
             }
           },
-          "left": {
+          "leftButton": {
             "#is": "ui:button",
             "content": "Left",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Left tooltip",
               "placement": "left"
             }
           },
-          "right": {
+          "rightButton": {
             "#is": "ui:button",
             "content": "Right",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Right tooltip",
               "placement": "right"
             }
           },
-          "bottom": {
+          "bottomButton": {
             "#is": "ui:button",
             "content": "Bottom",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Bottom tooltip",
               "placement": "bottom"
@@ -118,45 +118,45 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "cyan",
-            "purple",
-            "clickTip"
+            "cyanButton",
+            "purpleButton",
+            "clickButton"
           ],
           "style": {
             "gap": 12
           },
-          "cyan": {
+          "cyanButton": {
             "#is": "ui:button",
             "content": "Cyan",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Cyan prompt",
               "color": "cyan"
             }
           },
-          "purple": {
+          "purpleButton": {
             "#is": "ui:button",
             "content": "Purple",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Purple prompt",
               "color": "purple"
             }
           },
-          "clickTip": {
+          "clickButton": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Click Me",
             "#addon": [
-              "#-tip"
+              "#-tooltip"
             ],
-            "#-tip": {
+            "#-tooltip": {
               "#is": "ui:tooltip",
               "title": "Opened by click!",
               "trigger": "click"

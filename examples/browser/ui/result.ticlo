@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Feedback pages for success, info, warning, and HTTP status codes."
@@ -58,9 +58,9 @@
             "flex": 1
           },
           "#order": [
-            "res"
+            "result"
           ],
-          "res": {
+          "result": {
             "#is": "ui:result",
             "status": "success",
             "title": "Successfully Purchased!",
@@ -78,9 +78,9 @@
             "flex": 1
           },
           "#order": [
-            "res"
+            "result"
           ],
-          "res": {
+          "result": {
             "#is": "ui:result",
             "status": "info",
             "title": "Your operation has been executed",
@@ -94,22 +94,22 @@
       "row2": {
         "#is": "react:horizontal",
         "#order": [
-          "warnCard",
+          "warningCard",
           "notFoundCard"
         ],
         "style": {
           "gap": 16,
           "alignItems": "stretch"
         },
-        "warnCard": {
+        "warningCard": {
           "#is": "ui:card",
           "style": {
             "flex": 1
           },
           "#order": [
-            "res"
+            "result"
           ],
-          "res": {
+          "result": {
             "#is": "ui:result",
             "status": "warning",
             "title": "There are some problems with your operation."
@@ -121,9 +121,9 @@
             "flex": 1
           },
           "#order": [
-            "res"
+            "result"
           ],
-          "res": {
+          "result": {
             "#is": "ui:result",
             "status": "404",
             "title": "404",

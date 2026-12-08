@@ -28,7 +28,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -41,7 +41,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Slide-out portal drawer opened and closed directly with show / hide triggers across right, left, top, and bottom placements."
@@ -56,14 +56,14 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "placementPicker",
-            "openBtn"
+            "placementSegmented",
+            "openButton"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center"
           },
-          "placementPicker": {
+          "placementSegmented": {
             "#is": "ui:segmented",
             "options": [
               "right",
@@ -76,7 +76,7 @@
               "value"
             ]
           },
-          "openBtn": {
+          "openButton": {
             "#is": "ui:button",
             "#optional": [
               "onClick"
@@ -94,8 +94,8 @@
     "drawer": {
       "#is": "ui:drawer",
       "open": false,
-      "~placement": "##.page.demoCard.row.placementPicker.value",
-      "~show": "##.page.demoCard.row.openBtn.onClick",
+      "~placement": "##.page.demoCard.row.placementSegmented.value",
+      "~show": "##.page.demoCard.row.openButton.onClick",
       "~hide": "extra.onClick",
       "title": "Drawer Panel",
       "@b-p": [
@@ -127,9 +127,9 @@
         ]
       },
       "#order": [
-        "body"
+        "bodyColumn"
       ],
-      "body": {
+      "bodyColumn": {
         "#is": "react:vertical",
         "@b-xyw": [
           36,
@@ -137,17 +137,17 @@
           168
         ],
         "#order": [
-          "p1",
-          "p2"
+          "introText",
+          "placementText"
         ],
         "style": {
           "gap": 8
         },
-        "p1": {
+        "introText": {
           "#is": "ui:text",
           "content": "Drawer content rendered via #order child blocks."
         },
-        "p2": {
+        "placementText": {
           "#is": "ui:text",
           "type": "secondary",
           "@b-p": [

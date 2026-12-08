@@ -3,14 +3,14 @@
   "#main": {
     "#is": "react:absolute",
     "#order": [
-      "canvas"
+      "absoluteCanvas"
     ],
-    "canvas": {
+    "absoluteCanvas": {
       "#is": "react:absolute",
       "#order": [
-        "back",
-        "middle",
-        "front"
+        "backDiv",
+        "middleDiv",
+        "frontDiv"
       ],
       "style": {
         "left": 24,
@@ -21,7 +21,7 @@
         "borderRadius": 10,
         "backgroundColor": "#f8f9fc"
       },
-      "back": {
+      "backDiv": {
         "#is": "react:div",
         "content": "Left / top",
         "style": {
@@ -36,7 +36,7 @@
           "height": 90
         }
       },
-      "middle": {
+      "middleDiv": {
         "#is": "react:div",
         "content": "Overlapping panel",
         "style": {
@@ -51,7 +51,7 @@
           "height": 130
         }
       },
-      "front": {
+      "frontDiv": {
         "#is": "react:div",
         "content": "Right / bottom",
         "style": {

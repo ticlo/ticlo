@@ -92,9 +92,9 @@
       }
     },
     "#order": [
-      "cities"
+      "citiesSeries"
     ],
-    "cities": {
+    "citiesSeries": {
       "#is": "chart:series",
       "label": "Cities",
       "dataset": {

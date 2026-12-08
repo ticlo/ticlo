@@ -24,7 +24,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -37,7 +37,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Text inputs, affixes, variants, textareas, password toggle, search, and one-time passcode."
@@ -47,14 +47,14 @@
         "#is": "ui:card",
         "title": "Sizes, Affixes & Live Value",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
             "affixInput",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 10
@@ -62,9 +62,9 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "lg",
-              "md",
-              "sm"
+              "largeInput",
+              "mediumInput",
+              "smallInput"
             ],
             "@b-xyw": [
               36,
@@ -74,7 +74,7 @@
             "style": {
               "gap": 8
             },
-            "lg": {
+            "largeInput": {
               "#is": "ui:input",
               "size": "large",
               "placeholder": "Large input",
@@ -82,7 +82,7 @@
                 "width": 220
               }
             },
-            "md": {
+            "mediumInput": {
               "#is": "ui:input",
               "size": "medium",
               "placeholder": "Medium input",
@@ -91,7 +91,7 @@
                 "width": 220
               }
             },
-            "sm": {
+            "smallInput": {
               "#is": "ui:input",
               "size": "small",
               "placeholder": "Small input",
@@ -129,7 +129,7 @@
               180
             ]
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -161,17 +161,17 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "filled",
-            "borderless",
-            "underlined",
-            "warning",
-            "error"
+            "filledInput",
+            "borderlessInput",
+            "underlinedInput",
+            "warningInput",
+            "errorInput"
           ],
           "style": {
             "gap": 8,
             "flexWrap": "wrap"
           },
-          "filled": {
+          "filledInput": {
             "#is": "ui:input",
             "#optional": [
               "variant"
@@ -182,7 +182,7 @@
               "width": 150
             }
           },
-          "borderless": {
+          "borderlessInput": {
             "#is": "ui:input",
             "#optional": [
               "variant"
@@ -193,7 +193,7 @@
               "width": 150
             }
           },
-          "underlined": {
+          "underlinedInput": {
             "#is": "ui:input",
             "#optional": [
               "variant"
@@ -204,7 +204,7 @@
               "width": 150
             }
           },
-          "warning": {
+          "warningInput": {
             "#is": "ui:input",
             "#optional": [
               "status"
@@ -215,7 +215,7 @@
               "width": 150
             }
           },
-          "error": {
+          "errorInput": {
             "#is": "ui:input",
             "#optional": [
               "status"
@@ -232,19 +232,19 @@
         "#is": "ui:card",
         "title": "TextArea, Password, Search & OTP",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "area",
+            "textarea",
             "row",
-            "otp"
+            "inputOtp"
           ],
           "style": {
             "gap": 12
           },
-          "area": {
+          "textarea": {
             "#is": "ui:textarea",
             "#optional": [
               "showCount",
@@ -264,14 +264,14 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "pwd",
-              "search"
+              "inputPassword",
+              "inputSearch"
             ],
             "style": {
               "gap": 12,
               "flexWrap": "wrap"
             },
-            "pwd": {
+            "inputPassword": {
               "#is": "ui:input-password",
               "placeholder": "Password",
               "value": "secret123",
@@ -279,7 +279,7 @@
                 "width": 220
               }
             },
-            "search": {
+            "inputSearch": {
               "#is": "ui:input-search",
               "placeholder": "Search flows...",
               "enterButton": "Search",
@@ -289,7 +289,7 @@
               }
             }
           },
-          "otp": {
+          "inputOtp": {
             "#is": "ui:input-otp",
             "length": 6,
             "value": "123456"

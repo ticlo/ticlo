@@ -3,14 +3,14 @@
   "#main": {
     "#is": "react:horizontal",
     "#order": [
-      "pie",
-      "doughnut"
+      "pieChart",
+      "doughnutChart"
     ],
     "style": {
       "gap": 24,
       "padding": 24
     },
-    "pie": {
+    "pieChart": {
       "#is": "chart:chart",
       "type": "pie",
       "style": {
@@ -50,7 +50,7 @@
         }
       }
     },
-    "doughnut": {
+    "doughnutChart": {
       "#is": "chart:chart",
       "type": "doughnut",
       "style": {

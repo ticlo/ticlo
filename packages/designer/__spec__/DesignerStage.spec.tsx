@@ -243,7 +243,7 @@ describe('DesignerStage', () => {
         <DesignerNodeTree />
         <BindingTargetsMenu
           conn={conn}
-          path={`${path}.#main.page.demoCard.row.openBasicBtn.onClick`}
+          path={`${path}.#main.page.demoCard.row.openBasicButton.onClick`}
           close={() => {}}
         />
       </DesignerApp>,

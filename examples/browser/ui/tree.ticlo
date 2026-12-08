@@ -57,7 +57,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -70,7 +70,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Checkable tree with connecting lines, directory tree, and selected/checked key outputs."
@@ -80,7 +80,7 @@
         "#is": "react:horizontal",
         "#order": [
           "treeCard",
-          "dirCard"
+          "directoryCard"
         ],
         "style": {
           "gap": 16,
@@ -93,13 +93,13 @@
             "flex": 1
           },
           "#order": [
-            "col"
+            "column"
           ],
-          "col": {
+          "column": {
             "#is": "react:vertical",
             "#order": [
               "tree",
-              "readout"
+              "readoutText"
             ],
             "style": {
               "gap": 10
@@ -133,7 +133,7 @@
                 192
               ]
             },
-            "readout": {
+            "readoutText": {
               "#is": "ui:text",
               "type": "secondary",
               "~content": "joinText.#output",
@@ -179,16 +179,16 @@
             }
           }
         },
-        "dirCard": {
+        "directoryCard": {
           "#is": "ui:card",
           "title": "DirectoryTree",
           "style": {
             "flex": 1
           },
           "#order": [
-            "dir"
+            "directoryTree"
           ],
-          "dir": {
+          "directoryTree": {
             "#is": "ui:directory-tree",
             "~treeData": "##.##.##.##.##.sampleNodes",
             "multiple": true,

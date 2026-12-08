@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Hover and click popovers supporting plain text or rich Ticlo block content."
@@ -50,14 +50,14 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "hoverBtn",
-            "clickBtn",
-            "showBtn"
+            "hoverButton",
+            "clickButton",
+            "showButton"
           ],
           "style": {
             "gap": 16
           },
-          "hoverBtn": {
+          "hoverButton": {
             "#is": "ui:button",
             "content": "Hover me",
             "@b-xyw": [
@@ -66,9 +66,9 @@
               168
             ],
             "#addon": [
-              "#-pop"
+              "#-popover"
             ],
-            "#-pop": {
+            "#-popover": {
               "#is": "ui:popover",
               "title": "Quick Info",
               "content": "Popover triggered on hover.",
@@ -76,7 +76,7 @@
               "placement": "top"
             }
           },
-          "clickBtn": {
+          "clickButton": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Click for Rich Content",
@@ -86,33 +86,33 @@
               192
             ],
             "#addon": [
-              "#-pop"
+              "#-popover"
             ],
-            "#-pop": {
+            "#-popover": {
               "#is": "ui:popover",
               "title": "Inspector Panel",
               "trigger": "click",
               "placement": "right",
-              "~show": "##.##.showBtn.onClick",
-              "~hide": "body.closeBtn.onClick",
+              "~show": "##.##.showButton.onClick",
+              "~hide": "bodyColumn.closeButton.onClick",
               "@b-p": [
                 "show",
                 "hide"
               ],
               "#order": [
-                "body"
+                "bodyColumn"
               ],
-              "body": {
+              "bodyColumn": {
                 "#is": "react:vertical",
                 "#order": [
-                  "info",
+                  "infoText",
                   "tag",
-                  "closeBtn"
+                  "closeButton"
                 ],
                 "style": {
                   "gap": 6
                 },
-                "info": {
+                "infoText": {
                   "#is": "ui:text",
                   "content": "Composed from #order children inside ui:popover."
                 },
@@ -121,7 +121,7 @@
                   "color": "green",
                   "content": "Interactive Block"
                 },
-                "closeBtn": {
+                "closeButton": {
                   "#is": "ui:button",
                   "#optional": [
                     "onClick"
@@ -136,7 +136,7 @@
               }
             }
           },
-          "showBtn": {
+          "showButton": {
             "#is": "ui:button",
             "#optional": [
               "onClick"

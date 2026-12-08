@@ -29,10 +29,10 @@
       }
     },
     "#order": [
-      "north",
-      "south"
+      "northSeries",
+      "southSeries"
     ],
-    "north": {
+    "northSeries": {
       "#is": "chart:series",
       "label": "North",
       "dataset": {
@@ -46,7 +46,7 @@
         "backgroundColor": "rgb(255, 99, 132)"
       }
     },
-    "south": {
+    "southSeries": {
       "#is": "chart:series",
       "label": "South",
       "dataset": {

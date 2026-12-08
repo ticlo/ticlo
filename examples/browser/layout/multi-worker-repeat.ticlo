@@ -40,8 +40,8 @@
         "#main": {
           "#is": "react:horizontal",
           "#order": [
-            "name",
-            "amount"
+            "nameSpan",
+            "amountSpan"
           ],
           "@b-p": [],
           "@b-xyw": [
@@ -57,7 +57,7 @@
             "backgroundColor": "#ffe0e7",
             "boxSizing": "border-box"
           },
-          "name": {
+          "nameSpan": {
             "#is": "react:span",
             "~content": "##.##.#inputs.label",
             "@b-p": [
@@ -69,7 +69,7 @@
               168
             ]
           },
-          "amount": {
+          "amountSpan": {
             "#is": "react:span",
             "~content": "##.##.#inputs.value",
             "@b-p": [
@@ -120,9 +120,9 @@
   "#main": {
     "#is": "react:absolute",
     "#order": [
-      "list"
+      "listColumn"
     ],
-    "list": {
+    "listColumn": {
       "#is": "react:vertical",
       "@b-p": [
         "content"

@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Context and button dropdown menus with dividers, disabled/danger items, and clickedKey output."
@@ -45,13 +45,13 @@
         "#is": "ui:card",
         "title": "Hover & Click Dropdowns",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 12
@@ -59,19 +59,19 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "hoverMenu",
-              "clickMenu"
+              "hoverDropdownButton",
+              "clickDropdownButton"
             ],
             "style": {
               "gap": 12
             },
-            "hoverMenu": {
+            "hoverDropdownButton": {
               "#is": "ui:button",
               "content": "Hover Menu",
               "#addon": [
-                "#-dd"
+                "#-dropdown"
               ],
-              "#-dd": {
+              "#-dropdown": {
                 "#is": "ui:dropdown",
                 "#optional": [
                   "arrow",
@@ -106,14 +106,14 @@
                 ]
               }
             },
-            "clickMenu": {
+            "clickDropdownButton": {
               "#is": "ui:button",
               "type": "primary",
               "content": "Click Menu",
               "#addon": [
-                "#-dd"
+                "#-dropdown"
               ],
-              "#-dd": {
+              "#-dropdown": {
                 "#is": "ui:dropdown",
                 "trigger": "click",
                 "placement": "bottomRight",
@@ -130,7 +130,7 @@
               }
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -139,7 +139,7 @@
             "~content": {
               "#is": "join",
               "0": "Last clicked key: ",
-              "~1": "##.##.row.hoverMenu.#-dd.clickedKey",
+              "~1": "##.##.row.hoverDropdownButton.#-dropdown.clickedKey",
               "@b-p": [
                 "0",
                 "1"

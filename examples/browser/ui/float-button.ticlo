@@ -4,8 +4,8 @@
     "#is": "react:absolute",
     "#order": [
       "page",
-      "singleFloat",
-      "floatGroup",
+      "singleFloatButton",
+      "floatButtonGroup",
       "backTop"
     ],
     "page": {
@@ -25,7 +25,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -38,7 +38,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Viewport overlay action buttons rendered at the bottom-right corner."
@@ -48,23 +48,23 @@
         "#is": "ui:card",
         "title": "Interaction Readout",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "note",
-            "status"
+            "noteText",
+            "statusTag"
           ],
           "style": {
             "gap": 8,
             "height": 240
           },
-          "note": {
+          "noteText": {
             "#is": "ui:text",
             "content": "Floating buttons sit in #main.#order as react-overlay items (primary button, expandable group, and BackTop with visibilityHeight: 0)."
           },
-          "status": {
+          "statusTag": {
             "#is": "ui:tag",
             "color": "blue",
             "content": "Click any floating button",
@@ -75,7 +75,7 @@
         }
       }
     },
-    "singleFloat": {
+    "singleFloatButton": {
       "#is": "ui:float-button",
       "#optional": [
         "onClick"
@@ -97,7 +97,7 @@
       "setStatusState": {
         "#is": "set-state",
         "~#call": "##.onClick",
-        "~input0": "##.##.page.infoCard.col.status.content",
+        "~input0": "##.##.page.infoCard.column.statusTag.content",
         "target0": "Clicked Primary FloatButton",
         "@b-p": [
           "#call",
@@ -115,7 +115,7 @@
         "bottom": 96
       }
     },
-    "floatGroup": {
+    "floatButtonGroup": {
       "#is": "ui:float-button-group",
       "trigger": "click",
       "type": "primary",
@@ -129,10 +129,10 @@
         "bottom": 24
       },
       "#order": [
-        "item1",
-        "item2"
+        "editFloatButton",
+        "saveFloatButton"
       ],
-      "item1": {
+      "editFloatButton": {
         "#is": "ui:float-button",
         "#optional": [
           "onClick"
@@ -153,7 +153,7 @@
         "setStatusState": {
           "#is": "set-state",
           "~#call": "##.onClick",
-          "~input0": "##.##.##.page.infoCard.col.status.content",
+          "~input0": "##.##.##.page.infoCard.column.statusTag.content",
           "target0": "Clicked Group Item: Edit",
           "@b-p": [
             "#call",
@@ -167,7 +167,7 @@
           ]
         }
       },
-      "item2": {
+      "saveFloatButton": {
         "#is": "ui:float-button",
         "#optional": [
           "onClick"
@@ -188,7 +188,7 @@
         "setStatusState": {
           "#is": "set-state",
           "~#call": "##.onClick",
-          "~input0": "##.##.##.page.infoCard.col.status.content",
+          "~input0": "##.##.##.page.infoCard.column.statusTag.content",
           "target0": "Clicked Group Item: Save",
           "@b-p": [
             "#call",

@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "24-hour/12-hour time selection, custom formats, step intervals, and time ranges."
@@ -46,13 +46,13 @@
         "#is": "ui:card",
         "title": "TimePickers",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 10
@@ -60,16 +60,16 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "basic",
-              "twelveHr",
-              "steps",
-              "shortFmt"
+              "basicTimePicker",
+              "twelveHourTimePicker",
+              "stepsTimePicker",
+              "shortFormatTimePicker"
             ],
             "style": {
               "gap": 10,
               "flexWrap": "wrap"
             },
-            "basic": {
+            "basicTimePicker": {
               "#is": "ui:time-picker",
               "#optional": [
                 "textOutput"
@@ -80,25 +80,25 @@
                 "textOutput"
               ]
             },
-            "twelveHr": {
+            "twelveHourTimePicker": {
               "#is": "ui:time-picker",
               "use12Hours": true,
               "format": "hh:mm:ss a",
               "placeholder": "12-hour"
             },
-            "steps": {
+            "stepsTimePicker": {
               "#is": "ui:time-picker",
               "minuteStep": 15,
               "secondStep": 10,
               "placeholder": "15m / 10s steps"
             },
-            "shortFmt": {
+            "shortFormatTimePicker": {
               "#is": "ui:time-picker",
               "format": "HH:mm",
               "placeholder": "HH:mm"
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -107,7 +107,7 @@
             "~content": {
               "#is": "join",
               "0": "Selected time: ",
-              "~1": "##.##.row.basic.textOutput",
+              "~1": "##.##.row.basicTimePicker.textOutput",
               "@b-p": [
                 "0",
                 "1"
@@ -120,9 +120,9 @@
         "#is": "ui:card",
         "title": "Time Range Picker",
         "#order": [
-          "range"
+          "timeRangePicker"
         ],
-        "range": {
+        "timeRangePicker": {
           "#is": "ui:time-range-picker",
           "value": [
             "2026-01-01T09:00:00",

@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Color picker with hex/rgb/hsb formats, presets, alpha control, and live preview swatch."
@@ -51,18 +51,18 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "mainPicker",
-            "swatch",
-            "smallPicker",
-            "largePicker",
-            "noAlpha"
+            "mainColorPicker",
+            "swatchDiv",
+            "smallColorPicker",
+            "largeColorPicker",
+            "noAlphaColorPicker"
           ],
           "style": {
             "gap": 14,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "mainPicker": {
+          "mainColorPicker": {
             "#is": "ui:color-picker",
             "value": "#1677ff",
             "showText": true,
@@ -76,7 +76,7 @@
               180
             ]
           },
-          "swatch": {
+          "swatchDiv": {
             "#is": "react:div",
             "style": {
               "width": 120,
@@ -88,9 +88,9 @@
               "justifyContent": "center",
               "color": "#ffffff",
               "fontWeight": 600,
-              "~backgroundColor": "##.##.mainPicker.value"
+              "~backgroundColor": "##.##.mainColorPicker.value"
             },
-            "~content": "##.mainPicker.value",
+            "~content": "##.mainColorPicker.value",
             "@b-p": [
               "content",
               "style"
@@ -101,7 +101,7 @@
               180
             ]
           },
-          "smallPicker": {
+          "smallColorPicker": {
             "#is": "ui:color-picker",
             "size": "small",
             "value": "#52c41a",
@@ -111,7 +111,7 @@
               168
             ]
           },
-          "largePicker": {
+          "largeColorPicker": {
             "#is": "ui:color-picker",
             "size": "large",
             "value": "#722ed1",
@@ -121,7 +121,7 @@
               168
             ]
           },
-          "noAlpha": {
+          "noAlphaColorPicker": {
             "#is": "ui:color-picker",
             "disabledAlpha": true,
             "showText": true,
@@ -138,9 +138,9 @@
         "#is": "ui:card",
         "title": "Preset Palettes & RGB Format",
         "#order": [
-          "presetPicker"
+          "presetColorPicker"
         ],
-        "presetPicker": {
+        "presetColorPicker": {
           "#is": "ui:color-picker",
           "#optional": [
             "presets"

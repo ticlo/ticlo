@@ -46,7 +46,7 @@
           "#is": "react:horizontal",
           "#order": [
             "slider",
-            "valText"
+            "valueText"
           ],
           "@b-p": [],
           "@b-xyw": [
@@ -83,7 +83,7 @@
               192
             ]
           },
-          "valText": {
+          "valueText": {
             "#is": "ui:text",
             "style": {
               "width": 40,
@@ -182,7 +182,7 @@
             168
           ]
         },
-        "createDupRow": {
+        "createDuplicateRowObject": {
           "#is": "create-object",
           "#custom": [
             {
@@ -230,7 +230,7 @@
           "action": "updateCell",
           "column": "progress",
           "~value": "##.addProgress.#output",
-          "~#call": "##.#main.boostBtn.onClick",
+          "~#call": "##.#main.boostButton.onClick",
           "@b-p": [
             "#call",
             "action",
@@ -247,9 +247,9 @@
         "#main": {
           "#is": "react:horizontal",
           "#order": [
-            "boostBtn",
-            "dupBtn",
-            "delBtn"
+            "boostButton",
+            "duplicateButton",
+            "deleteButton"
           ],
           "@b-p": [],
           "@b-xyw": [
@@ -260,7 +260,7 @@
           "style": {
             "gap": 6
           },
-          "boostBtn": {
+          "boostButton": {
             "#is": "ui:button",
             "size": "small",
             "#optional": [
@@ -277,7 +277,7 @@
               168
             ]
           },
-          "dupBtn": {
+          "duplicateButton": {
             "#is": "ui:button",
             "size": "small",
             "#optional": [
@@ -294,7 +294,7 @@
               168
             ]
           },
-          "delBtn": {
+          "deleteButton": {
             "#is": "ui:button",
             "size": "small",
             "danger": true,
@@ -313,11 +313,11 @@
             ]
           }
         },
-        "editEventDup": {
+        "editEventDuplicate": {
           "#is": "table:edit-event",
           "action": "addRow",
-          "~row": "##.createDupRow.#output",
-          "~#call": "##.#main.dupBtn.onClick",
+          "~row": "##.createDuplicateRowObject.#output",
+          "~#call": "##.#main.duplicateButton.onClick",
           "@b-p": [
             "#call",
             "action",
@@ -337,13 +337,13 @@
             "#is": "hub",
             "#sync": true,
             "~0": "##.##.editEventBoost.#output",
-            "~1": "##.##.editEventDup.#output",
+            "~1": "##.##.editEventDuplicate.#output",
             "@b-p": [
               "0",
               "1"
             ]
           },
-          "~onDelete": "##.#main.delBtn.onClick",
+          "~onDelete": "##.#main.deleteButton.onClick",
           "@b-p": [
             "onEdit",
             "onDelete",
@@ -446,7 +446,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -459,7 +459,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Three ui:table components (cell mode, row mode, and custom worker renderers) editing the same table:managed block via a sync hub."
@@ -501,21 +501,21 @@
             "active": false
           },
           "#order": [
-            "colId",
-            "colName",
-            "colOwner",
-            "colPriority",
-            "colProgress",
-            "colActive"
+            "idTableColumn",
+            "nameTableColumn",
+            "ownerTableColumn",
+            "priorityTableColumn",
+            "progressTableColumn",
+            "activeTableColumn"
           ],
-          "colId": {
+          "idTableColumn": {
             "#is": "ui:table-column",
             "id": "id",
             "column": "id",
             "title": "ID",
             "width": 70
           },
-          "colName": {
+          "nameTableColumn": {
             "#is": "ui:table-column",
             "#optional": [
               "editOptions"
@@ -527,13 +527,13 @@
               "required": true
             }
           },
-          "colOwner": {
+          "ownerTableColumn": {
             "#is": "ui:table-column",
             "id": "owner",
             "column": "owner",
             "title": "Owner"
           },
-          "colPriority": {
+          "priorityTableColumn": {
             "#is": "ui:table-column",
             "#optional": [
               "editType",
@@ -559,7 +559,7 @@
               ]
             }
           },
-          "colProgress": {
+          "progressTableColumn": {
             "#is": "ui:table-column",
             "#optional": [
               "editType",
@@ -577,7 +577,7 @@
             },
             "width": 110
           },
-          "colActive": {
+          "activeTableColumn": {
             "#is": "ui:table-column",
             "id": "active",
             "column": "active",
@@ -617,21 +617,21 @@
           "editMode": "row",
           "allowDelete": true,
           "#order": [
-            "colId",
-            "colName",
-            "colOwner",
-            "colPriority",
-            "colProgress",
-            "colActive"
+            "idTableColumn",
+            "nameTableColumn",
+            "ownerTableColumn",
+            "priorityTableColumn",
+            "progressTableColumn",
+            "activeTableColumn"
           ],
-          "colId": {
+          "idTableColumn": {
             "#is": "ui:table-column",
             "id": "id",
             "column": "id",
             "title": "ID",
             "width": 70
           },
-          "colName": {
+          "nameTableColumn": {
             "#is": "ui:table-column",
             "#optional": [
               "editOptions"
@@ -643,13 +643,13 @@
               "required": true
             }
           },
-          "colOwner": {
+          "ownerTableColumn": {
             "#is": "ui:table-column",
             "id": "owner",
             "column": "owner",
             "title": "Owner"
           },
-          "colPriority": {
+          "priorityTableColumn": {
             "#is": "ui:table-column",
             "#optional": [
               "editType",
@@ -675,7 +675,7 @@
               ]
             }
           },
-          "colProgress": {
+          "progressTableColumn": {
             "#is": "ui:table-column",
             "#optional": [
               "editType",
@@ -693,7 +693,7 @@
             },
             "width": 150
           },
-          "colActive": {
+          "activeTableColumn": {
             "#is": "ui:table-column",
             "id": "active",
             "column": "active",
@@ -729,25 +729,25 @@
           "pagination": false,
           "columnMode": "replace",
           "#order": [
-            "colId",
-            "colName",
-            "colProgress",
-            "colActions"
+            "idTableColumn",
+            "nameTableColumn",
+            "progressTableColumn",
+            "actionsTableColumn"
           ],
-          "colId": {
+          "idTableColumn": {
             "#is": "ui:table-column",
             "id": "id",
             "column": "id",
             "title": "ID",
             "width": 70
           },
-          "colName": {
+          "nameTableColumn": {
             "#is": "ui:table-column",
             "id": "name",
             "column": "name",
             "title": "Service"
           },
-          "colProgress": {
+          "progressTableColumn": {
             "#is": "ui:table-column",
             "id": "progress",
             "column": "progress",
@@ -756,7 +756,7 @@
             "worker": ":progress-editor",
             "width": 220
           },
-          "colActions": {
+          "actionsTableColumn": {
             "#is": "ui:table-column",
             "id": "actions",
             "column": "",

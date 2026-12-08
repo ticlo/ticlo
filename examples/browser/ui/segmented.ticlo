@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Segmented control with sizes, block mode, round shape, vertical orientation, and live readout."
@@ -46,19 +46,19 @@
         "#is": "ui:card",
         "title": "Interactive & Block",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "seg",
-            "readout",
-            "blockSeg"
+            "segmented",
+            "readoutText",
+            "blockSegmented"
           ],
           "style": {
             "gap": 12
           },
-          "seg": {
+          "segmented": {
             "#is": "ui:segmented",
             "options": "Daily, Weekly, Monthly, Quarterly, Yearly",
             "value": "Weekly",
@@ -71,7 +71,7 @@
               180
             ]
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -85,14 +85,14 @@
             "~content": {
               "#is": "join",
               "0": "Selected interval: ",
-              "~1": "##.##.seg.value",
+              "~1": "##.##.segmented.value",
               "@b-p": [
                 "0",
                 "1"
               ]
             }
           },
-          "blockSeg": {
+          "blockSegmented": {
             "#is": "ui:segmented",
             "#optional": [
               "block"
@@ -112,26 +112,26 @@
         "#is": "ui:card",
         "title": "Sizes, Round Shape & Vertical",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "lg",
-            "roundSm",
-            "vert"
+            "largeSegmented",
+            "roundSmallSegmented",
+            "verticalSegmented"
           ],
           "style": {
             "gap": 12,
             "alignItems": "flex-start"
           },
-          "lg": {
+          "largeSegmented": {
             "#is": "ui:segmented",
             "size": "large",
             "options": "Map, Transit, Satellite",
             "value": "Map"
           },
-          "roundSm": {
+          "roundSmallSegmented": {
             "#is": "ui:segmented",
             "#optional": [
               "shape"
@@ -141,7 +141,7 @@
             "options": "Light, Dark, Compact",
             "value": "Light"
           },
-          "vert": {
+          "verticalSegmented": {
             "#is": "ui:segmented",
             "#optional": [
               "orientation"

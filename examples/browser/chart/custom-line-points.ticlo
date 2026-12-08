@@ -86,9 +86,9 @@
       }
     },
     "#order": [
-      "trend"
+      "trendSeries"
     ],
-    "trend": {
+    "trendSeries": {
       "#is": "chart:series",
       "label": "Trend",
       "dataset": {

@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Content placeholder skeletons and standalone skeleton primitives."
@@ -46,13 +46,13 @@
         "#is": "ui:card",
         "title": "Toggle Loading State",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "switchRow",
-            "skel"
+            "skeleton"
           ],
           "style": {
             "gap": 12
@@ -60,7 +60,7 @@
           "switchRow": {
             "#is": "react:horizontal",
             "#order": [
-              "label",
+              "labelText",
               "loadingSwitch"
             ],
             "@b-xyw": [
@@ -72,7 +72,7 @@
               "gap": 8,
               "alignItems": "center"
             },
-            "label": {
+            "labelText": {
               "#is": "ui:text",
               "content": "Loading:"
             },
@@ -84,7 +84,7 @@
               ]
             }
           },
-          "skel": {
+          "skeleton": {
             "#is": "ui:skeleton",
             "~loading": "##.switchRow.loadingSwitch.checked",
             "active": true,
@@ -101,9 +101,9 @@
               168
             ],
             "#order": [
-              "loaded"
+              "loadedParagraph"
             ],
-            "loaded": {
+            "loadedParagraph": {
               "#is": "ui:paragraph",
               "content": "Loaded content! Toggle the switch above to preview the skeleton placeholder again."
             }
@@ -119,45 +119,45 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "skAvatar",
-            "skButton",
-            "skInput",
-            "skImage",
-            "skNode"
+            "skeletonAvatar",
+            "skeletonButton",
+            "skeletonInput",
+            "skeletonImage",
+            "skeletonNode"
           ],
           "style": {
             "gap": 16,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "skAvatar": {
+          "skeletonAvatar": {
             "#is": "ui:skeleton-avatar",
             "active": true,
             "size": "large"
           },
-          "skButton": {
+          "skeletonButton": {
             "#is": "ui:skeleton-button",
             "active": true,
             "shape": "round"
           },
-          "skInput": {
+          "skeletonInput": {
             "#is": "ui:skeleton-input",
             "active": true,
             "style": {
               "width": 160
             }
           },
-          "skImage": {
+          "skeletonImage": {
             "#is": "ui:skeleton-image",
             "active": true
           },
-          "skNode": {
+          "skeletonNode": {
             "#is": "ui:skeleton-node",
             "active": true,
             "#order": [
-              "ic"
+              "icon"
             ],
-            "ic": {
+            "icon": {
               "#is": "ui:icon",
               "name": "line-chart",
               "style": {

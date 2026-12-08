@@ -100,31 +100,63 @@
       }
     },
     "#order": [
-      "north",
-      "south"
+      "northSeries",
+      "southSeries"
     ],
-    "north": {
+    "northSeries": {
       "#is": "chart:series",
       "label": "North",
       "color": "rgb(255, 99, 132)",
       "renderer": ":mark",
       "data": [
-        {"id": "jan", "label": "Jan", "value": 14},
-        {"id": "feb", "label": "Feb", "value": 22},
-        {"id": "mar", "label": "Mar", "value": 18},
-        {"id": "apr", "label": "Apr", "value": 30}
+        {
+          "id": "jan",
+          "label": "Jan",
+          "value": 14
+        },
+        {
+          "id": "feb",
+          "label": "Feb",
+          "value": 22
+        },
+        {
+          "id": "mar",
+          "label": "Mar",
+          "value": 18
+        },
+        {
+          "id": "apr",
+          "label": "Apr",
+          "value": 30
+        }
       ]
     },
-    "south": {
+    "southSeries": {
       "#is": "chart:series",
       "label": "South",
       "color": "rgb(54, 162, 235)",
       "renderer": ":mark",
       "data": [
-        {"id": "jan", "label": "Jan", "value": 20},
-        {"id": "feb", "label": "Feb", "value": 16},
-        {"id": "mar", "label": "Mar", "value": 27},
-        {"id": "apr", "label": "Apr", "value": 24}
+        {
+          "id": "jan",
+          "label": "Jan",
+          "value": 20
+        },
+        {
+          "id": "feb",
+          "label": "Feb",
+          "value": 16
+        },
+        {
+          "id": "mar",
+          "label": "Mar",
+          "value": 27
+        },
+        {
+          "id": "apr",
+          "label": "Apr",
+          "value": 24
+        }
       ]
     }
   }

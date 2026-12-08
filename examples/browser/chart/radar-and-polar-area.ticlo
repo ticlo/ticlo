@@ -3,14 +3,14 @@
   "#main": {
     "#is": "react:horizontal",
     "#order": [
-      "radar",
-      "polar"
+      "radarChart",
+      "polarChart"
     ],
     "style": {
       "gap": 24,
       "padding": 24
     },
-    "radar": {
+    "radarChart": {
       "#is": "chart:chart",
       "type": "radar",
       "style": {
@@ -61,7 +61,7 @@
         }
       }
     },
-    "polar": {
+    "polarChart": {
       "#is": "chart:chart",
       "type": "polarArea",
       "style": {

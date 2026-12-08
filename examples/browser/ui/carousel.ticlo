@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Slide carousel with navigation arrows, fade transitions, and dot placement."
@@ -54,11 +54,11 @@
           "dots": true,
           "dotPlacement": "bottom",
           "#order": [
-            "s1",
-            "s2",
-            "s3"
+            "slideDiv1",
+            "slideDiv2",
+            "slideDiv3"
           ],
-          "s1": {
+          "slideDiv1": {
             "#is": "react:div",
             "content": "1",
             "style": {
@@ -71,7 +71,7 @@
               "fontWeight": 600
             }
           },
-          "s2": {
+          "slideDiv2": {
             "#is": "react:div",
             "content": "2",
             "style": {
@@ -84,7 +84,7 @@
               "fontWeight": 600
             }
           },
-          "s3": {
+          "slideDiv3": {
             "#is": "react:div",
             "content": "3",
             "style": {
@@ -111,10 +111,10 @@
           "dotPlacement": "top",
           "arrows": true,
           "#order": [
-            "f1",
-            "f2"
+            "fadeDiv1",
+            "fadeDiv2"
           ],
-          "f1": {
+          "fadeDiv1": {
             "#is": "react:div",
             "content": "Fade Slide A",
             "style": {
@@ -126,7 +126,7 @@
               "fontSize": 18
             }
           },
-          "f2": {
+          "fadeDiv2": {
             "#is": "react:div",
             "content": "Fade Slide B",
             "style": {

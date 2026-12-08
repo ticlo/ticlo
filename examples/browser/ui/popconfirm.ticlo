@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Lightweight confirmation popover with onConfirm / onCancel events."
@@ -50,21 +50,21 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "delBtn",
-            "readout"
+            "deleteButton",
+            "readoutTag"
           ],
           "style": {
             "gap": 16,
             "alignItems": "center"
           },
-          "delBtn": {
+          "deleteButton": {
             "#is": "ui:button",
             "danger": true,
             "content": "Delete Item",
             "#addon": [
-              "#-confirm"
+              "#-popconfirm"
             ],
-            "#-confirm": {
+            "#-popconfirm": {
               "#is": "ui:popconfirm",
               "#optional": [
                 "okType",
@@ -84,7 +84,7 @@
               "setConfirmState": {
                 "#is": "set-state",
                 "~#call": "##.onConfirm",
-                "~input0": "##.##.##.readout.content",
+                "~input0": "##.##.##.readoutTag.content",
                 "target0": "Confirmed deletion!",
                 "@b-p": [
                   "#call",
@@ -100,7 +100,7 @@
               "setCancelState": {
                 "#is": "set-state",
                 "~#call": "##.onCancel",
-                "~input0": "##.##.##.readout.content",
+                "~input0": "##.##.##.readoutTag.content",
                 "target0": "Cancelled deletion",
                 "@b-p": [
                   "#call",
@@ -115,7 +115,7 @@
               }
             }
           },
-          "readout": {
+          "readoutTag": {
             "#is": "ui:tag",
             "color": "blue",
             "content": "Waiting for confirmation",

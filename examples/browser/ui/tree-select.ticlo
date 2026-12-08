@@ -54,7 +54,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -67,7 +67,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Hierarchical dropdown selector with search, checkable multi-select, and label output."
@@ -77,13 +77,13 @@
         "#is": "ui:card",
         "title": "Single & Checkable TreeSelect",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 12
@@ -91,14 +91,14 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "single",
-              "checkable"
+              "singleTreeSelect",
+              "checkableTreeSelect"
             ],
             "style": {
               "gap": 16,
               "flexWrap": "wrap"
             },
-            "single": {
+            "singleTreeSelect": {
               "#is": "ui:tree-select",
               "~treeData": "##.##.##.##.##.##.treeNodes",
               "value": "leaf1",
@@ -114,7 +114,7 @@
                 "value"
               ]
             },
-            "checkable": {
+            "checkableTreeSelect": {
               "#is": "ui:tree-select",
               "~treeData": "##.##.##.##.##.##.treeNodes",
               "value": [
@@ -132,7 +132,7 @@
               ]
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -141,7 +141,7 @@
             "~content": {
               "#is": "join",
               "0": "Selected single value: ",
-              "~1": "##.##.row.single.value",
+              "~1": "##.##.row.singleTreeSelect.value",
               "@b-p": [
                 "0",
                 "1"

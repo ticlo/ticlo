@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Circle and square avatars with icons, initials, inline SVG images, and avatar groups."
@@ -51,24 +51,24 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "iconCircle",
-            "textColor",
-            "squareImg",
-            "large",
-            "small"
+            "iconAvatar",
+            "textAvatar",
+            "squareImageAvatar",
+            "largeAvatar",
+            "smallAvatar"
           ],
           "style": {
             "gap": 16,
             "alignItems": "center"
           },
-          "iconCircle": {
+          "iconAvatar": {
             "#is": "ui:avatar",
             "icon": {
               "#is": "ui:icon",
               "name": "user"
             }
           },
-          "textColor": {
+          "textAvatar": {
             "#is": "ui:avatar",
             "content": "AZ",
             "style": {
@@ -76,12 +76,12 @@
               "color": "#f56a00"
             }
           },
-          "squareImg": {
+          "squareImageAvatar": {
             "#is": "ui:avatar",
             "shape": "square",
             "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='12' fill='%231677ff'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fff'/%3E%3Cpath d='M14 54c4-11 32-11 36 0' fill='%23fff'/%3E%3C/svg%3E"
           },
-          "large": {
+          "largeAvatar": {
             "#is": "ui:avatar",
             "size": "large",
             "content": "LG",
@@ -89,7 +89,7 @@
               "backgroundColor": "#87d068"
             }
           },
-          "small": {
+          "smallAvatar": {
             "#is": "ui:avatar",
             "size": "small",
             "content": "S",
@@ -103,48 +103,48 @@
         "#is": "ui:card",
         "title": "AvatarGroup with maxCount",
         "#order": [
-          "grp"
+          "avatarGroup"
         ],
-        "grp": {
+        "avatarGroup": {
           "#is": "ui:avatar-group",
           "maxCount": 3,
           "size": "large",
           "#order": [
-            "a1",
-            "a2",
-            "a3",
-            "a4",
-            "a5"
+            "avatar1",
+            "avatar2",
+            "avatar3",
+            "avatar4",
+            "avatar5"
           ],
-          "a1": {
+          "avatar1": {
             "#is": "ui:avatar",
             "content": "K",
             "style": {
               "backgroundColor": "#f56a00"
             }
           },
-          "a2": {
+          "avatar2": {
             "#is": "ui:avatar",
             "content": "L",
             "style": {
               "backgroundColor": "#1677ff"
             }
           },
-          "a3": {
+          "avatar3": {
             "#is": "ui:avatar",
             "content": "M",
             "style": {
               "backgroundColor": "#87d068"
             }
           },
-          "a4": {
+          "avatar4": {
             "#is": "ui:avatar",
             "content": "N",
             "style": {
               "backgroundColor": "#722ed1"
             }
           },
-          "a5": {
+          "avatar5": {
             "#is": "ui:avatar",
             "content": "O",
             "style": {

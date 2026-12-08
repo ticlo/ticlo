@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Mention input supporting single or multi-prefix triggers, autosize, and clear button."
@@ -45,19 +45,19 @@
         "#is": "ui:card",
         "title": "Mentions & Multi-Prefix",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "basic",
-            "multiPrefix",
-            "readout"
+            "basicMentions",
+            "multiPrefixMentions",
+            "readoutText"
           ],
           "style": {
             "gap": 12
           },
-          "basic": {
+          "basicMentions": {
             "#is": "ui:mentions",
             "value": "@alice please review ",
             "allowClear": true,
@@ -88,7 +88,7 @@
               180
             ]
           },
-          "multiPrefix": {
+          "multiPrefixMentions": {
             "#is": "ui:mentions",
             "#optional": [
               "autoSize"
@@ -112,7 +112,7 @@
               180
             ]
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -126,7 +126,7 @@
             "~content": {
               "#is": "join",
               "0": "Text: ",
-              "~1": "##.##.basic.value",
+              "~1": "##.##.basicMentions.value",
               "@b-p": [
                 "0",
                 "1"

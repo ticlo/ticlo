@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Standard, small, borderless, loading, and cover+meta cards."
@@ -65,17 +65,17 @@
             "width": 260
           },
           "#order": [
-            "p1",
-            "p2"
+            "paragraph1",
+            "paragraph2"
           ],
-          "p1": {
+          "paragraph1": {
             "#is": "ui:paragraph",
             "content": "Card content line 1",
             "style": {
               "margin": 0
             }
           },
-          "p2": {
+          "paragraph2": {
             "#is": "ui:paragraph",
             "content": "Card content line 2",
             "style": {
@@ -94,9 +94,9 @@
             "backgroundColor": "#fafafa"
           },
           "#order": [
-            "txt"
+            "text"
           ],
-          "txt": {
+          "text": {
             "#is": "ui:text",
             "content": "Hoverable card with small header padding."
           }
@@ -136,9 +136,9 @@
           }
         ],
         "#order": [
-          "meta"
+          "cardMeta"
         ],
-        "meta": {
+        "cardMeta": {
           "#is": "ui:card-meta",
           "avatar": {
             "#is": "ui:avatar",

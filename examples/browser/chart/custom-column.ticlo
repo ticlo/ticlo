@@ -85,9 +85,9 @@
       }
     },
     "#order": [
-      "sales"
+      "salesSeries"
     ],
-    "sales": {
+    "salesSeries": {
       "#is": "chart:series",
       "label": "Sales",
       "dataset": {

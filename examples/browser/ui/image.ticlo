@@ -1,119 +1,119 @@
 {
-"#is": "",
-"#main": {
- "#is": "react:absolute",
- "#order": [
-  "page"
- ],
- "page": {
-  "#is": "react:vertical",
+ "#is": "",
+ "#main": {
+  "#is": "react:absolute",
   "#order": [
-   "header",
-   "singleCard",
-   "groupCard"
+   "page"
   ],
-  "groupCard": {
-   "#is": "ui:card",
-   "#order": [
-    "gallery"
-   ],
-   "gallery": {
-    "#-previewGroup": {
-     "#is": "ui:image-preview-group"
-    },
-    "#addon": [
-     "#-previewGroup"
-    ],
-    "#is": "react:horizontal",
-    "#order": [
-     "img1",
-     "img2",
-     "img3"
-    ],
-    "img1": {
-     "#is": "ui:image",
-     "alt": "Ticlo Abstract",
-     "src": "+/assets/ticlo-abstract.webp",
-     "width": 120
-    },
-    "img2": {
-     "#is": "ui:image",
-     "alt": "Ticlo Ray",
-     "src": "+/assets/ticlo-ray.webp",
-     "width": 120
-    },
-    "img3": {
-     "#is": "ui:image",
-     "alt": "Data URL SVG",
-     "src": "+/assets/ticlo-laser.webp",
-     "width": 120
-    },
-    "style": {
-     "gap": 12
-    }
-   },
-   "title": "Image Preview Group Addon"
-  },
-  "header": {
+  "page": {
    "#is": "react:vertical",
    "#order": [
-    "title",
-    "desc"
+    "header",
+    "singleCard",
+    "groupCard"
    ],
-   "desc": {
-    "#is": "ui:text",
-    "content": "Previewable images and multi-image gallery using project assets and data URLs with the ui:image-preview-group addon.",
-    "type": "secondary"
+   "groupCard": {
+    "#is": "ui:card",
+    "#order": [
+     "galleryRow"
+    ],
+    "galleryRow": {
+     "#-imagePreviewGroup": {
+      "#is": "ui:image-preview-group"
+     },
+     "#addon": [
+      "#-imagePreviewGroup"
+     ],
+     "#is": "react:horizontal",
+     "#order": [
+      "image1",
+      "image2",
+      "image3"
+     ],
+     "image1": {
+      "#is": "ui:image",
+      "alt": "Ticlo Abstract",
+      "src": "+/assets/ticlo-abstract.webp",
+      "width": 120
+     },
+     "image2": {
+      "#is": "ui:image",
+      "alt": "Ticlo Ray",
+      "src": "+/assets/ticlo-ray.webp",
+      "width": 120
+     },
+     "image3": {
+      "#is": "ui:image",
+      "alt": "Data URL SVG",
+      "src": "+/assets/ticlo-laser.webp",
+      "width": 120
+     },
+     "style": {
+      "gap": 12
+     }
+    },
+    "title": "Image Preview Group Addon"
+   },
+   "header": {
+    "#is": "react:vertical",
+    "#order": [
+     "title",
+     "descriptionText"
+    ],
+    "descriptionText": {
+     "#is": "ui:text",
+     "content": "Previewable images and multi-image gallery using project assets and data URLs with the ui:image-preview-group addon.",
+     "type": "secondary"
+    },
+    "style": {
+     "gap": 4
+    },
+    "title": {
+     "#is": "ui:title",
+     "content": "Image & PreviewGroup (ui:image, ui:image-preview-group)",
+     "level": 3,
+     "style": {
+      "margin": 0
+     }
+    }
+   },
+   "singleCard": {
+    "#is": "ui:card",
+    "#order": [
+     "row"
+    ],
+    "row": {
+     "#is": "react:horizontal",
+     "#order": [
+      "previewImage",
+      "staticImage"
+     ],
+     "previewImage": {
+      "#is": "ui:image",
+      "alt": "Ticlo Abstract",
+      "src": "+/assets/ticlo-abstract.webp",
+      "width": 160
+     },
+     "staticImage": {
+      "#is": "ui:image",
+      "alt": "Ticlo Ray",
+      "preview": false,
+      "src": "+/assets/ticlo-ray.webp",
+      "width": 160
+     },
+     "style": {
+      "gap": 16
+     }
+    },
+    "title": "Single Image (Preview & Static)"
    },
    "style": {
-    "gap": 4
-   },
-   "title": {
-    "#is": "ui:title",
-    "content": "Image & PreviewGroup (ui:image, ui:image-preview-group)",
-    "level": 3,
-    "style": {
-     "margin": 0
-    }
+    "gap": 16,
+    "left": 24,
+    "paddingBottom": 32,
+    "top": 24,
+    "width": 860
    }
-  },
-  "singleCard": {
-   "#is": "ui:card",
-   "#order": [
-    "row"
-   ],
-   "row": {
-    "#is": "react:horizontal",
-    "#order": [
-     "previewImg",
-     "staticImg"
-    ],
-    "previewImg": {
-     "#is": "ui:image",
-     "alt": "Ticlo Abstract",
-     "src": "+/assets/ticlo-abstract.webp",
-     "width": 160
-    },
-    "staticImg": {
-     "#is": "ui:image",
-     "alt": "Ticlo Ray",
-     "preview": false,
-     "src": "+/assets/ticlo-ray.webp",
-     "width": 160
-    },
-    "style": {
-     "gap": 16
-    }
-   },
-   "title": "Single Image (Preview & Static)"
-  },
-  "style": {
-   "gap": 16,
-   "left": 24,
-   "paddingBottom": 32,
-   "top": 24,
-   "width": 860
   }
  }
-}
 }

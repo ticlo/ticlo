@@ -309,7 +309,7 @@ describe('browser examples (layout & ui)', () => {
       });
       Root.run();
       await root.waitRender();
-      expect(flow.queryValue('#main.page.demoCard.row.clickBtn.#-pop.open')).toBe(false);
+      expect(flow.queryValue('#main.page.demoCard.row.clickButton.#-popover.open')).toBe(false);
       await root.waitRender(<div />);
       flow.destroy();
     }

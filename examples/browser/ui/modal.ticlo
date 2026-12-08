@@ -29,7 +29,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -42,7 +42,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Portal dialogs triggered by buttons that close on OK / Cancel and emit onOk / onCancel events."
@@ -57,16 +57,16 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "openBasicBtn",
-            "openCenteredBtn",
-            "status"
+            "openBasicButton",
+            "openCenteredButton",
+            "statusTag"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "openBasicBtn": {
+          "openBasicButton": {
             "#is": "ui:button",
             "#optional": [
               "onClick"
@@ -78,7 +78,7 @@
               "onClick"
             ]
           },
-          "openCenteredBtn": {
+          "openCenteredButton": {
             "#is": "ui:button",
             "#optional": [
               "onClick"
@@ -89,7 +89,7 @@
               "onClick"
             ]
           },
-          "status": {
+          "statusTag": {
             "#is": "ui:tag",
             "color": "blue",
             "content": "No dialog action yet",
@@ -107,7 +107,7 @@
         "onCancel"
       ],
       "open": false,
-      "~show": "##.page.demoCard.row.openBasicBtn.onClick",
+      "~show": "##.page.demoCard.row.openBasicButton.onClick",
       "title": "Basic Modal",
       "okText": "Confirm",
       "cancelText": "Cancel",
@@ -122,10 +122,10 @@
         204
       ],
       "#order": [
-        "p1",
-        "p2"
+        "paragraph1",
+        "paragraph2"
       ],
-      "p1": {
+      "paragraph1": {
         "#is": "ui:paragraph",
         "content": "Some contents inside ui:modal...",
         "@b-xyw": [
@@ -134,7 +134,7 @@
           168
         ]
       },
-      "p2": {
+      "paragraph2": {
         "#is": "ui:paragraph",
         "content": "Click Confirm or Cancel to update the status tag.",
         "style": {
@@ -149,7 +149,7 @@
       "setOkState": {
         "#is": "set-state",
         "~#call": "##.onOk",
-        "~input0": "##.##.page.demoCard.row.status.content",
+        "~input0": "##.##.page.demoCard.row.statusTag.content",
         "target0": "Basic Modal: Confirmed (OK)",
         "@b-p": [
           "#call",
@@ -165,7 +165,7 @@
       "setCancelState": {
         "#is": "set-state",
         "~#call": "##.onCancel",
-        "~input0": "##.##.page.demoCard.row.status.content",
+        "~input0": "##.##.page.demoCard.row.statusTag.content",
         "target0": "Basic Modal: Cancelled",
         "@b-p": [
           "#call",
@@ -186,8 +186,8 @@
         "onOk"
       ],
       "open": false,
-      "~show": "##.page.demoCard.row.openCenteredBtn.onClick",
-      "~hide": "closeBtn.onClick",
+      "~show": "##.page.demoCard.row.openCenteredButton.onClick",
+      "~hide": "closeButton.onClick",
       "centered": true,
       "width": 480,
       "title": "Centered Settings Dialog",
@@ -204,10 +204,10 @@
         204
       ],
       "#order": [
-        "note",
-        "closeBtn"
+        "noteText",
+        "closeButton"
       ],
-      "note": {
+      "noteText": {
         "#is": "ui:text",
         "content": "Vertically centered dialog with custom width.",
         "@b-xyw": [
@@ -216,7 +216,7 @@
           168
         ]
       },
-      "closeBtn": {
+      "closeButton": {
         "#is": "ui:button",
         "#optional": [
           "onClick"
@@ -240,7 +240,7 @@
       "setOkState": {
         "#is": "set-state",
         "~#call": "##.onOk",
-        "~input0": "##.##.page.demoCard.row.status.content",
+        "~input0": "##.##.page.demoCard.row.statusTag.content",
         "target0": "Centered Modal: Saved",
         "@b-p": [
           "#call",

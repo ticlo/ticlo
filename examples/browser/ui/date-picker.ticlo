@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Luxon-backed date, week, month, quarter, year, and date-time range pickers."
@@ -46,14 +46,14 @@
         "#is": "ui:card",
         "title": "Single Date & Picker Modes",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row1",
             "row2",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 12
@@ -61,16 +61,16 @@
           "row1": {
             "#is": "react:horizontal",
             "#order": [
-              "basic",
-              "withTime",
-              "filled",
-              "error"
+              "basicDatePicker",
+              "withTimeDatePicker",
+              "filledDatePicker",
+              "errorDatePicker"
             ],
             "style": {
               "gap": 10,
               "flexWrap": "wrap"
             },
-            "basic": {
+            "basicDatePicker": {
               "#is": "ui:date-picker",
               "#optional": [
                 "textOutput"
@@ -81,12 +81,12 @@
                 "textOutput"
               ]
             },
-            "withTime": {
+            "withTimeDatePicker": {
               "#is": "ui:date-picker",
               "showTime": true,
               "placeholder": "Select date & time"
             },
-            "filled": {
+            "filledDatePicker": {
               "#is": "ui:date-picker",
               "#optional": [
                 "variant"
@@ -94,7 +94,7 @@
               "variant": "filled",
               "placeholder": "Filled"
             },
-            "error": {
+            "errorDatePicker": {
               "#is": "ui:date-picker",
               "#optional": [
                 "status"
@@ -106,37 +106,37 @@
           "row2": {
             "#is": "react:horizontal",
             "#order": [
-              "week",
-              "month",
-              "quarter",
-              "year"
+              "weekDatePicker",
+              "monthDatePicker",
+              "quarterDatePicker",
+              "yearDatePicker"
             ],
             "style": {
               "gap": 10,
               "flexWrap": "wrap"
             },
-            "week": {
+            "weekDatePicker": {
               "#is": "ui:date-picker",
               "picker": "week",
               "placeholder": "Select week"
             },
-            "month": {
+            "monthDatePicker": {
               "#is": "ui:date-picker",
               "picker": "month",
               "placeholder": "Select month"
             },
-            "quarter": {
+            "quarterDatePicker": {
               "#is": "ui:date-picker",
               "picker": "quarter",
               "placeholder": "Select quarter"
             },
-            "year": {
+            "yearDatePicker": {
               "#is": "ui:date-picker",
               "picker": "year",
               "placeholder": "Select year"
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "@b-p": [
@@ -145,7 +145,7 @@
             "~content": {
               "#is": "join",
               "0": "Selected text: ",
-              "~1": "##.##.row1.basic.textOutput",
+              "~1": "##.##.row1.basicDatePicker.textOutput",
               "@b-p": [
                 "0",
                 "1"
@@ -158,25 +158,25 @@
         "#is": "ui:card",
         "title": "Date Range Pickers",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "dateRange",
-            "dateTimeRange"
+            "dateRangePicker",
+            "dateTimeRangePicker"
           ],
           "style": {
             "gap": 12
           },
-          "dateRange": {
+          "dateRangePicker": {
             "#is": "ui:date-range-picker",
             "value": [
               "2026-06-01",
               "2026-06-15"
             ]
           },
-          "dateTimeRange": {
+          "dateTimeRangePicker": {
             "#is": "ui:date-range-picker",
             "showTime": true
           }

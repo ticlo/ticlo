@@ -51,7 +51,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -64,7 +64,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Dual-list transfer box with search, disabled items, one-way mode, and target keys output."
@@ -74,18 +74,18 @@
         "#is": "ui:card",
         "title": "Searchable Transfer",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "xfer",
-            "readout"
+            "transfer",
+            "readoutText"
           ],
           "style": {
             "gap": 10
           },
-          "xfer": {
+          "transfer": {
             "#is": "ui:transfer",
             "~dataSource": "##.##.##.##.##.mockData",
             "targetKeys": [
@@ -107,7 +107,7 @@
               180
             ]
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": "joinText.#output",
@@ -123,7 +123,7 @@
               "#is": "join",
               "[]": 1,
               "separator": ", ",
-              "~0": "##.##.xfer.targetKeys",
+              "~0": "##.##.transfer.targetKeys",
               "@b-p": [
                 "0",
                 "separator",
@@ -157,9 +157,9 @@
         "#is": "ui:card",
         "title": "One-Way Mode",
         "#order": [
-          "xfer"
+          "transfer"
         ],
-        "xfer": {
+        "transfer": {
           "#is": "ui:transfer",
           "#optional": [
             "oneWay"

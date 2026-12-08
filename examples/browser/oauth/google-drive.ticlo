@@ -29,7 +29,7 @@
         "status",
         "authorized"
       ],
-      "~#call": "##.##.#main.connectGoogleDrive.onClick"
+      "~#call": "##.##.#main.connectGoogleDriveButton.onClick"
     }
   },
   "fetchDriveUser": {
@@ -60,11 +60,11 @@
   "#main": {
     "#is": "react:vertical",
     "#order": [
-      "heading",
-      "connectGoogleDrive",
-      "authorizationStatus",
-      "accountName",
-      "accountEmail"
+      "headingDiv",
+      "connectGoogleDriveButton",
+      "authorizationStatusDiv",
+      "accountNameDiv",
+      "accountEmailDiv"
     ],
     "style": {
       "width": 480,
@@ -74,7 +74,7 @@
       "border": "1px solid #cbd5e1",
       "borderRadius": 8
     },
-    "heading": {
+    "headingDiv": {
       "#is": "react:div",
       "content": "Google Drive OAuth",
       "style": {
@@ -90,7 +90,7 @@
         "content"
       ]
     },
-    "connectGoogleDrive": {
+    "connectGoogleDriveButton": {
       "#is": "react:button",
       "#optional": [
         "onClick"
@@ -109,7 +109,7 @@
         "onClick"
       ]
     },
-    "authorizationStatus": {
+    "authorizationStatusDiv": {
       "#is": "react:div",
       "~content": "##.##.driveHttpClient.~auth.status",
       "@b-xyw": [
@@ -121,7 +121,7 @@
         "content"
       ]
     },
-    "accountName": {
+    "accountNameDiv": {
       "#is": "react:div",
       "~content": "##.##.fetchDriveUser.#output.user.displayName",
       "style": {
@@ -136,7 +136,7 @@
         "content"
       ]
     },
-    "accountEmail": {
+    "accountEmailDiv": {
       "#is": "react:div",
       "~content": "##.##.fetchDriveUser.#output.user.emailAddress",
       "@b-xyw": [
