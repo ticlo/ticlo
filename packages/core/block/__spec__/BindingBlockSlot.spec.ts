@@ -1,11 +1,11 @@
 import {expect} from 'vitest';
-import {Flow, Root} from '../Flow.ts';
+import {Flow} from '../Flow.ts';
 
-describe('EmbeddedBlockSlot', function () {
+describe('BindingBlockSlot', function () {
   it('save load', function () {
     const flow = new Flow();
-    const embeddedBlock = flow.createEmbeddedBlock('v1');
-    embeddedBlock.setValue('#output', 'hello'); // use setValue so it's serialized
+    const bindingBlock = flow.createBindingBlock('v1');
+    bindingBlock.setValue('#output', 'hello'); // use setValue so it's serialized
 
     expect(flow.queryValue('~v1.#output')).toBe('hello');
     expect(flow.getProperty('v1')._bindingPath).toBe('~v1.#output');
@@ -15,7 +15,7 @@ describe('EmbeddedBlockSlot', function () {
 
     expect(typeof saved['~v1']).toBe('object');
 
-    embeddedBlock.output('world');
+    bindingBlock.output('world');
     expect(flow.getValue('v1')).toBe('world');
 
     flow.liveUpdate(saved);
@@ -23,7 +23,7 @@ describe('EmbeddedBlockSlot', function () {
 
     flow.setValue('v1', 0);
 
-    expect(embeddedBlock._destroyed).toBe(true);
+    expect(bindingBlock._destroyed).toBe(true);
     expect(flow.queryValue('~v1')).toBe(undefined);
 
     flow.liveUpdate(saved);

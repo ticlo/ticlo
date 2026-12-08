@@ -15,12 +15,12 @@ export interface ValueEditorProps {
   timezone?: string;
   onChange?: (value: any, field: string) => void;
   onEditValue?: (desc: PropDesc, mime?: string) => void;
-  addSubBlock?: (id: string, desc?: FunctionDesc, data?: any) => void;
+  addBindingBlock?: (id: string, desc?: FunctionDesc, data?: any) => void;
   childBlock?: boolean;
   childBlockFuncId?: string;
   addChildBlock?: (id: string, desc?: FunctionDesc, data?: any) => void;
   onChangeChildBlockFunc?: (funcId: string) => void;
-  onConvertToEmbeddedBlock?: () => void;
+  onConvertToBindingBlock?: () => void;
   onConvertToObject?: () => void;
   funcModule?: string;
   // Draft editors can open a worker without an addressable Block property.

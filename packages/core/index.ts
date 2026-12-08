@@ -101,7 +101,7 @@ export {
   clientAuthApi,
   clientAuthCommands,
   createUnreadyOAuthProfile,
-  forwardEmbeddedAuthCommand,
+  forwardBindingAuthCommand,
   isBearerToken,
   normalizeResourceOrigin,
   oauthProfiles,

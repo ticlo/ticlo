@@ -68,12 +68,12 @@ descriptors require the owning `funcModule` path; see
 [connection scope](core.md#connection-layer).
 
 An empty object property uses a button with a string `create` and a Select with
-an array of embedded Block types. A string `create` also supports converting a
-value to an embedded Block. The editor can convert an embedded Block's output
+an array of binding Block types. A string `create` also supports converting a
+value to a binding Block. The editor can convert a binding Block's output
 back to a value. Each selected Block retains its own full value during conversion.
 Set `disableObjectTools: true` to hide the conversion menu and keep the `create` picker available.
-Creating an embedded Block binds the property to its output. Setting the property
-back to a value removes the binding and the embedded Block.
+Creating a binding Block binds the property to its output. Setting the property
+back to a value removes the binding and the binding Block.
 Optional/custom fields and `#extend` preserve unlisted data; functions with
 `recipient` receive the full object in that property.
 
@@ -95,9 +95,9 @@ inline setting. Bound and read-only fields display their current values. Removin
 a binding restores the configured inline editor. A binding added while editing
 prevents a draft from being saved to that field.
 
-Inline `object`, `array`, and the corresponding `any` editors can create an
-embedded Block or convert a value into one. Use the property panel to convert an
-embedded Block's output back to a value. Converting an array into an embedded
+Inline `object`, `array`, and the corresponding `any` editors can create a
+binding Block or convert a value into one. Use the property panel to convert a
+binding Block's output back to a value. Converting an array into a binding
 Block requires a `recipient` for the complete array.
 
 In saved data, `"@b-inline": {"input": true}` uses the original property

@@ -8,7 +8,7 @@ import {
   FunctionDesc,
   getDefaultFuncData,
   getFuncDefaultName,
-  getSubBlockFuncData,
+  getBindingBlockFuncData,
   PropDesc,
   splitPathName,
 } from '@ticlo/core/editor.ts';
@@ -138,7 +138,7 @@ export class ServiceEditor extends React.PureComponent<Props, State> {
       this.context.can({
         cmd: 'addBlock',
         path: `#global.^${getFuncDefaultName(funcDesc)}`,
-        data: getSubBlockFuncData(getDefaultFuncData(funcDesc)),
+        data: getBindingBlockFuncData(getDefaultFuncData(funcDesc)),
       })
     );
   }
@@ -153,7 +153,7 @@ export class ServiceEditor extends React.PureComponent<Props, State> {
       try {
         const createdBlock = await conn.addBlock(
           `#global.^${getFuncDefaultName(funcDesc)}`,
-          getSubBlockFuncData(getDefaultFuncData(funcDesc))
+          getBindingBlockFuncData(getDefaultFuncData(funcDesc))
         );
         if (createdBlock?.name && keys === this.props.keys && !this.props.locked) {
           onPathChange?.(`${createdBlock.name}.#output`);

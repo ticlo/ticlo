@@ -191,7 +191,7 @@ interface Props {
   fromBlockStage?: boolean;
 
   // minimal is used when PropertyList is shown as popup, like in the ServiceEditor
-  mode?: 'minimal' | 'subBlock' | 'blockSlot';
+  mode?: 'minimal' | 'bindingBlock' | 'blockSlot';
 }
 
 interface State {
@@ -387,7 +387,7 @@ export class PropertyList extends MultiSelectComponent<Props, State, BlockLoader
         break;
       }
     }
-    if (mode === 'subBlock') {
+    if (mode === 'bindingBlock') {
       propMerger.remove('#output');
     }
     const firstLoader: BlockLoader = this.loaders.entries().next().value[1];

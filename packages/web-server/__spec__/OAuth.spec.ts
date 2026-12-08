@@ -177,9 +177,9 @@ it('authorizes a deployment connection over the editor transport and refreshes i
     const embeddedStart = await connection.executeCommand('oauth.embeddedClient', 'startAuthorization');
     expect(embeddedStart.result.url).toMatch(/\/oauth\/start\//);
     expect(flow.queryValue('embeddedClient.~auth.status')).toBe('authorization-link-ready');
-    // Calling startAuthorization on a client with no embedded auth fails cleanly.
+    // Calling startAuthorization on a client with no binding auth fails cleanly.
     await expect(connection.executeCommand('oauth.plainClient', 'startAuthorization')).rejects.toMatchObject({
-      message: 'Client has no embedded auth block',
+      message: 'Client has no binding auth block',
     });
     expect(() => (flow.getValue('embeddedClient') as Block).executeCommand('startAuthorization', {}, true)).toThrow(
       'readonly'

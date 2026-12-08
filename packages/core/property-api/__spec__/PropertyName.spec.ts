@@ -57,8 +57,8 @@ describe('PropertyUtil', function () {
     expect(flow.getValue('b3')).toBeInstanceOf(Block);
     expect(flow.queryValue('b3.v')).toBe(2);
 
-    // move sub block
-    flow.createEmbeddedBlock('a4').setValue('v', 3);
+    // move binding block
+    flow.createBindingBlock('a4').setValue('v', 3);
     renameProperty(flow, 'a4', 'b4');
     expect(flow.isPropertyUsed('a4')).toBe(false);
     expect(flow.getValue('~b4')).toBeInstanceOf(Block);

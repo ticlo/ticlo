@@ -43,7 +43,7 @@ interface Props {
   name: string;
   baseName?: string;
   funcModule?: string;
-  onAddSubBlock: (id: string, desc?: FunctionDesc, data?: any) => void;
+  onAddBindingBlock: (id: string, desc?: FunctionDesc, data?: any) => void;
 }
 
 function InlineCheckbox({conn, paths, name}: Pick<Props, 'conn' | 'paths' | 'name'>) {
@@ -327,11 +327,11 @@ class PropertyMenu extends React.PureComponent<Props, State> {
     }
   };
 
-  onAddSubBlock = (id: string, desc?: FunctionDesc, data?: any) => {
+  onAddBindingBlock = (id: string, desc?: FunctionDesc, data?: any) => {
     if (!this.can('addBlock', {data: data ?? {'#is': id}})) return;
-    const {onAddSubBlock} = this.props;
+    const {onAddBindingBlock} = this.props;
     this.setState({visible: false});
-    onAddSubBlock?.(id, desc, data);
+    onAddBindingBlock?.(id, desc, data);
   };
 
   getMenu = () => {
@@ -356,20 +356,20 @@ class PropertyMenu extends React.PureComponent<Props, State> {
       if (!bindingPath && this.can('addBlock')) {
         menuItems.push(
           <SubMenuItem
-            key="addSubBlock"
+            key="addBindingBlock"
             popup={
               // <Menu.Item className='ticl-e-type-submenu'>
               <FunctionSelect
                 onClick={stopPropagation}
                 conn={conn}
                 showPreset={true}
-                onFunctionClick={this.onAddSubBlock}
+                onFunctionClick={this.onAddBindingBlock}
                 funcModule={funcModule}
               />
               // </Menu.Item>
             }
           >
-            {t('Create Embedded Block')}
+            {t('Create Binding Block')}
           </SubMenuItem>
         );
       }

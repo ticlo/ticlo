@@ -6,7 +6,7 @@ import {
   BlockProperty,
   BlockPropertyEvent,
   BlockPropertySubscriber,
-  EmbeddedBlockSlot,
+  BindingBlockSlot,
 } from '../block/BlockProperty.ts';
 import {DataMap, isPrimitiveType, isStringArray, measureObjSize} from '../util/DataTypes.ts';
 import {truncateData} from '../util/DataTruncate.ts';
@@ -1281,8 +1281,8 @@ export class ServerConnection extends ServerConnectionCore {
         // We can skip the next setion if we already adjusted the name
         parentBlock.createBlock(property._name);
       } else {
-        if (property instanceof EmbeddedBlockSlot) {
-          // Create an embedded Block and transfer the current property when supported.
+        if (property instanceof BindingBlockSlot) {
+          // Create a binding Block and transfer the current property when supported.
           const baseProperty = property._block.getProperty(property._name.substring(1));
           // check the current value and binding
           if (baseProperty._saved !== undefined) {
@@ -1297,7 +1297,7 @@ export class ServerConnection extends ServerConnectionCore {
             }
           }
           property.setValue(undefined);
-          property._block.createEmbeddedBlock(baseProperty._name);
+          property._block.createBindingBlock(baseProperty._name);
         } else {
           property.setValue(undefined);
           property = property._block.createBlock(property._name)?._prop ?? property;

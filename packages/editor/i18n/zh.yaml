@@ -1,5 +1,4 @@
 # no longer used
-'Add Sub Block': 添加子块
 'Advanced': 高级
 'Priority': 优先级
 'Not Before': 不早于
@@ -158,7 +157,7 @@
 'Display Name': 显示名称 # translated from: Display Name
 
 # popup/PropertyDropdown.tsx
-'Create Embedded Block': 创建嵌入块 # translated from: Create Embedded Block
+'Create Binding Block': 创建绑定块 # translated from: Create Binding Block
 'Binding Path': 绑定路径 # translated from: Binding Path
 'Binding Targets': 绑定目标 # translated from: Binding Targets
 'No binding targets': 没有绑定目标 # translated from: No binding targets

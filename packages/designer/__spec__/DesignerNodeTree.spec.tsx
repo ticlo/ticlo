@@ -408,7 +408,7 @@ describe('designer outline columns and @d-hide', () => {
   });
 
   it('tracks non-tree BlockIO children in column 4 while collapsed and opens flow on click', async () => {
-    // Initially box only has ~style (EmbeddedBlockSlot) and #-tip (BlockAddon) and img (react-comp) -> column 4 is empty
+    // Initially box only has ~style (BindingBlockSlot) and #-tip (BlockAddon) and img (react-comp) -> column 4 is empty
     expect(col('box', 'flow').classList.contains('ticl-d-outline-col-empty')).toBe(true);
     expect(col('box', 'flow').classList.contains('ticl-d-outline-flow-active')).toBe(false);
 

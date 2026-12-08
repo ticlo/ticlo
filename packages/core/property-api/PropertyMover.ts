@@ -1,12 +1,12 @@
 import {Block} from '../block/Block.ts';
-import {BlockIO, BlockProperty, EmbeddedBlockSlot} from '../block/BlockProperty.ts';
+import {BlockIO, BlockProperty, BindingBlockSlot} from '../block/BlockProperty.ts';
 import {PropListener} from '../block/Dispatcher.ts';
 import {BlockBinding} from '../block/BlockBinding.ts';
 import {isDefinedProperty} from '../block/DefinedBlock.ts';
 
 // /**
 //  * @param block
-//  * @param callback return true on sub block to skip children properties
+//  * @param callback return true on nested block to skip children properties
 //  */
 // export function iterateProperties(block: Block, callback: (property: BlockProperty) => boolean) {
 //   for (let [name, prop] of block._props) {
@@ -41,8 +41,8 @@ export class PropertyMover {
   }[];
   syncChildren: Block[];
 
-  // Move the embedded Block slot.
-  embeddedBlockSlotMover: PropertyMover;
+  // Move the binding Block slot.
+  bindingBlockSlotMover: PropertyMover;
 
   constructor(block: Block, oldName: string, moveOutboundLinks = false) {
     this.block = block;
@@ -53,11 +53,11 @@ export class PropertyMover {
       // moveTo() can recreate the same semantic property under a different name.
       if (property._bindingPath) {
         this.binding = property._bindingPath;
-        if (property._embeddedBlockSlot) {
-          this.embeddedBlockSlotMover = new PropertyMover(block, property._embeddedBlockSlot._name, moveOutboundLinks);
+        if (property._bindingBlockSlot) {
+          this.bindingBlockSlotMover = new PropertyMover(block, property._bindingBlockSlot._name, moveOutboundLinks);
         }
-      } else if (property instanceof EmbeddedBlockSlot) {
-        // Read the embedded Block data from the slot.
+      } else if (property instanceof BindingBlockSlot) {
+        // Read the binding Block data from the slot.
         this.saved = property.__save();
       } else {
         this.saved = property._saveValue();
@@ -110,9 +110,9 @@ export class PropertyMover {
       }
     }
     if (this.binding) {
-      if (this.embeddedBlockSlotMover) {
-        this.block.createEmbeddedBlock(newName);
-        this.embeddedBlockSlotMover.moveTo(`~${newName}`);
+      if (this.bindingBlockSlotMover) {
+        this.block.createBindingBlock(newName);
+        this.bindingBlockSlotMover.moveTo(`~${newName}`);
       } else {
         this.block.setBinding(newName, this.binding);
       }

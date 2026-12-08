@@ -100,15 +100,15 @@ describe('ObjectEditor conversion', () => {
       ['first', first],
       ['second', second],
     ] as const) {
-      const embeddedBlock = flow.queryValue(`${name}.~style`) as Block;
-      expect(embeddedBlock.getValue('#is')).toBe('html:create-style');
-      expect(embeddedBlock.getValue('#optional')).toEqual(Object.keys(value).filter((name) => name !== 'extra'));
-      expect(embeddedBlock.getValue('#extend')).toEqual({extra: value.extra});
+      const bindingBlock = flow.queryValue(`${name}.~style`) as Block;
+      expect(bindingBlock.getValue('#is')).toBe('html:create-style');
+      expect(bindingBlock.getValue('#optional')).toEqual(Object.keys(value).filter((name) => name !== 'extra'));
+      expect(bindingBlock.getValue('#extend')).toEqual({extra: value.extra});
       expect(flow.queryValue(`${name}.style`)).toEqual(value);
       expect(flow.queryProperty(`${name}.style`)._bindingPath).toBe('~style.#output');
     }
-    const embeddedBlock = flow.queryValue('first.~style') as Block;
-    embeddedBlock.setValue('color', 'green');
+    const bindingBlock = flow.queryValue('first.~style') as Block;
+    bindingBlock.setValue('color', 'green');
     await shouldHappen(() => (flow.queryValue('first.style') as typeof first).color === 'green');
     await waitTick(30);
     get.mockClear();
@@ -121,7 +121,7 @@ describe('ObjectEditor conversion', () => {
       ['ObjectEditorTest.second.style', second, true],
     ]);
     expect(add).not.toHaveBeenCalled();
-    expect(embeddedBlock._destroyed).toBe(true);
+    expect(bindingBlock._destroyed).toBe(true);
     expect(flow.queryValue('first.~style')).toBeUndefined();
     expect(flow.queryValue('second.~style')).toBeUndefined();
     expect(flow.queryProperty('first.style')._bindingPath).toBeNull();
@@ -151,19 +151,19 @@ describe('ObjectEditor conversion', () => {
     await convert('Convert to create-object');
     await shouldHappen(() => tool() && flow.queryProperty('block.style')._bindingPath === '~style.#output');
     await shouldHappen(() => document.querySelector('.ticl-e-property-list .ticl-e-type-editor'));
-    const embeddedBlock = flow.queryValue('block.~style') as Block;
-    expect(embeddedBlock.getValue('#custom')).toEqual([
+    const bindingBlock = flow.queryValue('block.~style') as Block;
+    expect(bindingBlock.getValue('#custom')).toEqual([
       {name: 'label', type: 'any'},
       {name: 'nested', type: 'any'},
     ]);
-    expect(embeddedBlock.getValue('nested')).toEqual(value.nested);
+    expect(bindingBlock.getValue('nested')).toEqual(value.nested);
     expect(flow.queryValue('block.style')).toEqual(value);
     await convert('Convert to object value');
     await shouldHappen(() => tool() && flow.queryProperty('block.style')._bindingPath == null);
     expect(flow.save()).toEqual({'#is': '', 'block': {'#is': '', 'style': {'#is': value}}});
   });
 
-  it('updates the tool when the embedded Block function changes and honors edit policies', async () => {
+  it('updates the tool when the binding Block function changes and honors edit policies', async () => {
     const flow = Root.instance.addFlow('ObjectEditorTest', {
       block: {'#is': '', '~style': {'#is': 'create-object', '#extend': {color: 'red'}}},
     });

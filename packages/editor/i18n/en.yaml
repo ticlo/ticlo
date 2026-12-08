@@ -145,7 +145,7 @@
 'Display Name': 'Display Name'
 
 # popup/PropertyDropdown.tsx
-'Create Embedded Block': 'Create Embedded Block'
+'Create Binding Block': 'Create Binding Block'
 'Binding Path': 'Binding Path'
 'Binding Targets': 'Binding Targets'
 'No binding targets': 'No binding targets'

@@ -25,7 +25,7 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
   readonly _name: string;
   _bindingPath: string;
   _bindingSource: BlockBindingSource;
-  _embeddedBlockSlot: EmbeddedBlockSlot;
+  _bindingBlockSlot: BindingBlockSlot;
 
   _saved: unknown;
 
@@ -102,11 +102,11 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
 
   setValue(val: unknown) {
     if (this._bindingSource) {
-      // A direct user value clears the binding and its embedded Block, if present.
+      // A direct user value clears the binding and its binding Block, if present.
       this._bindingSource.unlisten(this);
-      if (this._embeddedBlockSlot) {
-        this._embeddedBlockSlot.setValue(undefined);
-        this._embeddedBlockSlot = null;
+      if (this._bindingBlockSlot) {
+        this._bindingBlockSlot.setValue(undefined);
+        this._bindingBlockSlot = null;
       }
       this._bindingPath = null;
       this._bindingSource = null;
@@ -131,9 +131,9 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     if (this._bindingSource) {
       this._bindingSource.unlisten(this);
     }
-    if (this._embeddedBlockSlot) {
-      this._embeddedBlockSlot.setValue(undefined);
-      this._embeddedBlockSlot = null;
+    if (this._bindingBlockSlot) {
+      this._bindingBlockSlot.setValue(undefined);
+      this._bindingBlockSlot = null;
     }
     this._bindingPath = path;
 
@@ -191,8 +191,8 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     return source && !source._block._destroyed ? source : null;
   }
 
-  setEmbeddedBlockSlot(prop: EmbeddedBlockSlot) {
-    this._embeddedBlockSlot = prop;
+  setBindingBlockSlot(prop: BindingBlockSlot) {
+    this._bindingBlockSlot = prop;
   }
 
   _saveValue(): unknown {
@@ -210,8 +210,8 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
   }
 
   _saveBinding(): unknown {
-    if (this._embeddedBlockSlot) {
-      return this._embeddedBlockSlot.__save();
+    if (this._bindingBlockSlot) {
+      return this._bindingBlockSlot.__save();
     }
     return this._bindingPath;
   }
@@ -242,10 +242,10 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     }
   }
 
-  _loadEmbeddedBlock(data: DataMap, live = false) {
-    const embeddedBlock = this._block.createEmbeddedBlock(this._name);
-    if (live) embeddedBlock._liveUpdate(data);
-    else embeddedBlock._load(data);
+  _loadBindingBlock(data: DataMap, live = false) {
+    const bindingBlock = this._block.createBindingBlock(this._name);
+    if (live) bindingBlock._liveUpdate(data);
+    else bindingBlock._load(data);
   }
 
   _liveUpdate(val: unknown) {
@@ -467,9 +467,9 @@ export class ContextProperty extends BlockIO {
   }
 }
 
-// Runtime storage for an embedded Block in a ~ binding slot.
-export class EmbeddedBlockSlot extends BlockProperty {
-  // Save the embedded Block through the property it supplies.
+// Runtime storage for a binding Block in a ~ binding slot.
+export class BindingBlockSlot extends BlockProperty {
+  // Save the binding Block through the property it supplies.
   _saveValue(): unknown {
     return undefined;
   }

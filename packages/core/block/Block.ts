@@ -2,7 +2,7 @@ import {
   BlockAddon,
   BlockProperty,
   BlockIO,
-  EmbeddedBlockSlot,
+  BindingBlockSlot,
   BlockBindingSource,
   BlockConfig,
 } from './BlockProperty.ts';
@@ -304,8 +304,8 @@ export class Block implements Runnable, FunctionData, PropListener<FunctionFacto
     } else {
       switch (firstChar) {
         case 126:
-          // Runtime slot for an embedded Block
-          prop = new EmbeddedBlockSlot(this, field);
+          // Runtime slot for a binding Block
+          prop = new BindingBlockSlot(this, field);
           break;
         case 64: {
           // @ attribute
@@ -414,9 +414,9 @@ export class Block implements Runnable, FunctionData, PropListener<FunctionFacto
           const name = key.substring(1);
           this.setBinding(name, val);
         } else if (Object.isExtensible(val)) {
-          // embedded Block binding
+          // binding Block
           const name = key.substring(1);
-          this.getProperty(name)._loadEmbeddedBlock(val as DataMap);
+          this.getProperty(name)._loadBindingBlock(val as DataMap);
         }
       } else {
         this.getProperty(key)._load(map[key]);
@@ -442,9 +442,9 @@ export class Block implements Runnable, FunctionData, PropListener<FunctionFacto
           this.setBinding(name, val);
           loadedFields[name] = true;
         } else if (Object.isExtensible(val)) {
-          // embedded Block binding
+          // binding Block
           const name = key.substring(1);
-          this.getProperty(name)._loadEmbeddedBlock(val as DataMap, true);
+          this.getProperty(name)._loadBindingBlock(val as DataMap, true);
           loadedFields[name] = true;
           loadedFields[key] = true;
         }
@@ -521,17 +521,17 @@ export class Block implements Runnable, FunctionData, PropListener<FunctionFacto
     return this.getProperty(field).createBlock(false);
   }
 
-  createEmbeddedBlock(field: string): Block {
+  createBindingBlock(field: string): Block {
     const prop = this.getProperty(field);
-    const embeddedBlockSlot = this.getProperty(`~${field}`) as EmbeddedBlockSlot;
+    const bindingBlockSlot = this.getProperty(`~${field}`) as BindingBlockSlot;
     let block: Block;
-    if (!(embeddedBlockSlot._saved instanceof Block) || embeddedBlockSlot._saved._prop !== prop) {
-      block = embeddedBlockSlot.createBlock(true);
+    if (!(bindingBlockSlot._saved instanceof Block) || bindingBlockSlot._saved._prop !== prop) {
+      block = bindingBlockSlot.createBlock(true);
     } else {
-      block = embeddedBlockSlot._saved;
+      block = bindingBlockSlot._saved;
     }
     prop.setBinding(`~${field}.#output`);
-    prop.setEmbeddedBlockSlot(embeddedBlockSlot);
+    prop.setBindingBlockSlot(bindingBlockSlot);
     return block;
   }
 

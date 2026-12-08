@@ -19,11 +19,11 @@ import type {ValueEditorProps} from '../property/value/ValueEditorBase.ts';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
 import {useEditPolicy} from '../component/EditPolicyContext.tsx';
 import {
-  addSubBlock,
-  canConvertEmbeddedBlock,
-  convertEmbeddedBlock,
-  hasEmbeddedBlockTypes,
-} from '../property/EmbeddedBlock.ts';
+  addBindingBlock,
+  canConvertBindingBlock,
+  convertBindingBlock,
+  hasBindingBlockTypes,
+} from '../property/BindingBlock.ts';
 import {getDescModule} from '../util/FunctionModule.ts';
 
 export function getInlineEditorDesc(base: PropDesc, inline: ReturnType<typeof getInlineProp>) {
@@ -80,7 +80,7 @@ export const InlineFieldValue = React.memo(function InlineFieldValue({
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (!(event.key.toLowerCase() === 's' && (event.ctrlKey || event.metaKey))) event.stopPropagation();
   };
-  const Editor = hasEmbeddedBlockTypes(desc) ? InlineObjectFieldEditor : typeEditorMap[desc.type];
+  const Editor = hasBindingBlockTypes(desc) ? InlineObjectFieldEditor : typeEditorMap[desc.type];
   return (
     <div
       className="ticl-e-field-value ticl-e-inline-value"
@@ -143,7 +143,7 @@ function InlineObjectFieldEditor(props: ValueEditorProps) {
     pending.current = operation;
     setConverting(true);
     try {
-      await convertEmbeddedBlock(
+      await convertBindingBlock(
         conn,
         policy,
         keys[0],
@@ -164,11 +164,11 @@ function InlineObjectFieldEditor(props: ValueEditorProps) {
   return (
     <Editor
       {...props}
-      addSubBlock={(id: string) => {
-        void addSubBlock({conn, paths: keys, name, funcModule}, policy, id).catch(requestCallbacks.onError);
+      addBindingBlock={(id: string) => {
+        void addBindingBlock({conn, paths: keys, name, funcModule}, policy, id).catch(requestCallbacks.onError);
       }}
-      onConvertToEmbeddedBlock={
-        creator && !converting && canConvertEmbeddedBlock(policy, keys[0], name, desc, value, null, creator)
+      onConvertToBindingBlock={
+        creator && !converting && canConvertBindingBlock(policy, keys[0], name, desc, value, null, creator)
           ? convert
           : undefined
       }

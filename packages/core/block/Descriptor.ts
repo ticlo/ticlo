@@ -87,9 +87,9 @@ export interface PropDesc {
   // date, date-range, default is true
   showTime?: boolean;
 
-  // service: one creator; object: one embedded Block type or a list of choices
+  // service: one creator; object: one binding Block type or a list of choices
   create?: string | readonly string[];
-  // hide the Object Tools menu for embedded Block conversion
+  // hide the Object Tools menu for binding Block conversion
   disableObjectTools?: boolean;
 
   // allowed types in editor for dynamic types
@@ -165,7 +165,7 @@ export interface FunctionDesc {
   /** Up to ten optional property names used to seed empty search history, each with one use. */
   optionalSuggestions?: string[];
   commands?: {[key: string]: FunctionCommandDesc};
-  /** recipient property will receive value or binding when parent property is converted to subblock of this type */
+  /** recipient property will receive value or binding when parent property is converted to a binding Block of this type */
   recipient?: string;
   // used by service editor to filter global blocks
   tags?: string[];
@@ -461,7 +461,7 @@ export function getDefaultFuncData(desc: FunctionDesc) {
   initBlockProperties(data, desc.properties ?? []);
   return {...data, ...deepClone(desc.init)};
 }
-export function getSubBlockFuncData(data: DataMap) {
+export function getBindingBlockFuncData(data: DataMap) {
   if (Array.isArray(data['@b-p']) && data['@b-p'].includes('#output')) {
     return {...data, '@b-p': data['@b-p'].filter((str) => str !== '#output')};
   }

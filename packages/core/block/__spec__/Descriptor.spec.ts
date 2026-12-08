@@ -12,7 +12,7 @@ import {
   getDefaultFuncData,
   getFuncDefaultName,
   getOutputDesc,
-  getSubBlockFuncData,
+  getBindingBlockFuncData,
   hasAttributeDesc,
   mapConfigDesc,
   mapAttributeDesc,
@@ -70,7 +70,7 @@ describe('Descriptor', function () {
   });
 
   it('getDefaultFuncData', function () {
-    expect(getSubBlockFuncData(getDefaultFuncData(globalFunctions.getDescToSend('add')[0]))).toEqual({
+    expect(getBindingBlockFuncData(getDefaultFuncData(globalFunctions.getDescToSend('add')[0]))).toEqual({
       '#is': 'add',
       '@b-p': ['0', '1'],
     });

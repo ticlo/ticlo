@@ -76,7 +76,7 @@ functions so saved Flows remain portable across non-Node hosts:
 
 - `system:env`: set `name` to an environment variable name. On load and when the
   name changes, `#output` is the string from the host process or `undefined` if
-  unset. As an [embedded Block](flow-format.md#bindings-), it can supply a
+  unset. As a [binding Block](flow-format.md#bindings-), it can supply a
   property such as `#secret` from the host environment while the saved Flow
   stores only the variable name.
 - `system:info`: reads host metadata (`platform`, `arch`, `runtime`, `version`,

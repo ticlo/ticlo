@@ -154,7 +154,7 @@ describe('editor Block Field', function () {
     expect(div.querySelector('.ticl-e-field-value').textContent).toContain('bound');
   });
 
-  it('creates embedded Blocks inline and displays their bound values without inline editors', async () => {
+  it('creates binding Blocks inline and displays their bound values without inline editors', async () => {
     const basePath = 'BlockFieldInlineHelper';
     const items = [{label: 'x'.repeat(3000)}, {label: 'second'}];
     flow = Root.instance.addFlow(basePath, {
@@ -455,7 +455,7 @@ describe('editor Block Field', function () {
     await conn.getValue(`${basePath}.schedule.config0`);
   });
 
-  it('sub block', async function () {
+  it('binding block', async function () {
     flow = Root.instance.addFlow('BlockField2');
     flow.load({
       add: {
@@ -492,18 +492,18 @@ describe('editor Block Field', function () {
 
     const fieldNames = subtractBlock.querySelectorAll('.ticl-e-field-name');
     expect(fieldNames[0].querySelector(':scope > span')?.textContent).toBe('0');
-    // property from sub blocks
+    // property from binding blocks
     expect(fieldNames[1].querySelector(':scope > span')?.textContent).toBe('0');
     expect(fieldNames[2].querySelector(':scope > span')?.textContent).toBe('1');
 
-    // hide sub block
+    // hide binding block
     simulate(fieldNames[0], 'dblclick');
 
     await shouldHappen(() => subtractBlock.querySelectorAll('.ticl-e-field').length === 1);
     // wire should still exists
     expect(document.querySelector('svg')).not.toBeNull();
 
-    // show sub block again
+    // show binding block again
     simulate(fieldNames[0], 'dblclick');
 
     await shouldHappen(() => subtractBlock.querySelectorAll('.ticl-e-field').length === 3);
@@ -670,7 +670,7 @@ describe('editor Block Field', function () {
     await shouldHappen(() => blockEl.querySelectorAll('.ticl-e-field-name').length === 3);
     const names = [...blockEl.querySelectorAll<HTMLElement>('.ticl-e-field-name')];
     await shouldHappen(() => Math.round(names[0].getBoundingClientRect().width) === 60);
-    // All rows (inline and sub-block) align their divider right edge at the same x.
+    // All rows (inline and binding-block) align their divider right edge at the same x.
     const dividerX = names[0].getBoundingClientRect().right;
     expect(names[1].getBoundingClientRect().right).toBeCloseTo(dividerX, 0);
     expect(names[2].getBoundingClientRect().right).toBeCloseTo(dividerX, 0);
@@ -874,20 +874,20 @@ describe('editor Block Field', function () {
     expect(flow.queryValue('btn.icon.#is')).toBe('ui:icon');
     expect(flow.queryValue('btn.icon.name')).toBe('star');
 
-    const subBlockEl = await shouldHappen(() =>
-      div.querySelector<HTMLElement>('.ticl-e-field-subblock.ticl-e-field-subblock-child')
+    const nestedBlockEl = await shouldHappen(() =>
+      div.querySelector<HTMLElement>('.ticl-e-field-nested.ticl-e-field-nested-child')
     );
-    expect(subBlockEl.querySelector('.ticl-e-field-subicon')).not.toBeNull();
-    const valEl = subBlockEl.querySelector(':scope > .ticl-e-field > .ticl-e-field-value') as HTMLElement;
+    expect(nestedBlockEl.querySelector('.ticl-e-field-nested-icon')).not.toBeNull();
+    const valEl = nestedBlockEl.querySelector(':scope > .ticl-e-field > .ticl-e-field-value') as HTMLElement;
     await shouldHappen(() => valEl.textContent === 'ui:icon');
 
-    const fieldName = subBlockEl.querySelector(':scope > .ticl-e-field > .ticl-e-field-name') as HTMLElement;
+    const fieldName = nestedBlockEl.querySelector(':scope > .ticl-e-field > .ticl-e-field-name') as HTMLElement;
     simulate(fieldName, 'dblclick');
     await shouldHappen(() => flow.queryValue('btn.icon.@b-hide') === true);
-    await shouldHappen(() => subBlockEl.querySelector(':scope > .ticl-e-field.ticl-e-field-close'));
+    await shouldHappen(() => nestedBlockEl.querySelector(':scope > .ticl-e-field.ticl-e-field-close'));
 
     simulate(fieldName, 'dblclick');
     await shouldHappen(() => flow.queryValue('btn.icon.@b-hide') === undefined);
-    await shouldHappen(() => !subBlockEl.querySelector(':scope > .ticl-e-field.ticl-e-field-close'));
+    await shouldHappen(() => !nestedBlockEl.querySelector(':scope > .ticl-e-field.ticl-e-field-close'));
   });
 });

@@ -103,7 +103,7 @@
 
   .ticl-e-block-body {
     & > .ticl-e-field:last-child,
-    & > .ticl-e-field-subblock:last-child {
+    & > .ticl-e-field-nested:last-child {
       border-bottom: 0;
     }
   }
@@ -147,7 +147,7 @@
     color: $text-color;
   }
 
-  & > .ticl-e-field-subicon {
+  & > .ticl-e-field-nested-icon {
     width: 18px;
     height: 18px;
     top: 3px;

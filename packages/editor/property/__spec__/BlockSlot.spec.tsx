@@ -124,7 +124,7 @@ describe('PropertyEditor Block Slots', function () {
     await shouldHappen(() => !iconRow.querySelector(':scope > .ticl-e-property-list'));
   });
 
-  it('distinguishes child block slots from embedded blocks on any-with-block properties and enforces EditPolicy', async function () {
+  it('distinguishes child block slots from binding blocks on any-with-block properties and enforces EditPolicy', async function () {
     const flow = Root.instance.addFlow('BlockSlotTest', {
       card: {'#is': 'ui:card', 'title': 'Hello'},
     });
@@ -171,7 +171,7 @@ describe('PropertyEditor Block Slots', function () {
     const titleRow = await shouldHappen(() => getPropertyRow(div, 'title', 'Title'));
     await shouldHappen(() => titleRow.querySelector('textarea'));
 
-    // Dragging a logic function with #output (add) creates an embedded block ~title with blue hollow arrow.
+    // Dragging a logic function with #output (add) creates a binding block ~title with blue hollow arrow.
     const addDrag = new DragState(null, {dragType: 'left'} as any, true);
     try {
       addDrag.setData({blockData: {'#is': 'add'}, functionDesc: addDesc}, baseConn.getBaseConn());

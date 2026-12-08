@@ -906,7 +906,7 @@ describe('designer stage gestures', () => {
       ),
     });
     const a = main.getValue('a') as Block;
-    const embeddedBlock = a.getValue('~style') as Block;
+    const bindingBlock = a.getValue('~style') as Block;
     await shouldHappen(() => (a.getValue('style') as any)?.left === 10);
     await shouldHappen(() => getComputedStyle(element('a')).position === 'absolute');
     getStage().select([a]);
@@ -915,24 +915,24 @@ describe('designer stage gestures', () => {
     const track = vi.spyOn(flow, 'trackChange');
     pointer(element('a'), 'pointerdown', 10, 10);
     pointer(document, 'pointermove', 30, 25);
-    await expect.poll(() => embeddedBlock.getValue('left')).toBeCloseTo(30, 4);
-    expect(embeddedBlock.getProperty('left')._bindingPath).toBe('origin');
-    expect(embeddedBlock.getValue('#optional')).toContain('top');
+    await expect.poll(() => bindingBlock.getValue('left')).toBeCloseTo(30, 4);
+    expect(bindingBlock.getProperty('left')._bindingPath).toBe('origin');
+    expect(bindingBlock.getValue('#optional')).toContain('top');
     expect(flow.save()).toEqual(saved);
-    embeddedBlock.updateValue('origin', 50);
+    bindingBlock.updateValue('origin', 50);
     pointer(document, 'pointermove', 40, 30);
-    await expect.poll(() => embeddedBlock.getValue('left')).toBeCloseTo(40, 4);
+    await expect.poll(() => bindingBlock.getValue('left')).toBeCloseTo(40, 4);
     document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
     await expect.poll(() => (a.getValue('style') as any).left).toBeCloseTo(50, 4);
-    expect(embeddedBlock.getValue('top')).toBeUndefined();
-    expect(embeddedBlock.getValue('#optional')).toEqual(['position', 'left', 'width', 'height']);
-    expect(embeddedBlock.getProperty('left')._bindingPath).toBe('origin');
+    expect(bindingBlock.getValue('top')).toBeUndefined();
+    expect(bindingBlock.getValue('#optional')).toEqual(['position', 'left', 'width', 'height']);
+    expect(bindingBlock.getProperty('left')._bindingPath).toBe('origin');
     expect(flow.save()).toEqual(saved);
     expect(track).not.toHaveBeenCalled();
     pointer(document, 'pointerup', 40, 30);
   });
 
-  it('commits embedded Block coordinates and optional fields while retaining the owning style binding', async () => {
+  it('commits binding Block coordinates and optional fields while retaining the owning style binding', async () => {
     const {main, element, getStage} = await mount({
       '#order': ['a'],
       'a': child(
@@ -953,7 +953,7 @@ describe('designer stage gestures', () => {
       ),
     });
     const a = main.getValue('a') as Block;
-    const embeddedBlock = a.getValue('~style') as Block;
+    const bindingBlock = a.getValue('~style') as Block;
     await shouldHappen(() => (a.getValue('style') as any)?.left === 10);
     await shouldHappen(() => getComputedStyle(element('a')).position === 'absolute');
     getStage().select([a]);
@@ -961,15 +961,15 @@ describe('designer stage gestures', () => {
     pointer(element('a'), 'pointerdown', 10, 10);
     pointer(document, 'pointermove', 30, 25);
     pointer(document, 'pointerup', 35, 30);
-    expect(embeddedBlock.getProperty('left')._bindingPath).toBeNull();
-    expect(embeddedBlock.getProperty('left')._saved).toBe(35);
-    expect(embeddedBlock.getProperty('top')._saved).toBe(20);
-    expect(embeddedBlock.getProperty('#optional')._saved).toContain('top');
-    expect(a.getProperty('style')._embeddedBlockSlot.getValue()).toBe(embeddedBlock);
+    expect(bindingBlock.getProperty('left')._bindingPath).toBeNull();
+    expect(bindingBlock.getProperty('left')._saved).toBe(35);
+    expect(bindingBlock.getProperty('top')._saved).toBe(20);
+    expect(bindingBlock.getProperty('#optional')._saved).toContain('top');
+    expect(a.getProperty('style')._bindingBlockSlot.getValue()).toBe(bindingBlock);
   });
 
   it.each([null, undefined])(
-    'previews a missing style (%s) as an object, creates the embedded Block on pointer release, and merges consecutive drags',
+    'previews a missing style (%s) as an object, creates the binding Block on pointer release, and merges consecutive drags',
     async (style) => {
       const {flow, main, element, div, getStage} = await mount({
         '#order': ['a'],
@@ -994,15 +994,15 @@ describe('designer stage gestures', () => {
       pointer(element('a'), 'pointerdown', 10, 10);
       pointer(document, 'pointermove', 30, 25);
       pointer(document, 'pointerup', 30, 25);
-      const embeddedBlock = a.getValue('~style') as Block;
-      expect(embeddedBlock.getValue('#is')).toBe('html:create-style');
-      expect(embeddedBlock.getValue('#optional')).toEqual(['left', 'top']);
+      const bindingBlock = a.getValue('~style') as Block;
+      expect(bindingBlock.getValue('#is')).toBe('html:create-style');
+      expect(bindingBlock.getValue('#optional')).toEqual(['left', 'top']);
       await expect.poll(() => (a.getValue('style') as any)?.left).toBeCloseTo(60, 4);
       pointer(element('a'), 'pointerdown', 10, 10);
       pointer(document, 'pointermove', 20, 20);
       pointer(document, 'pointerup', 20, 20);
-      expect(a.getValue('~style')).toBe(embeddedBlock);
-      expect(embeddedBlock.getProperty('left')._saved).toBeCloseTo(70, 4);
+      expect(a.getValue('~style')).toBe(bindingBlock);
+      expect(bindingBlock.getProperty('left')._saved).toBeCloseTo(70, 4);
       expect(flow._history._tracking).toBe(true);
       getStage().undo();
       await shouldHappen(() => a.getValue('style') === style);
@@ -1469,7 +1469,7 @@ describe('designer stage gestures', () => {
     );
   });
 
-  it('previews embedded Block dimensions, restores current bindings on cancel, and retains the embedded style Block on commit', async () => {
+  it('previews binding Block dimensions, restores current bindings on cancel, and retains the binding style Block on commit', async () => {
     const {flow, main, element, div, getStage} = await mount({
       '#order': ['a'],
       'a': child(
@@ -1491,29 +1491,29 @@ describe('designer stage gestures', () => {
       ),
     });
     const a = main.getValue('a') as Block;
-    const embeddedBlock = a.getValue('~style') as Block;
+    const bindingBlock = a.getValue('~style') as Block;
     getStage().select([a]);
     await shouldHappen(() => div.querySelector('[data-handle="bottom-right"]'));
     const saved = flow.save();
     const before = element('a').getBoundingClientRect();
     pointer(div.querySelector('[data-handle="bottom-right"]'), 'pointerdown', before.right, before.bottom);
     pointer(document, 'pointermove', before.right + 20, before.bottom + 10);
-    await shouldHappen(() => embeddedBlock.getValue('width') === 120);
+    await shouldHappen(() => bindingBlock.getValue('width') === 120);
     expect(flow.save()).toEqual(saved);
-    expect(embeddedBlock.getValue('#optional')).toContain('height');
-    embeddedBlock.updateValue('source', 140);
+    expect(bindingBlock.getValue('#optional')).toContain('height');
+    bindingBlock.updateValue('source', 140);
     document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
     await shouldHappen(() => (a.getValue('style') as any).width === 140);
-    expect(embeddedBlock.getValue('height')).toBeUndefined();
-    expect(embeddedBlock.getValue('#optional')).toEqual(['position', 'left', 'top', 'width']);
-    expect(embeddedBlock.getProperty('width')._bindingPath).toBe('source');
+    expect(bindingBlock.getValue('height')).toBeUndefined();
+    expect(bindingBlock.getValue('#optional')).toEqual(['position', 'left', 'top', 'width']);
+    expect(bindingBlock.getProperty('width')._bindingPath).toBe('source');
     expect(flow.save()).toEqual(saved);
     await shouldHappen(() => getComputedStyle(element('a')).width === '140px');
     const next = element('a').getBoundingClientRect();
     pointer(div.querySelector('[data-handle="bottom-right"]'), 'pointerdown', next.right, next.bottom);
     pointer(document, 'pointerup', next.right + 20, next.bottom + 10);
-    expect(embeddedBlock.getProperty('width')._bindingPath).toBeNull();
-    expect(embeddedBlock.getProperty('width')._saved).toBe(160);
-    expect(a.getProperty('style')._embeddedBlockSlot.getValue()).toBe(embeddedBlock);
+    expect(bindingBlock.getProperty('width')._bindingPath).toBeNull();
+    expect(bindingBlock.getProperty('width')._saved).toBe(160);
+    expect(a.getProperty('style')._bindingBlockSlot.getValue()).toBe(bindingBlock);
   });
 });

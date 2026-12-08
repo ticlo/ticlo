@@ -250,7 +250,7 @@
   background: var(--ant-color-bg-container, #fff);
 }
 
-.ticl-e-field-subblock {
+.ticl-e-field-nested {
   position: relative;
   border-bottom: 1px solid var(--ant-color-border-secondary, #eee);
   z-index: 0;
@@ -265,11 +265,11 @@
   }
 }
 
-.ticl-e-block-body > .ticl-e-field-subblock {
+.ticl-e-block-body > .ticl-e-field-nested {
   border-bottom-color: var(--ant-color-border, #ddd);
 }
 
-.ticl-e-field-subicon {
+.ticl-e-field-nested-icon {
   position: absolute;
   left: 0;
   top: 10px;
@@ -286,7 +286,7 @@
 }
 
 .ticl-e-field-close {
-  & > .ticl-e-field-name > .ticl-e-field-subicon {
+  & > .ticl-e-field-name > .ticl-e-field-nested-icon {
     width: 16px;
     height: 16px;
     top: 5px;

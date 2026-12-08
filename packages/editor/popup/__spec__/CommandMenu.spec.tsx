@@ -190,7 +190,7 @@ describe('Command menus', () => {
             funcDesc={globalFunctions.getDesc(functionId)}
             propDesc={{name: 'value', type: 'any', commands: {inspect: commandDesc}}}
             bindingPath=""
-            onAddSubBlock={() => {}}
+            onAddBindingBlock={() => {}}
           >
             <div className="command-header">property</div>
           </PropertyDropdown>
