@@ -132,6 +132,11 @@ property paths. External changes require reloading the draft before submission.
 Inline worker cells remain in the draft; named workers save to their module.
 Property and column permissions apply throughout.
 
+When a dynamic property switches to `table` or opens in `TableEditor`,
+comma-separated strings, primitive/mixed arrays, scalars, and plain objects are
+converted into table rows according to the descriptor schema (and written
+immediately when switching to `table` on an editable, unbound property).
+
 ## File manager
 
 The Library menu uses runtime commands independently of file access. Without a

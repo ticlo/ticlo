@@ -2,7 +2,7 @@ import React from 'react';
 import {flushSync} from 'react-dom';
 import {page, userEvent} from 'vitest/browser';
 import {DockLayout} from 'rc-dock';
-import {blankFuncDesc, Root, type PropDesc, type Flow} from '@ticlo/core';
+import {blankFuncDesc, Root, TRUNCATED, type PropDesc, type Flow} from '@ticlo/core';
 import {destroyLastLocalConnection, makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen, waitTick} from '@ticlo/core/util/test-util.ts';
 import {defaultWorkerData} from '@ticlo/core/defaults/DefaultFlows.ts';
@@ -14,6 +14,7 @@ import {PropertyEditor} from '../../PropertyEditor.tsx';
 import {DynamicEditor} from '../DynamicEditor.tsx';
 import {TableEditor} from '../TableEditor.tsx';
 import type {ValueEditorProps} from '../ValueEditorBase.ts';
+import {EditPolicyProvider} from '../../../component/EditPolicyContext.tsx';
 import {TicloLayoutContextType, type TicloLayoutContext} from '../../../component/LayoutContext.ts';
 
 const objectDesc: PropDesc = {
@@ -760,5 +761,471 @@ describe('TableEditor', () => {
     await open();
     expect(document.querySelector('.ticl-e-table-toolbar').textContent).not.toContain('Add column');
     expect(rows()).toHaveLength(1);
+  });
+
+  it('auto-detects string, array, and table in DynamicEditor and writes converted table on switch', async () => {
+    const desc: PropDesc = {
+      name: 'options',
+      type: 'any',
+      types: ['string', 'array', 'table'],
+      placeholder: 'Comma-separated (e.g. a, b, c)',
+      rowType: 'object',
+      columns: [
+        {key: 'value', title: 'Value', type: 'any', types: ['string', 'number']},
+        {key: 'label', title: 'Label', type: 'string'},
+        {key: 'disabled', title: 'Disabled', type: 'toggle'},
+      ],
+    };
+
+    const mountDynamic = (value: unknown, onChange: any = vi.fn(), extra: Partial<ValueEditorProps> = {}) => {
+      let current: Partial<ValueEditorProps> = {value, onChange, ...extra};
+      let redraw: () => void;
+      let layout: DockLayout;
+      function Template() {
+        [, redraw] = React.useReducer((n) => n + 1, 0);
+        return (
+          <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+            <div className="ticl-e-property-value" style={{width: 300, position: 'relative'}}>
+              <DynamicEditor value={current.value} name="options" funcDesc={blankFuncDesc} desc={desc} {...current} />
+            </div>
+            <DockLayout
+              ref={(val) => {
+                layout = val;
+              }}
+              defaultLayout={{
+                dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+              }}
+              style={{width: 1000, height: 800}}
+            />
+          </TicloLayoutContextType.Provider>
+        );
+      }
+      loadTemplate(<Template />, 'editor');
+      return (next: Partial<ValueEditorProps>) =>
+        flushSync(() => {
+          current = {...current, ...next};
+          redraw();
+        });
+    };
+
+    const switchToTable = async (expectedItems = 3) => {
+      await userEvent.click(document.querySelector('.ticl-e-dynamic-type-icon'));
+      await shouldHappen(() => document.querySelectorAll('.ant-dropdown-menu-item').length === expectedItems);
+      const items = Array.from(document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item'));
+      await userEvent.click(items.find((item) => item.textContent.endsWith('table')));
+    };
+
+    // 1. Auto-detects string, array (primitive/mixed/empty), and table (object/truncated/matrix).
+    mountDynamic('a, b');
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    removeLastTemplate();
+
+    mountDynamic(['a', 2]);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    removeLastTemplate();
+
+    mountDynamic(['a', {value: 'b', label: 'Beta'}]);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    removeLastTemplate();
+
+    mountDynamic([]);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    removeLastTemplate();
+
+    mountDynamic([{value: 'a', label: 'Alpha'}, TRUNCATED, 50]);
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('Edit table (50)')
+    );
+    removeLastTemplate();
+
+    mountDynamic({columns: [{name: 'value', type: 'string'}], rows: [['a']]});
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('Edit table (1)')
+    );
+    removeLastTemplate();
+
+    // 2. Switching from comma-separated string writes converted rows immediately.
+    const stringChange = vi.fn();
+    mountDynamic('Apple, Banana, , Cherry', stringChange);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await switchToTable();
+    expect(stringChange).toHaveBeenCalledExactlyOnceWith(
+      [
+        {value: 'Apple', label: 'Apple'},
+        {value: 'Banana', label: 'Banana'},
+        {value: 'Cherry', label: 'Cherry'},
+      ],
+      'options'
+    );
+    removeLastTemplate();
+
+    // 3. Switching from primitive/mixed array writes converted rows immediately.
+    const arrayChange = vi.fn();
+    mountDynamic(['a', 2, {value: 'c', label: 'Charlie'}], arrayChange);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    await switchToTable();
+    expect(arrayChange).toHaveBeenCalledExactlyOnceWith(
+      [
+        {value: 'a', label: 'a'},
+        {value: 2, label: '2'},
+        {value: 'c', label: 'Charlie'},
+      ],
+      'options'
+    );
+    removeLastTemplate();
+
+    // 4. Empty string writes [], undefined and already-valid tables do not call onChange.
+    const emptyStrChange = vi.fn();
+    mountDynamic('', emptyStrChange);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await switchToTable();
+    expect(emptyStrChange).toHaveBeenCalledExactlyOnceWith([], 'options');
+    removeLastTemplate();
+
+    const undefinedChange = vi.fn();
+    mountDynamic(undefined, undefinedChange);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await switchToTable();
+    expect(undefinedChange).not.toHaveBeenCalled();
+    removeLastTemplate();
+
+    const existingTableChange = vi.fn();
+    mountDynamic([{value: 'a', label: 'Alpha'}], existingTableChange);
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('Edit table (1)')
+    );
+    await userEvent.click(document.querySelector('.ticl-e-dynamic-type-icon'));
+    await shouldHappen(() => document.querySelectorAll('.ant-dropdown-menu-item').length === 3);
+    await userEvent.click(document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item')[0]);
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await switchToTable();
+    expect(existingTableChange).not.toHaveBeenCalled();
+  });
+
+  it('writes converted table directly in connected PropertyEditor and resolves truncated values', async () => {
+    const desc: PropDesc = {
+      name: 'options',
+      type: 'any',
+      types: ['string', 'array', 'table'],
+      placeholder: 'Comma-separated (e.g. a, b, c)',
+      rowType: 'object',
+      columns: [
+        {key: 'value', title: 'Value', type: 'any', types: ['string', 'number']},
+        {key: 'label', title: 'Label', type: 'string'},
+      ],
+    };
+    const longItems = Array.from({length: 60}, (_, index) => `opt-${index}-${'x'.repeat(20)}`);
+    const flow = Root.instance.addFlow('TableEditorTest', {
+      comp: {'#is': '', 'options': 'a, b'},
+      longComp: {'#is': '', 'options': longItems},
+    });
+    const [, conn] = makeLocalConnection(Root.instance, true);
+    let layout: DockLayout;
+    const mountProp = (path: string) =>
+      loadTemplate(
+        <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+          <PropertyEditor conn={conn} paths={[path]} name="options" funcDesc={blankFuncDesc} propDesc={desc} />
+          <DockLayout
+            ref={(val) => {
+              layout = val;
+            }}
+            defaultLayout={{
+              dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+            }}
+            style={{width: 1000, height: 800}}
+          />
+        </TicloLayoutContextType.Provider>,
+        'editor'
+      );
+
+    mountProp('TableEditorTest.comp');
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await userEvent.click(document.querySelector('.ticl-e-dynamic-type-icon'));
+    await shouldHappen(() => document.querySelectorAll('.ant-dropdown-menu-item').length === 3);
+    await userEvent.click(document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item')[2]);
+    await shouldHappen(() => Array.isArray(flow.queryValue('comp.options')));
+    expect(flow.queryValue('comp.options')).toEqual([
+      {value: 'a', label: 'a'},
+      {value: 'b', label: 'b'},
+    ]);
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('Edit table (2)')
+    );
+    await open();
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].querySelectorAll('.ticl-e-table-cell-display')[1].textContent).toBe('a');
+    await button('Cancel').click();
+    removeLastTemplate();
+
+    // Truncated array value fetches full array before converting and writing.
+    mountProp('TableEditorTest.longComp');
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    await userEvent.click(document.querySelector('.ticl-e-dynamic-type-icon'));
+    await shouldHappen(() => document.querySelectorAll('.ant-dropdown-menu-item').length === 3);
+    await userEvent.click(document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item')[2]);
+    await shouldHappen(() => {
+      const val = flow.queryValue('longComp.options');
+      return Array.isArray(val) && val.length === 60 && typeof val[0] === 'object';
+    });
+    expect((flow.queryValue('longComp.options') as any[])[59]).toEqual({
+      value: longItems[59],
+      label: longItems[59],
+    });
+  });
+
+  it('converts on switch in view-only mode without writing when bound or readonly', async () => {
+    const desc: PropDesc = {
+      name: 'options',
+      type: 'any',
+      types: ['string', 'array', 'table'],
+      rowType: 'object',
+      columns: [
+        {key: 'value', title: 'Value', type: 'string'},
+        {key: 'label', title: 'Label', type: 'string'},
+      ],
+    };
+    const flow = Root.instance.addFlow('TableEditorTest', {
+      source: {'#is': '', 'val': 'x, y'},
+      comp: {'#is': '', '~options': '##.source.val'},
+      plain: {'#is': '', 'options': 'p, q'},
+    });
+    const [, conn] = makeLocalConnection(Root.instance, true);
+    let layout: DockLayout;
+    const switchToTable = async () => {
+      await userEvent.click(document.querySelector('.ticl-e-dynamic-type-icon'));
+      await shouldHappen(() => document.querySelectorAll('.ant-dropdown-menu-item').length === 3);
+      await userEvent.click(document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item')[2]);
+    };
+
+    // 1. Bound property in PropertyEditor (locked) does not write or clear binding.
+    loadTemplate(
+      <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+        <PropertyEditor
+          conn={conn}
+          paths={['TableEditorTest.comp']}
+          name="options"
+          funcDesc={blankFuncDesc}
+          propDesc={desc}
+        />
+        <DockLayout
+          ref={(val) => {
+            layout = val;
+          }}
+          defaultLayout={{
+            dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+          }}
+          style={{width: 1000, height: 800}}
+        />
+      </TicloLayoutContextType.Provider>,
+      'editor'
+    );
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await switchToTable();
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('View table (2)')
+    );
+    expect(flow.queryProperty('comp.options')._bindingPath).toBe('##.source.val');
+    expect(flow.queryValue('comp.options')).toBe('x, y');
+    await open();
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].querySelectorAll('.ticl-e-table-cell-display')[0].textContent).toBe('x');
+    expect(confirm()).toBeNull();
+    await button('Close').click();
+    removeLastTemplate();
+
+    // 2. EditPolicy-restricted connection does not write.
+    const restricted = conn.withPolicy({denyProps: ['options']});
+    loadTemplate(
+      <EditPolicyProvider conn={restricted}>
+        <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+          <PropertyEditor
+            conn={restricted}
+            paths={['TableEditorTest.plain']}
+            name="options"
+            funcDesc={blankFuncDesc}
+            propDesc={desc}
+          />
+          <DockLayout
+            ref={(val) => {
+              layout = val;
+            }}
+            defaultLayout={{
+              dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+            }}
+            style={{width: 1000, height: 800}}
+          />
+        </TicloLayoutContextType.Provider>
+      </EditPolicyProvider>,
+      'editor'
+    );
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    await switchToTable();
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('View table (2)')
+    );
+    expect(flow.queryValue('plain.options')).toBe('p, q');
+    await open();
+    expect(rows()).toHaveLength(2);
+    expect(confirm()).toBeNull();
+    await button('Close').click();
+    removeLastTemplate();
+
+    // 3. Direct DynamicEditor with onChange={undefined} and desc.readonly={true} remain view-only.
+    loadTemplate(
+      <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+        <div className="ticl-e-property-value" style={{width: 300, position: 'relative'}}>
+          <DynamicEditor
+            value={['one', 'two']}
+            name="options"
+            funcDesc={blankFuncDesc}
+            desc={desc}
+            onChange={undefined}
+          />
+        </div>
+        <DockLayout
+          ref={(val) => {
+            layout = val;
+          }}
+          defaultLayout={{
+            dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+          }}
+          style={{width: 1000, height: 800}}
+        />
+      </TicloLayoutContextType.Provider>,
+      'editor'
+    );
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor .ticl-e-object-editor'));
+    await switchToTable();
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('View table (2)')
+    );
+    await open();
+    expect(rows()).toHaveLength(2);
+    expect(confirm()).toBeNull();
+    await button('Close').click();
+    removeLastTemplate();
+
+    const roChange = vi.fn();
+    loadTemplate(
+      <TicloLayoutContextType.Provider value={{editTable: (props) => TableEditor.openFloatPanel(layout, props)}}>
+        <div className="ticl-e-property-value" style={{width: 300, position: 'relative'}}>
+          <DynamicEditor
+            value="ro1, ro2"
+            name="options"
+            funcDesc={blankFuncDesc}
+            desc={{...desc, readonly: true}}
+            onChange={roChange}
+          />
+        </div>
+        <DockLayout
+          ref={(val) => {
+            layout = val;
+          }}
+          defaultLayout={{
+            dockbox: {mode: 'horizontal', children: [{tabs: [{id: 'base', title: 'Base', content: <div />}]}]},
+          }}
+          style={{width: 1000, height: 800}}
+        />
+      </TicloLayoutContextType.Provider>,
+      'editor'
+    );
+    await shouldHappen(() => document.querySelector('.ticl-e-dynamic-editor textarea'));
+    await switchToTable();
+    await shouldHappen(() =>
+      document.querySelector('.ticl-e-dynamic-editor button')?.textContent.includes('View table (2)')
+    );
+    expect(roChange).not.toHaveBeenCalled();
+  });
+
+  it('converts strings, objects, custom schemas, and paged primitive arrays directly in TableEditor', async () => {
+    // 1. Custom objectDesc with init defaults
+    const customChange = vi.fn();
+    const update = mount({value: 'First, Second', onChange: customChange});
+    await open();
+    expect(rows()).toHaveLength(2);
+    await button('OK').click();
+    expect(customChange).toHaveBeenCalledExactlyOnceWith(
+      [
+        {label: 'First', count: 0, enabled: false},
+        {label: 'Second', count: 0, enabled: false},
+      ],
+      'items'
+    );
+
+    // 2. rowType: 'array' with numeric keys
+    const arrChange = vi.fn();
+    update({
+      value: ['alpha', 'beta'],
+      onChange: arrChange,
+      desc: {
+        name: 'items',
+        type: 'table',
+        rowType: 'array',
+        columns: [
+          {key: 0, type: 'string'},
+          {key: 1, type: 'number', init: 10},
+        ],
+      },
+    });
+    await open();
+    await button('OK').click();
+    expect(arrChange).toHaveBeenCalledExactlyOnceWith(
+      [
+        ['alpha', 10],
+        ['beta', 10],
+      ],
+      'items'
+    );
+
+    // 3. Free-form table with string and plain object
+    const freeChange = vi.fn();
+    update({value: 'only', onChange: freeChange, desc: {name: 'items', type: 'table'}});
+    await open();
+    await button('OK').click();
+    expect(freeChange).toHaveBeenCalledExactlyOnceWith([{value: 'only'}], 'items');
+
+    const objChange = vi.fn();
+    update({value: {value: 'solo', extra: 1}, onChange: objChange, desc: {name: 'items', type: 'table'}});
+    await open();
+    await button('OK').click();
+    expect(objChange).toHaveBeenCalledExactlyOnceWith([{value: 'solo', extra: 1}], 'items');
+    removeLastTemplate();
+
+    // 4. Paged primitive array (>1000 items) loads across pages without anchor mismatch and saves converted rows
+    const items = Array.from({length: 1005}, (_, id) => `Item ${id}`);
+    const flow = Root.instance.addFlow('TableEditorTest', {data: {'#is': '', items}});
+    const [, conn] = makeLocalConnection(Root.instance, true);
+    mount({
+      conn,
+      keys: ['TableEditorTest.data'],
+      value: truncateData(items)[0],
+      onChange: vi.fn(),
+      desc: {
+        name: 'items',
+        type: 'table',
+        rowType: 'object',
+        columns: [
+          {key: 'value', title: 'Value', type: 'string'},
+          {key: 'label', title: 'Label', type: 'string'},
+        ],
+      },
+    });
+    await open();
+    expect(confirm().disabled).toBe(true);
+    scrollToEnd();
+    await shouldHappen(() => !confirm().disabled);
+    const holder = document.querySelector<HTMLElement>('.ant-table-tbody-virtual-holder');
+    holder.scrollTop = 0;
+    holder.dispatchEvent(new Event('scroll'));
+    await shouldHappen(() => rows()[0]?.textContent.includes('Item 0'));
+    await fillCell(0, 'Edited 0');
+    await button('OK').click();
+    await shouldHappen(() => {
+      const saved = flow.queryValue('data.items') as any[];
+      return Array.isArray(saved) && saved.length === 1005 && saved[0].value === 'Edited 0';
+    });
+    const saved = flow.queryValue('data.items') as any[];
+    expect(saved[0]).toEqual({value: 'Edited 0', label: 'Item 0'});
+    expect(saved[1004]).toEqual({value: 'Item 1004', label: 'Item 1004'});
   });
 });

@@ -47,11 +47,11 @@ describe('react input and select elements', function () {
     (globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = previousActEnv;
   });
 
-  it('exposes shared options descriptor on react:select and renders string, table, and JSX options', async function () {
+  it('exposes shared options descriptor on react:select and renders string, array, table, and JSX options', async function () {
     const desc = globalFunctions.getDesc('react:select');
     const optionsProp = desc?.properties?.find((prop) => prop.name === 'options') as PropDesc | undefined;
     expect(optionsProp?.type).toBe('any');
-    expect(optionsProp?.types).toEqual(['string', 'table']);
+    expect(optionsProp?.types).toEqual(['string', 'array', 'table']);
     expect(optionsProp?.rowType).toBe('object');
     expect(optionsProp?.columns?.map((column) => column.key)).toEqual(['value', 'label', 'disabled']);
 
@@ -67,6 +67,14 @@ describe('react input and select elements', function () {
       ['Apple', 'Apple'],
       ['Banana', 'Banana'],
       ['Cherry', 'Cherry'],
+    ]);
+
+    selectBlock.setValue('options', ['Apple', 2]);
+    await root.waitRender();
+    select = root.div.firstElementChild as HTMLSelectElement;
+    expect(Array.from(select.options, (opt) => [opt.value, opt.text])).toEqual([
+      ['Apple', 'Apple'],
+      ['2', '2'],
     ]);
 
     selectBlock.setValue('options', [

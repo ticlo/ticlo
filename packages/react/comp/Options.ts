@@ -10,7 +10,7 @@ export interface SelectOptionItem {
 export const selectOptionsProperty: PropDesc = {
   name: 'options',
   type: 'any',
-  types: ['string', 'table'],
+  types: ['string', 'array', 'table'],
   placeholder: 'Comma-separated (e.g. a, b, c)',
   rowType: 'object',
   columns: [

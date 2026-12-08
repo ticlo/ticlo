@@ -61,13 +61,143 @@ interface TableEditorProps extends ValueEditorProps {
   dockPanel?: boolean;
 }
 
-function isRow(value: unknown, rowType: PropDesc['rowType']): value is RowValue {
-  if (rowType === 'array') return Array.isArray(value);
-  return value != null && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+function getTablePaths(keys?: string[], name?: string): string[] {
+  return keys?.map((key) => `${key}.${name}`) ?? [];
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return value != null && !Array.isArray(value) && typeof value === 'object';
+}
+
+export function isTableRow(value: unknown, rowType: PropDesc['rowType']): value is RowValue {
+  if (rowType === 'array') return Array.isArray(value);
+  return value != null && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+}
+
+export function isMatrixTable(value: unknown): value is {columns: unknown[]; rows: unknown[]} {
+  return isObject(value) && Array.isArray(value.columns) && Array.isArray(value.rows);
+}
+
+function isMatrixCandidate(value: unknown): value is Record<string, unknown> {
+  return isObject(value) && ('rows' in value || 'columns' in value);
+}
+
+export function hasTableSchemaError(desc: PropDesc): boolean {
+  const {rowType, columns} = desc;
+  if (rowType == null) return false;
+  if ((rowType !== 'array' && rowType !== 'object') || !columns?.length) return true;
+  const keys = new Set<string | number>();
+  for (const {key} of columns) {
+    if (keys.has(key) || (rowType === 'object' ? typeof key !== 'string' : !Number.isInteger(key) || Number(key) < 0)) {
+      return true;
+    }
+    keys.add(key);
+  }
+  return false;
+}
+
+export function isTableValue(value: unknown, desc: PropDesc): boolean {
+  if (isMatrixTable(value)) return true;
+  if (!Array.isArray(value)) return false;
+  const items = getTruncatedArrayLength(value) !== undefined ? value.slice(0, -2) : value;
+  return items.length > 0 && items.every((row) => isTableRow(row, desc.rowType));
+}
+
+export function canEditTable({
+  locked,
+  onChange,
+  desc,
+  conn,
+  keys,
+  name,
+}: Pick<ValueEditorProps, 'locked' | 'onChange' | 'desc' | 'conn' | 'keys' | 'name'>): boolean {
+  return (
+    Boolean(onChange) &&
+    !locked &&
+    !desc.readonly &&
+    (!conn || getTablePaths(keys, name).every((path) => conn.getEditPolicyView().canWriteField(path)))
+  );
+}
+
+function scalarToTableRow(item: string | number | boolean, desc: PropDesc): RowValue {
+  const columns = desc.columns ?? [];
+  if (desc.rowType === 'array') {
+    const length = columns.length ? Math.max(...columns.map((column) => Number(column.key))) + 1 : 1;
+    const row = new Array<unknown>(length);
+    for (const column of columns) {
+      if (column.init !== undefined) row[Number(column.key)] = deepClone(column.init);
+    }
+    row[columns.length ? Number(columns[0].key) : 0] = item;
+    return row;
+  }
+  const row: Record<string, unknown> = {};
+  if (columns.length) {
+    for (const column of columns) {
+      if (column.init !== undefined) {
+        Object.defineProperty(row, column.key, {
+          value: deepClone(column.init),
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+      }
+    }
+    const valueCol = columns.find((column) => column.key === 'value');
+    const labelCol = columns.find((column) => column.key === 'label');
+    if (valueCol && labelCol) {
+      Object.defineProperty(row, 'value', {value: item, enumerable: true, writable: true, configurable: true});
+      if (labelCol.init === undefined) {
+        Object.defineProperty(row, 'label', {
+          value: String(item),
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+      }
+    } else {
+      Object.defineProperty(row, columns[0].key, {value: item, enumerable: true, writable: true, configurable: true});
+    }
+  } else {
+    row.value = item;
+  }
+  return row;
+}
+
+export function convertTableRowItem(item: unknown, desc: PropDesc): RowValue | undefined {
+  if (isTableRow(item, desc.rowType)) return deepClone(item);
+  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
+    return scalarToTableRow(item, desc);
+  }
+  return undefined;
+}
+
+export function convertValueToTable(value: unknown, desc: PropDesc): {value: RowValue[]} | undefined {
+  if (hasTableSchemaError(desc) || value === undefined || isMatrixTable(value)) return undefined;
+  if (value === null) return {value: []};
+  if (typeof value === 'string') {
+    const items = value
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    return {value: items.map((item) => scalarToTableRow(item, desc))};
+  }
+  if (Array.isArray(value)) {
+    if (value.every((row) => isTableRow(row, desc.rowType))) return undefined;
+    const rows: RowValue[] = [];
+    for (const item of value) {
+      const row = convertTableRowItem(item, desc);
+      if (!row) return undefined;
+      rows.push(row);
+    }
+    return {value: rows};
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return {value: [scalarToTableRow(value, desc)]};
+  }
+  if (desc.rowType !== 'array' && isTableRow(value, 'object') && !('rows' in value) && !('columns' in value)) {
+    return {value: [deepClone(value)]};
+  }
+  return undefined;
 }
 
 export class TableEditor extends React.PureComponent<TableEditorProps, State> {
@@ -106,7 +236,7 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
   private source: {value: unknown; paths: string; desc: PropDesc};
   private loadedValue: unknown;
   private loadedValues: unknown[];
-  private originalRows: RowValue[] = [];
+  private originalRows: unknown[] = [];
   private pageOffset = 0;
   private pageSelect?: string[];
   private localRows: unknown;
@@ -152,8 +282,7 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
   }
 
   private paths() {
-    const {keys, name} = this.props;
-    return keys?.map((key) => `${key}.${name}`) ?? [];
+    return getTablePaths(this.props.keys, this.props.name);
   }
 
   private changedSource() {
@@ -166,13 +295,7 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
   }
 
   private editable() {
-    const {locked, onChange, desc, conn} = this.props;
-    return (
-      Boolean(onChange) &&
-      !locked &&
-      !desc.readonly &&
-      (!conn || this.paths().every((path) => conn.getEditPolicyView().canWriteField(path)))
-    );
+    return canEditTable(this.props);
   }
 
   private openTable = () => this.context.editTable?.({...this.props, locked: !this.editable()});
@@ -187,20 +310,7 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
   };
 
   private schemaError() {
-    const {rowType, columns} = this.props.desc;
-    if (rowType == null) return false;
-    if ((rowType !== 'array' && rowType !== 'object') || !columns?.length) return true;
-    const keys = new Set<string | number>();
-    for (const {key} of columns) {
-      if (
-        keys.has(key) ||
-        (rowType === 'object' ? typeof key !== 'string' : !Number.isInteger(key) || Number(key) < 0)
-      ) {
-        return true;
-      }
-      keys.add(key);
-    }
-    return false;
+    return hasTableSchemaError(this.props.desc);
   }
 
   load = async () => {
@@ -225,33 +335,100 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
     });
     try {
       if (this.schemaError()) throw new Error(translateEditor('Invalid table columns'));
-      let matrix = isObject(value);
+      let matrix = isMatrixCandidate(value);
       const previewRows = matrix ? value.rows : value;
       const length =
         getTruncatedArrayLength(previewRows) ?? (Array.isArray(previewRows) ? previewRows.length : undefined);
       let page: ValuePage;
       let data: unknown;
+      let rawServerValue: unknown;
+      let hasRawServerValue = false;
       if (conn && paths.length) {
-        try {
-          if (length !== undefined && length < 1000) {
-            const {value: items = []} = await conn.getValue(paths[0], matrix ? {select: ['rows']} : undefined);
-            if (!Array.isArray(items)) throw 'value is not an array';
-            page = {items, offset: 0, total: items.length};
+        if (!matrix && value !== undefined && !Array.isArray(value)) {
+          const {value: raw} = await conn.getValue(paths[0]);
+          if (raw === undefined) {
+            page = {items: [], offset: 0, total: 0};
+            data = [];
+          } else if (isMatrixCandidate(raw)) {
+            matrix = true;
+            const rawRows = Array.isArray(raw.rows) ? raw.rows : [];
+            page = {items: rawRows, offset: 0, total: rawRows.length};
+            data = raw;
+          } else if (Array.isArray(raw)) {
+            page = {items: raw, offset: 0, total: raw.length};
+            data = raw;
           } else {
-            page = await conn.getValuePage(paths[0], {
-              select: matrix ? ['rows'] : undefined,
-              offset: 0,
-              limit: this.state.pageSize,
-            });
+            const converted = convertValueToTable(raw, desc);
+            if (!converted) throw new Error(translateEditor('Invalid table rows'));
+            data = converted.value;
+            page = {items: converted.value, offset: 0, total: converted.value.length};
+            rawServerValue = raw;
+            hasRawServerValue = true;
           }
-        } catch (error) {
-          if (matrix || error !== 'value is not an array') throw error;
-          matrix = true;
-          page = await conn.getValuePage(paths[0], {select: ['rows'], offset: 0, limit: this.state.pageSize});
+        } else {
+          try {
+            if (length !== undefined && length < 1000) {
+              const {value: items} = await conn.getValue(paths[0], matrix ? {select: ['rows']} : undefined);
+              if (!matrix && items !== undefined && !Array.isArray(items)) {
+                if (isMatrixCandidate(items)) {
+                  matrix = true;
+                  const rawRows = Array.isArray(items.rows) ? items.rows : [];
+                  page = {items: rawRows, offset: 0, total: rawRows.length};
+                } else {
+                  const converted = convertValueToTable(items, desc);
+                  if (!converted) throw 'value is not an array';
+                  page = {items: converted.value, offset: 0, total: converted.value.length};
+                  rawServerValue = items;
+                  hasRawServerValue = true;
+                }
+              } else {
+                const arr = items ?? [];
+                if (!Array.isArray(arr)) throw 'value is not an array';
+                page = {items: arr, offset: 0, total: arr.length};
+              }
+            } else {
+              page = await conn.getValuePage(paths[0], {
+                select: matrix ? ['rows'] : undefined,
+                offset: 0,
+                limit: this.state.pageSize,
+              });
+            }
+          } catch (error) {
+            if (matrix || error !== 'value is not an array') throw error;
+            try {
+              matrix = true;
+              page = await conn.getValuePage(paths[0], {select: ['rows'], offset: 0, limit: this.state.pageSize});
+            } catch (matrixError) {
+              matrix = false;
+              const {value: raw} = await conn.getValue(paths[0]);
+              if (raw === undefined) {
+                page = {items: [], offset: 0, total: 0};
+              } else {
+                const converted = convertValueToTable(raw, desc);
+                if (!converted) throw matrixError;
+                page = {items: converted.value, offset: 0, total: converted.value.length};
+                rawServerValue = raw;
+                hasRawServerValue = true;
+              }
+            }
+          }
+          data = matrix
+            ? {columns: (await conn.getValue(paths[0], {select: ['columns']})).value, rows: page.items}
+            : page.items;
         }
-        data = matrix
-          ? {columns: (await conn.getValue(paths[0], {select: ['columns']})).value, rows: page.items}
-          : page.items;
+      } else if (!matrix && value !== undefined && !Array.isArray(value)) {
+        const converted = convertValueToTable(value, desc);
+        if (!converted) throw new Error(translateEditor('Invalid table rows'));
+        this.localRows = converted.value;
+        const result = readValuePage(this.localRows, {
+          offset: 0,
+          limit: Math.max(1, converted.value.length),
+        });
+        if (typeof result === 'string') throw result;
+        page = result;
+        data = page.items;
+        rawServerValue = value;
+        hasRawServerValue = true;
       } else {
         this.localRows = matrix ? value.rows : value;
         const result = readValuePage(this.localRows, {
@@ -266,6 +443,7 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
       let format: Format;
       let rows: RowValue[];
       let columns: Column[];
+      let rawItems: unknown[] = [];
       if (isObject(data)) {
         if (
           !Array.isArray(data.rows) ||
@@ -286,14 +464,17 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
         rows = data.rows;
         columns = data.columns.map((column: PropDesc, index: number) => ({key: index, desc: deepClone(column)}));
       } else {
-        if (
-          data !== undefined &&
-          (!Array.isArray(data) || isDataTruncated(data) || data.some((row) => !isRow(row, desc.rowType)))
-        ) {
+        if (data !== undefined && (!Array.isArray(data) || isDataTruncated(data))) {
           throw new Error(translateEditor('Invalid table rows'));
         }
         format = desc.rowType === 'array' ? 'legacy-array' : 'object';
-        rows = (data as RowValue[]) ?? [];
+        rawItems = (data as unknown[]) ?? [];
+        rows = [];
+        for (const item of rawItems) {
+          const row = convertTableRowItem(item, desc);
+          if (!row) throw new Error(translateEditor('Invalid table rows'));
+          rows.push(row);
+        }
         columns = (desc.columns ?? []).map((column: TableColumnDesc) => ({
           key: column.key,
           desc: {...column, name: column.title ?? String(column.key)},
@@ -313,17 +494,19 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
       }
       this.pageSelect = matrix ? ['rows'] : undefined;
       this.pageOffset = page.items.length;
-      this.originalRows = snapshotTransportValue(rows);
-      this.loadedValue = matrix
-        ? {...(data as object), columns: snapshotTransportValue((data as any).columns), rows: this.originalRows}
-        : this.originalRows;
+      this.originalRows = snapshotTransportValue(matrix ? rows : rawItems);
+      this.loadedValue = hasRawServerValue
+        ? snapshotTransportValue(rawServerValue)
+        : matrix
+          ? {...(data as object), columns: snapshotTransportValue((data as any).columns), rows: this.originalRows}
+          : this.originalRows;
       const complete = this.pageOffset >= page.total;
       if (complete) await this.completeValues(requestId);
       if (requestId !== this.requestId) return;
       this.setState({
         format,
         columns,
-        rows: rows.map((row) => ({id: this.nextId++, value: deepClone(row)})),
+        rows: rows.map((row) => ({id: this.nextId++, value: matrix ? deepClone(row) : row})),
         loading: false,
         total: page.total,
         complete,
@@ -375,16 +558,25 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
       if (requestId !== this.requestId) return;
       if (typeof page === 'string') throw page;
       const {format} = this.state;
-      if (page.items.some((row) => !isRow(row, format === 'object' ? 'object' : 'array')))
-        throw new Error(translateEditor('Invalid table rows'));
-      const snapshots = snapshotTransportValue(page.items) as RowValue[];
+      const nextRows: RowValue[] = [];
+      if (format === 'matrix') {
+        if (page.items.some((row) => !Array.isArray(row))) throw new Error(translateEditor('Invalid table rows'));
+        for (const row of page.items as RowValue[]) nextRows.push(deepClone(row));
+      } else {
+        for (const item of page.items) {
+          const row = convertTableRowItem(item, this.props.desc);
+          if (!row) throw new Error(translateEditor('Invalid table rows'));
+          nextRows.push(row);
+        }
+      }
+      const snapshots = snapshotTransportValue(page.items) as unknown[];
       for (const row of snapshots) this.originalRows.push(row);
       this.pageOffset += page.items.length;
       const complete = this.pageOffset >= page.total;
       if (complete) await this.completeValues(requestId);
       if (requestId !== this.requestId) return;
       this.setState(({rows}) => ({
-        rows: rows.concat(page.items.map((row: RowValue) => ({id: this.nextId++, value: deepClone(row)}))),
+        rows: rows.concat(nextRows.map((row) => ({id: this.nextId++, value: row}))),
         total: page.total,
         complete,
         loadingMore: false,
@@ -669,7 +861,12 @@ export class TableEditor extends React.PureComponent<TableEditorProps, State> {
               ? `(${getTruncatedArrayLength(value) ?? value.length})`
               : isObject(value) && Array.isArray(value.rows)
                 ? `(${getTruncatedArrayLength(value.rows) ?? value.rows.length})`
-                : null}
+                : value !== undefined && !isDataTruncated(value)
+                  ? (() => {
+                      const converted = convertValueToTable(value, desc);
+                      return converted ? `(${converted.value.length})` : null;
+                    })()
+                  : null}
           </Button>
           {(
             this.props.inline

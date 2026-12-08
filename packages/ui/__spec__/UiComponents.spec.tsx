@@ -315,7 +315,7 @@ describe('ui components MVP', () => {
     const {desc} = getRegistered('ui:select');
     const optionsProp = desc?.properties?.find((prop) => prop.name === 'options') as PropDesc | undefined;
     expect(optionsProp?.type).toBe('any');
-    expect(optionsProp?.types).toEqual(['string', 'table']);
+    expect(optionsProp?.types).toEqual(['string', 'array', 'table']);
     expect(optionsProp?.placeholder).toContain('Comma-separated');
     expect(optionsProp?.rowType).toBe('object');
     expect(optionsProp?.columns?.map((column) => column.key)).toEqual(['value', 'label', 'disabled']);

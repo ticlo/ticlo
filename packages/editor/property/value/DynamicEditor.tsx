@@ -1,7 +1,7 @@
 import React from 'react';
 import {Menu, Dropdown} from 'antd';
 import {ValueEditorProps} from './ValueEditorBase.ts';
-import {ValueType, isColorStr} from '@ticlo/core';
+import {ValueType, arrayEqual, deepEqual, isColorStr, isDataTruncated} from '@ticlo/core/editor.ts';
 import {NumberEditor} from './NumberEditor.tsx';
 import {StringEditor} from './StringEditor.tsx';
 import {ToggleEditor} from './ToggleEditor.tsx';
@@ -11,7 +11,7 @@ import {DateRangeEditor} from './DateRangeEditor.tsx';
 import {ReadonlyEditor} from './ReadonlyEditor.tsx';
 import {ObjectEditor} from './ObjectEditor.tsx';
 import {SelectEditor} from './SelectEditor.tsx';
-import {TableEditor} from './TableEditor.tsx';
+import {TableEditor, canEditTable, convertValueToTable, isTableValue} from './TableEditor.tsx';
 import {DateTime} from 'luxon';
 
 const defaultTypes: ValueType[] = ['string', 'number', 'toggle', 'color', 'date', 'date-range', 'object', 'array'];
@@ -61,6 +61,17 @@ interface State {
 
 export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> {
   state: State = {};
+  private _mounted = false;
+  private tableConvertId = 0;
+
+  componentDidMount() {
+    this._mounted = true;
+  }
+
+  componentWillUnmount() {
+    this._mounted = false;
+    ++this.tableConvertId;
+  }
 
   static getTypeFromValue(value: any, options?: readonly (string | number)[]): ValueType {
     if (value == null) {
@@ -109,7 +120,36 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
   };
 
   onMenuClick = (param: {key: React.Key}) => {
-    this.setState({currentType: param.key as ValueType});
+    const nextType = param.key as ValueType;
+    const convertId = ++this.tableConvertId;
+    this.setState({currentType: nextType});
+    if (nextType === 'table' && canEditTable(this.props)) {
+      const {value, desc, onChange, name, conn, keys} = this.props;
+      if (!isDataTruncated(value)) {
+        const converted = convertValueToTable(value, desc);
+        if (converted) onChange(converted.value, name);
+      } else if (conn && keys?.length) {
+        void conn
+          .getValue(`${keys[0]}.${name}`)
+          .then(({value: fullValue}) => {
+            if (
+              !this._mounted ||
+              convertId !== this.tableConvertId ||
+              this.state.currentType !== 'table' ||
+              !canEditTable(this.props) ||
+              this.props.conn !== conn ||
+              this.props.name !== name ||
+              !arrayEqual(this.props.keys, keys) ||
+              !deepEqual(this.props.desc, desc)
+            ) {
+              return;
+            }
+            const converted = convertValueToTable(fullValue, desc);
+            if (converted) this.props.onChange?.(converted.value, name);
+          })
+          .catch(() => {});
+      }
+    }
   };
 
   getCurrentType(): ValueType {
@@ -117,24 +157,17 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
     let {currentType} = this.state;
     const types = desc.types || defaultTypes;
     if (!onChange) {
-      currentType = 'object';
-    } else if (!currentType || !onChange) {
-      if (types.includes('select')) {
-        currentType = DynamicEditor.getTypeFromValue(value, desc.options);
-      } else {
-        currentType = DynamicEditor.getTypeFromValue(value);
+      if (types.includes('table')) {
+        return currentType ?? (isTableValue(value, desc) ? 'table' : 'object');
       }
+      currentType = 'object';
+    } else if (!currentType) {
+      currentType = DynamicEditor.getTypeFromValue(value, types.includes('select') ? desc.options : undefined);
 
-      if (!currentType || !types.includes(currentType)) {
+      if (types.includes('table') && isTableValue(value, desc)) {
+        currentType = 'table';
+      } else if (!currentType || !types.includes(currentType)) {
         if (currentType === 'array' && types.includes('table')) {
-          currentType = 'table';
-        } else if (
-          currentType === 'object' &&
-          types.includes('table') &&
-          value &&
-          Array.isArray((value as {columns?: unknown}).columns) &&
-          Array.isArray((value as {rows?: unknown}).rows)
-        ) {
           currentType = 'table';
         } else {
           // when not readonly, must use one of the allowed types
@@ -161,7 +194,7 @@ export class DynamicEditor extends React.PureComponent<ValueEditorProps, State> 
         {dynamicTypeIcon[currentType]}
       </div>
     );
-    if (onChange && types.length > 1) {
+    if ((onChange || types.includes('table')) && types.length > 1) {
       const menu = {items: types.map((type) => dynamicTypeMenuItem[type]), onClick: this.onMenuClick};
       typeIcon = (
         <Dropdown menu={menu} trigger={['click']}>
