@@ -10,6 +10,11 @@
     ],
     "page": {
       "#is": "react:vertical",
+      "@b-xyw": [
+        36,
+        276,
+        168
+      ],
       "#order": [
         "header",
         "infoCard"
@@ -85,30 +90,14 @@
       "@b-p": [
         "onClick"
       ],
+      "@b-xyw": [
+        36,
+        36,
+        180
+      ],
       "icon": {
         "#is": "ui:icon",
-        "name": "question-circle",
-        "@b-xyw": [
-          36,
-          180,
-          168
-        ]
-      },
-      "setStatusState": {
-        "#is": "set-state",
-        "~#call": "##.onClick",
-        "~input0": "##.##.page.infoCard.column.statusTag.content",
-        "target0": "Clicked Primary FloatButton",
-        "@b-p": [
-          "#call",
-          "input0",
-          "target0"
-        ],
-        "@b-xyw": [
-          36,
-          36,
-          240
-        ]
+        "name": "question-circle"
       },
       "style": {
         "insetInlineEnd": 24,
@@ -120,6 +109,11 @@
       "trigger": "click",
       "type": "primary",
       "shape": "circle",
+      "@b-xyw": [
+        36,
+        180,
+        180
+      ],
       "icon": {
         "#is": "ui:icon",
         "name": "appstore"
@@ -143,28 +137,7 @@
         ],
         "icon": {
           "#is": "ui:icon",
-          "name": "edit",
-          "@b-xyw": [
-            36,
-            180,
-            168
-          ]
-        },
-        "setStatusState": {
-          "#is": "set-state",
-          "~#call": "##.onClick",
-          "~input0": "##.##.##.page.infoCard.column.statusTag.content",
-          "target0": "Clicked Group Item: Edit",
-          "@b-p": [
-            "#call",
-            "input0",
-            "target0"
-          ],
-          "@b-xyw": [
-            36,
-            36,
-            240
-          ]
+          "name": "edit"
         }
       },
       "saveFloatButton": {
@@ -178,28 +151,7 @@
         ],
         "icon": {
           "#is": "ui:icon",
-          "name": "save",
-          "@b-xyw": [
-            36,
-            180,
-            168
-          ]
-        },
-        "setStatusState": {
-          "#is": "set-state",
-          "~#call": "##.onClick",
-          "~input0": "##.##.##.page.infoCard.column.statusTag.content",
-          "target0": "Clicked Group Item: Save",
-          "@b-p": [
-            "#call",
-            "input0",
-            "target0"
-          ],
-          "@b-xyw": [
-            36,
-            36,
-            240
-          ]
+          "name": "save"
         }
       }
     },
@@ -211,10 +163,63 @@
       "visibilityHeight": 0,
       "showProgress": true,
       "tooltip": "Back to Top",
+      "@b-xyw": [
+        36,
+        372,
+        168
+      ],
       "style": {
         "insetInlineEnd": 24,
         "bottom": 24
       }
+    },
+    "setPrimaryStatusState": {
+      "#is": "set-state",
+      "~#call": "##.singleFloatButton.onClick",
+      "~input0": "##.page.infoCard.column.statusTag.content",
+      "target0": "Clicked Primary FloatButton",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        288,
+        36,
+        240
+      ]
+    },
+    "setEditStatusState": {
+      "#is": "set-state",
+      "~#call": "##.floatButtonGroup.editFloatButton.onClick",
+      "~input0": "##.page.infoCard.column.statusTag.content",
+      "target0": "Clicked Group Item: Edit",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        288,
+        180,
+        240
+      ]
+    },
+    "setSaveStatusState": {
+      "#is": "set-state",
+      "~#call": "##.floatButtonGroup.saveFloatButton.onClick",
+      "~input0": "##.page.infoCard.column.statusTag.content",
+      "target0": "Clicked Group Item: Save",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        288,
+        324,
+        240
+      ]
     }
   }
 }

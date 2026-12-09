@@ -214,7 +214,7 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
-    // 2. ui/button click counter
+    // 2. ui/button click counter & reset
     {
       const flow = new Flow();
       flow.load(JSON.parse(uiModules['../../../examples/browser/ui/button.ticlo']) as DataMap);
@@ -229,6 +229,14 @@ describe('browser examples (layout & ui)', () => {
       Root.run();
       await root.waitRender();
       expect(root.div.textContent).toContain('Clicks: 1');
+      const resetBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Reset'));
+      expect(resetBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        resetBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(root.div.textContent).toContain('Clicks: 0');
       await root.waitRender(<div />);
       flow.destroy();
     }
@@ -463,6 +471,23 @@ describe('browser examples (layout & ui)', () => {
       expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
       expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
 
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 7. Readout & shared data bindings (cascader, checkbox, transfer, tree, tree-select)
+    for (const [name, expectedText] of [
+      ['cascader', 'Path: us / ca / sf'],
+      ['checkbox', 'Options group selected: Apple, Orange'],
+      ['transfer', 'Target keys: 2, 3'],
+      ['tree', 'Checked: 0-0-0-0'],
+      ['tree-select', 'Selected single value: leaf1'],
+    ] as const) {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules[`../../../examples/browser/ui/${name}.ticlo`]) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      expect(root.div.textContent, `${name} readout`).toContain(expectedText);
       await root.waitRender(<div />);
       flow.destroy();
     }

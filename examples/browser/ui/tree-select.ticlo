@@ -1,37 +1,5 @@
 {
   "#is": "",
-  "treeNodes": [
-    {
-      "value": "parent-1",
-      "title": "parent 1",
-      "children": [
-        {
-          "value": "parent-1-0",
-          "title": "parent 1-0",
-          "children": [
-            {
-              "value": "leaf1",
-              "title": "leaf1"
-            },
-            {
-              "value": "leaf2",
-              "title": "leaf2"
-            }
-          ]
-        },
-        {
-          "value": "parent-1-1",
-          "title": "parent 1-1",
-          "children": [
-            {
-              "value": "leaf3",
-              "title": "leaf3"
-            }
-          ]
-        }
-      ]
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -98,9 +66,59 @@
               "gap": 16,
               "flexWrap": "wrap"
             },
+            "treeData": {
+              "#is": "",
+              "#custom": [
+                {
+                  "name": "nodes",
+                  "type": "array",
+                  "pinned": true
+                }
+              ],
+              "nodes": [
+                {
+                  "value": "parent-1",
+                  "title": "parent 1",
+                  "children": [
+                    {
+                      "value": "parent-1-0",
+                      "title": "parent 1-0",
+                      "children": [
+                        {
+                          "value": "leaf1",
+                          "title": "leaf1"
+                        },
+                        {
+                          "value": "leaf2",
+                          "title": "leaf2"
+                        }
+                      ]
+                    },
+                    {
+                      "value": "parent-1-1",
+                      "title": "parent 1-1",
+                      "children": [
+                        {
+                          "value": "leaf3",
+                          "title": "leaf3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "@b-p": [
+                "nodes"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                168
+              ]
+            },
             "singleTreeSelect": {
               "#is": "ui:tree-select",
-              "~treeData": "##.##.##.##.##.##.treeNodes",
+              "~treeData": "##.treeData.nodes",
               "value": "leaf1",
               "showSearch": true,
               "allowClear": true,
@@ -112,11 +130,16 @@
               "@b-p": [
                 "treeData",
                 "value"
+              ],
+              "@b-xyw": [
+                276,
+                36,
+                192
               ]
             },
             "checkableTreeSelect": {
               "#is": "ui:tree-select",
-              "~treeData": "##.##.##.##.##.##.treeNodes",
+              "~treeData": "##.treeData.nodes",
               "value": [
                 "leaf1",
                 "leaf3"
@@ -129,6 +152,11 @@
               },
               "@b-p": [
                 "treeData"
+              ],
+              "@b-xyw": [
+                276,
+                156,
+                192
               ]
             }
           },

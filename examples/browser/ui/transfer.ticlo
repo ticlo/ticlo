@@ -1,33 +1,5 @@
 {
   "#is": "",
-  "mockData": [
-    {
-      "key": "1",
-      "title": "Flow Runtime",
-      "description": "Core engine"
-    },
-    {
-      "key": "2",
-      "title": "React Renderer",
-      "description": "UI bridge"
-    },
-    {
-      "key": "3",
-      "title": "Designer Stage",
-      "description": "Visual canvas"
-    },
-    {
-      "key": "4",
-      "title": "Data Table",
-      "description": "AntD Table",
-      "disabled": true
-    },
-    {
-      "key": "5",
-      "title": "SQL Query",
-      "description": "Database connector"
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -49,6 +21,11 @@
       },
       "header": {
         "#is": "react:vertical",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ],
         "#order": [
           "title",
           "descriptionText"
@@ -70,9 +47,60 @@
           "content": "Dual-list transfer box with search, disabled items, one-way mode, and target keys output."
         }
       },
+      "transferData": {
+        "#is": "",
+        "#custom": [
+          {
+            "name": "items",
+            "type": "array",
+            "pinned": true
+          }
+        ],
+        "items": [
+          {
+            "key": "1",
+            "title": "Flow Runtime",
+            "description": "Core engine"
+          },
+          {
+            "key": "2",
+            "title": "React Renderer",
+            "description": "UI bridge"
+          },
+          {
+            "key": "3",
+            "title": "Designer Stage",
+            "description": "Visual canvas"
+          },
+          {
+            "key": "4",
+            "title": "Data Table",
+            "description": "AntD Table",
+            "disabled": true
+          },
+          {
+            "key": "5",
+            "title": "SQL Query",
+            "description": "Database connector"
+          }
+        ],
+        "@b-p": [
+          "items"
+        ],
+        "@b-xyw": [
+          36,
+          120,
+          168
+        ]
+      },
       "basicCard": {
         "#is": "ui:card",
         "title": "Searchable Transfer",
+        "@b-xyw": [
+          276,
+          120,
+          180
+        ],
         "#order": [
           "column"
         ],
@@ -87,7 +115,7 @@
           },
           "transfer": {
             "#is": "ui:transfer",
-            "~dataSource": "##.##.##.##.##.mockData",
+            "~dataSource": "##.##.##.transferData.items",
             "targetKeys": [
               "2",
               "3"
@@ -107,47 +135,40 @@
               180
             ]
           },
+          "joinKeys": {
+            "#is": "join",
+            "[]": 1,
+            "separator": ", ",
+            "~0": "##.transfer.targetKeys",
+            "@b-p": [
+              "0",
+              "separator",
+              "#output"
+            ],
+            "@b-xyw": [
+              288,
+              60,
+              192
+            ]
+          },
           "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
-            "~content": "joinText.#output",
             "@b-p": [
               "content"
             ],
             "@b-xyw": [
-              288,
-              36,
+              552,
+              60,
               204
             ],
-            "joinKeys": {
-              "#is": "join",
-              "[]": 1,
-              "separator": ", ",
-              "~0": "##.##.transfer.targetKeys",
-              "@b-p": [
-                "0",
-                "separator",
-                "#output"
-              ],
-              "@b-xyw": [
-                36,
-                36,
-                192
-              ]
-            },
-            "joinText": {
+            "~content": {
               "#is": "join",
               "0": "Target keys: ",
-              "~1": "##.joinKeys.#output",
+              "~1": "##.##.joinKeys.#output",
               "@b-p": [
                 "0",
-                "1",
-                "#output"
-              ],
-              "@b-xyw": [
-                300,
-                60,
-                192
+                "1"
               ]
             }
           }
@@ -156,6 +177,11 @@
       "oneWayCard": {
         "#is": "ui:card",
         "title": "One-Way Mode",
+        "@b-xyw": [
+          276,
+          216,
+          180
+        ],
         "#order": [
           "transfer"
         ],
@@ -164,7 +190,7 @@
           "#optional": [
             "oneWay"
           ],
-          "~dataSource": "##.##.##.##.mockData",
+          "~dataSource": "##.##.transferData.items",
           "targetKeys": [
             "1"
           ],

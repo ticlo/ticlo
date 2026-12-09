@@ -127,56 +127,14 @@
       ],
       "paragraph1": {
         "#is": "ui:paragraph",
-        "content": "Some contents inside ui:modal...",
-        "@b-xyw": [
-          36,
-          36,
-          168
-        ]
+        "content": "Some contents inside ui:modal..."
       },
       "paragraph2": {
         "#is": "ui:paragraph",
         "content": "Click Confirm or Cancel to update the status tag.",
         "style": {
           "margin": 0
-        },
-        "@b-xyw": [
-          36,
-          120,
-          168
-        ]
-      },
-      "setOkState": {
-        "#is": "set-state",
-        "~#call": "##.onOk",
-        "~input0": "##.##.page.demoCard.row.statusTag.content",
-        "target0": "Basic Modal: Confirmed (OK)",
-        "@b-p": [
-          "#call",
-          "input0",
-          "target0"
-        ],
-        "@b-xyw": [
-          276,
-          36,
-          240
-        ]
-      },
-      "setCancelState": {
-        "#is": "set-state",
-        "~#call": "##.onCancel",
-        "~input0": "##.##.page.demoCard.row.statusTag.content",
-        "target0": "Basic Modal: Cancelled",
-        "@b-p": [
-          "#call",
-          "input0",
-          "target0"
-        ],
-        "@b-xyw": [
-          276,
-          180,
-          240
-        ]
+        }
       }
     },
     "centeredModal": {
@@ -200,7 +158,7 @@
       ],
       "@b-xyw": [
         276,
-        192,
+        324,
         204
       ],
       "#order": [
@@ -209,12 +167,7 @@
       ],
       "noteText": {
         "#is": "ui:text",
-        "content": "Vertically centered dialog with custom width.",
-        "@b-xyw": [
-          36,
-          36,
-          168
-        ]
+        "content": "Vertically centered dialog with custom width."
       },
       "closeButton": {
         "#is": "ui:button",
@@ -227,32 +180,59 @@
           "content",
           "onClick"
         ],
-        "@b-xyw": [
-          36,
-          120,
-          180
-        ],
         "style": {
           "marginTop": 12,
           "display": "block"
         }
-      },
-      "setOkState": {
-        "#is": "set-state",
-        "~#call": "##.onOk",
-        "~input0": "##.##.page.demoCard.row.statusTag.content",
-        "target0": "Centered Modal: Saved",
-        "@b-p": [
-          "#call",
-          "input0",
-          "target0"
-        ],
-        "@b-xyw": [
-          288,
-          36,
-          240
-        ]
       }
+    },
+    "setBasicOkState": {
+      "#is": "set-state",
+      "~#call": "##.basicModal.onOk",
+      "~input0": "##.page.demoCard.row.statusTag.content",
+      "target0": "Basic Modal: Confirmed (OK)",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        552,
+        60,
+        240
+      ]
+    },
+    "setBasicCancelState": {
+      "#is": "set-state",
+      "~#call": "##.basicModal.onCancel",
+      "~input0": "##.page.demoCard.row.statusTag.content",
+      "target0": "Basic Modal: Cancelled",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        552,
+        204,
+        240
+      ]
+    },
+    "setCenteredOkState": {
+      "#is": "set-state",
+      "~#call": "##.centeredModal.onOk",
+      "~input0": "##.page.demoCard.row.statusTag.content",
+      "target0": "Centered Modal: Saved",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        552,
+        372,
+        240
+      ]
     }
   }
 }

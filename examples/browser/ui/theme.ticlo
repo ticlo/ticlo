@@ -1,16 +1,5 @@
 {
   "#is": "",
-  "sharedDarkTheme": {
-    "algorithm": "dark",
-    "inherit": false,
-    "token": {
-      "colorPrimary": "#722ed1",
-      "borderRadius": 8
-    },
-    "cssVar": {
-      "key": "shared-dark-purple"
-    }
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -34,6 +23,11 @@
       },
       "header": {
         "#is": "react:vertical",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ],
         "#order": [
           "title",
           "descriptionText"
@@ -58,6 +52,11 @@
       "customCard": {
         "#is": "ui:card",
         "title": "Group 1: Green Compact Theme",
+        "@b-xyw": [
+          36,
+          108,
+          168
+        ],
         "#addon": [
           "#-theme"
         ],
@@ -113,15 +112,49 @@
           }
         }
       },
+      "sharedDarkTheme": {
+        "#is": "",
+        "#custom": [
+          {
+            "name": "themeConfig",
+            "type": "object",
+            "pinned": true
+          }
+        ],
+        "themeConfig": {
+          "algorithm": "dark",
+          "inherit": false,
+          "token": {
+            "colorPrimary": "#722ed1",
+            "borderRadius": 8
+          },
+          "cssVar": {
+            "key": "shared-dark-purple"
+          }
+        },
+        "@b-p": [
+          "themeConfig"
+        ],
+        "@b-xyw": [
+          36,
+          192,
+          192
+        ]
+      },
       "darkCard": {
         "#is": "ui:card",
         "title": "Group 2: Shared Dark Purple Theme (cssVar.key: shared-dark-purple)",
+        "@b-xyw": [
+          300,
+          192,
+          180
+        ],
         "#addon": [
           "#-darkTheme"
         ],
         "#-darkTheme": {
           "#is": "ui:theme",
-          "~themeConfig": "##.##.##.##.sharedDarkTheme",
+          "~themeConfig": "##.##.sharedDarkTheme.themeConfig",
           "@b-p": [
             "themeConfig"
           ]
@@ -171,12 +204,17 @@
       "sharedDarkCard": {
         "#is": "ui:card",
         "title": "Group 3: Shared Dark Purple Theme (Reusing cssVar.key: shared-dark-purple)",
+        "@b-xyw": [
+          300,
+          288,
+          180
+        ],
         "#addon": [
           "#-darkTheme"
         ],
         "#-darkTheme": {
           "#is": "ui:theme",
-          "~themeConfig": "##.##.##.##.sharedDarkTheme",
+          "~themeConfig": "##.##.sharedDarkTheme.themeConfig",
           "@b-p": [
             "themeConfig"
           ]
@@ -230,6 +268,11 @@
       },
       "footerRow": {
         "#is": "react:horizontal",
+        "@b-xyw": [
+          36,
+          288,
+          168
+        ],
         "#order": [
           "hintText",
           "editorLink"

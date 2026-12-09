@@ -100,41 +100,59 @@
       }
     }
   },
-  "items": [
-    {
-      "id": "apples",
-      "label": "Apples",
-      "value": 12
-    },
-    {
-      "id": "oranges",
-      "label": "Oranges",
-      "value": 7
-    },
-    {
-      "id": "pears",
-      "label": "Pears",
-      "value": 9
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
       "listColumn"
     ],
+    "itemsData": {
+      "#is": "",
+      "#custom": [
+        {
+          "name": "items",
+          "type": "array",
+          "pinned": true
+        }
+      ],
+      "items": [
+        {
+          "id": "apples",
+          "label": "Apples",
+          "value": 12
+        },
+        {
+          "id": "oranges",
+          "label": "Oranges",
+          "value": 7
+        },
+        {
+          "id": "pears",
+          "label": "Pears",
+          "value": 9
+        }
+      ],
+      "@b-p": [
+        "items"
+      ],
+      "@b-xyw": [
+        36,
+        60,
+        168
+      ]
+    },
     "listColumn": {
       "#is": "react:vertical",
       "@b-p": [
         "content"
       ],
       "@b-xyw": [
-        36,
+        276,
         36,
         216
       ],
       "~content": {
         "#is": "multi-worker",
-        "~input": "##.##.##.items",
+        "~input": "##.##.itemsData.items",
         "key": "id",
         "use": ":item",
         "@b-p": [

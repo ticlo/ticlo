@@ -61,6 +61,11 @@
             "#is": "ui:button",
             "danger": true,
             "content": "Delete Item",
+            "@b-xyw": [
+              36,
+              36,
+              180
+            ],
             "#addon": [
               "#-popconfirm"
             ],
@@ -80,39 +85,7 @@
                 "title",
                 "onConfirm",
                 "onCancel"
-              ],
-              "setConfirmState": {
-                "#is": "set-state",
-                "~#call": "##.onConfirm",
-                "~input0": "##.##.##.readoutTag.content",
-                "target0": "Confirmed deletion!",
-                "@b-p": [
-                  "#call",
-                  "input0",
-                  "target0"
-                ],
-                "@b-xyw": [
-                  36,
-                  36,
-                  240
-                ]
-              },
-              "setCancelState": {
-                "#is": "set-state",
-                "~#call": "##.onCancel",
-                "~input0": "##.##.##.readoutTag.content",
-                "target0": "Cancelled deletion",
-                "@b-p": [
-                  "#call",
-                  "input0",
-                  "target0"
-                ],
-                "@b-xyw": [
-                  36,
-                  180,
-                  240
-                ]
-              }
+              ]
             }
           },
           "readoutTag": {
@@ -121,6 +94,43 @@
             "content": "Waiting for confirmation",
             "@b-p": [
               "content"
+            ],
+            "@b-xyw": [
+              36,
+              192,
+              180
+            ]
+          },
+          "setConfirmState": {
+            "#is": "set-state",
+            "~#call": "##.deleteButton.#-popconfirm.onConfirm",
+            "~input0": "##.readoutTag.content",
+            "target0": "Confirmed deletion!",
+            "@b-p": [
+              "#call",
+              "input0",
+              "target0"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              240
+            ]
+          },
+          "setCancelState": {
+            "#is": "set-state",
+            "~#call": "##.deleteButton.#-popconfirm.onCancel",
+            "~input0": "##.readoutTag.content",
+            "target0": "Cancelled deletion",
+            "@b-p": [
+              "#call",
+              "input0",
+              "target0"
+            ],
+            "@b-xyw": [
+              288,
+              180,
+              240
             ]
           }
         }

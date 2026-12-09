@@ -1,40 +1,5 @@
 {
   "#is": "",
-  "sampleNodes": [
-    {
-      "key": "0-0",
-      "title": "packages",
-      "children": [
-        {
-          "key": "0-0-0",
-          "title": "core",
-          "children": [
-            {
-              "key": "0-0-0-0",
-              "title": "Block.ts",
-              "isLeaf": true
-            },
-            {
-              "key": "0-0-0-1",
-              "title": "Flow.ts",
-              "isLeaf": true
-            }
-          ]
-        },
-        {
-          "key": "0-0-1",
-          "title": "ui",
-          "children": [
-            {
-              "key": "0-0-1-0",
-              "title": "Table.tsx",
-              "isLeaf": true
-            }
-          ]
-        }
-      ]
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -86,9 +51,67 @@
           "gap": 16,
           "alignItems": "stretch"
         },
+        "treeData": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "nodes",
+              "type": "array",
+              "pinned": true
+            }
+          ],
+          "nodes": [
+            {
+              "key": "0-0",
+              "title": "packages",
+              "children": [
+                {
+                  "key": "0-0-0",
+                  "title": "core",
+                  "children": [
+                    {
+                      "key": "0-0-0-0",
+                      "title": "Block.ts",
+                      "isLeaf": true
+                    },
+                    {
+                      "key": "0-0-0-1",
+                      "title": "Flow.ts",
+                      "isLeaf": true
+                    }
+                  ]
+                },
+                {
+                  "key": "0-0-1",
+                  "title": "ui",
+                  "children": [
+                    {
+                      "key": "0-0-1-0",
+                      "title": "Table.tsx",
+                      "isLeaf": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "@b-p": [
+            "nodes"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            168
+          ]
+        },
         "treeCard": {
           "#is": "ui:card",
           "title": "Checkable Tree",
+          "@b-xyw": [
+            276,
+            36,
+            180
+          ],
           "style": {
             "flex": 1
           },
@@ -110,7 +133,7 @@
                 "showLine",
                 "checkedKeysOutput"
               ],
-              "~treeData": "##.##.##.##.##.##.sampleNodes",
+              "~treeData": "##.##.##.treeData.nodes",
               "checkable": true,
               "showLine": true,
               "expandedKeys": [
@@ -133,47 +156,40 @@
                 192
               ]
             },
+            "joinKeys": {
+              "#is": "join",
+              "[]": 1,
+              "separator": ", ",
+              "~0": "##.tree.checkedKeysOutput",
+              "@b-p": [
+                "0",
+                "separator",
+                "#output"
+              ],
+              "@b-xyw": [
+                300,
+                60,
+                204
+              ]
+            },
             "readoutText": {
               "#is": "ui:text",
               "type": "secondary",
-              "~content": "joinText.#output",
               "@b-p": [
                 "content"
               ],
               "@b-xyw": [
-                300,
-                36,
+                576,
+                60,
                 204
               ],
-              "joinKeys": {
-                "#is": "join",
-                "[]": 1,
-                "separator": ", ",
-                "~0": "##.##.tree.checkedKeysOutput",
-                "@b-p": [
-                  "0",
-                  "separator",
-                  "#output"
-                ],
-                "@b-xyw": [
-                  36,
-                  36,
-                  204
-                ]
-              },
-              "joinText": {
+              "~content": {
                 "#is": "join",
                 "0": "Checked: ",
-                "~1": "##.joinKeys.#output",
+                "~1": "##.##.joinKeys.#output",
                 "@b-p": [
                   "0",
-                  "1",
-                  "#output"
-                ],
-                "@b-xyw": [
-                  312,
-                  60,
-                  192
+                  "1"
                 ]
               }
             }
@@ -182,6 +198,11 @@
         "directoryCard": {
           "#is": "ui:card",
           "title": "DirectoryTree",
+          "@b-xyw": [
+            276,
+            132,
+            180
+          ],
           "style": {
             "flex": 1
           },
@@ -190,7 +211,7 @@
           ],
           "directoryTree": {
             "#is": "ui:directory-tree",
-            "~treeData": "##.##.##.##.##.sampleNodes",
+            "~treeData": "##.##.treeData.nodes",
             "multiple": true,
             "expandedKeys": [
               "0-0",
