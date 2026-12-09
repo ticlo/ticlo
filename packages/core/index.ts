@@ -64,6 +64,7 @@ export {consoleLogProvider, type FlowLogRecord, type LogProvider} from './functi
 
 // Export common data functions
 export * from './functions/data/CreateObject.ts';
+export {CounterFunction} from './functions/data/Counter.ts';
 export {HubFunction} from './functions/data/Hub.ts';
 export {ManagedTableFunction} from './functions/table/ManagedTable.ts';
 export {TableEditEventFunction} from './functions/table/EditEvent.ts';
@@ -140,6 +141,7 @@ import './functions/sql/Query.ts';
 import './functions/sql/LogProvider.ts';
 import './functions/history/History.ts';
 import './functions/script/Js.ts';
+import './functions/data/Counter.ts';
 import './functions/data/State.ts';
 import './functions/data/Hub.ts';
 import './functions/table/index.ts';

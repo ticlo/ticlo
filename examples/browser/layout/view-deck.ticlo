@@ -9,6 +9,7 @@
       "#is": "react:vertical",
       "#order": [
         "noteDiv",
+        "switchButton",
         "viewDeck"
       ],
       "style": {
@@ -19,11 +20,58 @@
       },
       "noteDiv": {
         "#is": "react:div",
-        "content": "Change selectedIndex on the view deck between 0 and 1."
+        "content": "Click the button to switch between Page 1 and Page 2 (counter with modulo 2).",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ]
+      },
+      "switchButton": {
+        "#is": "react:button",
+        "#optional": [
+          "onClick"
+        ],
+        "content": "Switch Page",
+        "style": {
+          "alignSelf": "start"
+        },
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          120,
+          180
+        ]
+      },
+      "pageCounter": {
+        "#is": "counter",
+        "~#call": "##.switchButton.onClick",
+        "modulo": 2,
+        "@b-p": [
+          "#call",
+          "modulo",
+          "#output"
+        ],
+        "@b-xyw": [
+          288,
+          144,
+          180
+        ]
       },
       "viewDeck": {
         "#is": "react:view-deck",
-        "selectedIndex": 0,
+        "~selectedIndex": "##.pageCounter.#output",
+        "@b-p": [
+          "selectedIndex"
+        ],
+        "@b-xyw": [
+          540,
+          192,
+          180
+        ],
         "#order": [
           "firstDiv",
           "secondDiv"

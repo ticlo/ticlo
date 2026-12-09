@@ -11,3 +11,13 @@ hub:
   '@name': 汇总 # translated from: Hub
   default:
     '@name': 默认值 # translated from: Default
+
+counter:
+  '@name': 计数器 # translated from: Counter
+  '@keywords': count,increment,计数,递增
+  reset:
+    '@name': 重置 # translated from: Reset
+  step:
+    '@name': 步长 # translated from: Step
+  modulo:
+    '@name': 取模 # translated from: Modulo

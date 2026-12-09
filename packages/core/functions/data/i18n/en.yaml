@@ -11,3 +11,13 @@ hub:
   '@name': Hub
   default:
     '@name': Default
+
+counter:
+  '@name': Counter
+  '@keywords': 'count,increment'
+  reset:
+    '@name': Reset
+  step:
+    '@name': Step
+  modulo:
+    '@name': Modulo

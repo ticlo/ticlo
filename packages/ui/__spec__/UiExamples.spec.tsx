@@ -214,6 +214,40 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
+    // 1b. layout/view-deck modulo counter
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(layoutModules['../../../examples/browser/layout/view-deck.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const deckEl = root.div.querySelector('.ticl-view-deck') as HTMLElement;
+      expect(deckEl).toBeInstanceOf(HTMLElement);
+      expect(deckEl.textContent).toContain('Page 1');
+      expect(deckEl.textContent).not.toContain('Page 2');
+      const switchBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Switch Page'));
+      expect(switchBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        switchBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(deckEl.textContent).toContain('Page 2');
+        expect(deckEl.textContent).not.toContain('Page 1');
+      });
+      await act(async () => {
+        switchBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(deckEl.textContent).toContain('Page 1');
+        expect(deckEl.textContent).not.toContain('Page 2');
+      });
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
     // 2. ui/button click counter & reset
     {
       const flow = new Flow();
@@ -229,6 +263,12 @@ describe('browser examples (layout & ui)', () => {
       Root.run();
       await root.waitRender();
       expect(root.div.textContent).toContain('Clicks: 1');
+      await act(async () => {
+        clickBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(root.div.textContent).toContain('Clicks: 2');
       const resetBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Reset'));
       expect(resetBtn).toBeInstanceOf(HTMLButtonElement);
       await act(async () => {
