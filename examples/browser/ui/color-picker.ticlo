@@ -78,17 +78,26 @@
           },
           "swatchDiv": {
             "#is": "react:div",
-            "style": {
-              "width": 120,
-              "height": 32,
-              "borderRadius": 6,
-              "border": "1px solid #d9d9d9",
-              "display": "flex",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "color": "#ffffff",
-              "fontWeight": 600,
-              "~backgroundColor": "##.##.mainColorPicker.value"
+            "~style": {
+              "#is": "html:create-style",
+              "#optional": [
+                "backgroundColor"
+              ],
+              "#extend": {
+                "width": 120,
+                "height": 32,
+                "borderRadius": 6,
+                "border": "1px solid #d9d9d9",
+                "display": "flex",
+                "alignItems": "center",
+                "justifyContent": "center",
+                "color": "#ffffff",
+                "fontWeight": 600
+              },
+              "~backgroundColor": "##.##.mainColorPicker.value",
+              "@b-p": [
+                "backgroundColor"
+              ]
             },
             "~content": "##.mainColorPicker.value",
             "@b-p": [
@@ -98,7 +107,7 @@
             "@b-xyw": [
               288,
               36,
-              180
+              204
             ]
           },
           "smallColorPicker": {
