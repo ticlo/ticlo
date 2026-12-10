@@ -13,6 +13,7 @@ export {useFilteredBlocks} from './hooks/useFilteredBlocks.tsx';
 export {useWatchBlock} from './hooks/useWatchBlock.tsx';
 export {Values} from './comp/Values.ts';
 export {metaKey, renderChildren, TicloComp, useComponentUpdate} from './comp/Component.tsx';
+export {ReactCreateArray, ReactCreateArrayFunction} from './comp/CreateArray.tsx';
 export {TicloPage} from './comp/TicloPage.tsx';
 export type {TicloPageProps} from './comp/TicloPage.tsx';
 export {PageInclude, resolvePageIncludeTarget} from './comp/PageInclude.tsx';
@@ -56,6 +57,7 @@ import './elements/ImgElement.tsx';
 import './elements/InputElement.tsx';
 import './elements/SvgElements.tsx';
 import './jsx/JsxComponent.tsx';
+import './comp/CreateArray.tsx';
 import './comp/PageInclude.tsx';
 
 globalFunctions.addCategory({

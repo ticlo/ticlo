@@ -345,10 +345,11 @@ describe('ui batch 1 components', () => {
     card.setValue('title', 'Profile');
     card.setValue('extra', 'More');
     card.setValue('#order', ['meta']);
-    const actionBtn = flow.createBlock('act');
+    const actionsArr = card.createBindingBlock('actions');
+    actionsArr.setValue('#is', 'react:create-array');
+    const actionBtn = actionsArr.createBlock('0');
     actionBtn.setValue('#is', 'ui:button');
     actionBtn.setValue('content', 'Edit');
-    card.setValue('actions', [actionBtn]);
     const meta = card.createBlock('meta');
     meta.setValue('#is', 'ui:card-meta');
     meta.setValue('title', 'Alice');

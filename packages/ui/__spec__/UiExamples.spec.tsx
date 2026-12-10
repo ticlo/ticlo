@@ -373,6 +373,20 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
+    // 4b. ui/card actions rendered via react:create-array
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/card.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const actionsEl = root.div.querySelector('.ant-card-actions');
+      expect(actionsEl).toBeInstanceOf(HTMLElement);
+      expect(actionsEl?.querySelector('.anticon-setting')).toBeInstanceOf(Element);
+      expect(actionsEl?.querySelector('.anticon-edit')).toBeInstanceOf(Element);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
     // 5. ui/table object + matrix worker cell rendering + ElementMap cell hit-testing
     {
       const elementMap = new ElementMap();

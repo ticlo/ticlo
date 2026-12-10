@@ -50,7 +50,11 @@ export function UiCard({block}: {block: Block}) {
     optional: {cover, actions},
     nativeProps,
   } = useUiOptional(block, cardOptionalMap);
-  const renderedActions = useMemo(() => (actions ? actions.map((item) => renderUiNode(item)) : undefined), [actions]);
+  const renderedActions = useMemo(() => {
+    if (!actions) return undefined;
+    const items = actions.map((item) => renderUiNode(item)).filter((item) => item !== undefined && item !== null);
+    return items.length ? items : undefined;
+  }, [actions]);
 
   const shortcuts: Record<string, unknown> = {
     title: title !== undefined ? renderUiNode(title) : undefined,
@@ -92,7 +96,7 @@ export function UiCardMeta({block}: {block: Block}) {
 
 const cardOptional: Record<string, PropDesc> = {
   cover: uiBlockSlot('cover'),
-  actions: {name: 'actions', type: 'array'},
+  actions: {name: 'actions', type: 'array', create: 'react:create-array', disableObjectTools: true},
   props: uiNativePropsProperty,
 };
 

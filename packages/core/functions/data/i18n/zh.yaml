@@ -21,3 +21,6 @@ counter:
     '@name': 步长 # translated from: Step
   modulo:
     '@name': 取模 # translated from: Modulo
+
+create-array:
+  '@name': 创建数组 # translated from: Create Array

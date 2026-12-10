@@ -9,6 +9,7 @@ import '../../../core/functions/math/Arithmetic.ts';
 import '../../../ui/index.ts';
 import {initEditor} from '../../index.ts';
 import {PropertyEditor} from '../PropertyEditor.tsx';
+import {PropertyList} from '../PropertyList.tsx';
 import {EditPolicyProvider} from '../../component/EditPolicyContext.tsx';
 import {loadTemplate, removeLastTemplate} from '../../util/test-util.ts';
 
@@ -248,5 +249,45 @@ describe('PropertyEditor Block Slots', function () {
       denyDrag.setData({}, denyConn.getBaseConn());
       addBlockSpy.mockRestore();
     }
+  });
+
+  it('uses react:create-array for ui:card actions and defaults item slots to react-comp BlockEditor', async function () {
+    const flow = Root.instance.addFlow('BlockSlotTest', {
+      card: {
+        '#is': 'ui:card',
+        '#optional': ['actions'],
+      },
+      arr: {
+        '#is': 'react:create-array',
+      },
+    });
+    const [, conn] = makeLocalConnection(Root.instance);
+    const cardDesc = (await shouldHappen(() => conn.watchDesc('ui:card'))) as FunctionDesc;
+    const actionsProp = cardDesc.optional?.actions;
+    expect(actionsProp).toMatchObject({
+      name: 'actions',
+      type: 'array',
+      create: 'react:create-array',
+      disableObjectTools: true,
+    });
+
+    // Clicking the create button on ui:card actions creates ~actions with react:create-array.
+    const [, div] = loadTemplate(<PropertyList conn={conn} paths={['BlockSlotTest.card']} />, 'editor');
+    const createBtn = await shouldHappen(() =>
+      Array.from(div.querySelectorAll('button')).find((b) => b.textContent?.includes('create-array'))
+    );
+    await userEvent.click(page.elementLocator(createBtn));
+    await shouldHappen(() => flow.queryValue('card.~actions.#is') === 'react:create-array');
+
+    // react:create-array group item 0 defaults to BlockEditor restricted to react-comp tags.
+    removeLastTemplate();
+    const [, arrDiv] = loadTemplate(<PropertyList conn={conn} paths={['BlockSlotTest.arr']} />, 'editor');
+    const itemRow = (await shouldHappen(() => getPropertyRow(arrDiv, '0', 'Children 0'))) as HTMLElement;
+    const typeInput = await shouldHappen(() => itemRow.querySelector<HTMLInputElement>('.ticl-e-type-editor input'));
+    expect(typeInput).toBeInstanceOf(HTMLInputElement);
+    await userEvent.click(page.elementLocator(typeInput));
+    await userEvent.fill(page.elementLocator(typeInput), 'ui:icon');
+    await userEvent.keyboard('{Enter}');
+    await shouldHappen(() => (flow.queryValue('arr.0') as Block)?.getValue('#is') === 'ui:icon');
   });
 });

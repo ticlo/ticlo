@@ -63,6 +63,7 @@ export * from './functions/web-server/RouteFunction.ts';
 export {consoleLogProvider, type FlowLogRecord, type LogProvider} from './functions/system/Log.ts';
 
 // Export common data functions
+export * from './functions/data/CreateArray.ts';
 export * from './functions/data/CreateObject.ts';
 export {CounterFunction} from './functions/data/Counter.ts';
 export {HubFunction} from './functions/data/Hub.ts';
@@ -130,6 +131,7 @@ import './functions/string/Replace.ts';
 import './functions/string/Slice.ts';
 import './functions/string/Split.ts';
 import './functions/file/index.ts';
+import './functions/data/CreateArray.ts';
 import './functions/data/CreateObject.ts';
 import './functions/web-server/HttpRequest.ts';
 import './functions/web-server/RouteFunction.ts';
