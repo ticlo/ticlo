@@ -1473,4 +1473,31 @@ describe('DesignerStage', () => {
       root.destroy();
     }
   });
+
+  it('contains position: fixed elements within the stage', async () => {
+    Root.instance.addFlow(path, {
+      '#main': {
+        '#is': 'react:absolute',
+        '#order': ['overlay'],
+        'overlay': {
+          '#is': 'react:div',
+          '#optional': ['id'],
+          'id': 'fixed-overlay',
+          'style': {position: 'fixed', insetInlineEnd: 24, bottom: 24, width: 40, height: 40},
+        },
+      },
+    });
+    const [, conn] = makeLocalConnection(Root.instance);
+    const [, div] = loadTemplate(
+      <div style={{position: 'fixed', left: 20, top: 20, width: 320, height: 220}}>
+        <DesignerStage root={Root.instance} conn={conn} basePath={path} />
+      </div>
+    );
+    const stageEl = await shouldHappen(() => div.querySelector<HTMLElement>('.ticl-d-stage'));
+    const overlayEl = await shouldHappen(() => div.querySelector<HTMLElement>('#fixed-overlay'));
+    const stageRect = stageEl.getBoundingClientRect();
+    const overlayRect = overlayEl.getBoundingClientRect();
+    expect(Math.abs(overlayRect.right - (stageRect.right - 24))).toBeLessThanOrEqual(1);
+    expect(Math.abs(overlayRect.bottom - (stageRect.bottom - 24))).toBeLessThanOrEqual(1);
+  });
 });
