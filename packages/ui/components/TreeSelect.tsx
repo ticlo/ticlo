@@ -5,7 +5,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
@@ -16,6 +16,7 @@ import {
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -49,6 +50,7 @@ const treeSelectOptionalMap = {
   status: {value: UiValues.optionalSelect, options: treeSelectStatuses},
   variant: {value: UiValues.optionalSelect, options: treeSelectVariants},
   placement: {value: UiValues.optionalSelect, options: treeSelectPlacements},
+  suffix: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
   labelOutput: UiOptional.output,
   onChange: UiOptional.event,
@@ -177,6 +179,7 @@ export function UiTreeSelect({block}: {block: Block}) {
     status: opt.status as InputStatus | undefined,
     variant: opt.variant as Variant | undefined,
     placement: opt.placement as TreeSelectProps['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     onChange: handleChange,
     onSelect: opt.onSelect ? handleSelect : undefined,
     onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
@@ -198,6 +201,7 @@ const treeSelectOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: treeSelectStatuses},
   variant: {name: 'variant', type: 'select', options: treeSelectVariants},
   placement: {name: 'placement', type: 'select', options: treeSelectPlacements},
+  suffix: uiNodeSlot('suffix'),
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,
   hide: uiHideProperty,

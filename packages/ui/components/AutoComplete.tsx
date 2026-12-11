@@ -5,7 +5,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
@@ -16,6 +16,7 @@ import {
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -38,6 +39,7 @@ const autoCompletePropMap = {
 const autoCompleteOptionalMap = {
   status: {value: UiValues.optionalSelect, options: autoCompleteStatuses},
   variant: {value: UiValues.optionalSelect, options: autoCompleteVariants},
+  suffix: {value: UiValues.any},
   backfill: {value: UiValues.optionalBoolean},
   open: {value: UiValues.optionalBoolean},
   onChange: UiOptional.event,
@@ -117,6 +119,7 @@ export function UiAutoComplete({block}: {block: Block}) {
     size: size as SizeType | undefined,
     status: opt.status as InputStatus | undefined,
     variant: opt.variant as Variant | undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     backfill: opt.backfill,
     showSearch:
       nativeShowSearch === false
@@ -143,6 +146,7 @@ export function UiAutoComplete({block}: {block: Block}) {
 const autoCompleteOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: autoCompleteStatuses},
   variant: {name: 'variant', type: 'select', options: autoCompleteVariants},
+  suffix: uiNodeSlot('suffix'),
   backfill: {name: 'backfill', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,

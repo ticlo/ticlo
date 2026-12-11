@@ -73,6 +73,8 @@
     '@name': 斜体 # translated from: Italic
   ellipsis:
     '@name': 省略 # translated from: Ellipsis
+  shimmer:
+    '@name': 流光效果 # translated from: Shimmer
   content:
     '@name': 内容 # translated from: Content
   show:
@@ -418,6 +420,8 @@ input-number:
       underlined: 下划线 # translated from: Underlined
   onStep:
     '@name': 步进事件 # translated from: On Step
+  onClear:
+    '@name': 清除事件 # translated from: On Clear
 
 slider:
   '@name': 滑动输入条 # translated from: Slider
@@ -549,6 +553,11 @@ alert:
       info: 信息 # translated from: Info
       warning: 警告 # translated from: Warning
       error: 错误 # translated from: Error
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      filled: 填充 # translated from: Filled
   showIcon:
     '@name': 显示图标 # translated from: Show Icon
   closable:
@@ -1107,6 +1116,8 @@ cascader:
     '@name': 多选 # translated from: Multiple
   changeOnSelect:
     '@name': 选择即改变 # translated from: Change On Select
+  checkStrictly:
+    '@name': 严格勾选 # translated from: Check Strictly
   expandTrigger:
     '@name': 展开触发 # translated from: Expand Trigger
     '@options':

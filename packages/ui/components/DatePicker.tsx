@@ -5,7 +5,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
@@ -16,6 +16,7 @@ import {
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -55,6 +56,7 @@ const commonDatePickerOptionalMap = {
   status: {value: UiValues.optionalSelect, options: pickerStatuses},
   variant: {value: UiValues.optionalSelect, options: pickerVariants},
   placement: {value: UiValues.optionalSelect, options: pickerPlacements},
+  suffix: {value: UiValues.any},
   needConfirm: {value: UiValues.optionalBoolean},
   open: {value: UiValues.optionalBoolean},
   textOutput: UiOptional.output,
@@ -138,6 +140,7 @@ export function UiDatePicker({block}: {block: Block}) {
     status: opt.status as PickerProps<DateTime>['status'],
     variant: opt.variant as PickerProps<DateTime>['variant'],
     placement: opt.placement as PickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     needConfirm: opt.needConfirm,
     onChange: handleChange,
     onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
@@ -244,6 +247,7 @@ export function UiDateRangePicker({block}: {block: Block}) {
     status: opt.status as RangePickerProps<DateTime>['status'],
     variant: opt.variant as RangePickerProps<DateTime>['variant'],
     placement: opt.placement as RangePickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     needConfirm: opt.needConfirm,
     onChange: handleChange,
     onCalendarChange: opt.onCalendarChange ? handleCalendarChange : undefined,
@@ -268,6 +272,7 @@ const commonDatePickerOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: pickerStatuses},
   variant: {name: 'variant', type: 'select', options: pickerVariants},
   placement: {name: 'placement', type: 'select', options: pickerPlacements},
+  suffix: uiNodeSlot('suffix'),
   needConfirm: {name: 'needConfirm', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,

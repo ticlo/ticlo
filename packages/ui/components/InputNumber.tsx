@@ -48,6 +48,7 @@ const inputNumberOptionalMap = {
   onChange: UiOptional.event,
   onStep: UiOptional.event,
   onPressEnter: UiOptional.event,
+  onClear: UiOptional.event,
 };
 
 const inputNumberOmitKeys = new Set(['children', 'ref']);
@@ -97,6 +98,13 @@ export function UiInputNumber({block}: {block: Block}) {
     emitUiEvent(block, 'onPressEnter', 'pressEnter', {event: snapshotEvent(event)});
   };
 
+  const handleClear = () => {
+    if (typeof nativeProps?.onClear === 'function') {
+      nativeProps.onClear();
+    }
+    emitUiEvent(block, 'onClear', 'clear', {});
+  };
+
   const shortcuts: Record<string, unknown> = {
     value: controlValue ?? null,
     mode: mode as InputNumberProps['mode'],
@@ -118,6 +126,7 @@ export function UiInputNumber({block}: {block: Block}) {
     onChange: handleChange,
     onStep: opt.onStep ? handleStep : undefined,
     onPressEnter: opt.onPressEnter ? handlePressEnter : undefined,
+    onClear: opt.onClear ? handleClear : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputNumberOmitKeys});
@@ -136,6 +145,7 @@ const inputNumberOptional: Record<string, PropDesc> = {
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onStep: {name: 'onStep', type: 'event', readonly: true},
   onPressEnter: {name: 'onPressEnter', type: 'event', readonly: true},
+  onClear: {name: 'onClear', type: 'event', readonly: true},
   props: uiNativePropsProperty,
 };
 

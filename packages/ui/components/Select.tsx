@@ -5,7 +5,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   UiOptionalOpenFunction,
@@ -15,6 +15,7 @@ import {
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -41,6 +42,7 @@ const selectOptionalMap = {
   loading: {value: UiValues.optionalBoolean},
   status: {value: UiValues.optionalSelect, options: selectStatuses},
   variant: {value: UiValues.optionalSelect, options: selectVariants},
+  suffix: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
   onChange: UiOptional.event,
   onSelect: UiOptional.event,
@@ -159,6 +161,7 @@ export function UiSelect({block}: {block: Block}) {
     loading: opt.loading,
     status: opt.status as InputStatus | undefined,
     variant: opt.variant as Variant | undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     showSearch,
     onChange: handleChange,
     onSelect: opt.onSelect ? handleSelect : undefined,
@@ -178,6 +181,7 @@ const selectOptional: Record<string, PropDesc> = {
   loading: {name: 'loading', type: 'toggle'},
   status: {name: 'status', type: 'select', options: selectStatuses},
   variant: {name: 'variant', type: 'select', options: selectVariants},
+  suffix: uiNodeSlot('suffix'),
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,
   hide: uiHideProperty,

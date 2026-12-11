@@ -51,6 +51,7 @@ const commonFormatOptionalMap = {
   delete: {value: UiValues.optionalBoolean},
   italic: {value: UiValues.optionalBoolean},
   ellipsis: {value: UiValues.any},
+  shimmer: {value: UiValues.any},
 };
 
 const strongFormatOptionalMap = {
@@ -81,6 +82,7 @@ export function UiText({block}: {block: Block}) {
     strong: props.strong,
     italic: opt.italic,
     ellipsis: opt.ellipsis as TextProps['ellipsis'],
+    shimmer: opt.shimmer as TextProps['shimmer'],
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -108,6 +110,7 @@ export function UiTitle({block}: {block: Block}) {
     delete: opt.delete,
     italic: opt.italic,
     ellipsis: opt.ellipsis as TitleProps['ellipsis'],
+    shimmer: opt.shimmer as TitleProps['shimmer'],
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -135,6 +138,7 @@ export function UiParagraph({block}: {block: Block}) {
     strong: props.strong,
     italic: opt.italic,
     ellipsis: opt.ellipsis as ParagraphProps['ellipsis'],
+    shimmer: opt.shimmer as ParagraphProps['shimmer'],
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: typographyOmitKeys});
@@ -171,6 +175,7 @@ export function UiLink({block}: {block: Block}) {
     strong: opt.strong,
     italic: opt.italic,
     ellipsis: opt.ellipsis as LinkProps['ellipsis'],
+    shimmer: opt.shimmer as LinkProps['shimmer'],
     onClick: opt.onClick ? handleClick : undefined,
   };
 
@@ -192,6 +197,7 @@ const commonFormatOptional: Record<string, PropDesc> = {
   delete: {name: 'delete', type: 'toggle'},
   italic: {name: 'italic', type: 'toggle'},
   ellipsis: {name: 'ellipsis', type: 'any', types: ['toggle', 'object']},
+  shimmer: {name: 'shimmer', type: 'any', types: ['toggle', 'object']},
   props: uiNativePropsProperty,
 };
 

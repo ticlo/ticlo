@@ -6,7 +6,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
@@ -17,6 +17,7 @@ import {
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -43,12 +44,14 @@ const cascaderPropMap = {
 
 const cascaderOptionalMap = {
   changeOnSelect: {value: UiValues.optionalBoolean},
+  checkStrictly: {value: UiValues.optionalBoolean},
   expandTrigger: {value: UiValues.optionalSelect, options: cascaderExpandTriggers},
   showCheckedStrategy: {value: UiValues.optionalSelect, options: cascaderCheckedStrategies},
   fieldNames: {value: UiValues.optionalObject},
   status: {value: UiValues.optionalSelect, options: cascaderStatuses},
   variant: {value: UiValues.optionalSelect, options: cascaderVariants},
   placement: {value: UiValues.optionalSelect, options: cascaderPlacements},
+  suffix: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
   selectedOptionsOutput: UiOptional.output,
   onChange: UiOptional.event,
@@ -111,6 +114,7 @@ export function UiCascader({block}: {block: Block}) {
     disabled,
     size: size as SizeType | undefined,
     changeOnSelect: opt.changeOnSelect,
+    checkStrictly: opt.checkStrictly,
     expandTrigger: opt.expandTrigger as CascaderProps['expandTrigger'],
     showSearch,
     showCheckedStrategy:
@@ -123,6 +127,7 @@ export function UiCascader({block}: {block: Block}) {
     status: opt.status as InputStatus | undefined,
     variant: opt.variant as Variant | undefined,
     placement: opt.placement as CascaderProps['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     onChange: handleChange,
     onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
@@ -137,12 +142,14 @@ export function UiCascader({block}: {block: Block}) {
 
 const cascaderOptional: Record<string, PropDesc> = {
   changeOnSelect: {name: 'changeOnSelect', type: 'toggle'},
+  checkStrictly: {name: 'checkStrictly', type: 'toggle'},
   expandTrigger: {name: 'expandTrigger', type: 'select', options: cascaderExpandTriggers, default: 'click'},
   showCheckedStrategy: {name: 'showCheckedStrategy', type: 'select', options: cascaderCheckedStrategies},
   fieldNames: {name: 'fieldNames', type: 'object'},
   status: {name: 'status', type: 'select', options: cascaderStatuses},
   variant: {name: 'variant', type: 'select', options: cascaderVariants},
   placement: {name: 'placement', type: 'select', options: cascaderPlacements},
+  suffix: uiNodeSlot('suffix'),
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,
   hide: uiHideProperty,

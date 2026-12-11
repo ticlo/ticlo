@@ -52,19 +52,20 @@ export function UiPagination({block}: {block: Block}) {
     outputName: opt.pageSizeOutput ? 'pageSizeOutput' : false,
   });
 
-  const handleChange = (nextPage: number, nextPageSize: number) => {
+  const handleChange = (nextPage: number, nextPageSize: number, info?: {recommendPage?: number}) => {
     setCurrent(nextPage);
     setPageSize(nextPageSize);
     if (opt.pageSizeOutput) {
       block.updateValue('pageSizeOutput', nextPageSize);
     }
     if (typeof nativeProps?.onChange === 'function') {
-      nativeProps.onChange(nextPage, nextPageSize);
+      nativeProps.onChange(nextPage, nextPageSize, info);
     }
     if (opt.onChange) {
       emitUiEvent(block, 'onChange', 'change', {
         page: nextPage,
         pageSize: nextPageSize,
+        ...(info?.recommendPage !== undefined ? {recommendPage: info.recommendPage} : undefined),
       });
     }
   };

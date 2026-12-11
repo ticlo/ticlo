@@ -379,13 +379,19 @@ describe('ui batch 1 components', () => {
 
     const num = flow.createBlock('num');
     num.setValue('#is', 'ui:input-number');
-    num.setValue('#optional', ['onChange']);
+    num.setValue('#optional', ['onChange', 'onClear']);
     num.setValue('value', 0);
 
     const changePayloads: unknown[] = [];
+    const clearPayloads: unknown[] = [];
     num.getProperty('onChange').listen({
       onChange(val) {
         if (val instanceof UiEvent) changePayloads.push(val.data);
+      },
+    });
+    num.getProperty('onClear').listen({
+      onChange(val) {
+        if (val instanceof UiEvent) clearPayloads.push(val.data);
       },
     });
 
@@ -421,6 +427,7 @@ describe('ui batch 1 components', () => {
     expect(num.getValue('value')).toBeNull();
     expect(getInput().value).toBe('');
     expect(changePayloads).toEqual([{value: null}]);
+    expect(clearPayloads).toEqual([{}]);
     expect(isClearHidden()).toBe(true);
 
     // Combine allowClear with suffix and spinner mode
@@ -461,6 +468,69 @@ describe('ui batch 1 components', () => {
       num.setValue('allowClear', false);
     });
     expect(getClearBtn()).toBeNull();
+  });
+
+  it('supports antd 6.7 shimmer, alert variant, checkStrictly, and unified suffix props', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+
+    const text = flow.createBlock('txt');
+    text.setValue('#is', 'ui:text');
+    text.setValue('#optional', ['shimmer']);
+    text.setValue('content', 'Loading');
+    text.setValue('shimmer', true);
+
+    const alert = flow.createBlock('alrt');
+    alert.setValue('#is', 'ui:alert');
+    alert.setValue('#optional', ['variant']);
+    alert.setValue('title', 'Filled Alert');
+    alert.setValue('variant', 'filled');
+
+    const select = flow.createBlock('sel');
+    select.setValue('#is', 'ui:select');
+    select.setValue('#optional', ['suffix']);
+    select.setValue('options', [{label: 'One', value: '1'}]);
+    select.setValue('suffix', 'USD');
+
+    const datePicker = flow.createBlock('dp');
+    datePicker.setValue('#is', 'ui:date-picker');
+    datePicker.setValue('#optional', ['suffix']);
+    datePicker.setValue('suffix', 'CAL');
+
+    const cascader = flow.createBlock('cas');
+    cascader.setValue('#is', 'ui:cascader');
+    cascader.setValue('#optional', ['checkStrictly', 'suffix']);
+    cascader.setValue('multiple', true);
+    cascader.setValue('checkStrictly', true);
+    cascader.setValue('suffix', 'CAS');
+    cascader.setValue('options', [{value: 'a', label: 'A', children: [{value: 'a1', label: 'A1'}]}]);
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <TicloComp block={text} />
+        <TicloComp block={alert} />
+        <TicloComp block={select} />
+        <TicloComp block={datePicker} />
+        <TicloComp block={cascader} />
+      </ComponentContext.Provider>
+    );
+
+    const textEl = elementMap.getElements(text)[0] as HTMLElement;
+    expect(textEl.classList.contains('ant-typography-shimmer')).toBe(true);
+
+    const alertEl = elementMap.getElements(alert)[0] as HTMLElement;
+    expect(alertEl.classList.contains('ant-alert-filled')).toBe(true);
+
+    const selectEl = elementMap.getElements(select)[0] as HTMLElement;
+    expect(selectEl.querySelector('.ant-select-suffix')?.textContent).toBe('USD');
+
+    const dpEl = elementMap.getElements(datePicker)[0] as HTMLElement;
+    expect(dpEl.querySelector('.ant-picker-suffix')?.textContent).toBe('CAL');
+
+    const cascaderEl = elementMap.getElements(cascader)[0] as HTMLElement;
+    expect(cascaderEl.querySelector('.ant-select-suffix')?.textContent).toBe('CAS');
   });
 
   it('renders ui:badge-box count 0, resolves ui:avatar file-path, builds ui:card slots, and handles ui:empty & ui:alert', async () => {

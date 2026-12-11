@@ -21,6 +21,7 @@ import {useUiComp} from '../util/useUiComp.tsx';
 import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const alertTypes = ['success', 'info', 'warning', 'error'] as const;
+const alertVariants = ['outlined', 'filled'] as const;
 
 const alertPropMap = {
   title: {value: UiValues.any},
@@ -31,6 +32,7 @@ const alertPropMap = {
 };
 
 const alertOptionalMap = {
+  variant: {value: UiValues.optionalSelect, options: alertVariants},
   banner: {value: UiValues.optionalBoolean},
   icon: {value: UiValues.any},
   action: {value: UiValues.any},
@@ -44,7 +46,7 @@ export function UiAlert({block}: {block: Block}) {
   const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
   const {title, description, type, showIcon, closable} = useBlockProps(block, alertPropMap);
   const {
-    optional: {banner, icon, action, onClose: emitOnClose, afterClose: emitAfterClose},
+    optional: {variant, banner, icon, action, onClose: emitOnClose, afterClose: emitAfterClose},
     nativeProps,
   } = useUiOptional(block, alertOptionalMap);
 
@@ -91,6 +93,7 @@ export function UiAlert({block}: {block: Block}) {
     title: title !== undefined ? renderUiNode(title) : undefined,
     description: description !== undefined ? renderUiNode(description) : undefined,
     type: type as AlertProps['type'],
+    variant: variant as AlertProps['variant'],
     showIcon,
     closable: resolvedClosable,
     banner,
@@ -104,6 +107,7 @@ export function UiAlert({block}: {block: Block}) {
 }
 
 const alertOptional: Record<string, PropDesc> = {
+  variant: {name: 'variant', type: 'select', options: alertVariants, default: 'outlined'},
   banner: {name: 'banner', type: 'toggle'},
   icon: uiBlockSlot('icon'),
   action: uiBlockSlot('action'),

@@ -5,7 +5,7 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
@@ -16,6 +16,7 @@ import {
   uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
@@ -57,6 +58,7 @@ const commonTimeOptionalMap = {
   status: {value: UiValues.optionalSelect, options: timePickerStatuses},
   variant: {value: UiValues.optionalSelect, options: timePickerVariants},
   placement: {value: UiValues.optionalSelect, options: timePickerPlacements},
+  suffix: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
   textOutput: UiOptional.output,
   onChange: UiOptional.event,
@@ -137,6 +139,7 @@ export function UiTimePicker({block}: {block: Block}) {
     status: opt.status as PickerProps<DateTime>['status'],
     variant: opt.variant as PickerProps<DateTime>['variant'],
     placement: opt.placement as PickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     onChange: handleChange,
     onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
@@ -217,6 +220,7 @@ export function UiTimeRangePicker({block}: {block: Block}) {
     status: opt.status as RangePickerProps<DateTime>['status'],
     variant: opt.variant as RangePickerProps<DateTime>['variant'],
     placement: opt.placement as RangePickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     onChange: handleChange,
     onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
@@ -237,6 +241,7 @@ const commonTimeOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: timePickerStatuses},
   variant: {name: 'variant', type: 'select', options: timePickerVariants},
   placement: {name: 'placement', type: 'select', options: timePickerPlacements},
+  suffix: uiNodeSlot('suffix'),
   open: {name: 'open', type: 'toggle'},
   show: uiShowProperty,
   hide: uiHideProperty,

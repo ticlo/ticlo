@@ -73,6 +73,8 @@
     '@name': Italic
   ellipsis:
     '@name': Ellipsis
+  shimmer:
+    '@name': Shimmer
   content:
     '@name': Content
   show:
@@ -418,6 +420,8 @@ input-number:
       underlined: Underlined
   onStep:
     '@name': On Step
+  onClear:
+    '@name': On Clear
 
 slider:
   '@name': Slider
@@ -549,6 +553,11 @@ alert:
       info: Info
       warning: Warning
       error: Error
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      filled: Filled
   showIcon:
     '@name': Show Icon
   closable:
@@ -1107,6 +1116,8 @@ cascader:
     '@name': Multiple
   changeOnSelect:
     '@name': Change On Select
+  checkStrictly:
+    '@name': Check Strictly
   expandTrigger:
     '@name': Expand Trigger
     '@options':
