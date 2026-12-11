@@ -276,7 +276,7 @@ describe('ui stage 1b remaining components', () => {
     );
 
     const pgEl = elementMap.getElements(pg)[0] as HTMLElement;
-    const page2Item = pgEl.querySelector('.ant-pagination-item-2') as HTMLElement;
+    const page2Item = pgEl.querySelector('.ant-pagination-item-2 a') as HTMLElement;
     await act(async () => {
       page2Item.click();
     });
@@ -291,7 +291,7 @@ describe('ui stage 1b remaining components', () => {
     await root.waitRender();
     expect(pgEl.querySelector('.ant-pagination-item-active')?.textContent).toBe('1');
     await act(async () => {
-      (pgEl.querySelector('.ant-pagination-item-3') as HTMLElement).click();
+      (pgEl.querySelector('.ant-pagination-item-3 a') as HTMLElement).click();
     });
     expect(pg.getValue('current')).toBe(1);
     expect((pg.getValue('onChange') as UiEvent).data.page).toBe(3);

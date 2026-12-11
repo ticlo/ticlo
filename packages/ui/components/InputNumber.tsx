@@ -19,12 +19,14 @@ import {
 import {resolveDefaultElement, useUiComp} from '../util/useUiComp.tsx';
 import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
+const inputNumberModes = ['input', 'spinner'] as const;
 const inputNumberSizes = ['small', 'medium', 'large'] as const;
 const inputNumberStatuses = ['error', 'warning'] as const;
 const inputNumberVariants = ['outlined', 'borderless', 'filled', 'underlined'] as const;
 
 const inputNumberPropMap = {
   value: {value: UiValues.any},
+  mode: {value: UiValues.optionalSelect, options: inputNumberModes},
   min: {value: UiValues.any},
   max: {value: UiValues.any},
   step: {value: UiValues.any},
@@ -32,6 +34,7 @@ const inputNumberPropMap = {
   placeholder: {value: UiValues.optionalString},
   size: {value: UiValues.optionalSelect, options: inputNumberSizes},
   disabled: {value: UiValues.optionalBoolean},
+  allowClear: {value: UiValues.optionalBoolean},
 };
 
 const inputNumberOptionalMap = {
@@ -59,7 +62,10 @@ export function UiInputNumber({block}: {block: Block}) {
     noChildren: true,
     resolveElement: resolveInputNumberElement,
   });
-  const {value, min, max, step, precision, placeholder, size, disabled} = useBlockProps(block, inputNumberPropMap);
+  const {value, mode, min, max, step, precision, placeholder, size, disabled, allowClear} = useBlockProps(
+    block,
+    inputNumberPropMap
+  );
   const {optional: opt, nativeProps} = useUiOptional(block, inputNumberOptionalMap);
   const [controlValue, setValue] = useControlValue(block, 'value', value);
 
@@ -93,6 +99,7 @@ export function UiInputNumber({block}: {block: Block}) {
 
   const shortcuts: Record<string, unknown> = {
     value: controlValue ?? null,
+    mode: mode as InputNumberProps['mode'],
     min,
     max,
     step,
@@ -101,6 +108,7 @@ export function UiInputNumber({block}: {block: Block}) {
     placeholder,
     size: size as SizeType | undefined,
     disabled,
+    allowClear,
     readOnly: opt.readOnly,
     status: opt.status as InputStatus | undefined,
     variant: opt.variant as Variant | undefined,
@@ -141,6 +149,7 @@ globalFunctions.addFactory(
     attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'any', types: ['number', 'string'], pinned: true},
+      {name: 'mode', type: 'select', options: inputNumberModes, default: 'input'},
       {name: 'min', type: 'any', types: ['number', 'string']},
       {name: 'max', type: 'any', types: ['number', 'string']},
       {name: 'step', type: 'any', types: ['number', 'string'], default: 1},
@@ -148,6 +157,7 @@ globalFunctions.addFactory(
       {name: 'placeholder', type: 'string'},
       {name: 'size', type: 'select', options: inputNumberSizes},
       {name: 'disabled', type: 'toggle'},
+      {name: 'allowClear', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],

@@ -312,6 +312,157 @@ describe('ui batch 1 components', () => {
     expect(rate.getValue('value')).toBe(4);
   });
 
+  it('supports input and spinner mode on ui:input-number', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+
+    const num = flow.createBlock('num');
+    num.setValue('#is', 'ui:input-number');
+    num.setValue('#optional', ['onStep']);
+    num.setValue('value', 5);
+    num.setValue('step', 2);
+
+    const stepPayloads: unknown[] = [];
+    num.getProperty('onStep').listen({
+      onChange(val) {
+        if (val instanceof UiEvent) stepPayloads.push(val.data);
+      },
+    });
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <TicloComp block={num} />
+      </ComponentContext.Provider>
+    );
+
+    const getRootEl = () => elementMap.getElements(num)[0] as HTMLElement;
+    expect(getRootEl().classList.contains('ant-input-number')).toBe(true);
+    expect(getRootEl().classList.contains('ant-input-number-mode-input')).toBe(true);
+
+    await act(async () => {
+      num.setValue('mode', 'spinner');
+    });
+    expect(getRootEl().classList.contains('ant-input-number')).toBe(true);
+    expect(getRootEl().classList.contains('ant-input-number-mode-spinner')).toBe(true);
+
+    const pressAction = async (selector: string) => {
+      const actionEl = getRootEl().querySelector(selector) as HTMLElement;
+      expect(actionEl).not.toBeNull();
+      await act(async () => {
+        actionEl.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+        actionEl.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+      });
+    };
+
+    await pressAction('.ant-input-number-action-up');
+    expect(num.getValue('value')).toBe(7);
+
+    await pressAction('.ant-input-number-action-down');
+    expect(num.getValue('value')).toBe(5);
+    expect(stepPayloads).toEqual([
+      {value: 7, offset: 2, stepType: 'up'},
+      {value: 5, offset: 2, stepType: 'down'},
+    ]);
+
+    await act(async () => {
+      num.setValue('mode', 'input');
+    });
+    expect(getRootEl().classList.contains('ant-input-number-mode-input')).toBe(true);
+    expect(getRootEl().classList.contains('ant-input-number-mode-spinner')).toBe(false);
+  });
+
+  it('supports allowClear on ui:input-number', async () => {
+    const flow = new Flow();
+    const elementMap = new ElementMap();
+
+    const num = flow.createBlock('num');
+    num.setValue('#is', 'ui:input-number');
+    num.setValue('#optional', ['onChange']);
+    num.setValue('value', 0);
+
+    const changePayloads: unknown[] = [];
+    num.getProperty('onChange').listen({
+      onChange(val) {
+        if (val instanceof UiEvent) changePayloads.push(val.data);
+      },
+    });
+
+    await root.waitRender(
+      <ComponentContext.Provider
+        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+      >
+        <TicloComp block={num} />
+      </ComponentContext.Provider>
+    );
+
+    const getRootEl = () => elementMap.getElements(num)[0] as HTMLElement;
+    const getClearBtn = () => getRootEl().querySelector<HTMLButtonElement>('.ant-input-number-clear-icon');
+    const isClearHidden = () => {
+      const btn = getClearBtn();
+      return !btn || btn.classList.contains('ant-input-number-clear-icon-hidden');
+    };
+    const getInput = () => findSelfOrDescendant(getRootEl(), 'input');
+
+    // Unset allowClear: no clear button
+    expect(getClearBtn()).toBeNull();
+
+    // Enable allowClear with value 0 (falsy numeric value should still show clear button)
+    await act(async () => {
+      num.setValue('allowClear', true);
+    });
+    expect(isClearHidden()).toBe(false);
+    expect(getInput().value).toBe('0');
+
+    await act(async () => {
+      getClearBtn()!.click();
+    });
+    expect(num.getValue('value')).toBeNull();
+    expect(getInput().value).toBe('');
+    expect(changePayloads).toEqual([{value: null}]);
+    expect(isClearHidden()).toBe(true);
+
+    // Combine allowClear with suffix and spinner mode
+    await act(async () => {
+      num.setValue('#optional', ['onChange', 'suffix']);
+      num.setValue('suffix', 'kg');
+      num.setValue('mode', 'spinner');
+      num.setValue('value', 12);
+    });
+    const suffixEl = getRootEl().querySelector('.ant-input-number-suffix');
+    expect(suffixEl?.textContent).toContain('kg');
+    expect(isClearHidden()).toBe(false);
+
+    await act(async () => {
+      getClearBtn()!.click();
+    });
+    expect(num.getValue('value')).toBeNull();
+    expect(getRootEl().querySelector('.ant-input-number-suffix')?.textContent).toContain('kg');
+    expect(isClearHidden()).toBe(true);
+
+    // Disabled / readOnly suppress clear button even with non-empty value
+    await act(async () => {
+      num.setValue('value', 5);
+      num.setValue('disabled', true);
+    });
+    expect(isClearHidden()).toBe(true);
+
+    await act(async () => {
+      num.setValue('disabled', false);
+      num.setValue('#optional', ['onChange', 'readOnly']);
+      num.setValue('readOnly', true);
+    });
+    expect(isClearHidden()).toBe(true);
+
+    // Setting allowClear false removes clear button
+    await act(async () => {
+      num.setValue('readOnly', false);
+      num.setValue('allowClear', false);
+    });
+    expect(getClearBtn()).toBeNull();
+  });
+
   it('renders ui:badge-box count 0, resolves ui:avatar file-path, builds ui:card slots, and handles ui:empty & ui:alert', async () => {
     class ResolvingStorage extends MemoryFlowStorage {
       resolveFilePath(path: string) {

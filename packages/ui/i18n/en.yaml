@@ -395,6 +395,11 @@ segmented:
 
 input-number:
   '@name': Input Number
+  mode:
+    '@name': Mode
+    '@options':
+      input: Input
+      spinner: Spinner
   stringMode:
     '@name': String Mode
   controls:

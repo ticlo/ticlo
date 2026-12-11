@@ -39,7 +39,7 @@
     "@ticlo/tsdb": "workspace:*",
     "@ticlo/ui": "workspace:*",
     "@ticlo/web-server": "workspace:*",
-    "antd": "^6.6.3",
+    "antd": "^6.7.3",
     "hono": "^4.13.18",
     "i18next": "^26.4.2",
     "rc-dock": "^5.1.0",

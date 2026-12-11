@@ -69,8 +69,8 @@ describe('DateEditor', function () {
     );
     await shouldHappen(() => divUtc.querySelector('input'));
     simulate(divUtc.querySelector('input'), 'click');
-    await shouldHappen(() => document.querySelector('.ant-picker-now-btn'), 3000);
-    simulate(document.querySelector('.ant-picker-now-btn'), 'click');
+    await shouldHappen(() => document.querySelector('.ant-picker-now'), 3000);
+    simulate(document.querySelector('.ant-picker-now'), 'click');
     await shouldHappen(() => changed != null, 1000);
     expect(changed.zoneName).toBe('UTC');
   });

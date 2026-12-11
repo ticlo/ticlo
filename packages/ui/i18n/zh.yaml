@@ -395,6 +395,11 @@ segmented:
 
 input-number:
   '@name': 数字输入框 # translated from: Input Number
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      input: 输入框 # translated from: Input
+      spinner: 步进器 # translated from: Spinner
   stringMode:
     '@name': 字符串模式 # translated from: String Mode
   controls:

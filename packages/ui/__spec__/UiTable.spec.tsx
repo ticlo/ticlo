@@ -435,7 +435,7 @@ describe('ui:table and ui:table-column', () => {
     expect(tbl.getValue('sorterOutput')).toEqual({columnKey: 'score', field: 2, order: 'ascend'});
 
     // Navigate to page 2.
-    const page2Item = root.div.querySelector<HTMLElement>('.ant-pagination-item-2');
+    const page2Item = root.div.querySelector<HTMLElement>('.ant-pagination-item-2 a');
     await act(async () => {
       page2Item.click();
     });
@@ -671,7 +671,7 @@ describe('ui:table and ui:table-column', () => {
       await root.waitRender();
 
       // Switch to page 2 -> unmounted page 1 workers are destroyed, only 1 active worker remains per column pool.
-      const page2Btn = root.div.querySelector<HTMLElement>('.ant-pagination-item-2');
+      const page2Btn = root.div.querySelector<HTMLElement>('.ant-pagination-item-2 a');
       await act(async () => {
         page2Btn.click();
       });

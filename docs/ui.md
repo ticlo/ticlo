@@ -1,6 +1,6 @@
 # UI Components (`@ticlo/ui`)
 
-`@ticlo/ui` wraps Ant Design React components (baseline Ant Design `6.6.3`, React `19.2.8`) as Ticlo `ui:*` Blocks under `libraryId: 'ui'`.
+`@ticlo/ui` wraps Ant Design React components (baseline Ant Design `6.7.3`, React `19.2.8`) as Ticlo `ui:*` Blocks under `libraryId: 'ui'`.
 
 - Dependency direction is `ui -> react -> core`. `@ticlo/ui` declares `antd`, `react`, and `react-dom` as `peerDependencies` so host apps and designer stages share one `ConfigProvider` and context tree without depending on `chart`, `editor`, or `designer`.
 - Designer discovery uses `tags: ['react-comp']` for rendered component Blocks and `tags: ['ui-addon']` for reverse-wrapping Addons.
