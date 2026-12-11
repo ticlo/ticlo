@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(48);
+    expect(uiEntries.length).toBe(49);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(74);
+    expect(registeredUiIds.length).toBe(75);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -416,6 +416,41 @@ describe('browser examples (layout & ui)', () => {
         const cell = el.querySelector('td') as HTMLElement;
         expect(cell).toBeInstanceOf(HTMLElement);
         expect(elementMap.findElementFromParent(cell, root.div)).toBe(el);
+      }
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 5b. ui/listy grouped + worker item & group header templates + ElementMap hit-testing
+    {
+      const elementMap = new ElementMap();
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/listy.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(
+        <ComponentContext.Provider
+          value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+        >
+          <TicloPage block={flow} />
+        </ComponentContext.Provider>
+      );
+      await vi.waitFor(() => {
+        expect(root.div.textContent).toContain('API Gateway');
+        expect(root.div.textContent).toContain('Primary traffic router');
+        expect(root.div.textContent).toContain('Core · 2');
+        expect(root.div.textContent).toContain('Scheduler');
+        expect(root.div.textContent).toContain('Healthy');
+      });
+      const mainBlock = flow.getValue('#main') as Block;
+      const listyBlocks = collectOrderedBlocks(mainBlock).filter((b) => b.getValue('#is') === 'ui:listy');
+      expect(listyBlocks).toHaveLength(2);
+      for (const lst of listyBlocks) {
+        const el = elementMap.getElements(lst)?.[0] as HTMLElement;
+        expect(el).toBeInstanceOf(HTMLElement);
+        expect(root.div.contains(el)).toBe(true);
+        const itemEl = el.querySelector('.ant-listy-item') as HTMLElement;
+        expect(itemEl).toBeInstanceOf(HTMLElement);
+        expect(elementMap.findElementFromParent(itemEl, root.div)).toBe(el);
       }
       await root.waitRender(<div />);
       flow.destroy();

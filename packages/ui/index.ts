@@ -19,6 +19,7 @@ import './components/Icon.tsx';
 import './components/Image.tsx';
 import './components/Input.tsx';
 import './components/InputNumber.tsx';
+import './components/Listy.tsx';
 import './components/Mentions.tsx';
 import './components/Modal.tsx';
 import './components/Pagination.tsx';
@@ -67,6 +68,7 @@ export {UiIcon, registerUiIcons, unregisterUiIcons, getUiIconNames, type UiIconC
 export {ImagePreviewGroupAddon, UiImage} from './components/Image.tsx';
 export {UiInput, UiInputOTP, UiInputPassword, UiInputSearch, UiTextArea} from './components/Input.tsx';
 export {UiInputNumber} from './components/InputNumber.tsx';
+export {UiListy} from './components/Listy.tsx';
 export {UiMentions} from './components/Mentions.tsx';
 export {UiModal} from './components/Modal.tsx';
 export {UiPagination} from './components/Pagination.tsx';

@@ -1,0 +1,294 @@
+{
+ "#functions": {
+  ":group-header": {
+   "type": "worker",
+   "worker": {
+    "#desc": {
+     "tags": [
+      "react-comp"
+     ]
+    },
+    "#inputs": {
+     "#custom": [
+      {
+       "name": "groupKey",
+       "type": "string"
+      },
+      {
+       "name": "count",
+       "type": "number"
+      }
+     ],
+     "#is": "",
+     "@b-p": [
+      "groupKey",
+      "count"
+     ],
+     "@b-xyw": [
+      36,
+      60,
+      156
+     ]
+    },
+    "#is": "",
+    "#main": {
+     "#is": "ui:text",
+     "strong": true,
+     "@b-p": [
+      "content"
+     ],
+     "@b-xyw": [
+      264,
+      36,
+      204
+     ],
+     "~content": {
+      "#is": "join",
+      "separator": " · ",
+      "~0": "##.##.#inputs.groupKey",
+      "~1": "##.##.#inputs.count",
+      "@b-p": [
+       "0",
+       "1",
+       "separator"
+      ]
+     }
+    },
+    "#outputs": {
+     "#is": "",
+     "~#return": "##.#main",
+     "@b-p": [
+      "#return"
+     ],
+     "@b-xyw": [
+      540,
+      132,
+      156
+     ]
+    }
+   }
+  },
+  ":list-item": {
+   "type": "worker",
+   "worker": {
+    "#desc": {
+     "tags": [
+      "react-comp"
+     ]
+    },
+    "#inputs": {
+     "#custom": [
+      {
+       "name": "item",
+       "type": "object"
+      },
+      {
+       "name": "index",
+       "type": "number"
+      }
+     ],
+     "#is": "",
+     "@b-p": [
+      "item",
+      "index"
+     ],
+     "@b-xyw": [
+      36,
+      60,
+      156
+     ]
+    },
+    "#is": "",
+    "#main": {
+     "#is": "react:horizontal",
+     "#order": [
+      "itemName",
+      "statusTag"
+     ],
+     "itemName": {
+      "#is": "ui:text",
+      "@b-p": [
+       "content"
+      ],
+      "~content": "##.##.#inputs.item.name"
+     },
+     "statusTag": {
+      "#is": "ui:tag",
+      "color": "blue",
+      "@b-p": [
+       "content"
+      ],
+      "~content": "##.##.#inputs.item.status"
+     },
+     "style": {
+      "alignItems": "center",
+      "justifyContent": "space-between",
+      "width": "100%"
+     },
+     "@b-xyw": [
+      264,
+      36,
+      204
+     ]
+    },
+    "#outputs": {
+     "#is": "",
+     "~#return": "##.#main",
+     "@b-p": [
+      "#return"
+     ],
+     "@b-xyw": [
+      540,
+      132,
+      156
+     ]
+    }
+   }
+  }
+ },
+ "#is": "",
+ "#main": {
+  "#is": "react:absolute",
+  "#order": [
+   "page"
+  ],
+  "page": {
+   "#is": "react:vertical",
+   "#order": [
+    "header",
+    "groupedCard",
+    "workerCard"
+   ],
+   "groupedCard": {
+    "#is": "ui:card",
+    "#order": [
+     "groupedListy"
+    ],
+    "groupedListy": {
+     "#is": "ui:listy",
+     "#optional": [
+      "descriptionField"
+     ],
+     "descriptionField": "summary",
+     "groupBy": "category",
+     "height": 220,
+     "items": [
+      {
+       "category": "Services",
+       "key": "s1",
+       "summary": "Primary traffic router",
+       "title": "API Gateway"
+      },
+      {
+       "category": "Services",
+       "key": "s2",
+       "summary": "JWT and OAuth token service",
+       "title": "Auth Service"
+      },
+      {
+       "category": "Storage",
+       "key": "d1",
+       "summary": "Primary transactional cluster",
+       "title": "Postgres DB"
+      },
+      {
+       "category": "Storage",
+       "key": "d2",
+       "summary": "In-memory session store",
+       "title": "Redis Cache"
+      }
+     ],
+     "sticky": true
+    },
+    "title": "Grouped List with Sticky Headers"
+   },
+   "header": {
+    "#is": "react:vertical",
+    "#order": [
+     "title",
+     "descriptionText"
+    ],
+    "descriptionText": {
+     "#is": "ui:text",
+     "content": "High-performance list with sticky grouping, virtual scrolling, and isolated per-item worker templates.",
+     "type": "secondary"
+    },
+    "style": {
+     "gap": 4
+    },
+    "title": {
+     "#is": "ui:title",
+     "content": "Listy (ui:listy)",
+     "level": 3,
+     "style": {
+      "margin": 0
+     }
+    }
+   },
+   "style": {
+    "gap": 16,
+    "left": 24,
+    "paddingBottom": 32,
+    "top": 24,
+    "width": 720
+   },
+   "workerCard": {
+    "#is": "ui:card",
+    "#order": [
+     "virtualWorkerListy"
+    ],
+    "title": "Virtual List with Worker Item & Group Header Templates",
+    "virtualWorkerListy": {
+     "#is": "ui:listy",
+     "#optional": [
+      "groupHeaderWorker"
+     ],
+     "groupBy": "group",
+     "groupHeaderWorker": ":group-header",
+     "height": 200,
+     "itemWorker": ":list-item",
+     "items": [
+      {
+       "group": "Core",
+       "key": "w1",
+       "name": "Scheduler",
+       "status": "Healthy"
+      },
+      {
+       "group": "Core",
+       "key": "w2",
+       "name": "Ingest Pipeline",
+       "status": "Running"
+      },
+      {
+       "group": "Edge",
+       "key": "w3",
+       "name": "CDN Node",
+       "status": "Degraded"
+      },
+      {
+       "group": "Edge",
+       "key": "w4",
+       "name": "Edge Proxy",
+       "status": "Healthy"
+      },
+      {
+       "group": "Edge",
+       "key": "w5",
+       "name": "DNS Resolver",
+       "status": "Healthy"
+      },
+      {
+       "group": "Edge",
+       "key": "w6",
+       "name": "Metrics Relay",
+       "status": "Healthy"
+      }
+     ],
+     "sticky": true,
+     "virtual": true
+    }
+   }
+  }
+ }
+}

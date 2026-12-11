@@ -2006,3 +2006,42 @@ table-column:
     '@name': 默认筛选值 # translated from: Default Filtered Value
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs
+
+listy:
+  '@name': 列表 # translated from: Listy
+  items:
+    '@name': 列表项 # translated from: Items
+  rowKey:
+    '@name': 行键 # translated from: Row Key
+  itemWorker:
+    '@name': 列表项渲染器 # translated from: Item Worker
+  height:
+    '@name': 高度 # translated from: Height
+  virtual:
+    '@name': 虚拟滚动 # translated from: Virtual Scroll
+  rowHoverable:
+    '@name': 悬停高亮 # translated from: Row Hoverable
+  groupBy:
+    '@name': 分组字段 # translated from: Group By
+  sticky:
+    '@name': 吸顶分组头 # translated from: Sticky Header
+  labelField:
+    '@name': 标题字段 # translated from: Label Field
+  descriptionField:
+    '@name': 描述字段 # translated from: Description Field
+  groupHeaderWorker:
+    '@name': 分组头渲染器 # translated from: Group Header Worker
+  scrollWidth:
+    '@name': 滚动宽度 # translated from: Scroll Width
+  scrollTo:
+    '@name': 滚动定位 # translated from: Scroll To
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+  onItemClick:
+    '@name': 列表项点击事件 # translated from: On Item Click
+  onScroll:
+    '@name': 滚动事件 # translated from: On Scroll
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs

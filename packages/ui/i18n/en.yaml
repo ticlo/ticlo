@@ -2006,3 +2006,42 @@ table-column:
     '@name': Default Filtered Value
   callbackRefs:
     '@name': Callback Refs
+
+listy:
+  '@name': Listy
+  items:
+    '@name': Items
+  rowKey:
+    '@name': Row Key
+  itemWorker:
+    '@name': Item Worker
+  height:
+    '@name': Height
+  virtual:
+    '@name': Virtual Scroll
+  rowHoverable:
+    '@name': Row Hoverable
+  groupBy:
+    '@name': Group By
+  sticky:
+    '@name': Sticky Header
+  labelField:
+    '@name': Label Field
+  descriptionField:
+    '@name': Description Field
+  groupHeaderWorker:
+    '@name': Group Header Worker
+  scrollWidth:
+    '@name': Scroll Width
+  scrollTo:
+    '@name': Scroll To
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+  onItemClick:
+    '@name': On Item Click
+  onScroll:
+    '@name': On Scroll
+  callbackRefs:
+    '@name': Callback Refs
