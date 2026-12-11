@@ -173,6 +173,12 @@ function useTicloContext(value: TicloLayoutContext) {
             currentFlow.onFlowFocus(path);
           }
         : undefined,
+      editWorker: value.editWorker
+        ? (path: string, onSave: () => void) => {
+            value.editWorker(path, onSave);
+            currentFlow.onFlowFocus(path);
+          }
+        : undefined,
     }),
     [value, currentFlow, revealBlock]
   );

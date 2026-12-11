@@ -1,7 +1,7 @@
 import {expect, vi} from 'vitest';
 import React, {StrictMode} from 'react';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
-import {makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
+import {destroyLastLocalConnection, makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {Root, type FunctionDesc} from '@ticlo/core';
 import type {ClientConn} from '@ticlo/core/connect/ClientConn.ts';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
@@ -10,6 +10,7 @@ import {FunctionTreeRoot} from '../FunctionTreeItem.ts';
 import {FunctionTreeRenderer} from '../FunctionTreeRenderer.tsx';
 import {FunctionTree} from '../FunctionTree.tsx';
 import {FunctionView} from '../FunctionView.tsx';
+import {FlowEditor} from '@ticlo/core/worker/FlowEditor.ts';
 import {initEditor} from '../../index.ts';
 import {loadTemplate, querySingle, removeLastTemplate} from '../../util/test-util.ts';
 
@@ -125,6 +126,48 @@ describe('FunctionTree', function () {
     view.onEditClicked();
 
     expect(editRequest).toEqual(['#temp.#edit-+demo%3atest', null, '+demo:test', undefined, undefined]);
+  });
+
+  it('awaits conn.editWorker and calls editWorker in FunctionView.onEditClicked', async function () {
+    const flowPath = `FunctionViewEdit${Math.random().toString(36).slice(2)}`;
+    const flow = Root.instance.addFlow(flowPath);
+    WorkerFunctionGen.registerType(
+      {'#is': '', '#main': {'#is': 'add'}},
+      {id: ':comp', name: 'comp'},
+      undefined,
+      flow.getFuncModule()
+    );
+    const [, client] = makeLocalConnection(Root.instance, true);
+    let readyWhenOpened = false;
+    const editWorker = vi.fn((path: string) => {
+      const editorFlow = Root.instance.queryValue(path);
+      readyWhenOpened = editorFlow instanceof FlowEditor && editorFlow.queryValue('#main.#is') === 'add';
+    });
+    const editFlow = vi.fn();
+
+    try {
+      const view = new FunctionView({
+        conn: client,
+        desc: {id: ':comp', name: 'comp', src: 'worker'},
+        funcModule: flowPath,
+      } as any);
+      view.context = {
+        onFlowFocus: () => {},
+        onFlowClosed: () => {},
+        editWorker,
+        editFlow,
+      };
+
+      view.onEditClicked();
+
+      await shouldHappen(() => editWorker.mock.calls.length === 1);
+      expect(editFlow).not.toHaveBeenCalled();
+      expect(editWorker.mock.calls[0][0]).toBe('#temp.#edit-%3acomp');
+      expect(readyWhenOpened).toBe(true);
+    } finally {
+      destroyLastLocalConnection();
+      Root.instance.deleteValue(flowPath);
+    }
   });
 
   it.each(scopeSuffixes)('shows inflow functions as flat items (%s)', async function (scopeSuffix) {

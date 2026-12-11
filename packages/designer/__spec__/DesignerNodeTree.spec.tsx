@@ -1,6 +1,7 @@
 import React, {useContext, useState} from 'react';
 import {userEvent} from 'vitest/browser';
-import {Root, type ClientConn, type EditPolicy} from '@ticlo/core';
+import {Flow, Root, type ClientConn, type EditPolicy} from '@ticlo/core';
+import {FlowEditor} from '@ticlo/core/worker/FlowEditor.ts';
 import {i18next} from '@ticlo/core/editor.ts';
 import enCore from '../../../i18n/core/en.json' with {type: 'json'};
 import zhCore from '../../../i18n/core/zh.json' with {type: 'json'};
@@ -585,5 +586,62 @@ describe('designer outline columns and @d-hide', () => {
     expect(flowEditMock).toHaveBeenCalledTimes(2);
     expect(flowEditMock.mock.calls[1][0]).toBe(path);
     await shouldHappen(() => treeRow(path) && !div.querySelector('.outline .ticl-e-node-tree-divider'));
+  });
+
+  it('renders FlowEditor with React #main in DesignerStage and offers Design action for flow:editor in Outline', async () => {
+    const editorField = '#edit-card';
+    const editorPath = `${path}.${editorField}`;
+    const flow = Root.instance.queryValue(path) as Flow;
+    const editorFlow = FlowEditor.createFromFunction(flow, editorField, ':cardWidget', undefined, flow.getFuncModule());
+    expect(editorFlow).toBeInstanceOf(FlowEditor);
+
+    const designFlow = vi.fn<(targetPath: string, onSave?: () => void) => void>();
+    const openFlowMock = vi.fn<(targetPath: string, onSave?: () => void) => void>();
+
+    removeLastTemplate();
+    [, div] = loadTemplate(
+      <DesignerApp value={{designFlow, editFlow: openFlowMock}}>
+        <DesignerStage root={Root.instance} conn={conn} basePath={editorPath} />
+        <div className="outline" style={{width: 360, height: 400}}>
+          <DesignerNodeTree />
+        </div>
+      </DesignerApp>,
+      'editor'
+    );
+
+    const workerRendered = await shouldHappen(() =>
+      Array.from(div.querySelectorAll<HTMLElement>('.ticl-d-stage div')).find((el) => el.textContent === 'Worker')
+    );
+    expect(workerRendered).toBeInstanceOf(HTMLElement);
+    expect(Root.instance.queryValue(editorPath)).toBe(editorFlow);
+
+    // Outline ancestor row for the flow:editor exposes both Design and Open Flow actions.
+    const editorRow: HTMLElement = await shouldHappen(() =>
+      div.querySelector<HTMLElement>('.outline .ticl-e-node-tree-ancestors .ticl-e-tree-row')
+    );
+    expect(editorRow.querySelector('.ticl-e-tree-node-text')?.textContent).toBe(editorField);
+    editorRow
+      .querySelector('.ticl-e-tree-node-content')
+      .dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, button: 2, clientX: 50, clientY: 15}));
+
+    const designItem = await shouldHappen(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.ticl-e-dropdown:not(.ticl-e-dropdown-hidden) .ticl-e-dropdown-menu-item'
+        )
+      ).find((el) => el.textContent?.includes('Design'))
+    );
+    const openFlowItem = Array.from(
+      document.querySelectorAll<HTMLElement>('.ticl-e-dropdown:not(.ticl-e-dropdown-hidden) .ticl-e-dropdown-menu-item')
+    ).find((el) => el.textContent?.includes('Open Flow'));
+    expect(openFlowItem).toBeInstanceOf(HTMLElement);
+
+    designItem.click();
+    expect(designFlow).toHaveBeenCalledTimes(1);
+    expect(designFlow.mock.calls[0][0]).toBe(editorPath);
+
+    // Unmounting DesignerStage releases its FlowEditor watch so it cleans up.
+    removeLastTemplate();
+    await shouldHappen(() => Root.instance.queryValue(editorPath) === undefined);
   });
 });

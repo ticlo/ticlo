@@ -69,10 +69,13 @@ export class FunctionView extends React.PureComponent<Props, any> {
   onEditClicked = () => {
     const {conn, desc, funcModule} = this.props;
     const editPath = `#temp.#edit-${encodeTicloName(desc.id)}`;
-    conn.editWorker(editPath, null, desc.id, undefined, desc.id.startsWith(':') ? funcModule : undefined);
-    this.context.editFlow(editPath, () => {
-      conn.applyFlowChange(editPath, undefined, requestCallbacks);
-    });
+    const open = () =>
+      (this.context.editWorker ?? this.context.editFlow)?.(editPath, () => {
+        conn.applyFlowChange(editPath, undefined, requestCallbacks);
+      });
+    void Promise.resolve(
+      conn.editWorker(editPath, null, desc.id, undefined, desc.id.startsWith(':') ? funcModule : undefined)
+    ).then(open, requestCallbacks.onError);
   };
   onDeleteClicked = () => {
     const {conn, desc, funcModule} = this.props;
@@ -141,7 +144,7 @@ export class FunctionView extends React.PureComponent<Props, any> {
     if (
       (libraryId?.startsWith('+') || (id.startsWith(':') && this.props.funcModule != null)) &&
       desc.src === 'worker' &&
-      this.context?.editFlow
+      (this.context?.editWorker ?? this.context?.editFlow)
     ) {
       return (
         <Dropdown menu={this.getMenu()} trigger={['contextMenu']}>

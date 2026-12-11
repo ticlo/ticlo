@@ -54,7 +54,7 @@ function useOpenActions(designFirst = false): NodeTreeOpenAction[] {
       label: t('Design'),
       icon: <PlaySquareOutlined />,
       onOpen: designFlow,
-      functionIds: ['flow:main', 'flow:worker'],
+      functionIds: ['flow:main', 'flow:worker', 'flow:editor'],
     };
     const flow = {key: 'open-flow', label: t('Open Flow'), icon: <BlockOutlined />, onOpen: editFlow};
     return (designFirst ? [design, flow] : [flow, design]).filter((action) => action.onOpen);

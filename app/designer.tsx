@@ -357,6 +357,7 @@ class App extends React.PureComponent<Props, State> {
   ticloContext: DesignerLayoutContext = {
     language: this.lng,
     editFlow: this.editFlow,
+    editWorker: this.openFlow,
     designFlow: this.openFlow,
     getBlockView: (path) => {
       const block = this.props.root.queryValue(path);

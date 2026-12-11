@@ -52,6 +52,7 @@ export interface TicloCurrentFlow<Stage extends TicloStage = TicloStage> {
 
 export interface TicloLayoutContext<Stage extends TicloStage = TicloStage> extends Partial<TicloCurrentFlow<Stage>> {
   editFlow?(path: string, onSave: () => void): void;
+  editWorker?(path: string, onSave: () => void): void;
 
   revealBlock?(path: string, conn: ClientConn): void;
   /** An alternate view that may render this block, such as a design page. */
