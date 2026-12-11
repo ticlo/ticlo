@@ -16,6 +16,6 @@ minimumReleaseAgeExclude:
   - antd@6.6.3
   - jsonesc@2.0.0
   - marked@18.0.12
-  - rc-dock@5.0.0-alpha.4 || 5.0.0
+  - rc-dock@5.0.0-alpha.4 || 5.0.0 || 5.1.0
   - ticlo-big-calendar@2.2.0
   - ticlo-tsdb@0.3.0
