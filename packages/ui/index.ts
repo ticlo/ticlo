@@ -15,6 +15,7 @@ import './components/Drawer.tsx';
 import './components/Dropdown.tsx';
 import './components/Empty.tsx';
 import './components/FloatButton.tsx';
+import './components/Form.tsx';
 import './components/Icon.tsx';
 import './components/Image.tsx';
 import './components/Input.tsx';
@@ -64,6 +65,7 @@ export {UiDrawer} from './components/Drawer.tsx';
 export {DropdownAddon} from './components/Dropdown.tsx';
 export {UiEmpty} from './components/Empty.tsx';
 export {UiBackTop, UiFloatButton, UiFloatButtonGroup} from './components/FloatButton.tsx';
+export {UiForm, UiFormItem, UiFormList} from './components/Form.tsx';
 export {UiIcon, registerUiIcons, unregisterUiIcons, getUiIconNames, type UiIconComponent} from './components/Icon.tsx';
 export {ImagePreviewGroupAddon, UiImage} from './components/Image.tsx';
 export {UiInput, UiInputOTP, UiInputPassword, UiInputSearch, UiTextArea} from './components/Input.tsx';
@@ -105,6 +107,16 @@ export {UiLink, UiParagraph, UiText, UiTitle} from './components/Typography.tsx'
 export {UiWatermark} from './components/Watermark.tsx';
 
 export {useUiChildren, useUiComp, resolveDefaultElement, type UseUiCompOptions} from './util/useUiComp.tsx';
+export {
+  FormFieldBridge,
+  UiFormFieldContext,
+  UiFormListRowContext,
+  useUiFormControl,
+  type FormFieldBridgeProps,
+  type UiFormFieldContextValue,
+  type UiFormListRowContextValue,
+  type UseUiFormControlOptions,
+} from './util/formField.tsx';
 export {
   UiOptional,
   useOptionalControlValue,

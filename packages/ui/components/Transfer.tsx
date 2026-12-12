@@ -5,6 +5,7 @@ import type {TransferKey} from 'antd/es/transfer/interface.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
@@ -56,7 +57,7 @@ export function UiTransfer({block}: {block: Block}) {
   const {dataSource, targetKeys, selectedKeys, titles, showSearch, disabled} = useBlockProps(block, transferPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, transferOptionalMap);
 
-  const [controlTargetKeys, setTargetKeys] = useControlValue(block, 'targetKeys', targetKeys);
+  const [controlTargetKeys, setTargetKeys, , formField] = useUiFormControl(block, 'targetKeys', targetKeys);
   const [controlSelectedKeys, setSelectedKeys] = useControlValue(block, 'selectedKeys', selectedKeys, {
     outputName: opt.selectedKeysOutput ? 'selectedKeysOutput' : false,
   });
@@ -120,7 +121,7 @@ export function UiTransfer({block}: {block: Block}) {
 
   const shortcuts: Record<string, unknown> = {
     dataSource: dataSource as TransferItem[] | undefined,
-    targetKeys: controlTargetKeys as TransferKey[] | undefined,
+    targetKeys: (formField && controlTargetKeys === undefined ? [] : controlTargetKeys) as TransferKey[] | undefined,
     selectedKeys: controlSelectedKeys as TransferKey[] | undefined,
     titles: titles as React.ReactNode[] | undefined,
     showSearch,

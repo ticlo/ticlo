@@ -2,7 +2,8 @@ import React from 'react';
 import {Rate, type RateProps} from 'antd';
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -40,7 +41,7 @@ export function UiRate({block}: {block: Block}) {
   const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {value, count, allowHalf, allowClear, disabled} = useBlockProps(block, ratePropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, rateOptionalMap);
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useUiFormControl(block, 'value', value);
 
   const handleChange = (nextValue: number) => {
     setValue(nextValue);

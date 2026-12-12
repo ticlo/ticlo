@@ -5,7 +5,8 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
@@ -64,7 +65,7 @@ export function UiMentions({block}: {block: Block}) {
   } = useBlockProps(block, mentionsPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, mentionsOptionalMap);
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const options = useMemo<MentionsOptionProps[] | undefined>(() => {
     const parsed = parseSelectOptions(rawOptions);
     return parsed?.map((item) => ({
@@ -102,6 +103,7 @@ export function UiMentions({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     options,
     value: controlValue ?? '',
     prefix: prefix as MentionProps['prefix'],

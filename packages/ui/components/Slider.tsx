@@ -2,7 +2,8 @@ import React from 'react';
 import {Slider, type SliderSingleProps} from 'antd';
 import type {SliderRangeProps} from 'antd/es/slider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -41,7 +42,7 @@ export function UiSlider({block}: {block: Block}) {
   const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {value, min, max, step, range, marks, disabled} = useBlockProps(block, sliderPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, sliderOptionalMap);
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue] = useUiFormControl(block, 'value', value);
 
   const handleChange = (nextValue: number | number[]) => {
     setValue(nextValue);

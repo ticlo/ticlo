@@ -5,6 +5,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
@@ -65,7 +66,7 @@ export function UiAutoComplete({block}: {block: Block}) {
   const {optional: opt, nativeProps, enabled} = useUiOptional(block, autoCompleteOptionalMap);
   const hasOpen = enabled.has('open');
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
@@ -111,6 +112,7 @@ export function UiAutoComplete({block}: {block: Block}) {
 
   const nativeShowSearch = nativeProps?.showSearch;
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     options: options as AutoCompleteProps['options'],
     value: controlValue ?? '',
     placeholder,

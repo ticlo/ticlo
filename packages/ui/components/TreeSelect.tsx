@@ -4,7 +4,8 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
@@ -80,7 +81,7 @@ export function UiTreeSelect({block}: {block: Block}) {
   const {optional: opt, nativeProps, enabled} = useUiOptional(block, treeSelectOptionalMap);
   const hasOpen = enabled.has('open');
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
   const isMultiMode = Boolean(multiple || treeCheckable);
 
@@ -144,6 +145,7 @@ export function UiTreeSelect({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     treeData: treeData as TreeSelectProps['treeData'],
     value: controlValue !== undefined ? controlValue : isMultiMode ? [] : undefined,
     placeholder,
@@ -189,6 +191,9 @@ export function UiTreeSelect({block}: {block: Block}) {
   }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: treeSelectOmitKeys});
+  if (formField && controlValue === undefined && !isMultiMode && nativeProps?.value === undefined) {
+    mergedProps.value = undefined;
+  }
 
   return wrap(<TreeSelect ref={ref} {...(mergedProps as TreeSelectProps)} />);
 }

@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(49);
+    expect(uiEntries.length).toBe(50);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(75);
+    expect(registeredUiIds.length).toBe(78);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -577,6 +577,72 @@ describe('browser examples (layout & ui)', () => {
       Root.run();
       await root.waitRender(<TicloPage block={flow} />);
       expect(root.div.textContent, `${name} readout`).toContain(expectedText);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 7. ui/form validation, submission, reset, and dynamic ui:form-list rows
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/form.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+
+      const cards = [...root.div.querySelectorAll<HTMLElement>('.ant-card')];
+      expect(cards).toHaveLength(2);
+      const [profileCard, teamCard] = cards;
+
+      const submitBtn = profileCard.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      expect(submitBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        submitBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      });
+      expect(profileCard.textContent).toContain('"username": "alice"');
+      expect(profileCard.textContent).toContain('"email": "alice@example.com"');
+      expect(profileCard.textContent).toContain('"role": "admin"');
+
+      const emailInput = profileCard.querySelector<HTMLInputElement>('input[placeholder="Enter email"]')!;
+      expect(emailInput).toBeInstanceOf(HTMLInputElement);
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(emailInput, 'not-an-email');
+        emailInput.dispatchEvent(new Event('input', {bubbles: true}));
+      });
+      await act(async () => {
+        submitBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      });
+      expect(profileCard.textContent).toContain('Please enter a valid email address');
+
+      const teamSubmitBtn = teamCard.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      expect(teamSubmitBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        teamSubmitBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      });
+      expect(teamCard.textContent).toContain('"members"');
+      expect(teamCard.textContent).toContain('"name": "Alice"');
+
+      const addMemberBtn = teamCard.querySelector<HTMLButtonElement>('.ticl-form-list-add')!;
+      expect(addMemberBtn).toBeInstanceOf(HTMLButtonElement);
+      expect(teamCard.querySelectorAll('.ticl-form-list-row')).toHaveLength(1);
+      await act(async () => {
+        addMemberBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+      expect(teamCard.querySelectorAll('.ticl-form-list-row')).toHaveLength(2);
+
       await root.waitRender(<div />);
       flow.destroy();
     }

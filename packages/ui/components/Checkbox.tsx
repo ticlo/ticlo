@@ -2,14 +2,8 @@ import React, {useMemo} from 'react';
 import {Checkbox, type CheckboxChangeEvent, type CheckboxProps, type CheckboxRef} from 'antd';
 import type {CheckboxGroupProps} from 'antd/es/checkbox/Group.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {
-  metaKey,
-  parseSelectOptions,
-  renderChildren,
-  selectOptionsProperty,
-  useBlockProps,
-  useControlValue,
-} from '@ticlo/react';
+import {metaKey, parseSelectOptions, renderChildren, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {UiFormFieldContext, useUiFormControl} from '../util/formField.tsx';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -61,7 +55,7 @@ export function UiCheckbox({block}: {block: Block}) {
     optional: {indeterminate, onChange: emitOnChange},
     nativeProps,
   } = useUiOptional(block, checkboxOptionalMap);
-  const [controlChecked, setChecked] = useControlValue(block, 'checked', checked);
+  const [controlChecked, setChecked, , formField] = useUiFormControl(block, 'checked', checked);
 
   const handleChange = (event: CheckboxChangeEvent) => {
     const nextChecked = event.target.checked;
@@ -78,6 +72,7 @@ export function UiCheckbox({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     value: value !== undefined ? value : block._prop?._name,
     checked: Boolean(controlChecked),
     indeterminate,
@@ -101,7 +96,7 @@ export function UiCheckboxGroup({block}: {block: Block}) {
     optional: {onChange: emitOnChange},
     nativeProps,
   } = useUiOptional(block, checkboxGroupOptionalMap);
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
   const handleChange = (checkedValues: unknown[]) => {
@@ -120,6 +115,7 @@ export function UiCheckboxGroup({block}: {block: Block}) {
       : style;
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     options: options as CheckboxGroupProps['options'],
     value: Array.isArray(controlValue) ? controlValue : [],
     disabled,
@@ -134,7 +130,9 @@ export function UiCheckboxGroup({block}: {block: Block}) {
 
   return wrap(
     <Checkbox.Group ref={ref} {...(mergedProps as CheckboxGroupProps)}>
-      {children.length ? renderChildren(children) : undefined}
+      <UiFormFieldContext.Provider value={null}>
+        {children.length ? renderChildren(children) : undefined}
+      </UiFormFieldContext.Provider>
     </Checkbox.Group>
   );
 }

@@ -5,6 +5,7 @@ import type {ColorFormatType, TriggerPlacement, TriggerType} from 'antd/es/color
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -82,7 +83,7 @@ export function UiColorPicker({block}: {block: Block}) {
   const {optional: opt, nativeProps, enabled} = useUiOptional(block, colorPickerOptionalMap);
   const hasOpen = enabled.has('open');
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const [controlFormat, setFormat] = useControlValue(block, 'format', format);
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
@@ -138,7 +139,7 @@ export function UiColorPicker({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
-    value: controlValue as ColorPickerProps['value'],
+    value: (formField && controlValue === undefined ? null : controlValue) as ColorPickerProps['value'],
     format: controlFormat as ColorFormatType | undefined,
     size: size as SizeType | undefined,
     showText,

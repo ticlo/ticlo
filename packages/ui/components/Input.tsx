@@ -6,7 +6,8 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -112,7 +113,8 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   eventFlags: {onChange: boolean; onPressEnter: boolean},
   nativeProps?: Record<string, unknown>
 ) {
-  const [, setValue, isControlled] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, isBound, formField] = useUiFormControl(block, 'value', value);
+  const isAsyncControlled = isBound;
   const composingRef = useRef(false);
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
   const [draft, setDraft] = useState<DraftState | undefined>();
@@ -134,8 +136,8 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     }, 50);
   };
 
-  const boundKey = value ?? '';
-  const activeDraft = isControlled && draft && draft.forValue === boundKey ? draft.text : undefined;
+  const boundKey = controlValue ?? '';
+  const activeDraft = isAsyncControlled && draft && draft.forValue === boundKey ? draft.text : undefined;
   const renderedValue = activeDraft ?? boundKey;
 
   useLayoutEffect(() => {
@@ -143,14 +145,19 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     const inputEl = getInputElement();
     if (!pending || !inputEl) return;
     if (renderedValue === pending.value) {
-      if (document.activeElement === inputEl && pending.start !== null && pending.end !== null) {
+      if (
+        document.activeElement === inputEl &&
+        pending.start !== null &&
+        pending.end !== null &&
+        (inputEl.selectionStart !== pending.start || inputEl.selectionEnd !== pending.end)
+      ) {
         inputEl.setSelectionRange(pending.start, pending.end, pending.direction ?? undefined);
       }
-      if (!isControlled || boundKey === pending.value) {
+      if (!isAsyncControlled || boundKey === pending.value) {
         pendingSelectionRef.current = null;
       }
     }
-  }, [renderedValue, boundKey, isControlled, getInputElement]);
+  }, [renderedValue, boundKey, isAsyncControlled, getInputElement]);
 
   const handleChange = (event: React.ChangeEvent<El>) => {
     const nextValue = event.target.value;
@@ -160,7 +167,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
       end: event.target.selectionEnd,
       direction: event.target.selectionDirection,
     };
-    if (isControlled) {
+    if (isAsyncControlled) {
       setDraft({forValue: boundKey, text: nextValue});
       if (!composingRef.current) scheduleDraftCleanup();
     }
@@ -196,7 +203,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
       end: event.currentTarget.selectionEnd,
       direction: event.currentTarget.selectionDirection,
     };
-    if (isControlled) {
+    if (isAsyncControlled) {
       setDraft({forValue: boundKey, text: nextValue});
       scheduleDraftCleanup();
     }
@@ -218,6 +225,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
 
   return {
     controlledValue: renderedValue,
+    fieldId: formField?.id,
     handlers: {
       onChange: handleChange,
       onCompositionStart: handleCompositionStart,
@@ -269,7 +277,7 @@ export function UiInput({block}: {block: Block}) {
   });
   const props = useBlockProps(block, baseTextInputPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, affixOptionalMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
@@ -277,6 +285,7 @@ export function UiInput({block}: {block: Block}) {
     nativeProps
   );
   const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
     prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
     suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
   });
@@ -293,7 +302,7 @@ export function UiTextArea({block}: {block: Block}) {
   });
   const props = useBlockProps(block, textAreaPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, commonTextInputOptionalMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLTextAreaElement>(
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLTextAreaElement>(
     block,
     props.value,
     () => textAreaRef.current?.resizableTextArea?.textArea,
@@ -301,6 +310,7 @@ export function UiTextArea({block}: {block: Block}) {
     nativeProps
   );
   const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
     rows: props.rows,
     autoSize: props.autoSize,
   });
@@ -317,7 +327,7 @@ export function UiInputPassword({block}: {block: Block}) {
   });
   const props = useBlockProps(block, baseTextInputPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, inputPasswordOptionalMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
@@ -325,6 +335,7 @@ export function UiInputPassword({block}: {block: Block}) {
     nativeProps
   );
   const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
     visibilityToggle: opt.visibilityToggle,
     prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
     suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
@@ -348,7 +359,7 @@ export function UiInputSearch({block}: {block: Block}) {
   });
   const props = useBlockProps(block, inputSearchPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, inputSearchOptionalMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
@@ -371,6 +382,7 @@ export function UiInputSearch({block}: {block: Block}) {
   };
 
   const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
     enterButton:
       props.enterButton !== undefined
         ? typeof props.enterButton === 'boolean'
@@ -391,7 +403,7 @@ export function UiInputOTP({block}: {block: Block}) {
   const {style, className, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
   const props = useBlockProps(block, inputOtpPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, inputOtpOptionalMap);
-  const [controlValue, setValue] = useControlValue(block, 'value', props.value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', props.value);
 
   const handleInput = (values: string[]) => {
     const joined = values.join('');
@@ -413,6 +425,7 @@ export function UiInputOTP({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     value: controlValue ?? '',
     length: props.length,
     mask: props.mask as OTPProps['mask'],

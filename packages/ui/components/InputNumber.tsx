@@ -4,7 +4,8 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
@@ -68,7 +69,7 @@ export function UiInputNumber({block}: {block: Block}) {
     inputNumberPropMap
   );
   const {optional: opt, nativeProps} = useUiOptional(block, inputNumberOptionalMap);
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
 
   const handleChange = (nextValue: string | number | null) => {
     setValue(nextValue);
@@ -106,6 +107,7 @@ export function UiInputNumber({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     value: controlValue ?? null,
     mode: mode as InputNumberProps['mode'],
     min,

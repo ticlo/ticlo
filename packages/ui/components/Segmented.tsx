@@ -2,7 +2,8 @@ import React, {useMemo} from 'react';
 import {Segmented, type SegmentedProps} from 'antd';
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -40,7 +41,7 @@ export function UiSegmented({block}: {block: Block}) {
   const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {options: rawOptions, value, size, disabled} = useBlockProps(block, segmentedPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, segmentedOptionalMap);
-  const [controlValue, setValue, isControlled] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, isControlled, formField] = useUiFormControl(block, 'value', value);
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
   const firstOpt = options?.[0];
   const firstOptionValue =
@@ -56,7 +57,8 @@ export function UiSegmented({block}: {block: Block}) {
     }
   };
 
-  const resolvedValue = controlValue !== undefined ? controlValue : !isControlled ? firstOptionValue : undefined;
+  const resolvedValue =
+    controlValue !== undefined ? controlValue : !isControlled && !formField ? firstOptionValue : undefined;
 
   const shortcuts: Record<string, unknown> = {
     options: (options ?? []) as SegmentedProps['options'],
@@ -73,7 +75,11 @@ export function UiSegmented({block}: {block: Block}) {
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: segmentedOmitKeys});
   if (resolvedValue === undefined) {
-    delete mergedProps.value;
+    if (formField && nativeProps?.value === undefined) {
+      mergedProps.value = null;
+    } else {
+      delete mergedProps.value;
+    }
   }
 
   return wrap(<Segmented ref={ref} {...(mergedProps as unknown as SegmentedProps)} />);

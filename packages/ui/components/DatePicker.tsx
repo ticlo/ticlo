@@ -4,7 +4,8 @@ import type {RangePickerProps} from 'antd/es/date-picker/generatePicker/interfac
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
@@ -92,7 +93,9 @@ export function UiDatePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonDate(rawValue) : undefined), [rawValue]);
   const minDate = useMemo(() => parseLuxonDate(opt.minDate) ?? undefined, [opt.minDate]);
   const maxDate = useMemo(() => parseLuxonDate(opt.maxDate) ?? undefined, [opt.maxDate]);
-  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', parsedValue, {
+    parse: parseLuxonDate,
+  });
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (date: DateTime | null, dateString: string | string[]) => {
@@ -128,6 +131,7 @@ export function UiDatePicker({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     picker: picker as PickerProps<DateTime>['picker'],
     showTime: showTime as PickerProps<DateTime>['showTime'],
     format,
@@ -148,6 +152,8 @@ export function UiDatePicker({block}: {block: Block}) {
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
+  } else if (formField) {
+    shortcuts.value = null;
   }
   if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
@@ -183,7 +189,9 @@ export function UiDateRangePicker({block}: {block: Block}) {
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonRange(rawValue) : undefined), [rawValue]);
   const minDate = useMemo(() => parseLuxonDate(opt.minDate) ?? undefined, [opt.minDate]);
   const maxDate = useMemo(() => parseLuxonDate(opt.maxDate) ?? undefined, [opt.maxDate]);
-  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', parsedValue, {
+    parse: parseLuxonRange,
+  });
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (dates: [DateTime | null, DateTime | null] | null, dateStrings: [string, string]) => {
@@ -234,6 +242,7 @@ export function UiDateRangePicker({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     picker: picker as RangePickerProps<DateTime>['picker'],
     showTime: showTime as RangePickerProps<DateTime>['showTime'],
     format,
@@ -256,6 +265,8 @@ export function UiDateRangePicker({block}: {block: Block}) {
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
+  } else if (formField) {
+    shortcuts.value = null;
   }
   if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);

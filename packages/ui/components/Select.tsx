@@ -5,6 +5,7 @@ import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -102,7 +103,7 @@ export function UiSelect({block}: {block: Block}) {
   const {optional: opt, nativeProps, enabled} = useUiOptional(block, selectOptionalMap);
   const hasOpen = enabled.has('open');
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
   const options = useMemo(() => parseSelectOptions(rawOptions), [rawOptions]);
 
@@ -151,6 +152,7 @@ export function UiSelect({block}: {block: Block}) {
 
   const isMultiMode = mode === 'multiple' || mode === 'tags';
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     options: options as SelectProps['options'],
     value: controlValue !== undefined ? controlValue : isMultiMode ? [] : null,
     mode: mode as SelectProps['mode'],

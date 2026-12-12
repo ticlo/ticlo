@@ -2045,3 +2045,167 @@ listy:
     '@name': On Scroll
   callbackRefs:
     '@name': Callback Refs
+
+form:
+  '@name': Form
+  layout:
+    '@name': Layout
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+      inline: Inline
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  initialValues:
+    '@name': Initial Values
+  labelCol:
+    '@name': Label Col
+  wrapperCol:
+    '@name': Wrapper Col
+  colon:
+    '@name': Colon
+  name:
+    '@name': Name
+  labelAlign:
+    '@name': Label Align
+    '@options':
+      left: Left
+      right: Right
+  labelWrap:
+    '@name': Label Wrap
+  requiredMark:
+    '@name': Required Mark
+    '@options':
+      optional: Optional
+  preserve:
+    '@name': Preserve
+  scrollToFirstError:
+    '@name': Scroll To First Error
+  validateTrigger:
+    '@name': Validate Trigger
+  validateMessages:
+    '@name': Validate Messages
+  submit:
+    '@name': Submit
+  reset:
+    '@name': Reset
+  validate:
+    '@name': Validate
+  setValues:
+    '@name': Set Values
+  values:
+    '@name': Values
+  submittedValues:
+    '@name': Submitted Values
+  errors:
+    '@name': Errors
+  onFinish:
+    '@name': On Finish
+  onFinishFailed:
+    '@name': On Finish Failed
+  onValuesChange:
+    '@name': On Values Change
+  onFieldsChange:
+    '@name': On Fields Change
+  callbackRefs:
+    '@name': Callback Refs
+
+form-item:
+  '@name': Form Item
+  name:
+    '@name': Name
+  label:
+    '@name': Label
+  required:
+    '@name': Required
+  rules:
+    '@name': Rules
+  initialValue:
+    '@name': Initial Value
+  tooltip:
+    '@name': Tooltip
+  extra:
+    '@name': Extra
+  help:
+    '@name': Help
+  layout:
+    '@name': Layout
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  labelAlign:
+    '@name': Label Align
+    '@options':
+      left: Left
+      right: Right
+  labelCol:
+    '@name': Label Col
+  wrapperCol:
+    '@name': Wrapper Col
+  colon:
+    '@name': Colon
+  hasFeedback:
+    '@name': Has Feedback
+  validateStatus:
+    '@name': Validate Status
+    '@options':
+      success: Success
+      warning: Warning
+      error: Error
+      validating: Validating
+  validateTrigger:
+    '@name': Validate Trigger
+  validateFirst:
+    '@name': Validate First
+    '@options':
+      parallel: Parallel
+  validateDebounce:
+    '@name': Validate Debounce
+  dependencies:
+    '@name': Dependencies
+  hidden:
+    '@name': Hidden
+  noStyle:
+    '@name': No Style
+  preserve:
+    '@name': Preserve
+  callbackRefs:
+    '@name': Callback Refs
+
+form-list:
+  '@name': Form List
+  name:
+    '@name': Name
+  itemWorker:
+    '@name': Item Worker
+  initialValue:
+    '@name': Initial Value
+  rules:
+    '@name': Rules
+  allowAdd:
+    '@name': Allow Add
+  allowRemove:
+    '@name': Allow Remove
+  addText:
+    '@name': Add Text
+  newItemDefaults:
+    '@name': New Item Defaults
+  allowReorder:
+    '@name': Allow Reorder
+  minCount:
+    '@name': Min Count
+  maxCount:
+    '@name': Max Count
+  add:
+    '@name': Add
+  count:
+    '@name': Count
+  errors:
+    '@name': Errors
+  callbackRefs:
+    '@name': Callback Refs

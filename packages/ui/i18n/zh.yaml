@@ -2045,3 +2045,167 @@ listy:
     '@name': 滚动事件 # translated from: On Scroll
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs
+
+form:
+  '@name': 表单 # translated from: Form
+  layout:
+    '@name': 布局 # translated from: Layout
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+      inline: 行内 # translated from: Inline
+  variant:
+    '@name': 形态变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  initialValues:
+    '@name': 初始值 # translated from: Initial Values
+  labelCol:
+    '@name': 标签栅格 # translated from: Label Col
+  wrapperCol:
+    '@name': 控件栅格 # translated from: Wrapper Col
+  colon:
+    '@name': 显示冒号 # translated from: Colon
+  name:
+    '@name': 表单名称 # translated from: Name
+  labelAlign:
+    '@name': 标签对齐 # translated from: Label Align
+    '@options':
+      left: 左对齐 # translated from: Left
+      right: 右对齐 # translated from: Right
+  labelWrap:
+    '@name': 标签换行 # translated from: Label Wrap
+  requiredMark:
+    '@name': 必填标记 # translated from: Required Mark
+    '@options':
+      optional: 可选标记 # translated from: Optional
+  preserve:
+    '@name': 保留字段值 # translated from: Preserve
+  scrollToFirstError:
+    '@name': 滚动至首个错误 # translated from: Scroll To First Error
+  validateTrigger:
+    '@name': 校验触发时机 # translated from: Validate Trigger
+  validateMessages:
+    '@name': 校验提示模板 # translated from: Validate Messages
+  submit:
+    '@name': 提交 # translated from: Submit
+  reset:
+    '@name': 重置 # translated from: Reset
+  validate:
+    '@name': 校验 # translated from: Validate
+  setValues:
+    '@name': 设置表单值 # translated from: Set Values
+  values:
+    '@name': 当前值 # translated from: Values
+  submittedValues:
+    '@name': 提交值 # translated from: Submitted Values
+  errors:
+    '@name': 校验错误 # translated from: Errors
+  onFinish:
+    '@name': 提交成功事件 # translated from: On Finish
+  onFinishFailed:
+    '@name': 提交失败事件 # translated from: On Finish Failed
+  onValuesChange:
+    '@name': 值变更事件 # translated from: On Values Change
+  onFieldsChange:
+    '@name': 字段变更事件 # translated from: On Fields Change
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+form-item:
+  '@name': 表单项 # translated from: Form Item
+  name:
+    '@name': 字段名 # translated from: Name
+  label:
+    '@name': 标签 # translated from: Label
+  required:
+    '@name': 必填 # translated from: Required
+  rules:
+    '@name': 校验规则 # translated from: Rules
+  initialValue:
+    '@name': 初始值 # translated from: Initial Value
+  tooltip:
+    '@name': 提示信息 # translated from: Tooltip
+  extra:
+    '@name': 额外信息 # translated from: Extra
+  help:
+    '@name': 帮助提示 # translated from: Help
+  layout:
+    '@name': 布局 # translated from: Layout
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  labelAlign:
+    '@name': 标签对齐 # translated from: Label Align
+    '@options':
+      left: 左对齐 # translated from: Left
+      right: 右对齐 # translated from: Right
+  labelCol:
+    '@name': 标签栅格 # translated from: Label Col
+  wrapperCol:
+    '@name': 控件栅格 # translated from: Wrapper Col
+  colon:
+    '@name': 显示冒号 # translated from: Colon
+  hasFeedback:
+    '@name': 校验反馈图标 # translated from: Has Feedback
+  validateStatus:
+    '@name': 校验状态 # translated from: Validate Status
+    '@options':
+      success: 成功 # translated from: Success
+      warning: 警告 # translated from: Warning
+      error: 错误 # translated from: Error
+      validating: 校验中 # translated from: Validating
+  validateTrigger:
+    '@name': 校验触发时机 # translated from: Validate Trigger
+  validateFirst:
+    '@name': 遇错即停 # translated from: Validate First
+    '@options':
+      parallel: 并行校验 # translated from: Parallel
+  validateDebounce:
+    '@name': 校验防抖延迟 # translated from: Validate Debounce
+  dependencies:
+    '@name': 依赖字段 # translated from: Dependencies
+  hidden:
+    '@name': 隐藏字段 # translated from: Hidden
+  noStyle:
+    '@name': 无样式包裹 # translated from: No Style
+  preserve:
+    '@name': 保留字段值 # translated from: Preserve
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+form-list:
+  '@name': 动态表单列表 # translated from: Form List
+  name:
+    '@name': 字段名 # translated from: Name
+  itemWorker:
+    '@name': 列表项渲染器 # translated from: Item Worker
+  initialValue:
+    '@name': 初始列表 # translated from: Initial Value
+  rules:
+    '@name': 校验规则 # translated from: Rules
+  allowAdd:
+    '@name': 允许新增 # translated from: Allow Add
+  allowRemove:
+    '@name': 允许删除 # translated from: Allow Remove
+  addText:
+    '@name': 新增按钮文本 # translated from: Add Text
+  newItemDefaults:
+    '@name': 新增项默认值 # translated from: New Item Defaults
+  allowReorder:
+    '@name': 允许排序 # translated from: Allow Reorder
+  minCount:
+    '@name': 最少项数 # translated from: Min Count
+  maxCount:
+    '@name': 最多项数 # translated from: Max Count
+  add:
+    '@name': 新增一行 # translated from: Add
+  count:
+    '@name': 当前项数 # translated from: Count
+  errors:
+    '@name': 校验错误 # translated from: Errors
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs

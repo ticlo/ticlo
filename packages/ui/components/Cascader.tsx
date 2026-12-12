@@ -6,6 +6,7 @@ import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
@@ -69,7 +70,7 @@ export function UiCascader({block}: {block: Block}) {
   const {optional: opt, nativeProps, enabled} = useUiOptional(block, cascaderOptionalMap);
   const hasOpen = enabled.has('open');
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (nextValue: unknown, selectedOptions: unknown) => {
@@ -106,6 +107,7 @@ export function UiCascader({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     options: options as DefaultOptionType[] | undefined,
     value: controlValue as CascaderProps['value'],
     placeholder,
@@ -136,6 +138,9 @@ export function UiCascader({block}: {block: Block}) {
   }
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: cascaderOmitKeys});
+  if (formField && controlValue === undefined && nativeProps?.value === undefined) {
+    mergedProps.value = undefined;
+  }
 
   return wrap(<Cascader ref={ref} {...(mergedProps as CascaderAutoProps)} />);
 }
