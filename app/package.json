@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
-    "@hono/node-server": "^2.1.8",
+    "@hono/node-server": "^2.1.11",
     "@ticlo/chart": "workspace:*",
     "@ticlo/core": "workspace:*",
     "@ticlo/designer": "workspace:*",
@@ -40,16 +40,16 @@
     "@ticlo/ui": "workspace:*",
     "@ticlo/web-server": "workspace:*",
     "antd": "^6.7.3",
-    "hono": "^4.13.18",
-    "i18next": "^26.4.2",
+    "hono": "^4.13.24",
+    "i18next": "^26.7.2",
     "rc-dock": "^5.1.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "yargs": "^18.1.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/yargs": "^17.0.35"
   }
 }

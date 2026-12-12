@@ -83,11 +83,11 @@ describe('block drop name dialog', function () {
     spy.mockImplementation(
       (field) =>
         (
-          ({
+          {
             blockData: {'#is': 'http:client'},
             blockName: '^already',
             functionDesc: serviceDesc,
-          }) as Record<string, unknown>
+          } as Record<string, unknown>
         )[field]
     );
     expect(getDropBlockName(conn, dropEvent(), '#global')).toBe('^already');
@@ -95,11 +95,11 @@ describe('block drop name dialog', function () {
     spy.mockImplementation(
       (field) =>
         (
-          ({
+          {
             blockData: {'#is': 'add'},
             blockName: 'add',
             functionDesc: globalFunctions.getDesc('add'),
-          }) as Record<string, unknown>
+          } as Record<string, unknown>
         )[field]
     );
     expect(getDropBlockName(conn, dropEvent(), '#global')).toBe('add');
@@ -108,11 +108,11 @@ describe('block drop name dialog', function () {
     spy.mockImplementation(
       (field) =>
         (
-          ({
+          {
             blockData: {'#is': 'http:client'},
             blockName: 'client',
             functionDesc: serviceDesc,
-          }) as Record<string, unknown>
+          } as Record<string, unknown>
         )[field]
     );
     createBlock.mockClear();

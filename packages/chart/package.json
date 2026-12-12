@@ -11,7 +11,7 @@
   "dependencies": {
     "@ticlo/core": "workspace:^",
     "@ticlo/react": "workspace:^",
-    "chart.js": "^4.5.1"
+    "chart.js": "^4.6.3"
   },
   "peerDependencies": {
     "react": "^19.2.8",

@@ -9,7 +9,7 @@
   "types": "./index.ts",
   "dependencies": {
     "@ticlo/node-git": "workspace:^",
-    "adm-zip": "^0.5.16"
+    "adm-zip": "^0.6.1"
   },
   "peerDependencies": {
     "hono": "^4.13.18"

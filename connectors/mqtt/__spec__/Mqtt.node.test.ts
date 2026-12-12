@@ -1,15 +1,13 @@
 import {once} from 'node:events';
 import {createServer, type Socket} from 'node:net';
-import {createRequire} from 'node:module';
+import {Aedes} from 'aedes';
 import {Root, globalFunctions, makeLocalConnection, shouldHappen, type Block, type LiveUpdate} from '@ticlo/core';
 import '../index.ts';
-
-const createBroker: typeof import('aedes').createBroker = createRequire(import.meta.url)('aedes');
 
 it('sends local credentials only when auth is a password profile', async () => {
   expect(globalFunctions.getDesc('mqtt:client')?.useFullName).toBe(true);
   const attempts = new Map<string, {username: string | undefined; password: string | undefined}>();
-  const broker = createBroker({
+  const broker = await Aedes.createBroker({
     authenticate(client, username, password, done) {
       attempts.set(client.id, {username, password: password?.toString()});
       done(null, true);
@@ -64,7 +62,7 @@ it('sends local credentials only when auth is a password profile', async () => {
 });
 
 it('runs MQTT Blocks and shares broker subscriptions with a readonly live explorer', async () => {
-  const broker = createBroker();
+  const broker = await Aedes.createBroker();
   const socket = createServer(broker.handle);
   let peer: Socket;
   socket.on('connection', (connection) => {

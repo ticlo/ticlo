@@ -87,9 +87,11 @@ export class BlockStageTabButton extends LazyUpdateComponent<Props, State> {
     onUpdate: ({cache, change}) => {
       if (!Object.hasOwn(change ?? cache, 'value')) return;
       const {value} = cache;
-      if (
-        !(value instanceof Block || (value instanceof NoSerialize && value.type === 'Block') || value === TRUNCATED)
-      ) {
+      if (!(
+        value instanceof Block ||
+        (value instanceof NoSerialize && value.type === 'Block') ||
+        value === TRUNCATED
+      )) {
         this.closeTab();
       }
     },
