@@ -1,5 +1,6 @@
 import './browser-logging.ts';
 import './styles.ts';
+import './AppHeader.scss';
 import * as React from 'react';
 import {App as AntdApp} from 'antd';
 import {Block, DataMap, decode, encodeSorted, FunctionDesc, Flow, Root} from '@ticlo/core';

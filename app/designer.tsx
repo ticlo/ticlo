@@ -2,6 +2,7 @@ import './browser-logging.ts';
 import {registerOAuth} from '@ticlo/oauth/browser';
 import './styles.ts';
 import '@ticlo/designer/style/index.css';
+import './AppHeader.scss';
 import React, {StrictMode, useContext} from 'react';
 import {App as AntdApp, Switch} from 'antd';
 import {ContainerFilled, EditOutlined} from '@ant-design/icons';

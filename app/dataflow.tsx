@@ -1,6 +1,7 @@
 import './browser-logging.ts';
 import {registerOAuth} from '@ticlo/oauth/browser';
 import './styles.ts';
+import './AppHeader.scss';
 import * as React from 'react';
 import {StrictMode} from 'react';
 import {App as AntdApp} from 'antd';

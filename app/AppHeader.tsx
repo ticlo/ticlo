@@ -19,7 +19,6 @@ import {TooltipIconButton} from '@ticlo/editor/component/TooltipIconButton.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
 import {theme, darkTheme} from '@ticlo/editor/style/theme.ts';
 import {SecretPreferences} from './SecretPreferences.tsx';
-import './AppHeader.scss';
 
 export const appHeaderHeight = 40;
 
