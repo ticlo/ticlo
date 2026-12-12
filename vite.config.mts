@@ -87,24 +87,6 @@ function staticStorage(): Plugin {
   };
 }
 
-// Get all CSS files from the css folder
-function getCssInputs() {
-  const cssDir = './css';
-  const inputs: Record<string, string> = {};
-
-  if (fs.existsSync(cssDir)) {
-    const cssFiles = fs
-      .readdirSync(cssDir)
-      .filter((file) => file.endsWith('.css') && !stylePackages.includes(path.basename(file, '.css')));
-    for (const file of cssFiles) {
-      const name = path.basename(file, '.css');
-      inputs[name] = fileURLToPath(new URL(`./css/${file}`, import.meta.url));
-    }
-  }
-
-  return inputs;
-}
-
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [preProcess(), staticStorage(), react(), nodePolyfills()],
@@ -137,7 +119,17 @@ export default defineConfig({
         'server': fileURLToPath(new URL('./app/server.html', import.meta.url)),
         'static-server': fileURLToPath(new URL('./app/static-server.html', import.meta.url)),
         'file-server': fileURLToPath(new URL('./app/file-server.html', import.meta.url)),
-        ...getCssInputs(),
+        // Give each stylesheet its own entry so shared JS chunks don't reorder CSS imports.
+        'antd': fileURLToPath(new URL('./css/antd.css', import.meta.url)),
+        'icons': fileURLToPath(new URL('./css/icons.css', import.meta.url)),
+        'app-header': fileURLToPath(new URL('./app/AppHeader.scss', import.meta.url)),
+        'viewer-style': fileURLToPath(new URL('./app/viewer.scss', import.meta.url)),
+        ...Object.fromEntries(
+          stylePackages.map((name) => [
+            `${name}-style`,
+            fileURLToPath(new URL(`./packages/${name}/style/index.css`, import.meta.url)),
+          ])
+        ),
       },
       output: {
         entryFileNames: `assets/[name].js`,

@@ -6,7 +6,13 @@ import {useBlockConfigs} from '../hooks/useBlockConfigs.ts';
 import {useResolvedFilePath} from '../hooks/useResolvedFilePath.ts';
 import React, {useMemo} from 'react';
 import {metaKey, renderChildren} from '../comp/Component.tsx';
-import {elementAttributes, elementClassProperty, elementConfigs, elementStyleProperty} from '../comp/CommontProps.ts';
+import {
+  elementAttributes,
+  elementClassProperty,
+  elementConfigs,
+  elementLeafAttributes,
+  elementStyleProperty,
+} from '../comp/CommontProps.ts';
 import {parseSelectOptions, selectOptionsProperty} from '../comp/Options.ts';
 
 const optional: {[key: string]: PropDesc} = {
@@ -58,7 +64,7 @@ const inputElementDesc: FunctionDesc = {
   name: 'input',
   icon: '^:in',
   base: 'react:element',
-  attributes: elementAttributes,
+  attributes: elementLeafAttributes,
   tags: ['react-comp'],
   properties: [
     {

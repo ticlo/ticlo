@@ -9,14 +9,14 @@ import {useEditPolicy} from '../../component/EditPolicyContext.tsx';
 import {LocalizedFunctionName, t} from '../../component/LocalizedLabel.tsx';
 import {getDescModule} from '../../util/FunctionModule.ts';
 
-function EmbeddedBlockCreator({
+function BindingBlockCreator({
   conn,
   create,
-  addSubBlock,
+  addBindingBlock,
   keys,
   name,
   funcModule,
-}: Pick<ValueEditorProps, 'conn' | 'addSubBlock' | 'keys' | 'name' | 'funcModule'> & {
+}: Pick<ValueEditorProps, 'conn' | 'addBindingBlock' | 'keys' | 'name' | 'funcModule'> & {
   create: string | readonly string[];
 }) {
   const policy = useEditPolicy();
@@ -33,11 +33,11 @@ function EmbeddedBlockCreator({
   }, [conn, create, funcModule]);
 
   const options = (typeof create === 'string' ? [create] : create).map((id) => {
-    const embeddedBlockDesc = conn?.watchDesc(id, getDescModule(id, funcModule));
+    const bindingBlockDesc = conn?.watchDesc(id, getDescModule(id, funcModule));
     return {
       value: id,
-      label: embeddedBlockDesc ? <LocalizedFunctionName desc={embeddedBlockDesc} /> : id,
-      disabled: !embeddedBlockDesc || !keys?.every((path) => policy.canCreateBlock(`${path}.~${name}`, id)),
+      label: bindingBlockDesc ? <LocalizedFunctionName desc={bindingBlockDesc} /> : id,
+      disabled: !bindingBlockDesc || !keys?.every((path) => policy.canCreateBlock(`${path}.~${name}`, id)),
     };
   });
   if (typeof create === 'string') {
@@ -46,7 +46,7 @@ function EmbeddedBlockCreator({
         size="small"
         icon={<PlusSquareOutlined />}
         disabled={options[0].disabled}
-        onClick={() => addSubBlock(create)}
+        onClick={() => addBindingBlock(create)}
       >
         {create.substring(create.indexOf(':') + 1)}
       </Button>
@@ -60,7 +60,7 @@ function EmbeddedBlockCreator({
       options={options}
       disabled={!options.some((option) => !option.disabled)}
       onChange={(id: string) => {
-        if (options.some((option) => option.value === id && !option.disabled)) addSubBlock(id);
+        if (options.some((option) => option.value === id && !option.disabled)) addBindingBlock(id);
       }}
     />
   );
@@ -90,38 +90,38 @@ export class ObjectEditor extends React.PureComponent<ValueEditorProps, any> {
       value,
       desc,
       inline,
-      addSubBlock,
+      addBindingBlock,
       onEditValue,
       onChange,
-      onConvertToEmbeddedBlock,
+      onConvertToBindingBlock,
       onConvertToObject,
       locked,
     } = this.props;
     const editor =
-      value === undefined && onChange && addSubBlock && desc.create?.length && !locked ? (
-        <EmbeddedBlockCreator {...this.props} create={desc.create} />
+      value === undefined && onChange && addBindingBlock && desc.create?.length && !locked ? (
+        <BindingBlockCreator {...this.props} create={desc.create} />
       ) : (
         <div className="ticl-e-object-editor">{renderValue(value)}</div>
       );
     return (
       <>
         {editor}
-        {onConvertToEmbeddedBlock || onConvertToObject ? (
+        {onConvertToBindingBlock || onConvertToObject ? (
           <Dropdown
             trigger={['click']}
             menu={{
               items: [
                 {
                   key: 'convert',
-                  icon: onConvertToEmbeddedBlock ? <PlusSquareOutlined /> : <CodeOutlined />,
-                  label: onConvertToEmbeddedBlock
+                  icon: onConvertToBindingBlock ? <PlusSquareOutlined /> : <CodeOutlined />,
+                  label: onConvertToBindingBlock
                     ? `Convert to ${desc.create}`
                     : Array.isArray(value)
                       ? 'Convert to array value'
                       : 'Convert to object value',
                 },
               ],
-              onClick: onConvertToEmbeddedBlock || onConvertToObject,
+              onClick: onConvertToBindingBlock || onConvertToObject,
             }}
           >
             <Button

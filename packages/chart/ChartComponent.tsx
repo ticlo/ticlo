@@ -505,6 +505,17 @@ export function ChartComponent({block}: {block: Block}) {
         const next = makeMarks(chart, latest.current.data.datasets, latest.current.options, args.mode);
         setGeometry((previous) => (sameGeometry(previous, next) ? previous : next));
       },
+      beforeEvent(_chart, {event}) {
+        if (event.type !== 'mouseout' || !(event.native instanceof MouseEvent)) return;
+        const target = event.native.relatedTarget;
+        if (
+          target instanceof Element &&
+          target.closest('.ticl-chart-mark[data-interactive]')?.closest('.ticl-chart') === rootRef.current
+        ) {
+          // Chart.js handles the Canvas mouseout after the overlay pointermove.
+          return false;
+        }
+      },
       afterEvent(chart) {
         updateActive(chart.getActiveElements());
       },

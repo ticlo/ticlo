@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Standalone radios, child-block groups, and solid/outline radio button groups."
@@ -46,14 +46,14 @@
         "#is": "ui:card",
         "title": "Standalone & Standard Group",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "standaloneRow",
-            "group",
-            "readout"
+            "radioGroup",
+            "readoutText"
           ],
           "style": {
             "gap": 12
@@ -61,54 +61,79 @@
           "standaloneRow": {
             "#is": "react:horizontal",
             "#order": [
-              "r1",
-              "r2"
+              "radio1",
+              "radio2"
+            ],
+            "@b-xyw": [
+              36,
+              192,
+              168
             ],
             "style": {
               "gap": 16
             },
-            "r1": {
+            "radio1": {
               "#is": "ui:radio",
               "checked": true,
               "content": "Standalone Checked"
             },
-            "r2": {
+            "radio2": {
               "#is": "ui:radio",
               "disabled": true,
               "content": "Disabled"
             }
           },
-          "group": {
+          "radioGroup": {
             "#is": "ui:radio-group",
             "value": "react",
-            "#order": [
-              "a",
-              "b",
-              "c"
+            "@b-p": [
+              "value"
             ],
-            "a": {
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ],
+            "#order": [
+              "radioA",
+              "radioB",
+              "radioC"
+            ],
+            "radioA": {
               "#is": "ui:radio",
               "value": "core",
               "content": "Core"
             },
-            "b": {
+            "radioB": {
               "#is": "ui:radio",
               "value": "react",
               "content": "React"
             },
-            "c": {
+            "radioC": {
               "#is": "ui:radio",
               "value": "designer",
               "content": "Designer"
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Selected: ",
-              "~1": "##.##.group.value"
+              "~1": "##.##.radioGroup.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }
@@ -117,18 +142,18 @@
         "#is": "ui:card",
         "title": "Button Style & Sizes",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "solid",
-            "outline"
+            "solidRadioGroup",
+            "outlineRadioGroup"
           ],
           "style": {
             "gap": 12
           },
-          "solid": {
+          "solidRadioGroup": {
             "#is": "ui:radio-group",
             "optionType": "button",
             "buttonStyle": "solid",
@@ -136,7 +161,7 @@
             "value": "Shanghai",
             "options": "Hangzhou, Shanghai, Beijing, Chengdu"
           },
-          "outline": {
+          "outlineRadioGroup": {
             "#is": "ui:radio-group",
             "optionType": "button",
             "buttonStyle": "outline",

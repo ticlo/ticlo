@@ -6,6 +6,7 @@ import {metaKey, renderChildren, useBlockProps, useResolvedFilePath} from '@ticl
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -13,15 +14,19 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const avatarShapes = ['circle', 'square'] as const;
 
 const avatarPropMap = {
   src: {value: UiValues.any},
-  alt: {value: UiValues.optionalString},
   icon: {value: UiValues.any},
   size: {value: UiValues.any},
   shape: {value: UiValues.optionalSelect, options: avatarShapes},
+};
+
+const avatarOptionalMap = {
+  alt: {value: UiValues.optionalString},
   gap: {value: UiValues.optionalNumber},
   draggable: {value: UiValues.optionalBoolean},
 };
@@ -29,8 +34,12 @@ const avatarPropMap = {
 const avatarOmitKeys = new Set(['children', 'ref']);
 
 export function UiAvatar({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
-  const {src, alt, icon, size, shape, gap, draggable} = useBlockProps(block, avatarPropMap);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
+  const {src, icon, size, shape} = useBlockProps(block, avatarPropMap);
+  const {
+    optional: {alt, gap, draggable},
+    nativeProps,
+  } = useUiOptional(block, avatarOptionalMap);
   const resolvedSrc = useResolvedFilePath(block, typeof src === 'string' ? src : undefined);
 
   const shortcuts: Record<string, unknown> = {
@@ -71,7 +80,7 @@ globalFunctions.addFactory(
     properties: [
       {name: 'content', type: 'any'},
       {name: 'src', type: 'file-path'},
-      {name: 'icon', type: 'any'},
+      uiBlockSlot('icon'),
       {name: 'size', type: 'any', types: ['number', 'string', 'object']},
       {name: 'shape', type: 'select', options: avatarShapes, default: 'circle'},
       uiStyleProperty,
@@ -93,8 +102,9 @@ const avatarGroupPropMap = {
 };
 
 export function UiAvatarGroup({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<AvatarGroupRef>(block);
+  const {style, className, children, ref, wrap} = useUiComp<AvatarGroupRef>(block);
   const {size, shape, maxCount} = useBlockProps(block, avatarGroupPropMap);
+  const {nativeProps} = useUiOptional(block);
 
   const maxConfig =
     maxCount !== undefined

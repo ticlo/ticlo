@@ -34,8 +34,16 @@ loaded while an open stage still uses it. Switching an empty Flow via
 `functionTreeTags` and `nodeTreeTags` independently filter descriptors by any
 matching tag. Both default to `react-comp`, `react-svg`, and `chart-series`.
 The Designer outline starts at `#main` and expands it by default. Its children
-are filtered by `nodeTreeTags`. Dataflow stages leave filters undefined.
-Choose **Open Flow** from a Designer tab's context menu to open its root dataflow.
+are filtered by `nodeTreeTags`. When the outline root is below the current
+Flow root (in either Designer or Dataflow mode), unindented ancestor rows appear
+above a divider without expanding their siblings or selecting on click, while
+supporting context menus and double-click opening. When a Designer stage is
+active, each outline row renders four left-aligned columns outside the tree
+indentation: toggleable `@d-lock`, `@d-seal`, and `@d-hide` cells (left blank
+when omitted from the function descriptor's `attributes` or on ancestor rows),
+plus a square flow indicator shown when a block has direct `BlockIO` child
+blocks whose function tags are outside `nodeTreeTags` (clicking it opens that
+block's flow). Dataflow stages leave filters and columns undefined.
 
 ## Selection and commands
 
@@ -47,8 +55,10 @@ View Deck descendant reveals its page without saving a selection edit; see
 
 `@d-lock` prevents stage selection of a component while allowing selectable
 children. `@d-seal`, or an empty/missing `#order`, prevents selecting descendants.
-Drops skip sealed subtrees and seek a compatible ancestor. These restrictions
-do not hide components from the outline tree.
+`@d-hide` forces `visibility: hidden` in design mode and excludes the component
+from stage selection without affecting preview or runtime. Drops skip sealed
+subtrees and seek a compatible ancestor. These restrictions do not hide
+components from the outline tree.
 
 Mouse release activates the stage. Keyboard commands target only the active
 stage and honor its connection policy; shared dispatch is defined in
@@ -79,13 +89,13 @@ Selection outlines use stage-local coordinates. The HTML package owns the
 SVG position editing is described in [React SVG](react-svg.md).
 
 Movement requires absolute positioning and a writable style object, unset style,
-or the component's own embedded `html:create-style` Block. Other style bindings
+or the component's own binding `html:create-style` Block. Other style bindings
 are preserved. Eligible siblings receive the same local delta. Resizing adjusts
 dimensions and, for positioned elements, the insets needed to retain the opposite
 edge. When both insets define an axis, those insets are adjusted instead of size.
 
 Gestures preview runtime values. Release commits final values through existing
-history tracking. Edits to the embedded Block retain the owning style binding
+history tracking. Edits to the binding Block retain the owning style binding
 and enable newly used fields. Escape, cancellation, blur, preview mode, or unmount restores saved
 values and current binding sources without an edit. No-op gestures must not
 create a history entry.

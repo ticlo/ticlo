@@ -1,4 +1,4 @@
-import React, {isValidElement, useContext, useMemo, type ReactNode} from 'react';
+import React, {cloneElement, isValidElement, useContext, useMemo, type CSSProperties, type ReactNode} from 'react';
 import {Block, Flow} from '@ticlo/core';
 import {
   ComponentContext,
@@ -25,6 +25,8 @@ function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, contex
   const parent = useContext(ComponentRenderContext);
   const flow = context ? block._flow : (parent?.flow ?? block._flow);
   const rootContext = context ?? parent?.context ?? parentContext;
+  const rawHidden = Boolean(useBlockValue(rootContext.designMode ? addonHost : undefined, '@d-hide'));
+  const hidden = Boolean(rootContext.designMode && (rawHidden || (block === parent?.main && parent?.hidden)));
   const owner = context
     ? undefined
     : block === parent?.main && parent.owner
@@ -40,15 +42,21 @@ function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, contex
       main: main instanceof Block ? main : undefined,
       owner,
       addons: delegatedAddons,
+      hidden,
     }),
-    [flow, rootContext, main, owner, delegatedAddons]
+    [flow, rootContext, main, owner, delegatedAddons, hidden]
   );
 
   let page = fallback;
   if (main instanceof Block) {
     page = <TicloComp {...others} block={main} key={main._blockId} />;
   } else if (isValidElement(main)) {
-    page = addons.length ? wrapWithAddons(addons, main) : main;
+    const element = hidden
+      ? cloneElement(main as React.ReactElement<{style?: CSSProperties}>, {
+          style: {...(main.props as {style?: CSSProperties})?.style, visibility: 'hidden'},
+        })
+      : main;
+    page = addons.length ? wrapWithAddons(addons, element) : element;
   }
   return (
     <ComponentRenderContext.Provider value={value}>

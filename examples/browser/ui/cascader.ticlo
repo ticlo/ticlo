@@ -1,53 +1,5 @@
 {
   "#is": "",
-  "regionOptions": [
-    {
-      "value": "us",
-      "label": "United States",
-      "children": [
-        {
-          "value": "ca",
-          "label": "California",
-          "children": [
-            {
-              "value": "sf",
-              "label": "San Francisco"
-            },
-            {
-              "value": "sj",
-              "label": "San Jose"
-            }
-          ]
-        },
-        {
-          "value": "ny",
-          "label": "New York",
-          "children": [
-            {
-              "value": "nyc",
-              "label": "New York City"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "value": "cn",
-      "label": "China",
-      "children": [
-        {
-          "value": "zj",
-          "label": "Zhejiang",
-          "children": [
-            {
-              "value": "hz",
-              "label": "Hangzhou"
-            }
-          ]
-        }
-      ]
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -70,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -83,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Hierarchical selection with search, hover expand, change-on-select, and multiple mode."
@@ -93,13 +45,13 @@
         "#is": "ui:card",
         "title": "Single, Hover & Multiple",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 12
@@ -107,17 +59,88 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "basic",
-              "hoverAny",
-              "multi"
+              "basicCascader",
+              "hoverCascader",
+              "multiCascader"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
             ],
             "style": {
               "gap": 12,
               "flexWrap": "wrap"
             },
-            "basic": {
+            "regionData": {
+              "#is": "",
+              "#custom": [
+                {
+                  "name": "options",
+                  "type": "array",
+                  "pinned": true
+                }
+              ],
+              "options": [
+                {
+                  "value": "us",
+                  "label": "United States",
+                  "children": [
+                    {
+                      "value": "ca",
+                      "label": "California",
+                      "children": [
+                        {
+                          "value": "sf",
+                          "label": "San Francisco"
+                        },
+                        {
+                          "value": "sj",
+                          "label": "San Jose"
+                        }
+                      ]
+                    },
+                    {
+                      "value": "ny",
+                      "label": "New York",
+                      "children": [
+                        {
+                          "value": "nyc",
+                          "label": "New York City"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "value": "cn",
+                  "label": "China",
+                  "children": [
+                    {
+                      "value": "zj",
+                      "label": "Zhejiang",
+                      "children": [
+                        {
+                          "value": "hz",
+                          "label": "Hangzhou"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "@b-p": [
+                "options"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                168
+              ]
+            },
+            "basicCascader": {
               "#is": "ui:cascader",
-              "~options": "##.##.##.##.##.##.regionOptions",
+              "~options": "##.regionData.options",
               "value": [
                 "us",
                 "ca",
@@ -125,41 +148,94 @@
               ],
               "showSearch": true,
               "placeholder": "Please select",
+              "@b-p": [
+                "options",
+                "value"
+              ],
+              "@b-xyw": [
+                276,
+                36,
+                180
+              ],
               "style": {
                 "width": 240
               }
             },
-            "hoverAny": {
+            "hoverCascader": {
               "#is": "ui:cascader",
-              "~options": "##.##.##.##.##.##.regionOptions",
+              "#optional": [
+                "expandTrigger",
+                "changeOnSelect"
+              ],
+              "~options": "##.regionData.options",
               "expandTrigger": "hover",
               "changeOnSelect": true,
               "placeholder": "Hover / select any level",
+              "@b-p": [
+                "options"
+              ],
+              "@b-xyw": [
+                276,
+                156,
+                180
+              ],
               "style": {
                 "width": 240
               }
             },
-            "multi": {
+            "multiCascader": {
               "#is": "ui:cascader",
-              "~options": "##.##.##.##.##.##.regionOptions",
+              "~options": "##.regionData.options",
               "multiple": true,
               "placeholder": "Multiple paths",
+              "@b-p": [
+                "options"
+              ],
+              "@b-xyw": [
+                276,
+                252,
+                180
+              ],
               "style": {
                 "width": 280
               }
             }
           },
-          "readout": {
+          "joinPath": {
+            "#is": "join",
+            "[]": 1,
+            "separator": " / ",
+            "~0": "##.row.basicCascader.value",
+            "@b-p": [
+              "0",
+              "separator",
+              "#output"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              192
+            ]
+          },
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              540,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Path: ",
-              "~1": {
-                "#is": "join",
-                "separator": " / ",
-                "~0": "##.##.##.row.basic.value"
-              }
+              "~1": "##.##.joinPath.#output",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

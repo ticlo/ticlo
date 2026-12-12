@@ -10,9 +10,11 @@ import {
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const badgeStatuses = ['success', 'processing', 'default', 'error', 'warning'] as const;
 const badgeSizes = ['small', 'medium'] as const;
@@ -21,11 +23,14 @@ const ribbonPlacements = ['start', 'end'] as const;
 const badgePropMap = {
   count: {value: UiValues.any},
   showZero: {value: UiValues.optionalBoolean},
-  overflowCount: {value: UiValues.optionalNumber},
   dot: {value: UiValues.optionalBoolean},
   status: {value: UiValues.optionalSelect, options: badgeStatuses},
   color: {value: UiValues.optionalString},
   text: {value: UiValues.any},
+};
+
+const badgeOptionalMap = {
+  overflowCount: {value: UiValues.optionalNumber},
   title: {value: UiValues.optionalString},
   size: {value: UiValues.optionalSelect, options: badgeSizes},
 };
@@ -67,8 +72,12 @@ function mergeRootClassNames(nativeClassNames: unknown, rootClassName: string | 
 }
 
 export function UiBadgeBox({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
-  const {count, showZero, overflowCount, dot, status, color, text, title, size} = useBlockProps(block, badgePropMap);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
+  const {count, showZero, dot, status, color, text} = useBlockProps(block, badgePropMap);
+  const {
+    optional: {overflowCount, title, size},
+    nativeProps,
+  } = useUiOptional(block, badgeOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     count: count !== undefined ? (typeof count === 'number' ? count : renderUiNode(count)) : undefined,
@@ -94,8 +103,9 @@ export function UiBadgeBox({block}: {block: Block}) {
 }
 
 export function UiRibbonBox({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<RibbonRef>(block);
+  const {style, className, children, ref, wrap} = useUiComp<RibbonRef>(block);
   const {text, color, placement} = useBlockProps(block, ribbonPropMap);
+  const {nativeProps} = useUiOptional(block);
 
   const shortcuts: Record<string, unknown> = {
     text: text !== undefined ? renderUiNode(text) : undefined,
@@ -116,7 +126,6 @@ export function UiRibbonBox({block}: {block: Block}) {
 
 const badgeOptional: Record<string, PropDesc> = {
   overflowCount: {name: 'overflowCount', type: 'number', default: 99, min: 0, step: 1},
-  text: {name: 'text', type: 'any'},
   title: {name: 'title', type: 'string'},
   size: {name: 'size', type: 'select', options: badgeSizes},
   props: uiNativePropsProperty,
@@ -132,16 +141,17 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'count', type: 'any', types: ['number', 'string']},
+      uiNodeSlot('count', ['number', 'string', 'block']),
       {name: 'showZero', type: 'toggle'},
       {name: 'dot', type: 'toggle'},
       {name: 'status', type: 'select', options: badgeStatuses},
       {name: 'color', type: 'color'},
+      uiNodeSlot('text'),
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: badgeOptional,
-    optionalSuggestions: ['overflowCount', 'size', 'text', 'props'],
+    optionalSuggestions: ['overflowCount', 'size', 'props'],
     init: {count: 5},
   },
   'ui',
@@ -163,7 +173,7 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'text', type: 'any'},
+      uiNodeSlot('text'),
       {name: 'color', type: 'color'},
       {name: 'placement', type: 'select', options: ribbonPlacements, default: 'end'},
       uiStyleProperty,

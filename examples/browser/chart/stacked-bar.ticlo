@@ -33,10 +33,10 @@
       }
     },
     "#order": [
-      "planned",
-      "done"
+      "plannedSeries",
+      "doneSeries"
     ],
-    "planned": {
+    "plannedSeries": {
       "#is": "chart:series",
       "label": "Planned",
       "dataset": {
@@ -50,7 +50,7 @@
         "stack": "work"
       }
     },
-    "done": {
+    "doneSeries": {
       "#is": "chart:series",
       "label": "Done",
       "dataset": {

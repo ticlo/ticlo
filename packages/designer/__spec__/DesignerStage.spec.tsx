@@ -9,7 +9,7 @@ import {ComponentContext, type ComponentContextValue} from '@ticlo/react';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {loadPolicyTemplate, loadTemplate, removeLastTemplate, querySingle} from '@ticlo/editor/util/test-util.ts';
-import {initEditor} from '@ticlo/editor';
+import {BlockStage, initEditor} from '@ticlo/editor';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
 import {BlockStageTabButton, createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
 import {StagePanelFocus} from '@ticlo/editor/dock/StagePanelFocus.tsx';
@@ -21,6 +21,8 @@ import {
 } from '../DesignerContext.tsx';
 import {DesignerApp} from '../DesignerApp.tsx';
 import {DesignerNodeTree} from '../DesignerNodeTree.tsx';
+import {BindingTargetsMenu} from '@ticlo/editor/popup/BindingTargetsMenu.tsx';
+import modalExample from '../../../examples/browser/ui/modal.ticlo?raw';
 import {NodeTree} from '@ticlo/editor/node-tree/NodeTree.tsx';
 import {FunctionTree} from '@ticlo/editor/function-selector/FunctionTree.tsx';
 import {EditPolicyProvider} from '@ticlo/editor/component/EditPolicyContext.tsx';
@@ -227,6 +229,99 @@ describe('DesignerStage', () => {
     expect(buttons.find((button) => button.textContent === 'Vertical').disabled).toBe(true);
     horizontal.click();
     await shouldHappen(() => (flow.getValue('#main') as Block)?.getValue('#is') === 'react:horizontal');
+  });
+
+  it('selects the closed modal in the outline from the example button’s binding target', async () => {
+    await import('../../ui/index.ts');
+    await initEditor();
+    const flow = Root.instance.addFlow(path, JSON.parse(modalExample));
+    const [, conn] = makeLocalConnection(Root.instance);
+    const editFlow = vi.fn();
+    const [, div] = loadTemplate(
+      <DesignerApp value={{editFlow}}>
+        <DesignerStage root={Root.instance} conn={conn} basePath={path} />
+        <DesignerNodeTree />
+        <BindingTargetsMenu
+          conn={conn}
+          path={`${path}.#main.page.demoCard.row.openBasicButton.onClick`}
+          close={() => {}}
+        />
+      </DesignerApp>,
+      'editor'
+    );
+    const target = await shouldHappen(() =>
+      div.querySelector<HTMLButtonElement>(`[title="${path}.#main.basicModal.show"] button`)
+    );
+    target.click();
+    expect(editFlow).not.toHaveBeenCalled();
+    await shouldHappen(
+      () => div.querySelector('.ticl-e-tree-node-selected .ticl-e-tree-node-text')?.textContent === 'basicModal'
+    );
+    expect(flow.queryValue('#main.basicModal.open')).toBe(false);
+  });
+
+  it('opens a second design page for a target and falls back to its dataflow layer for an unrendered sibling', async () => {
+    const other = `${path}Second`;
+    const layer = `${other}.#main`;
+    Root.instance.addFlow(path, {'#main': {'#is': 'react:span'}});
+    Root.instance.addFlow(other, {
+      '#main': {
+        '#is': 'react:div',
+        '#order': ['deck'],
+        'deck': {
+          '#is': 'react:view-deck',
+          '#order': ['first', 'target'],
+          'first': {'#is': 'react:span', 'content': 'First'},
+          'target': {'#is': 'react:span', 'content': 'Target'},
+        },
+        'calculation': {'#is': 'add'},
+      },
+    });
+    const [, conn] = makeLocalConnection(Root.instance);
+    let context: React.ContextType<typeof TicloLayoutContextType>;
+    function Panel(): null {
+      context = useContext(TicloLayoutContextType);
+      return null;
+    }
+    const design = vi.fn();
+    function Host() {
+      const [page, setPage] = useState(path);
+      const [dataflow, setDataflow] = useState('');
+      return (
+        <DesignerApp
+          value={{
+            editFlow: setDataflow,
+            getBlockView: () => ({
+              kind: 'designer',
+              basePath: other,
+              open: () => {
+                design();
+                setPage(other);
+              },
+            }),
+          }}
+        >
+          {dataflow ? (
+            <BlockStage key={dataflow} conn={conn} basePath={dataflow} />
+          ) : (
+            <DesignerStage key={page} root={Root.instance} conn={conn} basePath={page} />
+          )}
+          <Panel />
+        </DesignerApp>
+      );
+    }
+    loadTemplate(<Host />);
+    await shouldHappen(() => context?.activeStage?.basePath === path);
+    context.revealBlock(`${layer}.deck.target`, conn);
+    await shouldHappen(() => context.activeStage?.selection.paths[0] === `${layer}.deck.target`);
+    expect(context.activeStage.kind).toBe('designer');
+    context.revealBlock(layer, conn);
+    await shouldHappen(() => context.activeStage?.selection.paths[0] === layer);
+    context.revealBlock(`${layer}.calculation`, conn);
+    await shouldHappen(() => context.activeStage?.selection.paths[0] === `${layer}.calculation`);
+    expect(context.activeStage.kind).toBe('dataflow');
+    expect(context.activeStage.basePath).toBe(layer);
+    expect(design).toHaveBeenCalledOnce();
   });
 
   it('reveals selected descendants in nested View Decks without saving selection or changing bindings', async () => {
@@ -671,7 +766,11 @@ describe('DesignerStage', () => {
         tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
         querySingle("//div.ticl-e-tree-node-text[text()='b']", tree())
     );
-    expect(querySingle(`//div.ticl-e-tree-node-text[text()='${path}']`, tree())).toBeNull();
+    expect(
+      Array.from(tree().querySelectorAll('.ticl-e-node-tree .ticl-e-tree-node-text')).find(
+        (el) => el.textContent === path
+      )
+    ).toBeUndefined();
     expect(querySingle("//div.ticl-e-tree-node-text[text()='outside']", tree())).toBeNull();
 
     const page = div.querySelector('.ticl-d-page');
@@ -746,7 +845,7 @@ describe('DesignerStage', () => {
       () =>
         activeStage.main === replacement &&
         tree().querySelector('.ticl-e-tree-node-text[title="#main"]') &&
-        tree().querySelectorAll('.ticl-e-tree-node').length === 1
+        tree().querySelectorAll('.ticl-e-node-tree .ticl-e-tree-node').length === 1
     );
     expect(activeStage.selection.blocks).toEqual([]);
   });
@@ -959,7 +1058,7 @@ describe('DesignerStage', () => {
     }
   });
 
-  it('opens the root dataflow from its designer tab and bulk closes only eligible siblings', async () => {
+  it('bulk closes only eligible sibling stage tabs and keeps a shared flow loaded', async () => {
     await initEditor();
     const root = new Root();
     const storage = new MemoryFlowStorage();
@@ -978,13 +1077,9 @@ describe('DesignerStage', () => {
     const right = BlockStagePane.createDockTab(`${path}.right`, conn);
     const otherPanel = BlockStagePane.createDockTab(`${path}.#main`, conn);
     let layout: DockLayout;
-    const openFlow = vi.fn(() => {
-      if (!layout.updateTab(flowTab.id, null, true)) layout.dockMove(flowTab, 'main', 'middle');
-      return flowTab.id;
-    });
     const id = `designer:${path}`;
     const designer = createStageTab(
-      {id, path, conn, onSave: save, onOpenFlow: openFlow},
+      {id, path, conn, onSave: save},
       <DesignerStage root={root} conn={conn} basePath={path} stageId={id} />
     );
     try {
@@ -997,7 +1092,10 @@ describe('DesignerStage', () => {
             defaultLayout={{
               dockbox: {
                 mode: 'horizontal',
-                children: [{id: 'main', tabs: [left, designer, dirty, right], activeId: left.id}, {tabs: [otherPanel]}],
+                children: [
+                  {id: 'main', tabs: [left, flowTab, designer, dirty, right], activeId: left.id},
+                  {tabs: [otherPanel]},
+                ],
               },
             }}
             style={{width: 1000, height: 500}}
@@ -1020,7 +1118,8 @@ describe('DesignerStage', () => {
         () =>
           div.querySelector('.ticl-d-page') &&
           dirty.stage.canCloseWithoutSaving() &&
-          designer.stage.canCloseWithoutSaving()
+          designer.stage.canCloseWithoutSaving() &&
+          flowTab.stage.canCloseWithoutSaving()
       );
       const closeRight = await menuItem(id, 'Close Tabs to the Right');
       await conn.setValue(`${dirtyPath}.value`, 2, true);
@@ -1028,21 +1127,12 @@ describe('DesignerStage', () => {
       closeRight.click();
       await shouldHappen(() => !layout.find(right.id));
       expect(layout.find(left.id)).toBeDefined();
+      expect(layout.find(flowTab.id)).toBeDefined();
+      expect(layout.find(designer.id)).toBeDefined();
       expect(layout.find(dirty.id)).toBeDefined();
 
-      (await menuItem(id, 'Open Flow')).click();
-      await shouldHappen(() => layout.find(flowTab.id) && flowTab.stage.canCloseWithoutSaving());
-      expect(openFlow).toHaveBeenCalledWith(path, save);
-      expect(layout.find(id)).toBeDefined();
-      const focused = (tabId: string) =>
-        div.querySelector(`[data-node-key="${tabId}"] .ticl-e-stage-panel-tab-focused`);
-      await shouldHappen(() => focused(flowTab.id));
-      div.querySelector<HTMLElement>(`[data-node-key="${otherPanel.id}"] .ticl-e-stage-panel-tab`).click();
-      await shouldHappen(() => focused(otherPanel.id));
-      (await menuItem(id, 'Open Flow')).click();
-      await shouldHappen(() => focused(flowTab.id));
       (await menuItem(flowTab.id, 'Close Other Tabs')).click();
-      await expect.poll(() => [left.id, id, flowTab.id].filter((id) => layout.find(id))).toEqual([flowTab.id]);
+      await expect.poll(() => [left.id, id, flowTab.id].filter((tabId) => layout.find(tabId))).toEqual([flowTab.id]);
       await shouldHappen(() => !div.querySelector('.ticl-d-stage'));
       expect(root.getFlowState({library: 'main', kind: 'flow', name: 'Page'})).toBe('enabled');
       for (const tab of [flowTab, dirty, otherPanel]) expect(layout.find(tab.id)).toBeDefined();
@@ -1382,5 +1472,32 @@ describe('DesignerStage', () => {
       await root.stop({discardChanges: true});
       root.destroy();
     }
+  });
+
+  it('contains position: fixed elements within the stage', async () => {
+    Root.instance.addFlow(path, {
+      '#main': {
+        '#is': 'react:absolute',
+        '#order': ['overlay'],
+        'overlay': {
+          '#is': 'react:div',
+          '#optional': ['id'],
+          'id': 'fixed-overlay',
+          'style': {position: 'fixed', insetInlineEnd: 24, bottom: 24, width: 40, height: 40},
+        },
+      },
+    });
+    const [, conn] = makeLocalConnection(Root.instance);
+    const [, div] = loadTemplate(
+      <div style={{position: 'fixed', left: 20, top: 20, width: 320, height: 220}}>
+        <DesignerStage root={Root.instance} conn={conn} basePath={path} />
+      </div>
+    );
+    const stageEl = await shouldHappen(() => div.querySelector<HTMLElement>('.ticl-d-stage'));
+    const overlayEl = await shouldHappen(() => div.querySelector<HTMLElement>('#fixed-overlay'));
+    const stageRect = stageEl.getBoundingClientRect();
+    const overlayRect = overlayEl.getBoundingClientRect();
+    expect(Math.abs(overlayRect.right - (stageRect.right - 24))).toBeLessThanOrEqual(1);
+    expect(Math.abs(overlayRect.bottom - (stageRect.bottom - 24))).toBeLessThanOrEqual(1);
   });
 });

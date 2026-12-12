@@ -6,8 +6,17 @@ import {renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiCommonConfigs, uiNativePropsProperty} from '../util/props.ts';
+import {
+  UiOpenFunction,
+  mergeUiProps,
+  uiCommonConfigs,
+  uiHideProperty,
+  uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
+} from '../util/props.ts';
 import {useUiChildren} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const popoverPlacements = [
   'top',
@@ -30,20 +39,22 @@ const popoverPropMap = {
   title: {value: UiValues.any},
   placement: {value: UiValues.optionalSelect, options: popoverPlacements},
   trigger: {value: UiValues.any},
-  color: {value: UiValues.optionalString},
   open: {value: UiValues.optionalBoolean},
+};
+
+const popoverOptionalMap = {
+  color: {value: UiValues.optionalString},
   arrow: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+  onOpenChange: UiOptional.event,
+  afterOpenChange: UiOptional.event,
 };
 
 const popoverOmitKeys = new Set(['children', 'ref']);
 
 export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
-  const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
-    block,
-    popoverPropMap
-  );
+  const {title, placement, trigger, open} = useBlockProps(block, popoverPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, popoverOptionalMap);
   const popupChildren = useUiChildren(block, true);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
@@ -52,7 +63,9 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (opt.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -67,12 +80,12 @@ export function PopoverAddon({block, children, ref: externalRef, ...rest}: UiAdd
     content: popupChildren.length ? renderChildren(popupChildren) : undefined,
     placement: placement as TooltipPlacement | undefined,
     trigger: trigger as PopoverProps['trigger'],
-    color,
+    color: opt.color,
     open: controlOpen !== undefined ? Boolean(controlOpen) : isControlled ? false : undefined,
-    arrow,
-    destroyOnHidden,
+    arrow: opt.arrow,
+    destroyOnHidden: opt.destroyOnHidden,
     onOpenChange: handleOpenChange,
-    afterOpenChange: handleAfterOpenChange,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: popoverOmitKeys});
@@ -94,19 +107,22 @@ const popoverOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'popover',
     icon: 'antd:message',
+    mode: 'onCall',
     tags: ['ui-addon'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'content', type: 'any'},
       {name: 'placement', type: 'select', options: popoverPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: popoverTriggers},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
     ],
     optional: popoverOptional,
     optionalSuggestions: ['color', 'arrow', 'onOpenChange', 'props'],

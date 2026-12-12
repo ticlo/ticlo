@@ -24,7 +24,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -37,7 +37,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Page navigation with size changer, quick jumper, simple mode, and synced outputs."
@@ -47,9 +47,9 @@
         "#is": "ui:card",
         "title": "Basic Pagination",
         "#order": [
-          "pgn"
+          "pagination"
         ],
-        "pgn": {
+        "pagination": {
           "#is": "ui:pagination",
           "current": 1,
           "total": 50
@@ -59,19 +59,23 @@
         "#is": "ui:card",
         "title": "Changer, Quick Jumper & Live State",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "pgn",
-            "readout"
+            "pagination",
+            "readoutText"
           ],
           "style": {
             "gap": 10
           },
-          "pgn": {
+          "pagination": {
             "#is": "ui:pagination",
+            "#optional": [
+              "pageSizeOptions",
+              "pageSizeOutput"
+            ],
             "current": 2,
             "pageSize": 20,
             "total": 500,
@@ -82,24 +86,41 @@
               20,
               50,
               100
+            ],
+            "@b-p": [
+              "current",
+              "pageSizeOutput"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
             ]
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              228
+            ],
             "~content": {
               "#is": "join",
-              "separator": " | ",
-              "~0": {
-                "#is": "join",
-                "0": "Page: ",
-                "~1": "##.##.##.pgn.current"
-              },
-              "~1": {
-                "#is": "join",
-                "0": "Page Size: ",
-                "~1": "##.##.##.pgn.pageSizeOutput"
-              }
+              "[]": 4,
+              "0": "Page: ",
+              "~1": "##.##.pagination.current",
+              "2": " | Page Size: ",
+              "~3": "##.##.pagination.pageSizeOutput",
+              "@b-p": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ]
             }
           }
         }
@@ -108,26 +129,29 @@
         "#is": "ui:card",
         "title": "Small & Simple Variants",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "smallPgn",
-            "simplePgn"
+            "smallPagination",
+            "simplePagination"
           ],
           "style": {
             "gap": 12
           },
-          "smallPgn": {
+          "smallPagination": {
             "#is": "ui:pagination",
             "size": "small",
             "total": 80,
             "showSizeChanger": true,
             "showQuickJumper": true
           },
-          "simplePgn": {
+          "simplePagination": {
             "#is": "ui:pagination",
+            "#optional": [
+              "simple"
+            ],
             "simple": true,
             "current": 2,
             "total": 50

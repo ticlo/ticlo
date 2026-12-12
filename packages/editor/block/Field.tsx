@@ -19,13 +19,15 @@ import {
   ValueSubscriber,
   voidFunction,
   getDisplayName,
+  getBlockRefPath,
+  type DataMap,
 } from '@ticlo/core/editor.ts';
 import {TIcon} from '../icon/Icon.tsx';
 import {DragDropDiv, DragDrop, DragState} from 'rc-dock';
 import type {DragHandler} from 'rc-dock/lib/dragdrop/DragManager.js';
 import {Tooltip} from 'antd';
 import {FieldValue, InlineFieldValue, getInlineEditorDesc} from './FieldValue.tsx';
-import {isBindable, propAcceptsBlock} from '@ticlo/core';
+import {isBindable, propAcceptsBlock, propMatchesBlockTags} from '@ticlo/core';
 import {LocalizedPropertyName} from '../component/LocalizedLabel.tsx';
 import {PropertyDropdown} from '../popup/PropertyDropdown.tsx';
 import {BlockDropdown} from '../popup/BlockDropdown.tsx';
@@ -94,7 +96,7 @@ export class FieldItem extends DataRendererItem {
   inlineDesc?: PropDesc;
 
   indent = 0;
-  subBlock?: SubBlockItem;
+  nestedBlock?: NestedBlockItem;
 
   x: number = 0;
   y: number = 0;
@@ -110,24 +112,47 @@ export class FieldItem extends DataRendererItem {
     return this.block.isSourceBlock && !(this.name === '#call' && (this.block as BlockItem).headerCallField);
   }
 
+  syncNestedBlock() {
+    let nextPath: string;
+    let nextIsChildBlock = false;
+    if (this._bindingTargetPath && this._bindingPath === `~${this.name}.#output`) {
+      nextPath = `${this.block.path}.~${this.name}`;
+    } else if (
+      this.name &&
+      !this._bindingPath &&
+      !this.hideInputBinding &&
+      getBlockRefPath(this.cache.value) === `${this.block.path}.${this.name}`
+    ) {
+      nextPath = `${this.block.path}.${this.name}`;
+      nextIsChildBlock = true;
+    }
+    if (
+      (this.nestedBlock == null && nextPath == null) ||
+      (this.nestedBlock && this.nestedBlock.path === nextPath && this.nestedBlock.isChildBlock === nextIsChildBlock)
+    ) {
+      return false;
+    }
+    if (this.nestedBlock) {
+      this.nestedBlock.destroy();
+      this.nestedBlock = null;
+    }
+    if (nextPath) {
+      this.nestedBlock = new NestedBlockItem(this.block.stage, nextPath, this, nextIsChildBlock);
+    }
+    this.block.onFieldsChanged();
+    return true;
+  }
+
   setBindingPath(str: string, force = false) {
     if (str !== this._bindingPath || force) {
       if (this._bindingTargetPath) {
         this.block.stage.unlinkField(this._bindingTargetPath, this);
-      }
-      if (this.subBlock) {
-        // subBlock can only exist on one binding path, it always disappears when binding path change
-        this.subBlock.destroy();
-        this.subBlock = null;
-        this.block.onFieldsChanged();
       }
       this._bindingPath = str;
       this._bindingTargetPath = this.hideInputBinding ? null : resolvePath(this.block.path, this._bindingPath);
 
       if (this._bindingTargetPath) {
         if (this._bindingPath === `~${this.name}.#output`) {
-          // binding block
-          this.subBlock = new SubBlockItem(this.block.stage, `${this.block.path}.~${this.name}`, this);
           this.removeInWire();
         } else {
           // binding wire
@@ -136,6 +161,7 @@ export class FieldItem extends DataRendererItem {
       } else {
         this.removeInWire();
       }
+      this.syncNestedBlock();
       return true;
     }
     return false;
@@ -165,7 +191,7 @@ export class FieldItem extends DataRendererItem {
       this.x = x;
       this.y = y;
       this.w = w;
-      // don't redraw subblock's wire, because they will be redrawn in its updateFieldPos()
+      // don't redraw nested block's wire, because they will be redrawn in its updateFieldPos()
       this.redrawWire(false, true);
     }
     if (!arrayEqual(indents, this.indents)) {
@@ -173,12 +199,12 @@ export class FieldItem extends DataRendererItem {
       this.forceUpdate();
     }
     y += dy;
-    if (this.subBlock) {
-      if (this.subBlock.hidden) {
+    if (this.nestedBlock) {
+      if (this.nestedBlock.hidden) {
         // share the same row with hidden properties
-        y = this.subBlock.updateFieldPos(x, y - dy, w, 0, indents) + dy;
+        y = this.nestedBlock.updateFieldPos(x, y - dy, w, 0, indents) + dy;
       } else {
-        y = this.subBlock.updateFieldPos(x, y, w, dy, indents);
+        y = this.nestedBlock.updateFieldPos(x, y, w, dy, indents);
       }
     }
 
@@ -192,8 +218,8 @@ export class FieldItem extends DataRendererItem {
     for (const outWire of this.outWires) {
       outWire.redraw(posChanged);
     }
-    if (recursiv && this.subBlock) {
-      for (const [name, child] of this.subBlock.fieldItems) {
+    if (recursiv && this.nestedBlock) {
+      for (const [name, child] of this.nestedBlock.fieldItems) {
         child.redrawWire(true, posChanged);
       }
     }
@@ -213,10 +239,10 @@ export class FieldItem extends DataRendererItem {
       const change = response.change;
       if (!deepEqual(response.cache, this.cache)) {
         this.cache = response.cache;
-        if (
-          (Object.hasOwn(change, 'bindingPath') && this.setBindingPath(response.cache.bindingPath)) ||
-          Object.hasOwn(change, 'hasListener')
-        ) {
+        const bindingChanged = Object.hasOwn(change, 'bindingPath') && this.setBindingPath(response.cache.bindingPath);
+        const childChanged =
+          (Object.hasOwn(change, 'value') || Object.hasOwn(change, 'bindingPath')) && this.syncNestedBlock();
+        if (bindingChanged || childChanged || Object.hasOwn(change, 'hasListener')) {
           this.forceUpdate();
         }
       }
@@ -240,8 +266,8 @@ export class FieldItem extends DataRendererItem {
       this.block.stage.unlinkField(this._bindingTargetPath, this);
     }
     this.removeInWire();
-    if (this.subBlock) {
-      this.subBlock.destroy();
+    if (this.nestedBlock) {
+      this.nestedBlock.destroy();
     }
   }
 
@@ -255,11 +281,16 @@ export class FieldItem extends DataRendererItem {
   }
 
   render(): React.ReactNode {
-    if (this.subBlock) {
+    if (this.nestedBlock) {
       return (
-        <div key={this.path} className="ticl-e-field-subblock">
+        <div
+          key={this.path}
+          className={
+            this.nestedBlock.isChildBlock ? 'ticl-e-field-nested ticl-e-field-nested-child' : 'ticl-e-field-nested'
+          }
+        >
           <FieldView key={this.path} item={this} />
-          {this.subBlock.renderFields()}
+          {this.nestedBlock.renderFields()}
         </div>
       );
     } else {
@@ -351,10 +382,10 @@ export class BlockHeaderView extends PureDataRenderer<BlockHeaderProps, any> {
     let showOutBound = false;
 
     if (item) {
-      showOutBound = item.cache.hasListener || (item.subBlock && item.subBlock.hidden);
+      showOutBound = item.cache.hasListener || (item.nestedBlock && item.nestedBlock.hidden);
       if (item.cache.bindingPath) {
         inBoundClass = 'ticl-e-slot ticl-e-inbound';
-        if (item.subBlock) {
+        if (item.nestedBlock) {
           inBoundClass = null;
         } else if (item.inWire) {
           inBoundTitle = item.cache.bindingPath;
@@ -407,9 +438,9 @@ export class BlockHeaderView extends PureDataRenderer<BlockHeaderProps, any> {
           </div>
         ) : null}
         {showOutBound ? <div className="ticl-e-outbound" /> : null}
-        {item?.subBlock ? (
-          <div className="ticl-e-field-subicon">
-            <TIcon icon={item.subBlock.desc.icon} />
+        {item?.nestedBlock ? (
+          <div className="ticl-e-field-nested-icon">
+            <TIcon icon={item.nestedBlock.desc.icon} />
           </div>
         ) : null}
         <TIcon icon={icon} />
@@ -469,6 +500,20 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
     this.dragWire = null;
     this.forceUpdate();
   };
+  private getDropBlockData(): DataMap | null {
+    const {item} = this.props;
+    const blockData = DragState.getData('blockData', item.getBaseConn());
+    if (blockData && Object.hasOwn(blockData, '#is')) {
+      const draggedDesc = item
+        .getConn()
+        .watchDesc(blockData['#is'], getDescModule(blockData['#is'], item.block.stage.getFuncModule()));
+      if (propMatchesBlockTags(item.desc, draggedDesc) && this.context.canCreateBlock(item.path, blockData['#is'])) {
+        return blockData;
+      }
+    }
+    return null;
+  }
+
   onDragOver = (e: DragState) => {
     const {item} = this.props;
     if (e.dragType === 'right') {
@@ -497,6 +542,10 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
           e.accept('tico-svg-link');
           return;
         }
+        if (this.getDropBlockData()) {
+          e.accept('tico-txt-plus');
+          return;
+        }
       }
     }
 
@@ -521,14 +570,18 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
           // return 'field' to indicate the value is dropped on a property, this reset the moving block to original position
           return 'field';
         }
+        const blockData = this.getDropBlockData();
+        if (blockData) {
+          void item.getConn().addBlock(item.path, blockData);
+        }
       }
     }
   };
 
   onNameDoubleClick = (event: React.MouseEvent) => {
     const {item} = this.props;
-    if (item.subBlock && this.context.canWriteField(`${item.subBlock.path}.@b-hide`)) {
-      item.getConn().setValue(`${item.subBlock.path}.@b-hide`, item.subBlock.hidden ? undefined : true);
+    if (item.nestedBlock && this.context.canWriteField(`${item.nestedBlock.path}.@b-hide`)) {
+      item.getConn().setValue(`${item.nestedBlock.path}.@b-hide`, item.nestedBlock.hidden ? undefined : true);
     }
   };
 
@@ -536,15 +589,22 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
     const {item} = this.props;
     const desc = item.block.desc;
     const editorDesc = item.cache.bindingPath == null && item.name !== '@b-inline' && item.inlineDesc;
+    const isCallEvent = editorDesc && editorDesc.type === 'event' && item.name === '#call';
     const inlineDesc =
       editorDesc &&
       this.context.can({
-        cmd: editorDesc.type === 'event' ? 'callFunction' : editorDesc.type === 'service' ? 'bind' : 'set',
-        path: editorDesc.type === 'event' ? item.block.path : item.path,
+        cmd: isCallEvent
+          ? 'callFunction'
+          : editorDesc.type === 'event'
+            ? 'update'
+            : editorDesc.type === 'service'
+              ? 'bind'
+              : 'set',
+        path: isCallEvent ? item.block.path : item.path,
       }) &&
       editorDesc;
 
-    let showOutBound = item.cache.hasListener || (item.subBlock && item.subBlock.hidden);
+    let showOutBound = item.cache.hasListener || (item.nestedBlock && item.nestedBlock.hidden);
 
     let fieldClass = 'ticl-e-field';
     let inBoundClass = 'ticl-e-slot';
@@ -554,8 +614,8 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
       inBoundClass = null;
     } else if (item.cache.bindingPath) {
       inBoundClass = 'ticl-e-slot ticl-e-inbound';
-      if (item.subBlock) {
-        if (item.subBlock.hidden) {
+      if (item.nestedBlock) {
+        if (item.nestedBlock.hidden) {
           fieldClass = 'ticl-e-field ticl-e-field-close';
         } else {
           inBoundClass = null;
@@ -570,6 +630,12 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
         inBoundClass += ' ticl-e-inbound-path';
         inBoundText = item.cache.bindingPath;
       }
+    } else if (item.nestedBlock) {
+      if (item.nestedBlock.hidden) {
+        fieldClass = 'ticl-e-field ticl-e-field-close';
+      } else {
+        inBoundClass = null;
+      }
     } else if (item.desc?.readonly || !this.context.canBindField(item.path)) {
       inBoundClass = null;
     }
@@ -583,11 +649,13 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
         funcDesc={item.block.desc}
         propDesc={item.desc}
         bindingPath={item._bindingPath}
+        hasListener={item.cache.hasListener}
         conn={item.getConn()}
         display={true}
+        fromBlockStage
         paths={item.pathArrayCache}
         name={item.name}
-        onAddSubBlock={voidFunction} // TODO
+        onAddBindingBlock={voidFunction} // TODO
         // group={group}
         // valueDefined={valueDefined}
         // isCustom={isCustom}
@@ -618,14 +686,16 @@ export class FieldView extends PureDataRenderer<FieldViewProps, any> {
         {showOutBound || this.dragWire ? <div className="ticl-e-outbound" /> : null}
         {indentChildren}
         <div className="ticl-e-field-name" onDoubleClick={this.onNameDoubleClick}>
-          {item.subBlock ? (
-            <div className="ticl-e-field-subicon" style={{left: item.indents.length * 18}}>
-              <TIcon icon={item.subBlock.desc.icon} />
+          {item.nestedBlock ? (
+            <div className="ticl-e-field-nested-icon" style={{left: item.indents.length * 18}}>
+              <TIcon icon={item.nestedBlock.desc.icon} />
             </div>
           ) : null}
           {propName}
         </div>
-        {inlineDesc ? (
+        {item.nestedBlock?.isChildBlock ? (
+          <div className="ticl-e-field-value">{item.nestedBlock.isValue ?? ''}</div>
+        ) : inlineDesc ? (
           <InlineFieldValue
             key={item.path}
             conn={item.getConn()}
@@ -900,10 +970,15 @@ class BlockSelfFieldItem extends FieldItem {
   }
 }
 
-class SubBlockItem extends BaseBlockItem {
+class NestedBlockItem extends BaseBlockItem {
   parentField: FieldItem;
 
-  constructor(stage: Stage, path: string, field: FieldItem) {
+  constructor(
+    stage: Stage,
+    path: string,
+    field: FieldItem,
+    readonly isChildBlock = false
+  ) {
     super(stage, path);
     this.parentField = field;
     this.startSubscribe();
@@ -993,6 +1068,7 @@ export class BlockItem extends BaseBlockItem {
 
   selected: boolean = false;
   selectedAddon: string | null = null;
+  revealOnRender = false;
 
   actualFields: string[] = [];
   headerCallField = false;

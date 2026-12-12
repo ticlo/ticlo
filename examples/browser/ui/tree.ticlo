@@ -1,40 +1,5 @@
 {
   "#is": "",
-  "sampleNodes": [
-    {
-      "key": "0-0",
-      "title": "packages",
-      "children": [
-        {
-          "key": "0-0-0",
-          "title": "core",
-          "children": [
-            {
-              "key": "0-0-0-0",
-              "title": "Block.ts",
-              "isLeaf": true
-            },
-            {
-              "key": "0-0-0-1",
-              "title": "Flow.ts",
-              "isLeaf": true
-            }
-          ]
-        },
-        {
-          "key": "0-0-1",
-          "title": "ui",
-          "children": [
-            {
-              "key": "0-0-1-0",
-              "title": "Table.tsx",
-              "isLeaf": true
-            }
-          ]
-        }
-      ]
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -57,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -70,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Checkable tree with connecting lines, directory tree, and selected/checked key outputs."
@@ -80,33 +45,95 @@
         "#is": "react:horizontal",
         "#order": [
           "treeCard",
-          "dirCard"
+          "directoryCard"
         ],
         "style": {
           "gap": 16,
           "alignItems": "stretch"
         },
+        "treeData": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "nodes",
+              "type": "array",
+              "pinned": true
+            }
+          ],
+          "nodes": [
+            {
+              "key": "0-0",
+              "title": "packages",
+              "children": [
+                {
+                  "key": "0-0-0",
+                  "title": "core",
+                  "children": [
+                    {
+                      "key": "0-0-0-0",
+                      "title": "Block.ts",
+                      "isLeaf": true
+                    },
+                    {
+                      "key": "0-0-0-1",
+                      "title": "Flow.ts",
+                      "isLeaf": true
+                    }
+                  ]
+                },
+                {
+                  "key": "0-0-1",
+                  "title": "ui",
+                  "children": [
+                    {
+                      "key": "0-0-1-0",
+                      "title": "Table.tsx",
+                      "isLeaf": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "@b-p": [
+            "nodes"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            168
+          ]
+        },
         "treeCard": {
           "#is": "ui:card",
           "title": "Checkable Tree",
+          "@b-xyw": [
+            276,
+            36,
+            180
+          ],
           "style": {
             "flex": 1
           },
           "#order": [
-            "col"
+            "column"
           ],
-          "col": {
+          "column": {
             "#is": "react:vertical",
             "#order": [
               "tree",
-              "readout"
+              "readoutText"
             ],
             "style": {
               "gap": 10
             },
             "tree": {
               "#is": "ui:tree",
-              "~treeData": "##.##.##.##.##.##.sampleNodes",
+              "#optional": [
+                "showLine",
+                "checkedKeysOutput"
+              ],
+              "~treeData": "##.##.##.treeData.nodes",
               "checkable": true,
               "showLine": true,
               "expandedKeys": [
@@ -118,35 +145,73 @@
               ],
               "selectedKeys": [
                 "0-0-1-0"
+              ],
+              "@b-p": [
+                "treeData",
+                "checkedKeysOutput"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                192
               ]
             },
-            "readout": {
+            "joinKeys": {
+              "#is": "join",
+              "[]": 1,
+              "separator": ", ",
+              "~0": "##.tree.checkedKeysOutput",
+              "@b-p": [
+                "0",
+                "separator",
+                "#output"
+              ],
+              "@b-xyw": [
+                300,
+                60,
+                204
+              ]
+            },
+            "readoutText": {
               "#is": "ui:text",
               "type": "secondary",
+              "@b-p": [
+                "content"
+              ],
+              "@b-xyw": [
+                576,
+                60,
+                204
+              ],
               "~content": {
                 "#is": "join",
                 "0": "Checked: ",
-                "~1": {
-                  "#is": "join",
-                  "separator": ", ",
-                  "~0": "##.##.##.tree.checkedKeysOutput"
-                }
+                "~1": "##.##.joinKeys.#output",
+                "@b-p": [
+                  "0",
+                  "1"
+                ]
               }
             }
           }
         },
-        "dirCard": {
+        "directoryCard": {
           "#is": "ui:card",
           "title": "DirectoryTree",
+          "@b-xyw": [
+            276,
+            132,
+            180
+          ],
           "style": {
             "flex": 1
           },
           "#order": [
-            "dir"
+            "directoryTree"
           ],
-          "dir": {
+          "directoryTree": {
             "#is": "ui:directory-tree",
-            "~treeData": "##.##.##.##.##.sampleNodes",
+            "~treeData": "##.##.treeData.nodes",
             "multiple": true,
             "expandedKeys": [
               "0-0",
@@ -154,6 +219,9 @@
             ],
             "selectedKeys": [
               "0-0-1-0"
+            ],
+            "@b-p": [
+              "treeData"
             ]
           }
         }

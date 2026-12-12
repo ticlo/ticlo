@@ -35,6 +35,8 @@ export interface TicloStage<Selection extends TicloSelection = TicloSelection> e
   nodeTreeTags?: readonly string[];
   selection: Selection;
   select: (paths: string[]) => void;
+  /** Select and scroll to a block shown on this canvas. */
+  revealBlock?(path: string): boolean;
 }
 
 export interface TicloCurrentFlow<Stage extends TicloStage = TicloStage> {
@@ -50,6 +52,11 @@ export interface TicloCurrentFlow<Stage extends TicloStage = TicloStage> {
 
 export interface TicloLayoutContext<Stage extends TicloStage = TicloStage> extends Partial<TicloCurrentFlow<Stage>> {
   editFlow?(path: string, onSave: () => void): void;
+  editWorker?(path: string, onSave: () => void): void;
+
+  revealBlock?(path: string, conn: ClientConn): void;
+  /** An alternate view that may render this block, such as a design page. */
+  getBlockView?(path: string): {basePath: string; kind: string; open(): void} | undefined;
 
   editProperty?(paths: string[], propDesc: PropDesc, defaultValue?: any, mime?: string, readonly?: boolean): void;
   editValue?(value: unknown, desc: PropDesc, onChange?: (value: unknown) => void): void;

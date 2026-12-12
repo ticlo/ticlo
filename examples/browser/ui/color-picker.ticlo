@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Color picker with hex/rgb/hsb formats, presets, alpha control, and live preview swatch."
@@ -51,54 +51,95 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "mainPicker",
-            "swatch",
-            "smallPicker",
-            "largePicker",
-            "noAlpha"
+            "mainColorPicker",
+            "swatchDiv",
+            "smallColorPicker",
+            "largeColorPicker",
+            "noAlphaColorPicker"
           ],
           "style": {
             "gap": 14,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "mainPicker": {
+          "mainColorPicker": {
             "#is": "ui:color-picker",
             "value": "#1677ff",
             "showText": true,
-            "allowClear": true
+            "allowClear": true,
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
+            ]
           },
-          "swatch": {
+          "swatchDiv": {
             "#is": "react:div",
-            "style": {
-              "width": 120,
-              "height": 32,
-              "borderRadius": 6,
-              "border": "1px solid #d9d9d9",
-              "display": "flex",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "color": "#ffffff",
-              "fontWeight": 600,
-              "~backgroundColor": "##.##.mainPicker.value"
+            "~style": {
+              "#is": "html:create-style",
+              "#optional": [
+                "backgroundColor"
+              ],
+              "#extend": {
+                "width": 120,
+                "height": 32,
+                "borderRadius": 6,
+                "border": "1px solid #d9d9d9",
+                "display": "flex",
+                "alignItems": "center",
+                "justifyContent": "center",
+                "color": "#ffffff",
+                "fontWeight": 600
+              },
+              "~backgroundColor": "##.##.mainColorPicker.value",
+              "@b-p": [
+                "backgroundColor"
+              ]
             },
-            "~content": "##.mainPicker.value"
+            "~content": "##.mainColorPicker.value",
+            "@b-p": [
+              "content",
+              "style"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ]
           },
-          "smallPicker": {
+          "smallColorPicker": {
             "#is": "ui:color-picker",
             "size": "small",
-            "value": "#52c41a"
+            "value": "#52c41a",
+            "@b-xyw": [
+              36,
+              132,
+              168
+            ]
           },
-          "largePicker": {
+          "largeColorPicker": {
             "#is": "ui:color-picker",
             "size": "large",
-            "value": "#722ed1"
+            "value": "#722ed1",
+            "@b-xyw": [
+              36,
+              204,
+              168
+            ]
           },
-          "noAlpha": {
+          "noAlphaColorPicker": {
             "#is": "ui:color-picker",
             "disabledAlpha": true,
             "showText": true,
-            "value": "#fa541c"
+            "value": "#fa541c",
+            "@b-xyw": [
+              36,
+              276,
+              168
+            ]
           }
         }
       },
@@ -106,10 +147,13 @@
         "#is": "ui:card",
         "title": "Preset Palettes & RGB Format",
         "#order": [
-          "presetPicker"
+          "presetColorPicker"
         ],
-        "presetPicker": {
+        "presetColorPicker": {
           "#is": "ui:color-picker",
+          "#optional": [
+            "presets"
+          ],
           "value": "rgb(22, 119, 255)",
           "format": "rgb",
           "showText": true,

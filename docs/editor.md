@@ -23,6 +23,13 @@ Block is removed or its Flow is unloaded.
 
 Selecting a nested block in the Dataflow Outline shows its properties. Canvas
 highlights remain on selected blocks and addons that the stage displays.
+The property menu’s **Binding Targets** submenu lists direct downstream fields,
+and its **Binding Path** header search button resolves the upstream source via
+`getBindingSource`. Their magnifiers select and scroll to the target or source
+block on the current canvas when possible.
+The host can supply a candidate page with `getBlockView`. If that page cannot
+reveal the block, the editor opens its dataflow layer. Addons use the layer
+containing their owner so the selected addon appears in the block footer.
 
 Save, copy, paste, delete, undo, and redo target only the active stage. Unsupported
 or declined commands do not fall through. External controls use `runStageCommand`.
@@ -61,12 +68,12 @@ descriptors require the owning `funcModule` path; see
 [connection scope](core.md#connection-layer).
 
 An empty object property uses a button with a string `create` and a Select with
-an array of embedded Block types. A string `create` also supports converting a
-value to an embedded Block. The editor can convert an embedded Block's output
+an array of binding Block types. A string `create` also supports converting a
+value to a binding Block. The editor can convert a binding Block's output
 back to a value. Each selected Block retains its own full value during conversion.
 Set `disableObjectTools: true` to hide the conversion menu and keep the `create` picker available.
-Creating an embedded Block binds the property to its output. Setting the property
-back to a value removes the binding and the embedded Block.
+Creating a binding Block binds the property to its output. Setting the property
+back to a value removes the binding and the binding Block.
 Optional/custom fields and `#extend` preserve unlisted data; functions with
 `recipient` receive the full object in that property.
 
@@ -88,9 +95,9 @@ inline setting. Bound and read-only fields display their current values. Removin
 a binding restores the configured inline editor. A binding added while editing
 prevents a draft from being saved to that field.
 
-Inline `object`, `array`, and the corresponding `any` editors can create an
-embedded Block or convert a value into one. Use the property panel to convert an
-embedded Block's output back to a value. Converting an array into an embedded
+Inline `object`, `array`, and the corresponding `any` editors can create a
+binding Block or convert a value into one. Use the property panel to convert a
+binding Block's output back to a value. Converting an array into a binding
 Block requires a `recipient` for the complete array.
 
 In saved data, `"@b-inline": {"input": true}` uses the original property
@@ -124,6 +131,11 @@ Edits remain in a draft until the complete value is committed to the original
 property paths. External changes require reloading the draft before submission.
 Inline worker cells remain in the draft; named workers save to their module.
 Property and column permissions apply throughout.
+
+When a dynamic property switches to `table` or opens in `TableEditor`,
+comma-separated strings, primitive/mixed arrays, scalars, and plain objects are
+converted into table rows according to the descriptor schema (and written
+immediately when switching to `table` on an editable, unbound property).
 
 ## File manager
 

@@ -8,8 +8,8 @@
   "module": "./index.ts",
   "types": "./index.ts",
   "dependencies": {
-    "@noble/ciphers": "^2.4.0",
+    "@noble/ciphers": "^2.5.0",
     "@ticlo/core": "workspace:^",
-    "axios": "^1.7.7"
+    "axios": "^1.22.0"
   }
 }

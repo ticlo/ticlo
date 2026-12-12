@@ -4,19 +4,25 @@ import type {RangePickerProps} from 'antd/es/date-picker/generatePicker/interfac
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const timePickerSizes = ['small', 'medium', 'large'] as const;
 const timePickerStatuses = ['error', 'warning'] as const;
@@ -34,12 +40,6 @@ const timePickerPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: timePickerSizes},
-  needConfirm: {value: UiValues.optionalBoolean},
-  showNow: {value: UiValues.optionalBoolean},
-  status: {value: UiValues.optionalSelect, options: timePickerStatuses},
-  variant: {value: UiValues.optionalSelect, options: timePickerVariants},
-  placement: {value: UiValues.optionalSelect, options: timePickerPlacements},
-  open: {value: UiValues.optionalBoolean},
 };
 
 const timeRangePickerPropMap = {
@@ -52,18 +52,34 @@ const timeRangePickerPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: timePickerSizes},
-  order: {value: UiValues.optionalBoolean},
+};
+
+const commonTimeOptionalMap = {
   needConfirm: {value: UiValues.optionalBoolean},
   status: {value: UiValues.optionalSelect, options: timePickerStatuses},
   variant: {value: UiValues.optionalSelect, options: timePickerVariants},
   placement: {value: UiValues.optionalSelect, options: timePickerPlacements},
+  suffix: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
+  textOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onOpenChange: UiOptional.event,
+};
+
+const timePickerOptionalMap = {
+  ...commonTimeOptionalMap,
+  showNow: {value: UiValues.optionalBoolean},
+};
+
+const timeRangePickerOptionalMap = {
+  ...commonTimeOptionalMap,
+  order: {value: UiValues.optionalBoolean},
 };
 
 const timeOmitKeys = new Set(['children', 'ref', 'picker']);
 
 export function UiTimePicker({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
   const {
     value: rawValue,
     format,
@@ -75,38 +91,43 @@ export function UiTimePicker({block}: {block: Block}) {
     allowClear,
     disabled,
     size,
-    needConfirm,
-    showNow,
-    status,
-    variant,
-    placement,
-    open,
   } = useBlockProps(block, timePickerPropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, timePickerOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonDate(rawValue) : undefined), [rawValue]);
-  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', parsedValue, {
+    parse: parseLuxonDate,
+  });
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (date: DateTime | null, dateString: string | string[]) => {
     const nextDate = date && DateTime.isDateTime(date) && date.isValid ? date : null;
     const nextText = typeof dateString === 'string' ? dateString : (dateString?.[0] ?? '');
     setValue(nextDate);
-    block.updateValue('textOutput', nextText);
+    if (opt.textOutput) {
+      block.updateValue('textOutput', nextText);
+    }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date, dateString);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (opt.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     picker: 'time',
     format,
     use12Hours,
@@ -117,18 +138,21 @@ export function UiTimePicker({block}: {block: Block}) {
     allowClear,
     disabled,
     size: size as SizeType | undefined,
-    needConfirm,
-    showNow,
-    status: status as PickerProps<DateTime>['status'],
-    variant: variant as PickerProps<DateTime>['variant'],
-    placement: placement as PickerProps<DateTime>['placement'],
+    needConfirm: opt.needConfirm,
+    showNow: opt.showNow,
+    status: opt.status as PickerProps<DateTime>['status'],
+    variant: opt.variant as PickerProps<DateTime>['variant'],
+    placement: opt.placement as PickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     onChange: handleChange,
-    onOpenChange: handleOpenChange,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
+  } else if (formField) {
+    shortcuts.value = null;
   }
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -138,7 +162,7 @@ export function UiTimePicker({block}: {block: Block}) {
 }
 
 export function UiTimeRangePicker({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
   const {
     value: rawValue,
     format,
@@ -149,17 +173,15 @@ export function UiTimeRangePicker({block}: {block: Block}) {
     allowClear,
     disabled,
     size,
-    order,
-    needConfirm,
-    status,
-    variant,
-    placement,
-    open,
   } = useBlockProps(block, timeRangePickerPropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, timeRangePickerOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonRange(rawValue) : undefined), [rawValue]);
-  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', parsedValue, {
+    parse: parseLuxonRange,
+  });
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (dates: [DateTime | null, DateTime | null] | null, dateStrings: [string, string]) => {
     const nextRange: [DateTime | null, DateTime | null] | null = dates
@@ -170,22 +192,29 @@ export function UiTimeRangePicker({block}: {block: Block}) {
       : null;
     const nextText = Array.isArray(dateStrings) ? dateStrings : ['', ''];
     setValue(nextRange);
-    block.updateValue('textOutput', nextText);
+    if (opt.textOutput) {
+      block.updateValue('textOutput', nextText);
+    }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(dates, dateStrings);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (opt.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     picker: 'time',
     format,
     use12Hours,
@@ -195,18 +224,21 @@ export function UiTimeRangePicker({block}: {block: Block}) {
     allowClear,
     disabled,
     size: size as SizeType | undefined,
-    order,
-    needConfirm,
-    status: status as RangePickerProps<DateTime>['status'],
-    variant: variant as RangePickerProps<DateTime>['variant'],
-    placement: placement as RangePickerProps<DateTime>['placement'],
+    order: opt.order,
+    needConfirm: opt.needConfirm,
+    status: opt.status as RangePickerProps<DateTime>['status'],
+    variant: opt.variant as RangePickerProps<DateTime>['variant'],
+    placement: opt.placement as RangePickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
     onChange: handleChange,
-    onOpenChange: handleOpenChange,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
+  } else if (formField) {
+    shortcuts.value = null;
   }
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -220,20 +252,24 @@ const commonTimeOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: timePickerStatuses},
   variant: {name: 'variant', type: 'select', options: timePickerVariants},
   placement: {name: 'placement', type: 'select', options: timePickerPlacements},
+  suffix: uiNodeSlot('suffix'),
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOptionalOpenFunction,
   {
     name: 'time-picker',
     icon: 'antd:clock-circle',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date', pinned: true},
       {name: 'format', type: 'string'},
@@ -261,13 +297,14 @@ globalFunctions.addFactory(
 );
 
 globalFunctions.addFactory(
-  null,
+  UiOptionalOpenFunction,
   {
     name: 'time-range-picker',
     icon: 'antd:clock-circle',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date-range', pinned: true},
       {name: 'format', type: 'string'},

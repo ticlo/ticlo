@@ -1,170 +1,214 @@
 {
-  "#is": "",
-  "#main": {
-    "#is": "react:absolute",
+"#is": "",
+"#main": {
+ "#is": "react:absolute",
+ "#order": [
+  "page"
+ ],
+ "page": {
+  "#is": "react:vertical",
+  "#order": [
+   "header",
+   "basicCard",
+   "variantsCard"
+  ],
+  "basicCard": {
+   "#is": "ui:card",
+   "#order": [
+    "column"
+   ],
+   "column": {
+    "#is": "react:vertical",
     "#order": [
-      "page"
+     "row",
+     "readoutText"
     ],
-    "page": {
-      "#is": "react:vertical",
-      "#order": [
-        "header",
-        "basicCard",
-        "variantsCard"
+    "readoutText": {
+     "#is": "ui:text",
+     "@b-p": [
+      "content"
+     ],
+     "type": "secondary",
+     "~content": {
+      "#is": "join",
+      "0": "Bounded value: ",
+      "@b-p": [
+       "0",
+       "1"
       ],
+      "~1": "##.##.row.boundedInputNumber.value"
+     }
+    },
+    "row": {
+     "#is": "react:horizontal",
+     "#order": [
+      "boundedInputNumber",
+      "decimalInputNumber",
+      "currencyInputNumber",
+      "disabledInputNumber"
+     ],
+     "boundedInputNumber": {
+      "#is": "ui:input-number",
+      "@b-p": [
+       "value"
+      ],
+      "max": 10,
+      "min": 1,
+      "step": 1,
       "style": {
-        "left": 24,
-        "top": 24,
-        "width": 860,
-        "gap": 16,
-        "paddingBottom": 32
+       "width": 140
       },
-      "header": {
-        "#is": "react:vertical",
-        "#order": [
-          "title",
-          "desc"
-        ],
-        "style": {
-          "gap": 4
-        },
-        "title": {
-          "#is": "ui:title",
-          "level": 3,
-          "content": "InputNumber (ui:input-number)",
-          "style": {
-            "margin": 0
-          }
-        },
-        "desc": {
-          "#is": "ui:text",
-          "type": "secondary",
-          "content": "Numeric entry with bounds, step, precision, affixes, sizes, and variants."
-        }
+      "value": 5
+     },
+     "currencyInputNumber": {
+      "#is": "ui:input-number",
+      "#optional": [
+       "prefix",
+       "suffix"
+      ],
+      "precision": 2,
+      "prefix": "$",
+      "style": {
+       "width": 180
       },
-      "basicCard": {
-        "#is": "ui:card",
-        "title": "Range, Precision & Affixes",
-        "#order": [
-          "col"
-        ],
-        "col": {
-          "#is": "react:vertical",
-          "#order": [
-            "row",
-            "readout"
-          ],
-          "style": {
-            "gap": 10
-          },
-          "row": {
-            "#is": "react:horizontal",
-            "#order": [
-              "bounded",
-              "decimal",
-              "currency",
-              "disabled"
-            ],
-            "style": {
-              "gap": 12,
-              "flexWrap": "wrap"
-            },
-            "bounded": {
-              "#is": "ui:input-number",
-              "value": 5,
-              "min": 1,
-              "max": 10,
-              "step": 1,
-              "style": {
-                "width": 140
-              }
-            },
-            "decimal": {
-              "#is": "ui:input-number",
-              "value": 12.5,
-              "step": 0.25,
-              "precision": 2,
-              "style": {
-                "width": 150
-              }
-            },
-            "currency": {
-              "#is": "ui:input-number",
-              "value": 99.95,
-              "prefix": "$",
-              "suffix": "USD",
-              "precision": 2,
-              "style": {
-                "width": 180
-              }
-            },
-            "disabled": {
-              "#is": "ui:input-number",
-              "value": 42,
-              "disabled": true,
-              "style": {
-                "width": 140
-              }
-            }
-          },
-          "readout": {
-            "#is": "ui:text",
-            "type": "secondary",
-            "~content": {
-              "#is": "join",
-              "0": "Bounded value: ",
-              "~1": "##.##.row.bounded.value"
-            }
-          }
-        }
+      "suffix": "USD",
+      "value": 99.95
+     },
+     "decimalInputNumber": {
+      "#is": "ui:input-number",
+      "precision": 2,
+      "step": 0.25,
+      "style": {
+       "width": 150
       },
-      "variantsCard": {
-        "#is": "ui:card",
-        "title": "Sizes & Variants",
-        "#order": [
-          "row"
-        ],
-        "row": {
-          "#is": "react:horizontal",
-          "#order": [
-            "lg",
-            "sm",
-            "filled",
-            "warning",
-            "error"
-          ],
-          "style": {
-            "gap": 10,
-            "flexWrap": "wrap",
-            "alignItems": "center"
-          },
-          "lg": {
-            "#is": "ui:input-number",
-            "size": "large",
-            "value": 100
-          },
-          "sm": {
-            "#is": "ui:input-number",
-            "size": "small",
-            "value": 10
-          },
-          "filled": {
-            "#is": "ui:input-number",
-            "variant": "filled",
-            "value": 25
-          },
-          "warning": {
-            "#is": "ui:input-number",
-            "status": "warning",
-            "value": 80
-          },
-          "error": {
-            "#is": "ui:input-number",
-            "status": "error",
-            "value": -1
-          }
-        }
-      }
+      "value": 12.5
+     },
+     "disabledInputNumber": {
+      "#is": "ui:input-number",
+      "disabled": true,
+      "style": {
+       "width": 140
+      },
+      "value": 42
+     },
+     "style": {
+      "flexWrap": "wrap",
+      "gap": 12
+     }
+    },
+    "style": {
+     "gap": 10
     }
+   },
+   "title": "Range, Precision & Affixes"
+  },
+  "header": {
+   "#is": "react:vertical",
+   "#order": [
+    "title",
+    "descriptionText"
+   ],
+   "descriptionText": {
+    "#is": "ui:text",
+    "content": "Numeric entry with bounds, step, precision, affixes, sizes, and variants.",
+    "type": "secondary"
+   },
+   "style": {
+    "gap": 4
+   },
+   "title": {
+    "#is": "ui:title",
+    "content": "InputNumber (ui:input-number)",
+    "level": 3,
+    "style": {
+     "margin": 0
+    }
+   }
+  },
+  "style": {
+   "gap": 16,
+   "left": 24,
+   "paddingBottom": 32,
+   "top": 24,
+   "width": 860
+  },
+  "variantsCard": {
+   "#is": "ui:card",
+   "#order": [
+    "row"
+   ],
+   "row": {
+    "#is": "react:horizontal",
+    "#order": [
+     "largeInputNumber",
+     "smallInputNumber",
+     "filledInputNumber",
+     "warningInputNumber",
+     "errorInputNumber",
+     "input-number"
+    ],
+    "errorInputNumber": {
+     "#is": "ui:input-number",
+     "#optional": [
+      "status"
+     ],
+     "status": "error",
+     "value": -1
+    },
+    "filledInputNumber": {
+     "#is": "ui:input-number",
+     "#optional": [
+      "variant"
+     ],
+     "value": 25,
+     "variant": "filled"
+    },
+    "input-number": {
+     "#is": "ui:input-number",
+     "@b-p": [
+      "value"
+     ],
+     "mode": "spinner",
+     "size": "small",
+     "value": 5,
+     "~style": {
+      "#is": "html:create-style",
+      "#optional": [
+       "width"
+      ],
+      "width": 135.02696875
+     }
+    },
+    "largeInputNumber": {
+     "#is": "ui:input-number",
+     "size": "large",
+     "value": 100
+    },
+    "smallInputNumber": {
+     "#is": "ui:input-number",
+     "size": "small",
+     "value": 10
+    },
+    "style": {
+     "alignItems": "center",
+     "flexWrap": "wrap",
+     "gap": 10
+    },
+    "warningInputNumber": {
+     "#is": "ui:input-number",
+     "#optional": [
+      "status"
+     ],
+     "status": "warning",
+     "value": 80
+    }
+   },
+   "title": "Sizes & Variants"
   }
+ },
+ "~style": {
+  "#is": "html:create-style",
+  "@b-p": []
+ }
+}
 }

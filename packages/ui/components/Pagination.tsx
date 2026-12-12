@@ -7,12 +7,13 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const paginationSizes = ['small', 'medium'] as const;
 const paginationAligns = ['start', 'center', 'end'] as const;
@@ -23,47 +24,50 @@ const paginationPropMap = {
   total: {value: UiValues.optionalNumber},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: paginationSizes},
-  align: {value: UiValues.optionalSelect, options: paginationAligns},
   showSizeChanger: {value: UiValues.optionalBoolean},
   showQuickJumper: {value: UiValues.optionalBoolean},
+};
+
+const paginationOptionalMap = {
+  align: {value: UiValues.optionalSelect, options: paginationAligns},
   simple: {value: UiValues.optionalBoolean},
   hideOnSinglePage: {value: UiValues.optionalBoolean},
   pageSizeOptions: {value: UiValues.optionalArray},
+  pageSizeOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onShowSizeChange: UiOptional.event,
 };
 
 const paginationOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 
 export function UiPagination({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
-  const {
-    current,
-    pageSize,
-    total,
-    disabled,
-    size,
-    align,
-    showSizeChanger,
-    showQuickJumper,
-    simple,
-    hideOnSinglePage,
-    pageSizeOptions,
-  } = useBlockProps(block, paginationPropMap);
+  const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {current, pageSize, total, disabled, size, showSizeChanger, showQuickJumper} = useBlockProps(
+    block,
+    paginationPropMap
+  );
+  const {optional: opt, nativeProps} = useUiOptional(block, paginationOptionalMap);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
   const [controlPageSize, setPageSize] = useControlValue(block, 'pageSize', pageSize, {
-    outputName: 'pageSizeOutput',
+    outputName: opt.pageSizeOutput ? 'pageSizeOutput' : false,
   });
 
-  const handleChange = (nextPage: number, nextPageSize: number) => {
+  const handleChange = (nextPage: number, nextPageSize: number, info?: {recommendPage?: number}) => {
     setCurrent(nextPage);
     setPageSize(nextPageSize);
-    block.updateValue('pageSizeOutput', nextPageSize);
-    if (typeof nativeProps?.onChange === 'function') {
-      nativeProps.onChange(nextPage, nextPageSize);
+    if (opt.pageSizeOutput) {
+      block.updateValue('pageSizeOutput', nextPageSize);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      page: nextPage,
-      pageSize: nextPageSize,
-    });
+    if (typeof nativeProps?.onChange === 'function') {
+      nativeProps.onChange(nextPage, nextPageSize, info);
+    }
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        page: nextPage,
+        pageSize: nextPageSize,
+        ...(info?.recommendPage !== undefined ? {recommendPage: info.recommendPage} : undefined),
+      });
+    }
   };
 
   const handleShowSizeChange = (curr: number, nextSize: number) => {
@@ -82,14 +86,14 @@ export function UiPagination({block}: {block: Block}) {
     total,
     disabled,
     size: size as PaginationProps['size'],
-    align: align as PaginationProps['align'],
+    align: opt.align as PaginationProps['align'],
     showSizeChanger,
     showQuickJumper,
-    simple,
-    hideOnSinglePage,
-    pageSizeOptions: pageSizeOptions as PaginationProps['pageSizeOptions'],
+    simple: opt.simple,
+    hideOnSinglePage: opt.hideOnSinglePage,
+    pageSizeOptions: opt.pageSizeOptions as PaginationProps['pageSizeOptions'],
     onChange: handleChange,
-    onShowSizeChange: handleShowSizeChange,
+    onShowSizeChange: opt.onShowSizeChange ? handleShowSizeChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: paginationOmitKeys});
@@ -107,10 +111,7 @@ export function UiPagination({block}: {block: Block}) {
 }
 
 const paginationOptional: Record<string, PropDesc> = {
-  size: {name: 'size', type: 'select', options: paginationSizes},
   align: {name: 'align', type: 'select', options: paginationAligns},
-  showSizeChanger: {name: 'showSizeChanger', type: 'toggle'},
-  showQuickJumper: {name: 'showQuickJumper', type: 'toggle'},
   simple: {name: 'simple', type: 'toggle'},
   hideOnSinglePage: {name: 'hideOnSinglePage', type: 'toggle'},
   pageSizeOptions: {name: 'pageSizeOptions', type: 'array'},
@@ -127,17 +128,20 @@ globalFunctions.addFactory(
     icon: '^:pgn',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'current', type: 'number', min: 1, step: 1, pinned: true},
       {name: 'pageSize', type: 'number', min: 1, step: 1},
       {name: 'total', type: 'number', default: 0, min: 0, step: 1},
       {name: 'disabled', type: 'toggle'},
+      {name: 'size', type: 'select', options: paginationSizes},
+      {name: 'showSizeChanger', type: 'toggle'},
+      {name: 'showQuickJumper', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: paginationOptional,
-    optionalSuggestions: ['showSizeChanger', 'showQuickJumper', 'pageSizeOutput', 'onChange'],
+    optionalSuggestions: ['pageSizeOutput', 'onChange'],
     init: {total: 50},
   },
   'ui',

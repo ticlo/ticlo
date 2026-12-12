@@ -114,29 +114,29 @@ export const clientAuthCommands: Record<string, FunctionCommandDesc> = {
   },
 };
 
-export function forwardEmbeddedAuthCommand(
+export function forwardBindingAuthCommand(
   command: 'startAuthorization' | 'oauthStatus',
   block: Block,
   params: DataMap,
   readonly: boolean
 ) {
   if (block.getProperty('auth', false)?._bindingPath !== '~auth.#output') {
-    throw new Error('Client has no embedded auth block');
+    throw new Error('Client has no binding auth block');
   }
-  const embedded = block.getValue('~auth');
-  if (!(embedded instanceof Block)) {
-    throw new Error('Client has no embedded auth block');
+  const binding = block.getValue('~auth');
+  if (!(binding instanceof Block)) {
+    throw new Error('Client has no binding auth block');
   }
-  if (!globalFunctions.getDesc(embedded._funcId)?.commands?.[command]) {
+  if (!globalFunctions.getDesc(binding._funcId)?.commands?.[command]) {
     throw new Error('Authentication method does not support authorization');
   }
-  return embedded.executeCommand(command, params, readonly);
+  return binding.executeCommand(command, params, readonly);
 }
 
 export const clientAuthApi: FunctionApi = {
   commands: {
     startAuthorization: (block, params, readonly) =>
-      forwardEmbeddedAuthCommand('startAuthorization', block, params, readonly),
-    oauthStatus: (block, params, readonly) => forwardEmbeddedAuthCommand('oauthStatus', block, params, readonly),
+      forwardBindingAuthCommand('startAuthorization', block, params, readonly),
+    oauthStatus: (block, params, readonly) => forwardBindingAuthCommand('oauthStatus', block, params, readonly),
   },
 };

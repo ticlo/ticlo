@@ -15,10 +15,14 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const watermarkPropMap = {
   content: {value: UiValues.any},
   image: {value: UiValues.optionalString},
+};
+
+const watermarkOptionalMap = {
   width: {value: UiValues.optionalNumber},
   height: {value: UiValues.optionalNumber},
   rotate: {value: UiValues.optionalNumber},
@@ -27,33 +31,37 @@ const watermarkPropMap = {
   gap: {value: UiValues.optionalArray},
   offset: {value: UiValues.optionalArray},
   inherit: {value: UiValues.optionalBoolean},
+  onRemove: UiOptional.event,
 };
 
 const watermarkOmitKeys = new Set(['children', 'ref']);
 
 export function UiWatermark({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<WatermarkRef>(block, {ignoreContent: true});
-  const {content, image, width, height, rotate, zIndex, font, gap, offset, inherit} = useBlockProps(
-    block,
-    watermarkPropMap
-  );
+  const {style, className, children, ref, wrap} = useUiComp<WatermarkRef>(block, {ignoreContent: true});
+  const {content, image} = useBlockProps(block, watermarkPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, watermarkOptionalMap);
   const resolvedImage = useResolvedFilePath(block, image);
 
-  const onRemove = composeCallbacks(nativeProps?.onRemove, () => {
-    emitUiEvent(block, 'onRemove', 'remove', {});
-  });
+  const onRemove = composeCallbacks(
+    nativeProps?.onRemove,
+    opt.onRemove
+      ? () => {
+          emitUiEvent(block, 'onRemove', 'remove', {});
+        }
+      : undefined
+  );
 
   const shortcuts: Record<string, unknown> = {
     content: content as WatermarkProps['content'],
     image: resolvedImage,
-    width,
-    height,
-    rotate,
-    zIndex,
-    font: font as WatermarkProps['font'],
-    gap: gap as WatermarkProps['gap'],
-    offset: offset as WatermarkProps['offset'],
-    inherit,
+    width: opt.width,
+    height: opt.height,
+    rotate: opt.rotate,
+    zIndex: opt.zIndex,
+    font: opt.font as WatermarkProps['font'],
+    gap: opt.gap as WatermarkProps['gap'],
+    offset: opt.offset as WatermarkProps['offset'],
+    inherit: opt.inherit,
     onRemove,
   };
 

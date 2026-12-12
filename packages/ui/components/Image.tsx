@@ -8,15 +8,20 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
 import {
+  UiOpenFunction,
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -27,23 +32,42 @@ const imagePropMap = {
   alt: {value: UiValues.optionalString},
   width: {value: UiValues.any},
   height: {value: UiValues.any},
+  preview: {value: UiValues.any},
+};
+
+const imageOptionalMap = {
   fallback: {value: UiValues.optionalString},
   placeholder: {value: UiValues.any},
-  preview: {value: UiValues.any},
   previewOpen: {value: UiValues.optionalBoolean},
+  onPreviewOpenChange: UiOptional.event,
+  onLoad: UiOptional.event,
+  onError: UiOptional.event,
+  onClick: UiOptional.event,
 };
 
 const imageOmitKeys = new Set(['children', 'ref', 'onPreviewOpenChange']);
 
 export function UiImage({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
-  const {src, alt, width, height, fallback, placeholder, preview, previewOpen} = useBlockProps(block, imagePropMap);
+  const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {src, alt, width, height, preview} = useBlockProps(block, imagePropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, imageOptionalMap);
+  const hasPreviewOpen = enabled.has('previewOpen');
   const resolvedSrc = useResolvedFilePath(block, src);
-  const resolvedFallback = useResolvedFilePath(block, fallback);
-  const [controlPreviewOpen, setPreviewOpen, isPreviewControlled] = useControlValue(block, 'previewOpen', previewOpen);
+  const resolvedFallback = useResolvedFilePath(block, opt.fallback);
+  const [controlPreviewOpen, setPreviewOpen, isPreviewControlled] = useOptionalControlValue(
+    block,
+    'previewOpen',
+    opt.previewOpen,
+    {enabled: hasPreviewOpen}
+  );
 
-  const resolvedOpen =
-    controlPreviewOpen !== undefined ? Boolean(controlPreviewOpen) : isPreviewControlled ? false : undefined;
+  const resolvedOpen = hasPreviewOpen
+    ? controlPreviewOpen !== undefined
+      ? Boolean(controlPreviewOpen)
+      : isPreviewControlled
+        ? false
+        : undefined
+    : undefined;
 
   const nativePreview = isPlainObject(nativeProps?.preview) ? (nativeProps.preview as PreviewConfig) : undefined;
   const customPreview = isPlainObject(preview) ? (preview as PreviewConfig) : undefined;
@@ -51,43 +75,64 @@ export function UiImage({block}: {block: Block}) {
   let resolvedPreview: ImageProps['preview'];
   if (preview === false) {
     resolvedPreview = false;
-  } else {
+  } else if (hasPreviewOpen || opt.onPreviewOpenChange) {
     resolvedPreview = {
       ...nativePreview,
       ...customPreview,
       ...(resolvedOpen !== undefined ? {open: resolvedOpen} : undefined),
       onOpenChange: (nextOpen: boolean) => {
-        setPreviewOpen(nextOpen);
+        if (hasPreviewOpen) setPreviewOpen(nextOpen);
         if (typeof nativePreview?.onOpenChange === 'function') {
           nativePreview.onOpenChange(nextOpen);
         }
         if (typeof customPreview?.onOpenChange === 'function') {
           customPreview.onOpenChange(nextOpen);
         }
-        emitUiEvent(block, 'onPreviewOpenChange', 'previewOpenChange', {open: nextOpen});
+        if (opt.onPreviewOpenChange) {
+          emitUiEvent(block, 'onPreviewOpenChange', 'previewOpenChange', {open: nextOpen});
+        }
       },
     };
+  } else if (customPreview) {
+    resolvedPreview = nativePreview ? {...nativePreview, ...customPreview} : customPreview;
+  } else if (preview !== undefined) {
+    resolvedPreview = preview as ImageProps['preview'];
   }
 
-  const onLoad = composeCallbacks(nativeProps?.onLoad, (event: React.SyntheticEvent<HTMLImageElement>) => {
-    emitUiEvent(block, 'onLoad', 'load', snapshotEvent(event));
-  });
+  const onLoad = composeCallbacks(
+    nativeProps?.onLoad,
+    opt.onLoad
+      ? (event: React.SyntheticEvent<HTMLImageElement>) => {
+          emitUiEvent(block, 'onLoad', 'load', snapshotEvent(event));
+        }
+      : undefined
+  );
 
-  const onError = composeCallbacks(nativeProps?.onError, (event: React.SyntheticEvent<HTMLImageElement>) => {
-    emitUiEvent(block, 'onError', 'error', snapshotEvent(event));
-  });
+  const onError = composeCallbacks(
+    nativeProps?.onError,
+    opt.onError
+      ? (event: React.SyntheticEvent<HTMLImageElement>) => {
+          emitUiEvent(block, 'onError', 'error', snapshotEvent(event));
+        }
+      : undefined
+  );
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<HTMLDivElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    opt.onClick
+      ? (event: React.MouseEvent<HTMLDivElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const resolvedPlaceholder =
-    placeholder === true
+    opt.placeholder === true
       ? true
-      : isPlainObject(placeholder)
-        ? (placeholder as ImageProps['placeholder'])
-        : placeholder !== undefined
-          ? renderUiNode(placeholder)
+      : isPlainObject(opt.placeholder)
+        ? (opt.placeholder as ImageProps['placeholder'])
+        : opt.placeholder !== undefined
+          ? renderUiNode(opt.placeholder)
           : undefined;
 
   const shortcuts: Record<string, unknown> = {
@@ -111,8 +156,7 @@ export function UiImage({block}: {block: Block}) {
 
 const imageOptional: Record<string, PropDesc> = {
   fallback: {name: 'fallback', type: 'file-path'},
-  placeholder: {name: 'placeholder', type: 'any'},
-  preview: {name: 'preview', type: 'any', types: ['toggle', 'object'], default: true},
+  placeholder: uiBlockSlot('placeholder'),
   previewOpen: {name: 'previewOpen', type: 'toggle'},
   onPreviewOpenChange: {name: 'onPreviewOpenChange', type: 'event', readonly: true},
   onLoad: {name: 'onLoad', type: 'event', readonly: true},
@@ -128,17 +172,18 @@ globalFunctions.addFactory(
     icon: 'antd:picture',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'src', type: 'file-path'},
       {name: 'alt', type: 'string'},
       {name: 'width', type: 'any', types: ['number', 'string']},
       {name: 'height', type: 'any', types: ['number', 'string']},
+      {name: 'preview', type: 'any', types: ['toggle', 'object'], default: true},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: imageOptional,
-    optionalSuggestions: ['preview', 'fallback', 'placeholder', 'onPreviewOpenChange', 'onError'],
+    optionalSuggestions: ['fallback', 'placeholder', 'onPreviewOpenChange', 'onError'],
     init: {width: 200, alt: 'Image'},
   },
   'ui',
@@ -148,30 +193,36 @@ globalFunctions.addFactory(
 
 const previewGroupPropMap = {
   items: {value: UiValues.optionalArray},
-  fallback: {value: UiValues.optionalString},
-  preview: {value: UiValues.any},
   open: {value: UiValues.optionalBoolean},
   current: {value: UiValues.optionalNumber},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+};
+
+const previewGroupOptionalMap = {
+  fallback: {value: UiValues.optionalString},
+  preview: {value: UiValues.any},
+  currentOutput: UiOptional.output,
+  onOpenChange: UiOptional.event,
+  onChange: UiOptional.event,
 };
 
 const previewGroupOmitKeys = new Set(['children', 'ref']);
 
 export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...rest}: UiAddonProps) {
-  const {items, fallback, preview, open, current, nativeProps} = useBlockProps(block, previewGroupPropMap);
-  const resolvedFallback = useResolvedFilePath(block, fallback);
+  const {items, open, current} = useBlockProps(block, previewGroupPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, previewGroupOptionalMap);
+  const resolvedFallback = useResolvedFilePath(block, opt.fallback);
   const [controlOpen, setOpen, isOpenControlled] = useControlValue(block, 'open', open);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current, {
-    outputName: 'currentOutput',
+    outputName: opt.currentOutput ? 'currentOutput' : false,
   });
 
   const resolvedOpen = controlOpen !== undefined ? Boolean(controlOpen) : isOpenControlled ? false : undefined;
 
   const nativePreview = isPlainObject(nativeProps?.preview) ? (nativeProps.preview as GroupPreviewConfig) : undefined;
-  const customPreview = isPlainObject(preview) ? (preview as GroupPreviewConfig) : undefined;
+  const customPreview = isPlainObject(opt.preview) ? (opt.preview as GroupPreviewConfig) : undefined;
 
   let resolvedPreview: PreviewGroupProps['preview'];
-  if (preview === false) {
+  if (opt.preview === false) {
     resolvedPreview = false;
   } else {
     resolvedPreview = {
@@ -181,8 +232,7 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
       ...(controlCurrent !== undefined ? {current: controlCurrent} : undefined),
       onOpenChange: (nextOpen: boolean, info: {current: number}) => {
         setOpen(nextOpen);
-        if (typeof info?.current === 'number') {
-          setCurrent(info.current);
+        if (!nextOpen && typeof info?.current === 'number' && opt.currentOutput) {
           block.updateValue('currentOutput', info.current);
         }
         if (typeof nativePreview?.onOpenChange === 'function') {
@@ -191,18 +241,26 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
         if (typeof customPreview?.onOpenChange === 'function') {
           customPreview.onOpenChange(nextOpen, info);
         }
-        emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, current: info?.current});
+        if (opt.onOpenChange) {
+          emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, current: info?.current});
+        }
       },
       onChange: (nextCurrent: number, prevCurrent: number) => {
-        setCurrent(nextCurrent);
-        block.updateValue('currentOutput', nextCurrent);
+        if (controlCurrent !== undefined) {
+          setCurrent(nextCurrent);
+        }
+        if (opt.currentOutput) {
+          block.updateValue('currentOutput', nextCurrent);
+        }
         if (typeof nativePreview?.onChange === 'function') {
           nativePreview.onChange(nextCurrent, prevCurrent);
         }
         if (typeof customPreview?.onChange === 'function') {
           customPreview.onChange(nextCurrent, prevCurrent);
         }
-        emitUiEvent(block, 'onChange', 'change', {current: nextCurrent, prevCurrent});
+        if (opt.onChange) {
+          emitUiEvent(block, 'onChange', 'change', {current: nextCurrent, prevCurrent});
+        }
       },
     };
   }
@@ -232,15 +290,18 @@ const previewGroupOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'image-preview-group',
     icon: 'antd:picture',
+    mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
       {name: 'items', type: 'array'},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
       {name: 'current', type: 'number', min: 0, step: 1},
     ],
     optional: previewGroupOptional,

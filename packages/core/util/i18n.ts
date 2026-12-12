@@ -3,6 +3,8 @@ import rangePlural from './i18n-ranged-plural.ts';
 import {nameFromPath} from './String.ts';
 import {DataMap} from './DataTypes.ts';
 
+export {i18next};
+
 export async function init(lng?: string) {
   await new Promise((receive, reject) => {
     i18next.use(rangePlural).init({lng, nsSeparator: false}, receive);

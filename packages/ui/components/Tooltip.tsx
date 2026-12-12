@@ -6,7 +6,15 @@ import {useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, type UiAddonProps} from '../util/addons.tsx';
-import {mergeUiProps, uiNativePropsProperty} from '../util/props.ts';
+import {
+  UiOpenFunction,
+  mergeUiProps,
+  uiHideProperty,
+  uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
+} from '../util/props.ts';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const tooltipPlacements = [
   'top',
@@ -31,18 +39,20 @@ const tooltipPropMap = {
   trigger: {value: UiValues.any},
   color: {value: UiValues.optionalString},
   open: {value: UiValues.optionalBoolean},
+};
+
+const tooltipOptionalMap = {
   arrow: {value: UiValues.optionalBoolean},
   destroyOnHidden: {value: UiValues.optionalBoolean},
-  nativeProps: {value: UiValues.optionalObject, name: 'props'},
+  onOpenChange: UiOptional.event,
+  afterOpenChange: UiOptional.event,
 };
 
 const tooltipOmitKeys = new Set(['children', 'ref']);
 
 export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAddonProps) {
-  const {title, placement, trigger, color, open, arrow, destroyOnHidden, nativeProps} = useBlockProps(
-    block,
-    tooltipPropMap
-  );
+  const {title, placement, trigger, color, open} = useBlockProps(block, tooltipPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, tooltipOptionalMap);
   const [controlOpen, setOpen] = useControlValue(block, 'open', open);
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -50,7 +60,9 @@ export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAdd
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (opt.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -66,10 +78,10 @@ export function TooltipAddon({block, children, ref: externalRef, ...rest}: UiAdd
     trigger: trigger as TooltipProps['trigger'],
     color,
     open: Boolean(controlOpen),
-    arrow,
-    destroyOnHidden,
+    arrow: opt.arrow,
+    destroyOnHidden: opt.destroyOnHidden,
     onOpenChange: handleOpenChange,
-    afterOpenChange: handleAfterOpenChange,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: tooltipOmitKeys});
@@ -90,18 +102,21 @@ const tooltipOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'tooltip',
     icon: '14^:tip',
+    mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'placement', type: 'select', options: tooltipPlacements},
       {name: 'trigger', type: 'any', types: ['select', 'array'], options: tooltipTriggers},
       {name: 'color', type: 'color'},
       {name: 'open', type: 'toggle'},
+      uiShowProperty,
+      uiHideProperty,
     ],
     optional: tooltipOptional,
     optionalSuggestions: ['onOpenChange', 'afterOpenChange', 'arrow', 'props'],

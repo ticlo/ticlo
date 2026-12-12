@@ -1,4 +1,5 @@
-import React, {useCallback, useContext, useMemo, useRef, useState, ReactNode} from 'react';
+import React, {useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode} from 'react';
+import {splitPathName, type ClientConn} from '@ticlo/core/editor.ts';
 import {ConfigProvider, theme} from 'antd';
 import {DragLayerContext} from 'rc-dock';
 import {
@@ -108,18 +109,78 @@ function useTicloContext(value: TicloLayoutContext) {
     [registry.currentPath, activeStage, activateStage, runStageCommand, updateRegistry, registerStage, unregisterStage]
   );
 
+  const [destination, setDestination] = useState<{
+    basePath: string;
+    kind: string;
+    path: string;
+    conn: ClientConn;
+  } | null>(null);
+
+  const openParentLayer = useCallback((path: string, conn: ClientConn) => {
+    const [parent, name] = splitPathName(path);
+    const layer = name.startsWith('#-') ? splitPathName(parent)[0] : parent;
+    const basePath = !layer || name.startsWith('~') ? path : layer;
+    if (!valueRef.current.editFlow) return;
+    setDestination({path, conn, kind: 'dataflow', basePath});
+    valueRef.current.editFlow(basePath, undefined);
+  }, []);
+
+  const revealBlock = useCallback(
+    (path: string, conn: ClientConn) => {
+      setDestination(null);
+      const {activeId, stages} = registryRef.current;
+      const stage = stages.get(activeId);
+      if (stage?.conn?.getBaseConn() === conn.getBaseConn() && stage.revealBlock?.(path)) return;
+      const view = valueRef.current.getBlockView?.(path);
+      if (view && (view.kind !== stage?.kind || view.basePath !== stage?.basePath)) {
+        setDestination({path, conn, kind: view.kind, basePath: view.basePath});
+        view.open();
+      } else {
+        openParentLayer(path, conn);
+      }
+    },
+    [openParentLayer]
+  );
+
+  const matchesDestination = (stage: TicloStage) =>
+    destination &&
+    stage?.kind === destination.kind &&
+    stage.basePath === destination.basePath &&
+    stage.conn?.getBaseConn() === destination.conn.getBaseConn();
+  // A destination tab may already be showing in another dock panel.
+  const destinationStage =
+    destination &&
+    (matchesDestination(activeStage) ? activeStage : [...registry.stages.values()].find(matchesDestination));
+  useEffect(() => {
+    if (!destinationStage) return;
+    const frame = requestAnimationFrame(() => {
+      setDestination(null);
+      activateStage(destinationStage.id);
+      if (!destinationStage.revealBlock?.(destination.path) && destination.kind !== 'dataflow')
+        openParentLayer(destination.path, destination.conn);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [destination, destinationStage, activateStage, openParentLayer]);
+
   const wrappedLayoutContext: TicloLayoutContext = useMemo(
     () => ({
       ...value,
       ...currentFlow,
+      revealBlock,
       editFlow: value.editFlow
         ? (path: string, onSave: () => void) => {
             value.editFlow(path, onSave);
             currentFlow.onFlowFocus(path);
           }
         : undefined,
+      editWorker: value.editWorker
+        ? (path: string, onSave: () => void) => {
+            value.editWorker(path, onSave);
+            currentFlow.onFlowFocus(path);
+          }
+        : undefined,
     }),
-    [value, currentFlow]
+    [value, currentFlow, revealBlock]
   );
 
   const onKeyDown = useCallback(

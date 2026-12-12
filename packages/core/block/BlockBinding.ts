@@ -30,6 +30,14 @@ export class BlockBinding extends PropDispatcher implements PropListener, BlockB
     return this._prop;
   }
 
+  getSourceProperty(): BlockProperty {
+    if (this._prop) return this._prop;
+    if (this._source && typeof this._source === 'object' && this._parent) {
+      return this._parent.getSourceProperty?.() ?? this._parent.getProperty();
+    }
+    return null;
+  }
+
   unlisten(listener: PropListener<any>) {
     if (this._listeners) {
       this._listeners.delete(listener);

@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Standalone spinners in multiple sizes and container overlay spinning controlled by a switch."
@@ -51,29 +51,32 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "sm",
-            "md",
-            "lg",
-            "pct"
+            "smallSpin",
+            "mediumSpin",
+            "largeSpin",
+            "percentSpin"
           ],
           "style": {
             "gap": 24,
             "alignItems": "center"
           },
-          "sm": {
+          "smallSpin": {
             "#is": "ui:spin",
             "size": "small"
           },
-          "md": {
+          "mediumSpin": {
             "#is": "ui:spin",
             "size": "medium"
           },
-          "lg": {
+          "largeSpin": {
             "#is": "ui:spin",
             "size": "large"
           },
-          "pct": {
+          "percentSpin": {
             "#is": "ui:spin",
+            "#optional": [
+              "percent"
+            ],
             "percent": 75
           }
         }
@@ -82,40 +85,56 @@
         "#is": "ui:card",
         "title": "Container Loading Overlay",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "ctrl",
-            "spinBox"
+            "controlsRow",
+            "containerSpin"
           ],
           "style": {
             "gap": 12
           },
-          "ctrl": {
+          "controlsRow": {
             "#is": "react:horizontal",
             "#order": [
-              "lbl",
-              "sw"
+              "labelText",
+              "spinningSwitch"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
             ],
             "style": {
               "gap": 8,
               "alignItems": "center"
             },
-            "lbl": {
+            "labelText": {
               "#is": "ui:text",
               "content": "Spinning:"
             },
-            "sw": {
+            "spinningSwitch": {
               "#is": "ui:switch",
-              "checked": true
+              "checked": true,
+              "@b-p": [
+                "checked"
+              ]
             }
           },
-          "spinBox": {
+          "containerSpin": {
             "#is": "ui:spin",
-            "~spinning": "##.ctrl.sw.checked",
+            "~spinning": "##.controlsRow.spinningSwitch.checked",
             "description": "Loading data...",
+            "@b-p": [
+              "spinning"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              168
+            ],
             "#order": [
               "alert"
             ],

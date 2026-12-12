@@ -1,34 +1,20 @@
 {
   "#is": "",
-  "lastAction": "Click any floating button",
-  "onSingleClick": {
-    "#is": "set-state",
-    "~#call": "##.#main.singleFloat.onClick",
-    "~input0": "##.lastAction",
-    "target0": "Clicked Primary FloatButton"
-  },
-  "onGroupItem1": {
-    "#is": "set-state",
-    "~#call": "##.#main.floatGroup.item1.onClick",
-    "~input0": "##.lastAction",
-    "target0": "Clicked Group Item: Edit"
-  },
-  "onGroupItem2": {
-    "#is": "set-state",
-    "~#call": "##.#main.floatGroup.item2.onClick",
-    "~input0": "##.lastAction",
-    "target0": "Clicked Group Item: Save"
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
       "page",
-      "singleFloat",
-      "floatGroup",
+      "singleFloatButton",
+      "floatButtonGroup",
       "backTop"
     ],
     "page": {
       "#is": "react:vertical",
+      "@b-xyw": [
+        36,
+        276,
+        168
+      ],
       "#order": [
         "header",
         "infoCard"
@@ -44,7 +30,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -57,7 +43,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Viewport overlay action buttons rendered at the bottom-right corner."
@@ -67,34 +53,48 @@
         "#is": "ui:card",
         "title": "Interaction Readout",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "note",
-            "status"
+            "noteText",
+            "statusTag"
           ],
           "style": {
             "gap": 8,
             "height": 240
           },
-          "note": {
+          "noteText": {
             "#is": "ui:text",
             "content": "Floating buttons sit in #main.#order as react-overlay items (primary button, expandable group, and BackTop with visibilityHeight: 0)."
           },
-          "status": {
+          "statusTag": {
             "#is": "ui:tag",
             "color": "blue",
-            "~content": "##.##.##.##.##.lastAction"
+            "content": "Click any floating button",
+            "@b-p": [
+              "content"
+            ]
           }
         }
       }
     },
-    "singleFloat": {
+    "singleFloatButton": {
       "#is": "ui:float-button",
+      "#optional": [
+        "onClick"
+      ],
       "type": "primary",
       "tooltip": "Help / Info",
+      "@b-p": [
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        180
+      ],
       "icon": {
         "#is": "ui:icon",
         "name": "question-circle"
@@ -104,11 +104,16 @@
         "bottom": 96
       }
     },
-    "floatGroup": {
+    "floatButtonGroup": {
       "#is": "ui:float-button-group",
       "trigger": "click",
       "type": "primary",
       "shape": "circle",
+      "@b-xyw": [
+        36,
+        180,
+        180
+      ],
       "icon": {
         "#is": "ui:icon",
         "name": "appstore"
@@ -118,20 +123,32 @@
         "bottom": 24
       },
       "#order": [
-        "item1",
-        "item2"
+        "editFloatButton",
+        "saveFloatButton"
       ],
-      "item1": {
+      "editFloatButton": {
         "#is": "ui:float-button",
+        "#optional": [
+          "onClick"
+        ],
         "tooltip": "Edit",
+        "@b-p": [
+          "onClick"
+        ],
         "icon": {
           "#is": "ui:icon",
           "name": "edit"
         }
       },
-      "item2": {
+      "saveFloatButton": {
         "#is": "ui:float-button",
+        "#optional": [
+          "onClick"
+        ],
         "tooltip": "Save",
+        "@b-p": [
+          "onClick"
+        ],
         "icon": {
           "#is": "ui:icon",
           "name": "save"
@@ -140,13 +157,69 @@
     },
     "backTop": {
       "#is": "ui:back-top",
+      "#optional": [
+        "tooltip"
+      ],
       "visibilityHeight": 0,
       "showProgress": true,
       "tooltip": "Back to Top",
+      "@b-xyw": [
+        36,
+        372,
+        168
+      ],
       "style": {
         "insetInlineEnd": 24,
         "bottom": 24
       }
+    },
+    "setPrimaryStatusState": {
+      "#is": "set-state",
+      "~#call": "##.singleFloatButton.onClick",
+      "~input0": "##.page.infoCard.column.statusTag.content",
+      "target0": "Clicked Primary FloatButton",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        288,
+        36,
+        240
+      ]
+    },
+    "setEditStatusState": {
+      "#is": "set-state",
+      "~#call": "##.floatButtonGroup.editFloatButton.onClick",
+      "~input0": "##.page.infoCard.column.statusTag.content",
+      "target0": "Clicked Group Item: Edit",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        288,
+        180,
+        240
+      ]
+    },
+    "setSaveStatusState": {
+      "#is": "set-state",
+      "~#call": "##.floatButtonGroup.saveFloatButton.onClick",
+      "~input0": "##.page.infoCard.column.statusTag.content",
+      "target0": "Clicked Group Item: Save",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        288,
+        324,
+        240
+      ]
     }
   }
 }

@@ -25,13 +25,29 @@
               "name": "value",
               "type": "number"
             }
+          ],
+          "@b-p": [
+            "id",
+            "label",
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
           ]
         },
         "#main": {
           "#is": "react:horizontal",
           "#order": [
-            "name",
-            "amount"
+            "nameSpan",
+            "amountSpan"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            264,
+            36,
+            156
           ],
           "style": {
             "width": 360,
@@ -41,13 +57,29 @@
             "backgroundColor": "#ffe0e7",
             "boxSizing": "border-box"
           },
-          "name": {
+          "nameSpan": {
             "#is": "react:span",
-            "~content": "##.##.#inputs.label"
+            "~content": "##.##.#inputs.label",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ]
           },
-          "amount": {
+          "amountSpan": {
             "#is": "react:span",
             "~content": "##.##.#inputs.value",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              36,
+              120,
+              168
+            ],
             "style": {
               "fontWeight": 700
             }
@@ -55,40 +87,79 @@
         },
         "#outputs": {
           "#is": "",
-          "~#return": "##.#main"
+          "~#return": "##.#main",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            492,
+            36,
+            156
+          ]
         }
       }
     }
   },
-  "items": [
-    {
-      "id": "apples",
-      "label": "Apples",
-      "value": 12
-    },
-    {
-      "id": "oranges",
-      "label": "Oranges",
-      "value": 7
-    },
-    {
-      "id": "pears",
-      "label": "Pears",
-      "value": 9
-    }
-  ],
   "#main": {
     "#is": "react:absolute",
     "#order": [
-      "list"
+      "listColumn"
     ],
-    "list": {
+    "itemsData": {
+      "#is": "",
+      "#custom": [
+        {
+          "name": "items",
+          "type": "array",
+          "pinned": true
+        }
+      ],
+      "items": [
+        {
+          "id": "apples",
+          "label": "Apples",
+          "value": 12
+        },
+        {
+          "id": "oranges",
+          "label": "Oranges",
+          "value": 7
+        },
+        {
+          "id": "pears",
+          "label": "Pears",
+          "value": 9
+        }
+      ],
+      "@b-p": [
+        "items"
+      ],
+      "@b-xyw": [
+        36,
+        60,
+        168
+      ]
+    },
+    "listColumn": {
       "#is": "react:vertical",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        276,
+        36,
+        216
+      ],
       "~content": {
         "#is": "multi-worker",
-        "~input": "##.##.##.items",
+        "~input": "##.##.itemsData.items",
         "key": "id",
-        "use": ":item"
+        "use": ":item",
+        "@b-p": [
+          "input",
+          "key",
+          "use"
+        ]
       },
       "style": {
         "left": 24,

@@ -5,13 +5,16 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const spinSizes = ['small', 'medium', 'large'] as const;
 
@@ -19,6 +22,9 @@ const spinPropMap = {
   spinning: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: spinSizes},
   description: {value: UiValues.any},
+};
+
+const spinOptionalMap = {
   delay: {value: UiValues.optionalNumber},
   percent: {value: UiValues.any},
   fullscreen: {value: UiValues.optionalBoolean},
@@ -28,8 +34,12 @@ const spinPropMap = {
 const spinOmitKeys = new Set(['children', 'ref']);
 
 export function UiSpin({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp(block);
-  const {spinning, size, description, delay, percent, fullscreen, indicator} = useBlockProps(block, spinPropMap);
+  const {style, className, children, ref, wrap} = useUiComp(block);
+  const {spinning, size, description} = useBlockProps(block, spinPropMap);
+  const {
+    optional: {delay, percent, fullscreen, indicator},
+    nativeProps,
+  } = useUiOptional(block, spinOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     spinning,
@@ -54,7 +64,7 @@ const spinOptional: Record<string, PropDesc> = {
   delay: {name: 'delay', type: 'number', min: 0, step: 50},
   percent: {name: 'percent', type: 'any', types: ['number', 'string']},
   fullscreen: {name: 'fullscreen', type: 'toggle'},
-  indicator: {name: 'indicator', type: 'any'},
+  indicator: uiBlockSlot('indicator'),
   props: uiNativePropsProperty,
 };
 
@@ -70,7 +80,7 @@ globalFunctions.addFactory(
     properties: [
       {name: 'spinning', type: 'toggle', default: true},
       {name: 'size', type: 'select', options: spinSizes},
-      {name: 'description', type: 'any'},
+      uiNodeSlot('description'),
       uiStyleProperty,
       uiClassProperty,
     ],

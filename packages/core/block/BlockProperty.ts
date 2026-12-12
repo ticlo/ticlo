@@ -4,6 +4,7 @@ import {DataMap, isSavedBlock} from '../util/DataTypes.ts';
 
 export interface BlockBindingSource extends PropDispatcher<any>, Destroyable {
   getProperty(): BlockProperty;
+  getSourceProperty?(): BlockProperty;
 }
 
 export interface BlockPropertyEvent {
@@ -26,7 +27,7 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
   _bindingPath: string;
   // REFACTOR(design.md): Wire ownership MUST control subscription and pending-delivery cancellation.
   _bindingSource: BlockBindingSource;
-  _embeddedBlockSlot: EmbeddedBlockSlot;
+  _bindingBlockSlot: BindingBlockSlot;
 
   _saved: unknown;
 
@@ -106,11 +107,11 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
   // REFACTOR(design.md): MUST distinguish a persistent state edit from cancelling an attached wire.
   setValue(val: unknown) {
     if (this._bindingSource) {
-      // A direct user value clears the binding and its embedded Block, if present.
+      // A direct user value clears the binding and its binding Block, if present.
       this._bindingSource.unlisten(this);
-      if (this._embeddedBlockSlot) {
-        this._embeddedBlockSlot.setValue(undefined);
-        this._embeddedBlockSlot = null;
+      if (this._bindingBlockSlot) {
+        this._bindingBlockSlot.setValue(undefined);
+        this._bindingBlockSlot = null;
       }
       this._bindingPath = null;
       this._bindingSource = null;
@@ -137,9 +138,9 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     if (this._bindingSource) {
       this._bindingSource.unlisten(this);
     }
-    if (this._embeddedBlockSlot) {
-      this._embeddedBlockSlot.setValue(undefined);
-      this._embeddedBlockSlot = null;
+    if (this._bindingBlockSlot) {
+      this._bindingBlockSlot.setValue(undefined);
+      this._bindingBlockSlot = null;
     }
     this._bindingPath = path;
 
@@ -175,8 +176,31 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     return this._bindingPath != null || Boolean(this._bindingSource);
   }
 
-  setEmbeddedBlockSlot(prop: EmbeddedBlockSlot) {
-    this._embeddedBlockSlot = prop;
+  *getBindingTargets(): IterableIterator<BlockProperty> {
+    for (const listener of this._listeners) {
+      if (
+        listener instanceof BlockProperty &&
+        listener._bindingPath &&
+        listener._bindingSource?.getProperty() === this
+      ) {
+        yield listener;
+      }
+    }
+  }
+
+  getBindingSource(): BlockProperty {
+    if (!this._bindingPath || !this._bindingSource) return null;
+    let source = this._bindingSource.getSourceProperty?.() ?? this._bindingSource.getProperty();
+    while (source instanceof ContextProperty && source._saved === undefined && source._bindingPath == null) {
+      const parent = source._bindingSource?.getProperty();
+      if (!parent || parent === source) break;
+      source = parent;
+    }
+    return source && !source._block._destroyed ? source : null;
+  }
+
+  setBindingBlockSlot(prop: BindingBlockSlot) {
+    this._bindingBlockSlot = prop;
   }
 
   _saveValue(): unknown {
@@ -195,8 +219,8 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
 
   // REFACTOR(design.md): MUST persist explicit wire identity and metadata instead of a binding path.
   _saveBinding(): unknown {
-    if (this._embeddedBlockSlot) {
-      return this._embeddedBlockSlot.__save();
+    if (this._bindingBlockSlot) {
+      return this._bindingBlockSlot.__save();
     }
     return this._bindingPath;
   }
@@ -229,10 +253,10 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     }
   }
 
-  _loadEmbeddedBlock(data: DataMap, live = false) {
-    const embeddedBlock = this._block.createEmbeddedBlock(this._name);
-    if (live) embeddedBlock._liveUpdate(data);
-    else embeddedBlock._load(data);
+  _loadBindingBlock(data: DataMap, live = false) {
+    const bindingBlock = this._block.createBindingBlock(this._name);
+    if (live) bindingBlock._liveUpdate(data);
+    else bindingBlock._load(data);
   }
 
   // REFACTOR(design.md): MUST apply graph edits and wire subscriptions together; MUST NOT replay transient values.
@@ -460,9 +484,9 @@ export class ContextProperty extends BlockIO {
   }
 }
 
-// Runtime storage for an embedded Block in a ~ binding slot.
-export class EmbeddedBlockSlot extends BlockProperty {
-  // Save the embedded Block through the property it supplies.
+// Runtime storage for a binding Block in a ~ binding slot.
+export class BindingBlockSlot extends BlockProperty {
+  // Save the binding Block through the property it supplies.
   _saveValue(): unknown {
     return undefined;
   }

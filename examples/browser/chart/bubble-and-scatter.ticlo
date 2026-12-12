@@ -26,10 +26,10 @@
       }
     },
     "#order": [
-      "bubbles",
-      "points"
+      "bubblesSeries",
+      "pointsSeries"
     ],
-    "bubbles": {
+    "bubblesSeries": {
       "#is": "chart:series",
       "label": "Bubbles",
       "dataset": {
@@ -53,7 +53,7 @@
         "backgroundColor": "rgba(255, 99, 132, 0.6)"
       }
     },
-    "points": {
+    "pointsSeries": {
       "#is": "chart:series",
       "label": "Scatter",
       "dataset": {

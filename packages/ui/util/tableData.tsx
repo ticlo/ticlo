@@ -2,17 +2,32 @@ import React, {isValidElement, type ReactNode} from 'react';
 import {Image, Progress, Tag, Typography, type TableProps} from 'antd';
 import type {ColumnFilterItem, ColumnType, CompareFn, SortOrder} from 'antd/es/table/interface.js';
 import {DateTime} from 'luxon';
-import {Block, encodeDisplay, type PropDesc} from '@ticlo/core';
+import {
+  Block,
+  encodeDisplay,
+  openTable,
+  type MatrixColumnDesc,
+  type PropDesc,
+  type TableAdapter,
+  type TableColumnInfo,
+  type TableFormat,
+} from '@ticlo/core';
 import {useResolvedFilePath} from '@ticlo/react';
 import {applyUiCallbackRefs} from './callbacks.ts';
 import {parseLuxonDate} from './luxonPicker.ts';
 import {mergeUiProps} from './props.ts';
 import {renderUiNode} from './UiValues.ts';
 
-export type TableFormat = 'object' | 'matrix' | 'array';
+export type {TableFormat};
 export type TableColumnMode = 'after' | 'before' | 'replace';
 
 export const tableColumnModes = ['after', 'before', 'replace'] as const;
+export const tableEditModes = ['none', 'cell', 'row', 'inline'] as const;
+export type TableEditMode = (typeof tableEditModes)[number];
+
+export const tableEditTypes = ['auto', 'text', 'number', 'boolean', 'select', 'date', 'color'] as const;
+export type TableEditType = (typeof tableEditTypes)[number];
+
 export const tableRenderTypes = [
   'auto',
   'text',
@@ -35,13 +50,8 @@ export type TableSorterMode = (typeof tableSorterModes)[number];
 export const tableFilterMatches = ['equals', 'includes', 'startsWith', 'server'] as const;
 export type TableFilterMatch = (typeof tableFilterMatches)[number];
 
-export type MatrixColumnDesc = PropDesc & {title?: string};
-
-export interface SourceColumn {
-  name: string;
-  index?: number;
-  desc?: MatrixColumnDesc;
-}
+export type {MatrixColumnDesc};
+export type SourceColumn = TableColumnInfo;
 
 export interface NormalizedTableData {
   format: TableFormat;
@@ -50,6 +60,7 @@ export interface NormalizedTableData {
   columnIndexByName: Map<string, number>;
   sourceColumnByName: Map<string, SourceColumn>;
   toRowObject: (row: unknown) => unknown;
+  adapter: TableAdapter;
 }
 
 export interface TableColumnSpec {
@@ -63,6 +74,9 @@ export interface TableColumnSpec {
   rowAsObject?: boolean;
   dataIndex?: unknown;
   renderOptions?: Record<string, unknown>;
+  editable?: boolean;
+  editType?: TableEditType;
+  editOptions?: Record<string, unknown>;
   width?: string | number;
   minWidth?: number;
   align?: ColumnType<unknown>['align'];
@@ -97,6 +111,23 @@ export type WorkerCellRenderer = (
   rowIndex: number
 ) => ReactNode;
 
+export interface EditableCellContext {
+  displayNode: ReactNode;
+  value: unknown;
+  row: unknown;
+  rowKey: React.Key;
+  rowIndex: number;
+  column: string;
+  columnId?: string;
+  editType?: TableEditType;
+  renderType?: TableRenderType;
+  editOptions?: Record<string, unknown>;
+  colDesc?: PropDesc;
+}
+
+export type EditableCellRenderer = (ctx: EditableCellContext) => ReactNode;
+export type ActionCellRenderer = (row: unknown, rowKey: React.Key, rowIndex: number) => ReactNode;
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
   if (value instanceof Block || isValidElement(value) || DateTime.isDateTime(value) || value instanceof Date) {
@@ -106,126 +137,20 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
-function collectSampleIndices(length: number): number[] {
-  if (length <= 256) {
-    const indices: number[] = [];
-    for (let i = 0; i < length; ++i) indices.push(i);
-    return indices;
-  }
-  const indices: number[] = [];
-  for (let i = 0; i < 64; ++i) indices.push(i);
-  for (let i = Math.max(64, length - 64); i < length; ++i) indices.push(i);
-  return indices;
-}
-
 /**
  * Normalize Ticlo's object-array, matrix `{columns, rows}`, and legacy array-of-arrays
  * table data without copying row arrays or row objects.
  */
 export function normalizeTableData(dataSource: unknown): NormalizedTableData {
-  const columnIndexByName = new Map<string, number>();
-  const sourceColumnByName = new Map<string, SourceColumn>();
-
-  if (isPlainObject(dataSource) && Array.isArray(dataSource.columns) && Array.isArray(dataSource.rows)) {
-    const rows = dataSource.rows;
-    const sourceColumns: SourceColumn[] = [];
-    for (let i = 0; i < dataSource.columns.length; ++i) {
-      const rawCol = dataSource.columns[i] as MatrixColumnDesc | undefined;
-      const name = typeof rawCol?.name === 'string' && rawCol.name ? rawCol.name : String(i);
-      const col: SourceColumn = {name, index: i, desc: rawCol};
-      sourceColumns.push(col);
-      if (!columnIndexByName.has(name)) {
-        columnIndexByName.set(name, i);
-        sourceColumnByName.set(name, col);
-      }
-    }
-    const rowObjCache = new WeakMap<unknown[], Record<string, unknown>>();
-    const toRowObject = (row: unknown): unknown => {
-      if (!Array.isArray(row)) return row;
-      let cached = rowObjCache.get(row);
-      if (!cached) {
-        cached = {};
-        for (const col of sourceColumns) {
-          Object.defineProperty(cached, col.name, {
-            value: row[col.index!],
-            enumerable: true,
-            writable: true,
-            configurable: true,
-          });
-        }
-        rowObjCache.set(row, cached);
-      }
-      return cached;
-    };
-    return {format: 'matrix', rows, sourceColumns, columnIndexByName, sourceColumnByName, toRowObject};
-  }
-
-  if (Array.isArray(dataSource)) {
-    const rows = dataSource;
-    const sampleIndices = collectSampleIndices(rows.length);
-    const firstNonNull = rows.find((r) => r != null);
-
-    if (Array.isArray(firstNonNull)) {
-      let maxLen = 0;
-      for (const idx of sampleIndices) {
-        const row = rows[idx];
-        if (Array.isArray(row) && row.length > maxLen) maxLen = row.length;
-      }
-      const sourceColumns: SourceColumn[] = [];
-      for (let i = 0; i < maxLen; ++i) {
-        const name = String(i);
-        const col: SourceColumn = {name, index: i};
-        sourceColumns.push(col);
-        columnIndexByName.set(name, i);
-        sourceColumnByName.set(name, col);
-      }
-      const rowObjCache = new WeakMap<unknown[], Record<string, unknown>>();
-      const toRowObject = (row: unknown): unknown => {
-        if (!Array.isArray(row)) return row;
-        let cached = rowObjCache.get(row);
-        if (!cached) {
-          cached = {};
-          for (let i = 0; i < row.length; ++i) {
-            cached[String(i)] = row[i];
-          }
-          rowObjCache.set(row, cached);
-        }
-        return cached;
-      };
-      return {format: 'array', rows, sourceColumns, columnIndexByName, sourceColumnByName, toRowObject};
-    }
-
-    const seenKeys = new Set<string>();
-    const sourceColumns: SourceColumn[] = [];
-    for (const idx of sampleIndices) {
-      const row = rows[idx];
-      if (!isPlainObject(row)) continue;
-      for (const key of Object.keys(row)) {
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          const col: SourceColumn = {name: key};
-          sourceColumns.push(col);
-          sourceColumnByName.set(key, col);
-        }
-      }
-    }
-    return {
-      format: 'object',
-      rows,
-      sourceColumns,
-      columnIndexByName,
-      sourceColumnByName,
-      toRowObject: (row) => row,
-    };
-  }
-
+  const adapter = openTable(dataSource);
   return {
-    format: 'object',
-    rows: [],
-    sourceColumns: [],
-    columnIndexByName,
-    sourceColumnByName,
-    toRowObject: (row) => row,
+    format: adapter.format,
+    rows: adapter.rows,
+    sourceColumns: adapter.columns as SourceColumn[],
+    columnIndexByName: adapter.columnIndexByName as Map<string, number>,
+    sourceColumnByName: adapter.columnByName as Map<string, SourceColumn>,
+    toRowObject: adapter.toRowObject,
+    adapter,
   };
 }
 
@@ -266,12 +191,7 @@ export function readCellValue(
     }
     return readSinglePathSegment(row, dataIndex);
   }
-  if (!columnName) return undefined;
-  if (normalized.format !== 'object') {
-    const idx = normalized.columnIndexByName.get(columnName);
-    return idx !== undefined && Array.isArray(row) ? row[idx] : undefined;
-  }
-  return isPlainObject(row) && Object.hasOwn(row, columnName) ? Reflect.get(row, columnName) : undefined;
+  return normalized.adapter.readByName(row, columnName);
 }
 
 export type RowKeyResolver = (record: unknown) => React.Key;
@@ -623,6 +543,11 @@ export interface ComposeColumnsOptions {
   tableRowAsObject: boolean;
   resolveRowKey: RowKeyResolver;
   renderWorkerCell: WorkerCellRenderer;
+  editMode?: TableEditMode;
+  effectiveRowKey?: string;
+  allowDelete?: boolean;
+  renderEditableCell?: EditableCellRenderer;
+  renderActionCell?: ActionCellRenderer;
 }
 
 /**
@@ -638,6 +563,11 @@ export function composeTableColumns({
   tableRowAsObject,
   resolveRowKey,
   renderWorkerCell,
+  editMode,
+  effectiveRowKey,
+  allowDelete,
+  renderEditableCell,
+  renderActionCell,
 }: ComposeColumnsOptions): NonNullable<TableProps<unknown>['columns']> {
   // 1. Only non-empty `id === column` suppresses the auto-generated default column.
   const suppressedDefaultNames = new Set<string>();
@@ -647,6 +577,8 @@ export function composeTableColumns({
     }
   }
 
+  const editingActive = Boolean(editMode && editMode !== 'none' && renderEditableCell);
+
   // 2. Build default columns unless `columnMode === 'replace'`.
   const defaultEntries: ColumnEntry[] = [];
   const usedKeys = new Set<string>();
@@ -655,13 +587,28 @@ export function composeTableColumns({
       if (suppressedDefaultNames.has(srcCol.name)) continue;
       usedKeys.add(srcCol.name);
       const dataIndex = normalized.format === 'object' ? srcCol.name : srcCol.index;
+      const isEditable = editingActive && srcCol.name !== effectiveRowKey;
       defaultEntries.push({
         userId: srcCol.name,
         column: {
           key: srcCol.name,
           title: srcCol.desc?.title ?? srcCol.name,
           dataIndex,
-          render: (val) => renderBuiltInCell('auto', val, tableBlock, undefined, srcCol.desc),
+          render: isEditable
+            ? (val, record, rowIndex) => {
+                const displayNode = renderBuiltInCell('auto', val, tableBlock, undefined, srcCol.desc);
+                return renderEditableCell!({
+                  displayNode,
+                  value: readCellValue(record, normalized, srcCol.name),
+                  row: tableRowAsObject ? normalized.toRowObject(record) : record,
+                  rowKey: resolveRowKey(record),
+                  rowIndex,
+                  column: srcCol.name,
+                  renderType: 'auto',
+                  colDesc: srcCol.desc,
+                });
+              }
+            : (val) => renderBuiltInCell('auto', val, tableBlock, undefined, srcCol.desc),
         },
       });
     }
@@ -694,6 +641,11 @@ export function composeTableColumns({
     const useWorker =
       (spec.renderType === 'worker' || (spec.renderType === 'auto' && Boolean(spec.worker))) && Boolean(spec.worker);
     const effectiveRowAsObject = spec.rowAsObject ?? tableRowAsObject;
+    const canEdit =
+      editingActive &&
+      spec.column !== '' &&
+      !useWorker &&
+      (spec.editable === true || (spec.editable === undefined && spec.column !== effectiveRowKey));
 
     const render: ColumnType<unknown>['render'] = useWorker
       ? (_val, record, rowIndex) =>
@@ -704,14 +656,39 @@ export function composeTableColumns({
             resolveRowKey(record),
             rowIndex
           )
-      : (_val, record) =>
-          renderBuiltInCell(
-            spec.renderType === 'worker' ? 'auto' : spec.renderType,
-            readCellValue(record, normalized, spec.column, spec.dataIndex),
-            tableBlock,
-            spec.renderOptions,
-            srcCol?.desc
-          );
+      : canEdit
+        ? (_val, record, rowIndex) => {
+            const cellVal = readCellValue(record, normalized, spec.column, spec.dataIndex);
+            const resolvedRenderType = spec.renderType === 'worker' ? 'auto' : spec.renderType;
+            const displayNode = renderBuiltInCell(
+              resolvedRenderType,
+              cellVal,
+              tableBlock,
+              spec.renderOptions,
+              srcCol?.desc
+            );
+            return renderEditableCell!({
+              displayNode,
+              value: cellVal,
+              row: effectiveRowAsObject ? normalized.toRowObject(record) : record,
+              rowKey: resolveRowKey(record),
+              rowIndex,
+              column: spec.column,
+              columnId: spec.id || undefined,
+              editType: spec.editType,
+              renderType: resolvedRenderType,
+              editOptions: spec.editOptions,
+              colDesc: srcCol?.desc,
+            });
+          }
+        : (_val, record) =>
+            renderBuiltInCell(
+              spec.renderType === 'worker' ? 'auto' : spec.renderType,
+              readCellValue(record, normalized, spec.column, spec.dataIndex),
+              tableBlock,
+              spec.renderOptions,
+              srcCol?.desc
+            );
 
     const title =
       spec.title !== undefined && spec.title !== ''
@@ -758,6 +735,7 @@ export function composeTableColumns({
   }
 
   // 4. Filter/order by `visibleColumns` if provided, otherwise combine via `columnMode`.
+  let finalColumns: ColumnType<unknown>[];
   if (Array.isArray(visibleColumns) && visibleColumns.length > 0) {
     const byId = new Map<string, ColumnType<unknown>[]>();
     for (const entry of customEntries) {
@@ -776,22 +754,30 @@ export function composeTableColumns({
         }
       }
     }
-    const result: ColumnType<unknown>[] = [];
+    finalColumns = [];
     const seen = new Set<string>();
     for (const rawId of visibleColumns) {
       if (typeof rawId !== 'string' || !rawId || seen.has(rawId)) continue;
       seen.add(rawId);
       const matched = byId.get(rawId);
-      if (matched) result.push(...matched);
+      if (matched) finalColumns.push(...matched);
     }
-    return result;
+  } else if (columnMode === 'before') {
+    finalColumns = [...customEntries, ...defaultEntries].map((e) => e.column);
+  } else if (columnMode === 'replace') {
+    finalColumns = customEntries.map((e) => e.column);
+  } else {
+    finalColumns = [...defaultEntries, ...customEntries].map((e) => e.column);
   }
 
-  if (columnMode === 'before') {
-    return [...customEntries, ...defaultEntries].map((e) => e.column);
+  if ((editMode === 'row' || allowDelete) && renderActionCell) {
+    finalColumns.push({
+      key: '\0col:__ticlo_actions',
+      title: '',
+      width: editMode === 'row' && allowDelete ? 150 : 110,
+      render: (_val, record, rowIndex) => renderActionCell(record, resolveRowKey(record), rowIndex),
+    });
   }
-  if (columnMode === 'replace') {
-    return customEntries.map((e) => e.column);
-  }
-  return [...defaultEntries, ...customEntries].map((e) => e.column);
+
+  return finalColumns;
 }

@@ -5,14 +5,18 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const cardSizes = ['small', 'medium'] as const;
 const cardVariants = ['outlined', 'borderless'] as const;
@@ -20,12 +24,15 @@ const cardVariants = ['outlined', 'borderless'] as const;
 const cardPropMap = {
   title: {value: UiValues.any},
   extra: {value: UiValues.any},
-  cover: {value: UiValues.any},
-  actions: {value: UiValues.optionalArray},
   size: {value: UiValues.optionalSelect, options: cardSizes},
   variant: {value: UiValues.optionalSelect, options: cardVariants},
   hoverable: {value: UiValues.optionalBoolean},
   loading: {value: UiValues.optionalBoolean},
+};
+
+const cardOptionalMap = {
+  cover: {value: UiValues.any},
+  actions: {value: UiValues.optionalArray},
 };
 
 const cardMetaPropMap = {
@@ -37,9 +44,17 @@ const cardMetaPropMap = {
 const cardOmitKeys = new Set(['children', 'ref']);
 
 export function UiCard({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
-  const {title, extra, cover, actions, size, variant, hoverable, loading} = useBlockProps(block, cardPropMap);
-  const renderedActions = useMemo(() => (actions ? actions.map((item) => renderUiNode(item)) : undefined), [actions]);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
+  const {title, extra, size, variant, hoverable, loading} = useBlockProps(block, cardPropMap);
+  const {
+    optional: {cover, actions},
+    nativeProps,
+  } = useUiOptional(block, cardOptionalMap);
+  const renderedActions = useMemo(() => {
+    if (!actions) return undefined;
+    const items = actions.map((item) => renderUiNode(item)).filter((item) => item !== undefined && item !== null);
+    return items.length ? items : undefined;
+  }, [actions]);
 
   const shortcuts: Record<string, unknown> = {
     title: title !== undefined ? renderUiNode(title) : undefined,
@@ -62,10 +77,11 @@ export function UiCard({block}: {block: Block}) {
 }
 
 export function UiCardMeta({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<React.ComponentRef<typeof Card.Meta>>(block, {
+  const {style, className, ref, wrap} = useUiComp<React.ComponentRef<typeof Card.Meta>>(block, {
     noChildren: true,
   });
   const {avatar, title, description} = useBlockProps(block, cardMetaPropMap);
+  const {nativeProps} = useUiOptional(block);
 
   const shortcuts: Record<string, unknown> = {
     avatar: avatar !== undefined ? renderUiNode(avatar) : undefined,
@@ -79,11 +95,8 @@ export function UiCardMeta({block}: {block: Block}) {
 }
 
 const cardOptional: Record<string, PropDesc> = {
-  extra: {name: 'extra', type: 'any'},
-  cover: {name: 'cover', type: 'any'},
-  actions: {name: 'actions', type: 'array'},
-  hoverable: {name: 'hoverable', type: 'toggle'},
-  loading: {name: 'loading', type: 'toggle'},
+  cover: uiBlockSlot('cover'),
+  actions: {name: 'actions', type: 'array', create: 'react:create-array', disableObjectTools: true},
   props: uiNativePropsProperty,
 };
 
@@ -97,14 +110,17 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
+      uiNodeSlot('extra'),
       {name: 'size', type: 'select', options: cardSizes, default: 'medium'},
       {name: 'variant', type: 'select', options: cardVariants, default: 'outlined'},
+      {name: 'hoverable', type: 'toggle'},
+      {name: 'loading', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: cardOptional,
-    optionalSuggestions: ['extra', 'cover', 'actions', 'hoverable', 'loading'],
+    optionalSuggestions: ['cover', 'actions'],
     init: {title: 'Card'},
   },
   'ui',
@@ -123,11 +139,11 @@ globalFunctions.addFactory(
     icon: 'antd:idcard',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
-      {name: 'avatar', type: 'any'},
-      {name: 'title', type: 'any'},
-      {name: 'description', type: 'any'},
+      uiBlockSlot('avatar'),
+      uiNodeSlot('title'),
+      uiNodeSlot('description'),
       uiStyleProperty,
       uiClassProperty,
     ],

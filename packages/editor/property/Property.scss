@@ -53,6 +53,15 @@
       background: $primary-color;
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.5' fill='none' d='M9 22l10-10L9 2z'/%3E%3C/svg%3E");
     }
+
+    &.ticl-e-tree-arr-child {
+      &::before {
+        background: $text-color-secondary;
+      }
+      &::after {
+        display: none;
+      }
+    }
   }
 
   & > .ticl-e-property-list {
@@ -61,6 +70,10 @@
     padding: 8px 0 8px 8px;
     margin: 4px;
     border-radius: 0 12px 12px;
+
+    &.ticl-e-property-list-child {
+      border-color: $border-color-base;
+    }
   }
 
   & > .ticl-e-icon-btn {

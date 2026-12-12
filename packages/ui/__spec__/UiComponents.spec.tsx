@@ -1,9 +1,9 @@
-import React, {act} from 'react';
+import React, {Profiler, act} from 'react';
 import {vi} from 'vitest';
 import {Block, encode, encodeDisplay, Flow, globalFunctions, Root, type PropDesc} from '@ticlo/core';
 import {ComponentContext, ElementMap, metaKey, TicloComp, useBlockProps} from '@ticlo/react';
 import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
-import {addonMetaKey, UiEvent, UiValues, useUiComp} from '../index.ts';
+import {addonMetaKey, UiEvent, UiOptional, UiValues, useUiComp, useUiOptional} from '../index.ts';
 
 function getRegistered(id: string) {
   const dispatcher = globalFunctions.listen(id, null);
@@ -61,6 +61,8 @@ describe('ui components MVP', () => {
 
     const button = flow.createBlock('btn');
     button.setValue('#is', 'ui:button');
+    button.setValue('#optional', ['onClick']);
+    button.setValue('#optional', ['props', 'onClick']);
     button.setValue('type', 'primary');
     button.setValue('content', 'Save');
     button.setValue('class', 'custom-btn');
@@ -128,6 +130,7 @@ describe('ui components MVP', () => {
     src.setValue('v', 'ab');
     const input = flow.createBlock('inp');
     input.setValue('#is', 'ui:input');
+    input.setValue('#optional', ['prefix', 'onChange', 'onPressEnter']);
     input.setValue('value', 'abc');
     const prefix = input.createBlock('prefix');
     prefix.setValue('#is', 'react:span');
@@ -226,6 +229,7 @@ describe('ui components MVP', () => {
     src.setValue('on', true);
     const sw = flow.createBlock('sw');
     sw.setValue('#is', 'ui:switch');
+    sw.setValue('#optional', ['onChange']);
     sw.setValue('checked', true);
 
     await root.waitRender(<TicloComp block={sw} />);
@@ -266,6 +270,7 @@ describe('ui components MVP', () => {
     const elementMap = new ElementMap();
     const sel = flow.createBlock('sel');
     sel.setValue('#is', 'ui:select');
+    sel.setValue('#optional', ['onChange']);
     sel.setValue('options', [
       {value: 'a', label: 'Alpha'},
       {value: 'b', label: <span>BetaNode</span>},
@@ -310,7 +315,7 @@ describe('ui components MVP', () => {
     const {desc} = getRegistered('ui:select');
     const optionsProp = desc?.properties?.find((prop) => prop.name === 'options') as PropDesc | undefined;
     expect(optionsProp?.type).toBe('any');
-    expect(optionsProp?.types).toEqual(['string', 'table']);
+    expect(optionsProp?.types).toEqual(['string', 'array', 'table']);
     expect(optionsProp?.placeholder).toContain('Comma-separated');
     expect(optionsProp?.rowType).toBe('object');
     expect(optionsProp?.columns?.map((column) => column.key)).toEqual(['value', 'label', 'disabled']);
@@ -339,6 +344,7 @@ describe('ui components MVP', () => {
     const flow = new Flow();
     const tag = flow.createBlock('tag');
     tag.setValue('#is', 'ui:tag');
+    tag.setValue('#optional', ['onClose']);
     tag.setValue('content', 'Release');
     tag.setValue('color', 'blue');
     tag.setValue('closable', true);
@@ -363,6 +369,7 @@ describe('ui components MVP', () => {
     button.setValue('content', 'Hover Me');
     const tip = button.createBlock('#-tip');
     tip.setValue('#is', 'ui:tooltip');
+    tip.setValue('#optional', ['onOpenChange']);
     tip.setValue('title', 'Helpful Tip');
     tip.setValue('trigger', 'click');
     button.setValue('#addon', ['#-tip']);
@@ -462,5 +469,190 @@ describe('ui components MVP', () => {
     });
     expect(containerRenders).toBe(initialContainerRenders + 1);
     expect(leafRenders).toBe(initialLeafRenders);
+  });
+
+  it('keeps descriptor properties, optional, and optionalSuggestions consistent across all ui:* blocks', () => {
+    const uiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
+    expect(uiIds.length).toBe(78);
+
+    for (const id of uiIds) {
+      const desc = globalFunctions.getDesc(id);
+      expect(desc, id).toBeDefined();
+
+      const regularNames = new Set((desc!.properties ?? []).map((p) => p.name));
+      const optionalNames = new Set(Object.keys(desc!.optional ?? {}));
+
+      for (const name of optionalNames) {
+        expect(regularNames.has(name), `${id}: "${name}" in both properties and optional`).toBe(false);
+      }
+      for (const suggested of desc!.optionalSuggestions ?? []) {
+        expect(optionalNames.has(suggested), `${id}: optionalSuggestion "${suggested}" missing from optional`).toBe(
+          true
+        );
+      }
+    }
+  });
+
+  it('strictly gates optional inputs, props, events, controllable opens, and table-column settings on #optional', async () => {
+    const flow = new Flow();
+    const nativeClick = vi.fn();
+
+    const button = flow.createBlock('btn');
+    button.setValue('#is', 'ui:button');
+    button.setValue('content', 'Gated');
+    button.setValue('ghost', true);
+    button.setValue('props', {'onClick': nativeClick, 'data-gated': 'yes'});
+
+    const modal = flow.createBlock('modal');
+    modal.setValue('#is', 'ui:modal');
+    modal.setValue('open', false);
+    modal.setBinding('show', '##.btn.onClick');
+
+    const select = flow.createBlock('sel');
+    select.setValue('#is', 'ui:select');
+    select.setValue('options', [{label: 'One', value: '1'}]);
+    select.setValue('open', false);
+
+    const table = flow.createBlock('tbl');
+    table.setValue('#is', 'ui:table');
+    table.setValue('dataSource', [{key: '1', name: 'Alice'}]);
+    table.setValue('#order', ['col']);
+    const col = table.createBlock('col');
+    col.setValue('#is', 'ui:table-column');
+    col.setValue('id', 'name');
+    col.setValue('column', 'name');
+    col.setValue('title', 'Name');
+    col.setValue('hidden', true);
+    flow.applyChange();
+
+    const optionalMap = {
+      ghost: UiOptional.flag,
+      onClick: UiOptional.event,
+    } as const;
+    const snapshots: {ghost: boolean; onClick: boolean}[] = [];
+    let buttonRenders = 0;
+
+    function OptionalProbe({target, tick: _tick}: {target: Block; tick: number}): null {
+      const {optional} = useUiOptional(target, optionalMap);
+      snapshots.push(optional);
+      return null;
+    }
+
+    const renderScene = (tick: number) => (
+      <>
+        <Profiler
+          id="btn-optional"
+          onRender={() => {
+            buttonRenders++;
+          }}
+        >
+          <TicloComp block={button} />
+        </Profiler>
+        <OptionalProbe target={button} tick={tick} />
+        <TicloComp block={table} />
+      </>
+    );
+
+    await root.waitRender(renderScene(0));
+
+    const initialSnapshot = snapshots[snapshots.length - 1];
+    expect(initialSnapshot).toEqual({ghost: false, onClick: false});
+
+    // Re-rendering without #optional changes preserves snapshot identity.
+    const countBefore = snapshots.length;
+    await root.waitRender(renderScene(1));
+    expect(snapshots.length).toBeGreaterThan(countBefore);
+    expect(snapshots[snapshots.length - 1]).toBe(initialSnapshot);
+
+    const btnEl = root.div.querySelector('button') as HTMLButtonElement;
+    expect(btnEl.className).not.toContain('ant-btn-background-ghost');
+    expect(btnEl.getAttribute('data-gated')).toBeNull();
+    // ui:table-column hidden=true is ignored when 'hidden' is not in col.#optional.
+    expect(root.div.textContent).toContain('Alice');
+
+    // Group B open/show is ignored when not in #optional.
+    select.updateValue('show', new Event('click'));
+    Root.run();
+    expect(select.getValue('open')).toBe(false);
+
+    const initialRenders = buttonRenders;
+
+    // Toggling unknown #optional entries keeps both UiButton and useUiOptional snapshot stable.
+    await act(async () => {
+      button.setValue('#optional', ['unrelated']);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(buttonRenders).toBe(initialRenders);
+    expect(snapshots[snapshots.length - 1]).toBe(initialSnapshot);
+
+    // Toggling a button optional entry unrelated to OptionalProbe keeps OptionalProbe's snapshot stable.
+    await act(async () => {
+      button.setValue('#optional', ['variant']);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(snapshots[snapshots.length - 1]).toBe(initialSnapshot);
+
+    // Click while neither 'onClick' nor 'props' is in #optional does nothing.
+    await act(async () => {
+      btnEl.click();
+    });
+    Root.run();
+    expect(nativeClick).toHaveBeenCalledTimes(0);
+    expect(button.getValue('onClick')).toBeUndefined();
+    expect(modal.getValue('open')).toBe(false);
+
+    // Enabling #optional = ['props', 'onClick', 'ghost'] activates all three.
+    await act(async () => {
+      button.setValue('#optional', ['props', 'onClick', 'ghost']);
+      col.setValue('#optional', ['hidden']);
+      modal.setValue('#optional', ['open', 'show']);
+      select.setValue('#optional', ['open', 'show', 'hide']);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(buttonRenders).toBe(initialRenders + 2);
+    expect(snapshots[snapshots.length - 1]).toEqual({ghost: true, onClick: true});
+    expect(btnEl.className).toContain('ant-btn-background-ghost');
+    expect(btnEl.getAttribute('data-gated')).toBe('yes');
+    expect(root.div.textContent).not.toContain('Alice');
+
+    await act(async () => {
+      btnEl.click();
+    });
+    Root.run();
+    expect(nativeClick).toHaveBeenCalledTimes(1);
+    const firstEvent = button.getValue('onClick') as UiEvent;
+    expect(firstEvent).toBeInstanceOf(UiEvent);
+    expect(modal.getValue('open')).toBe(true);
+
+    select.updateValue('show', new Event('click'));
+    Root.run();
+    expect(select.getValue('open')).toBe(true);
+    select.updateValue('hide', new Event('click'));
+    Root.run();
+    expect(select.getValue('open')).toBe(false);
+
+    // Disabling #optional turns gating back off and clears active listener.
+    modal.setValue('open', false);
+    await act(async () => {
+      button.setValue('#optional', []);
+      Root.run();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(buttonRenders).toBe(initialRenders + 3);
+    expect(snapshots[snapshots.length - 1]).toEqual({ghost: false, onClick: false});
+    expect(btnEl.className).not.toContain('ant-btn-background-ghost');
+    expect(btnEl.getAttribute('data-gated')).toBeNull();
+
+    await act(async () => {
+      btnEl.click();
+    });
+    Root.run();
+    expect(nativeClick).toHaveBeenCalledTimes(1);
+    expect(button.getValue('onClick')).toBe(firstEvent);
+    expect(modal.getValue('open')).toBe(false);
+    flow.destroy();
   });
 });

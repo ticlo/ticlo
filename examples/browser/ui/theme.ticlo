@@ -10,7 +10,9 @@
       "#order": [
         "header",
         "customCard",
-        "darkCard"
+        "darkCard",
+        "sharedDarkCard",
+        "footerRow"
       ],
       "style": {
         "left": 24,
@@ -21,9 +23,14 @@
       },
       "header": {
         "#is": "react:vertical",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ],
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,20 +43,29 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Scoped Ant Design ConfigProvider overriding primary color, border radius, algorithm, size, and disabled state."
+          "content": "Three widget groups: one with a standalone green compact theme, and two sharing the same dark purple themeConfig and cssVar.key."
         }
       },
       "customCard": {
         "#is": "ui:card",
-        "title": "Custom Primary Color, Radius & Compact Algorithm",
+        "title": "Group 1: Green Compact Theme",
+        "@b-xyw": [
+          36,
+          108,
+          168
+        ],
         "#addon": [
           "#-theme"
         ],
         "#-theme": {
           "#is": "ui:theme",
+          "#optional": [
+            "inherit"
+          ],
+          "inherit": false,
           "colorPrimary": "#00b96b",
           "borderRadius": 12,
           "algorithm": "compact",
@@ -61,33 +77,33 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "btn",
-            "sw",
-            "inp",
-            "prog"
+            "button",
+            "switch",
+            "input",
+            "progress"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "btn": {
+          "button": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Green Compact"
           },
-          "sw": {
+          "switch": {
             "#is": "ui:switch",
             "checked": true
           },
-          "inp": {
+          "input": {
             "#is": "ui:input",
             "placeholder": "Rounded small input",
             "style": {
               "width": 180
             }
           },
-          "prog": {
+          "progress": {
             "#is": "ui:progress",
             "percent": 70,
             "style": {
@@ -96,16 +112,52 @@
           }
         }
       },
+      "sharedDarkTheme": {
+        "#is": "",
+        "#custom": [
+          {
+            "name": "themeConfig",
+            "type": "object",
+            "pinned": true
+          }
+        ],
+        "themeConfig": {
+          "algorithm": "dark",
+          "inherit": false,
+          "token": {
+            "colorPrimary": "#722ed1",
+            "borderRadius": 8
+          },
+          "cssVar": {
+            "key": "shared-dark-purple"
+          }
+        },
+        "@b-p": [
+          "themeConfig"
+        ],
+        "@b-xyw": [
+          36,
+          192,
+          192
+        ]
+      },
       "darkCard": {
         "#is": "ui:card",
-        "title": "Scoped Dark Theme & Disabled Mode",
-        "#addon": [
-          "#-dark"
+        "title": "Group 2: Shared Dark Purple Theme (cssVar.key: shared-dark-purple)",
+        "@b-xyw": [
+          300,
+          192,
+          180
         ],
-        "#-dark": {
+        "#addon": [
+          "#-darkTheme"
+        ],
+        "#-darkTheme": {
           "#is": "ui:theme",
-          "algorithm": "dark",
-          "colorPrimary": "#722ed1"
+          "~themeConfig": "##.##.sharedDarkTheme.themeConfig",
+          "@b-p": [
+            "themeConfig"
+          ]
         },
         "#order": [
           "row"
@@ -113,21 +165,21 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "btn",
-            "sel",
-            "disabledScope"
+            "button",
+            "select",
+            "disabledButton"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "btn": {
+          "button": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Dark Purple"
           },
-          "sel": {
+          "select": {
             "#is": "ui:select",
             "value": "Dark",
             "options": "Dark, Light",
@@ -135,18 +187,111 @@
               "width": 140
             }
           },
-          "disabledScope": {
+          "disabledButton": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Disabled by Theme",
             "#addon": [
-              "#-dis"
+              "#-disabledTheme"
             ],
-            "#-dis": {
+            "#-disabledTheme": {
               "#is": "ui:theme",
               "componentDisabled": true
             }
           }
+        }
+      },
+      "sharedDarkCard": {
+        "#is": "ui:card",
+        "title": "Group 3: Shared Dark Purple Theme (Reusing cssVar.key: shared-dark-purple)",
+        "@b-xyw": [
+          300,
+          288,
+          180
+        ],
+        "#addon": [
+          "#-darkTheme"
+        ],
+        "#-darkTheme": {
+          "#is": "ui:theme",
+          "~themeConfig": "##.##.sharedDarkTheme.themeConfig",
+          "@b-p": [
+            "themeConfig"
+          ]
+        },
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "button",
+            "switch",
+            "input",
+            "tag",
+            "progress"
+          ],
+          "style": {
+            "gap": 12,
+            "alignItems": "center",
+            "flexWrap": "wrap"
+          },
+          "button": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Shared Action"
+          },
+          "switch": {
+            "#is": "ui:switch",
+            "checked": true
+          },
+          "input": {
+            "#is": "ui:input",
+            "placeholder": "Shared dark input",
+            "style": {
+              "width": 180
+            }
+          },
+          "tag": {
+            "#is": "ui:tag",
+            "color": "purple",
+            "content": "cssVar: shared-dark-purple"
+          },
+          "progress": {
+            "#is": "ui:progress",
+            "percent": 85,
+            "style": {
+              "width": 160
+            }
+          }
+        }
+      },
+      "footerRow": {
+        "#is": "react:horizontal",
+        "@b-xyw": [
+          36,
+          288,
+          168
+        ],
+        "#order": [
+          "hintText",
+          "editorLink"
+        ],
+        "style": {
+          "gap": 6,
+          "alignItems": "center",
+          "flexWrap": "wrap"
+        },
+        "hintText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Design and export your own Ant Design theme JSON using the"
+        },
+        "editorLink": {
+          "#is": "ui:link",
+          "href": "https://ant.design/theme-editor",
+          "target": "_blank",
+          "content": "Ant Design Theme Editor (ant.design/theme-editor)"
         }
       }
     }

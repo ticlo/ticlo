@@ -6,7 +6,7 @@ import {
   BlockProperty,
   BlockPropertyEvent,
   BlockPropertySubscriber,
-  EmbeddedBlockSlot,
+  BindingBlockSlot,
 } from '../block/BlockProperty.ts';
 import {DataMap, isPrimitiveType, isStringArray, measureObjSize} from '../util/DataTypes.ts';
 import {truncateData} from '../util/DataTruncate.ts';
@@ -47,7 +47,7 @@ import {addOptionalProperty, moveOptionalProperty, removeOptionalProperty} from 
 import {WorkerFunctionGen} from '../worker/WorkerFunctionGen.ts';
 import {isBindable, validateNodePath} from '../util/Path.ts';
 import {ClientCallbacks} from './ClientRequests.ts';
-import type {ContextBlockScope} from './ClientConn.ts';
+import type {BindingTarget, ContextBlockScope} from './ClientConn.ts';
 import {
   copyProperties,
   createStaticBlock,
@@ -656,6 +656,8 @@ export interface ServerConnectionOptions extends ConnectionOptions {
 
 const readCommands = new Set([
   'get',
+  'getBindingSource',
+  'getBindingTargets',
   'list',
   'query',
   'subscribe',
@@ -900,6 +902,35 @@ export class ServerConnection extends ServerConnectionCore {
     }
     if (page !== undefined) return page && typeof page === 'object' ? readValuePage(value, page) : 'invalid page range';
     return property ? {value} : {};
+  }
+
+  getBindingTargets({path}: {path: string}) {
+    const property = this.root.queryProperty(path);
+    if (property === undefined) return 'invalid path';
+    const targets: BindingTarget[] = [];
+    if (property) {
+      for (const target of property.getBindingTargets()) {
+        const owner = target._block;
+        const ownerPath = owner.getFullPath();
+        targets.push({
+          path: ownerPath ? `${ownerPath}.${target._name}` : target._name,
+          parentFuncId: owner.getValue('#is') as string,
+        });
+      }
+    }
+    return {targets};
+  }
+
+  getBindingSource({path}: {path: string}) {
+    const property = this.root.queryProperty(path);
+    if (property === undefined) return 'invalid path';
+    const source = property?.getBindingSource();
+    if (!source) return {};
+    const block = source._value instanceof Block && !source._value._destroyed ? source._value : source._block;
+    const blockPath = block.getFullPath();
+    if (!blockPath) return {};
+    const sourcePath = block === source._value ? blockPath : `${blockPath}.${source._name}`;
+    return {path: sourcePath, blockPath};
   }
 
   /**
@@ -1257,8 +1288,8 @@ export class ServerConnection extends ServerConnectionCore {
         // We can skip the next setion if we already adjusted the name
         parentBlock.createBlock(property._name);
       } else {
-        if (property instanceof EmbeddedBlockSlot) {
-          // Create an embedded Block and transfer the current property when supported.
+        if (property instanceof BindingBlockSlot) {
+          // Create a binding Block and transfer the current property when supported.
           const baseProperty = property._block.getProperty(property._name.substring(1));
           // check the current value and binding
           if (baseProperty._saved !== undefined) {
@@ -1273,7 +1304,7 @@ export class ServerConnection extends ServerConnectionCore {
             }
           }
           property.setValue(undefined);
-          property._block.createEmbeddedBlock(baseProperty._name);
+          property._block.createBindingBlock(baseProperty._name);
         } else {
           property.setValue(undefined);
           property = property._block.createBlock(property._name)?._prop ?? property;

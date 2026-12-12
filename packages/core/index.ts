@@ -35,8 +35,8 @@ export * from './connect/ClientConnection.ts';
 export * from './connect/PolicyConnection.ts';
 export * from './connect/LocalConnection.ts';
 export * from './policy/EditPolicy.ts';
-export {Uid} from './util/Uid.ts';
-export {escapedObject} from './util/NoSerialize.ts';
+export {Uid, randomId} from './util/Uid.ts';
+export {escapedObject, SerializedBlock, getBlockRefPath, type BlockRef} from './util/NoSerialize.ts';
 export {arrowReplacer, arrowReviver} from './util/Serialize.ts';
 export {deepEqual, shallowEqual} from './util/Compare.ts';
 export {deepEqualTransport} from './util/TransportValue.ts';
@@ -54,6 +54,7 @@ export * from './util/test-util.ts';
 export {scat} from './util/String.ts';
 export {TicloI18nSettings} from './util/i18n.ts';
 export * from './util/DescriptorHelper.ts';
+export * from './util/Table.ts';
 
 // Export for web-server package
 export * from './functions/web-server/HttpRequest.ts';
@@ -62,7 +63,12 @@ export * from './functions/web-server/RouteFunction.ts';
 export {consoleLogProvider, type FlowLogRecord, type LogProvider} from './functions/system/Log.ts';
 
 // Export common data functions
+export * from './functions/data/CreateArray.ts';
 export * from './functions/data/CreateObject.ts';
+export {CounterFunction} from './functions/data/Counter.ts';
+export {HubFunction} from './functions/data/Hub.ts';
+export {ManagedTableFunction} from './functions/table/ManagedTable.ts';
+export {TableEditEventFunction} from './functions/table/EditEvent.ts';
 export type {
   SqlClient,
   SqlColumn,
@@ -97,7 +103,7 @@ export {
   clientAuthApi,
   clientAuthCommands,
   createUnreadyOAuthProfile,
-  forwardEmbeddedAuthCommand,
+  forwardBindingAuthCommand,
   isBearerToken,
   normalizeResourceOrigin,
   oauthProfiles,
@@ -125,6 +131,7 @@ import './functions/string/Replace.ts';
 import './functions/string/Slice.ts';
 import './functions/string/Split.ts';
 import './functions/file/index.ts';
+import './functions/data/CreateArray.ts';
 import './functions/data/CreateObject.ts';
 import './functions/web-server/HttpRequest.ts';
 import './functions/web-server/RouteFunction.ts';
@@ -136,7 +143,10 @@ import './functions/sql/Query.ts';
 import './functions/sql/LogProvider.ts';
 import './functions/history/History.ts';
 import './functions/script/Js.ts';
+import './functions/data/Counter.ts';
 import './functions/data/State.ts';
+import './functions/data/Hub.ts';
+import './functions/table/index.ts';
 import './functions/date/index.ts';
 import './functions/time/Delay.ts';
 import './functions/time/Timer.ts';

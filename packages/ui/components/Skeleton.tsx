@@ -14,11 +14,13 @@ import {
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const skeletonSizes = ['small', 'medium', 'large'] as const;
 const skeletonAvatarShapes = ['circle', 'square'] as const;
@@ -30,6 +32,9 @@ const skeletonPropMap = {
   avatar: {value: UiValues.any},
   title: {value: UiValues.any},
   paragraph: {value: UiValues.any},
+};
+
+const skeletonOptionalMap = {
   round: {value: UiValues.optionalBoolean},
 };
 
@@ -76,8 +81,12 @@ function buildWrapperProps(
 }
 
 export function UiSkeleton({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<SkeletonRef>(block);
-  const {loading, active, avatar, title, paragraph, round} = useBlockProps(block, skeletonPropMap);
+  const {style, className, children, ref, wrap} = useUiComp<SkeletonRef>(block);
+  const {loading, active, avatar, title, paragraph} = useBlockProps(block, skeletonPropMap);
+  const {
+    optional: {round},
+    nativeProps,
+  } = useUiOptional(block, skeletonOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     loading,
@@ -97,8 +106,9 @@ export function UiSkeleton({block}: {block: Block}) {
 }
 
 export function UiSkeletonAvatar({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {active, size, shape} = useBlockProps(block, skeletonAvatarPropMap);
+  const {nativeProps} = useUiOptional(block);
   const mergedProps = mergeUiProps(nativeProps, {active, size, shape}, {omitKeys: skeletonWrapperOmitKeys});
   const {wrapperClass, wrapperStyle} = buildWrapperProps(nativeProps, style, className);
 
@@ -110,8 +120,9 @@ export function UiSkeletonAvatar({block}: {block: Block}) {
 }
 
 export function UiSkeletonButton({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {active, size, shape, block: fullWidth} = useBlockProps(block, skeletonButtonPropMap);
+  const {nativeProps} = useUiOptional(block);
   const mergedProps = mergeUiProps(
     nativeProps,
     {active, size, shape, block: fullWidth},
@@ -127,8 +138,9 @@ export function UiSkeletonButton({block}: {block: Block}) {
 }
 
 export function UiSkeletonInput({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {active, size, block: fullWidth} = useBlockProps(block, skeletonInputPropMap);
+  const {nativeProps} = useUiOptional(block);
   const mergedProps = mergeUiProps(nativeProps, {active, size, block: fullWidth}, {omitKeys: skeletonWrapperOmitKeys});
   const {wrapperClass, wrapperStyle} = buildWrapperProps(nativeProps, style, className, Boolean(mergedProps.block));
 
@@ -140,8 +152,9 @@ export function UiSkeletonInput({block}: {block: Block}) {
 }
 
 export function UiSkeletonImage({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
   const {active} = useBlockProps(block, skeletonElementPropMap);
+  const {nativeProps} = useUiOptional(block);
   const mergedProps = mergeUiProps(nativeProps, {active}, {omitKeys: skeletonWrapperOmitKeys});
   const {wrapperClass, wrapperStyle} = buildWrapperProps(nativeProps, style, className);
 
@@ -153,8 +166,9 @@ export function UiSkeletonImage({block}: {block: Block}) {
 }
 
 export function UiSkeletonNode({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLSpanElement>(block);
   const {active} = useBlockProps(block, skeletonElementPropMap);
+  const {nativeProps} = useUiOptional(block);
   const mergedProps = mergeUiProps(nativeProps, {active}, {omitKeys: skeletonWrapperOmitKeys});
   const {wrapperClass, wrapperStyle} = buildWrapperProps(nativeProps, style, className);
 
@@ -208,7 +222,7 @@ globalFunctions.addFactory(
     icon: '^:ska',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'active', type: 'toggle'},
       {name: 'size', type: 'any', types: ['number', 'string']},
@@ -230,7 +244,7 @@ globalFunctions.addFactory(
     icon: '^:skb',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'active', type: 'toggle'},
       {name: 'size', type: 'select', options: skeletonSizes, default: 'medium'},
@@ -253,7 +267,7 @@ globalFunctions.addFactory(
     icon: '^:ski',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'active', type: 'toggle'},
       {name: 'size', type: 'select', options: skeletonSizes, default: 'medium'},
@@ -275,7 +289,7 @@ globalFunctions.addFactory(
     icon: '^:skm',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [{name: 'active', type: 'toggle'}, uiStyleProperty, uiClassProperty],
     optional: commonSkeletonOptional,
   },

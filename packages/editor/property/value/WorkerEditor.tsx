@@ -27,7 +27,7 @@ export class WorkerEditor extends FunctionEditor {
       value != null &&
       onChange != null &&
       !locked &&
-      (!inline || this.context?.editFlow != null) &&
+      (!inline || (this.context?.editWorker ?? this.context?.editFlow) != null) &&
       (onEditWorker ||
         (keys?.length > 0 &&
           (policy ?? conn.getEditPolicyView()).can({
@@ -47,7 +47,7 @@ export class WorkerEditor extends FunctionEditor {
     const fromField = inline ? name : desc.name;
     const path = `${keys[0]}.#edit-${fromField}`;
     const open = () =>
-      this.context.editFlow?.(path, () => {
+      (this.context.editWorker ?? this.context.editFlow)?.(path, () => {
         conn.simpleRequest({cmd: 'applyFlowChange', path, unbound: inline}, requestCallbacks);
       });
     if (inline) {
@@ -55,8 +55,7 @@ export class WorkerEditor extends FunctionEditor {
         .simpleRequest({cmd: 'editWorker', path, fromField, funcModule, unbound: true})
         .then(open, requestCallbacks.onError);
     } else {
-      conn.editWorker(path, fromField);
-      open();
+      void Promise.resolve(conn.editWorker(path, fromField)).then(open, requestCallbacks.onError);
     }
   };
 

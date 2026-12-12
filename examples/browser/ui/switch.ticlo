@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Toggle switches with text/icon labels, small size, loading state, and live bindings."
@@ -51,38 +51,38 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "basic",
-            "labeled",
-            "small",
-            "loading",
-            "disabled"
+            "basicSwitch",
+            "labeledSwitch",
+            "smallSwitch",
+            "loadingSwitch",
+            "disabledSwitch"
           ],
           "style": {
             "gap": 16,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "basic": {
+          "basicSwitch": {
             "#is": "ui:switch",
             "checked": true
           },
-          "labeled": {
+          "labeledSwitch": {
             "#is": "ui:switch",
             "checked": true,
             "checkedChildren": "ON",
             "unCheckedChildren": "OFF"
           },
-          "small": {
+          "smallSwitch": {
             "#is": "ui:switch",
             "size": "small",
             "checked": true
           },
-          "loading": {
+          "loadingSwitch": {
             "#is": "ui:switch",
             "loading": true,
             "checked": true
           },
-          "disabled": {
+          "disabledSwitch": {
             "#is": "ui:switch",
             "disabled": true,
             "checked": false
@@ -98,33 +98,62 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "toggle",
-            "targetBtn",
-            "label"
+            "toggleSwitch",
+            "targetButton",
+            "labelText"
           ],
           "style": {
             "gap": 12,
             "alignItems": "center"
           },
-          "toggle": {
+          "toggleSwitch": {
             "#is": "ui:switch",
             "checked": false,
             "checkedChildren": "Locked",
-            "unCheckedChildren": "Enabled"
+            "unCheckedChildren": "Enabled",
+            "@b-p": [
+              "checked"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              168
+            ]
           },
-          "targetBtn": {
+          "targetButton": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Action Button",
-            "~disabled": "##.toggle.checked"
+            "~disabled": "##.toggleSwitch.checked",
+            "@b-p": [
+              "disabled",
+              "content"
+            ],
+            "@b-xyw": [
+              276,
+              192,
+              168
+            ]
           },
-          "label": {
+          "labelText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Disabled: ",
-              "~1": "##.##.toggle.checked"
+              "~1": "##.##.toggleSwitch.checked",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

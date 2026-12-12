@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Alert banners with icons, descriptions, close buttons, actions, and ErrorBoundary addon."
@@ -46,27 +46,30 @@
         "#is": "ui:card",
         "title": "Types, Descriptions & Banner",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "banner",
-            "suc",
-            "info",
-            "warn",
-            "err"
+            "bannerAlert",
+            "successAlert",
+            "infoAlert",
+            "warningAlert",
+            "errorAlert"
           ],
           "style": {
             "gap": 10
           },
-          "banner": {
+          "bannerAlert": {
             "#is": "ui:alert",
+            "#optional": [
+              "banner"
+            ],
             "banner": true,
             "type": "info",
             "title": "Maintenance scheduled for Sunday 02:00 UTC."
           },
-          "suc": {
+          "successAlert": {
             "#is": "ui:alert",
             "type": "success",
             "showIcon": true,
@@ -74,8 +77,11 @@
             "title": "Deployment succeeded",
             "description": "All 12 checks passed and artifacts are published."
           },
-          "info": {
+          "infoAlert": {
             "#is": "ui:alert",
+            "#optional": [
+              "action"
+            ],
             "type": "info",
             "showIcon": true,
             "title": "Informational Notice",
@@ -86,13 +92,13 @@
               "content": "Details"
             }
           },
-          "warn": {
+          "warningAlert": {
             "#is": "ui:alert",
             "type": "warning",
             "showIcon": true,
             "title": "Warning: quota usage above 85%"
           },
-          "err": {
+          "errorAlert": {
             "#is": "ui:alert",
             "type": "error",
             "showIcon": true,
@@ -106,26 +112,41 @@
         "#is": "ui:card",
         "title": "ErrorBoundary Addon",
         "#order": [
-          "guarded"
+          "guardedColumn"
         ],
-        "guarded": {
-          "#is": "ui:card",
-          "size": "small",
-          "title": "Protected Subtree",
+        "guardedColumn": {
+          "#is": "react:vertical",
+          "style": {
+            "gap": 8,
+            "alignItems": "flex-start"
+          },
           "#addon": [
-            "#-boundary"
+            "#-errorBoundary"
           ],
-          "#-boundary": {
+          "#-errorBoundary": {
             "#is": "ui:error-boundary",
             "title": "Component Crashed",
             "description": "Caught by ui:error-boundary addon."
           },
           "#order": [
-            "msg"
+            "messageText",
+            "crashButtonJsx"
           ],
-          "msg": {
+          "messageText": {
             "#is": "ui:text",
-            "content": "This card is wrapped by ui:error-boundary via #addon."
+            "content": "This container is wrapped by ui:error-boundary via #addon. Click the button below to trigger a render error."
+          },
+          "crashButtonJsx": {
+            "#is": "react:jsx",
+            "script": "const {style, className, optionalHandlers} = useTicloComp(block, {noChildren: true});\nconst [crashed, setCrashed] = useState(false);\nif (crashed) {\n  throw new Error('Demo render error');\n}\nreturn (\n  <button type=\"button\" className={className} style={style} {...optionalHandlers} onClick={() => setCrashed(true)}>\n    Trigger Error\n  </button>\n);",
+            "style": {
+              "padding": "4px 15px",
+              "borderRadius": 6,
+              "border": "1px solid #ff4d4f",
+              "background": "#fff2f0",
+              "color": "#cf1322",
+              "cursor": "pointer"
+            }
           }
         }
       }

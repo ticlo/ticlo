@@ -2,10 +2,7 @@ import React from 'react';
 import {Menu, Popup, SubMenuItem, MenuItem} from '../component/ClickPopup.tsx';
 import {FunctionSelect} from '../function-selector/FunctionSelect.tsx';
 import {
-  blankFuncDesc,
-  blankPropDesc,
   DataMap,
-  FunctionCommandDesc,
   FunctionDesc,
   getInlineProp,
   getTailingNumber,
@@ -13,19 +10,20 @@ import {
   PropGroupDesc,
   smartStrCompare,
   stopPropagation,
+  voidFunction,
 } from '@ticlo/core';
-import {LocalizedPropCommand, LocalizedPropertyName, t} from '../component/LocalizedLabel.tsx';
-import {Button, Checkbox} from 'antd';
-import {DeleteOutlined, PlayCircleFilled} from '@ant-design/icons';
-import {StringEditor} from '../property/value/StringEditor.tsx';
+import {LocalizedPropCommand, t} from '../component/LocalizedLabel.tsx';
+import {Button, Checkbox, Input} from 'antd';
+import {PlayCircleFilled, SearchOutlined} from '@ant-design/icons';
 import {AddCustomPropertyMenu} from '../property/AddCustomProperty.tsx';
 import {ClientConn, ValueSubscriber} from '@ticlo/core/connect/ClientConn.ts';
 import {CheckboxChangeEvent} from 'antd';
+import {BindingTargetsMenu} from './BindingTargetsMenu.tsx';
 import {CommandMenu} from './CommandMenu.tsx';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
-import {ExpandIcon} from '../component/Tree.tsx';
 import {ValueUpdate} from '@ticlo/core/connect/ClientRequests.ts';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
+import {TicloLayoutContextType} from '../component/LayoutContext.ts';
 
 interface Props {
   children: React.ReactElement;
@@ -40,11 +38,12 @@ interface Props {
   isCustom?: boolean;
   // whether property is shown in block view
   display: boolean;
+  fromBlockStage?: boolean;
   paths: string[];
   name: string;
   baseName?: string;
   funcModule?: string;
-  onAddSubBlock: (id: string, desc?: FunctionDesc, data?: any) => void;
+  onAddBindingBlock: (id: string, desc?: FunctionDesc, data?: any) => void;
 }
 
 function InlineCheckbox({conn, paths, name}: Pick<Props, 'conn' | 'paths' | 'name'>) {
@@ -85,13 +84,109 @@ function InlineCheckbox({conn, paths, name}: Pick<Props, 'conn' | 'paths' | 'nam
   );
 }
 
+function BindingSourceButton({conn, path, close}: {conn: ClientConn; path: string; close: () => void}) {
+  const {revealBlock} = React.useContext(TicloLayoutContextType);
+  const mounted = React.useRef(true);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  return (
+    <Button
+      shape="circle"
+      size="small"
+      icon={<SearchOutlined />}
+      disabled={!revealBlock}
+      onClick={() => {
+        const reveal = revealBlock;
+        conn.getBindingSource(path).then(({blockPath}) => {
+          if (mounted.current && blockPath && reveal) {
+            close();
+            reveal(blockPath, conn);
+          }
+        }, voidFunction);
+      }}
+    />
+  );
+}
+
+function BindingPathInput({
+  value,
+  disabled,
+  onChange,
+  onUnbind,
+}: {
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+  onUnbind?: () => void;
+}) {
+  const [pending, setPending] = React.useState<string>(null);
+  React.useEffect(() => {
+    setPending(null);
+  }, [value]);
+
+  const commit = (next: string) => {
+    setPending(null);
+    onChange(next);
+  };
+
+  return (
+    <Input
+      size="small"
+      value={pending ?? value}
+      disabled={disabled}
+      onChange={(e) => {
+        const next = e.target.value;
+        if (next !== value || pending != null) {
+          setPending(next);
+        }
+      }}
+      onBlur={() => {
+        if (pending != null) {
+          commit(pending);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (!e.ctrlKey && !e.metaKey) {
+          e.stopPropagation();
+        }
+        if (e.key === 'Escape') {
+          if (pending != null) {
+            setPending(null);
+          }
+        } else if (e.key === 'Enter') {
+          commit(pending ?? value);
+          e.preventDefault();
+        }
+      }}
+      allowClear={Boolean(onUnbind)}
+      onClear={() => {
+        setPending(null);
+        if (value) {
+          onUnbind?.();
+        }
+      }}
+    />
+  );
+}
+
 const PendingUpdate = <div />;
 interface State {
   visible: boolean;
   isTempOverride?: boolean;
   valueDenfinedOverride?: boolean;
 }
-export class PropertyDropdown extends React.PureComponent<Props, State> {
+export const BlockStagePropertyListContext = React.createContext(false);
+
+export function PropertyDropdown(props: Props) {
+  const stageList = React.useContext(BlockStagePropertyListContext);
+  return <PropertyMenu {...props} fromBlockStage={props.fromBlockStage || stageList} />;
+}
+
+class PropertyMenu extends React.PureComponent<Props, State> {
   static contextType = EditPolicyContext;
   declare context: React.ContextType<typeof EditPolicyContext>;
 
@@ -108,7 +203,6 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
     );
   }
   state: State = {visible: false};
-  private menuOpened = false;
 
   subscriber = new ValueSubscriber({
     onUpdate: (response: ValueUpdate) => {
@@ -129,12 +223,11 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
     this.subscriber.unsubscribe();
   }
 
-  closeMenu() {
+  closeMenu = () => {
     this.setState({visible: false});
-  }
+  };
 
   onMenuVisibleChange = (visible: boolean) => {
-    if (visible) this.menuOpened = true;
     this.setState({visible});
   };
 
@@ -194,7 +287,7 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
       conn.setBinding(`${key}.${name}`, str);
     }
   };
-  onUnbindClick = (e: any) => {
+  onUnbindClick = () => {
     if (!this.can('bind')) return;
     const {conn, paths, name} = this.props;
     for (const key of paths) {
@@ -234,11 +327,11 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
     }
   };
 
-  onAddSubBlock = (id: string, desc?: FunctionDesc, data?: any) => {
+  onAddBindingBlock = (id: string, desc?: FunctionDesc, data?: any) => {
     if (!this.can('addBlock', {data: data ?? {'#is': id}})) return;
-    const {onAddSubBlock} = this.props;
+    const {onAddBindingBlock} = this.props;
     this.setState({visible: false});
-    onAddSubBlock?.(id, desc, data);
+    onAddBindingBlock?.(id, desc, data);
   };
 
   getMenu = () => {
@@ -254,6 +347,7 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
       isCustom,
       isTemp,
       display,
+      fromBlockStage,
       funcModule,
     } = this.props;
     const {valueDenfinedOverride, isTempOverride} = this.state;
@@ -262,48 +356,56 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
       if (!bindingPath && this.can('addBlock')) {
         menuItems.push(
           <SubMenuItem
-            key="addSubBlock"
+            key="addBindingBlock"
             popup={
               // <Menu.Item className='ticl-e-type-submenu'>
               <FunctionSelect
                 onClick={stopPropagation}
                 conn={conn}
                 showPreset={true}
-                onFunctionClick={this.onAddSubBlock}
+                onFunctionClick={this.onAddBindingBlock}
                 funcModule={funcModule}
               />
               // </Menu.Item>
             }
           >
-            {t('Add Sub Block')}
+            {t('Create Binding Block')}
           </SubMenuItem>
         );
       }
-      if (this.can('bind')) {
+      const canBind = this.can('bind');
+      if (canBind || (bindingPath && paths.length === 1)) {
         menuItems.push(
-          <div key="deleteBinding" className="ticl-e-hbox">
-            <span style={{flex: '0 1 100%'}}>{t('Binding')}:</span>
-            {bindingPath ? (
-              <Button
-                className="ticl-e-icon-btn"
-                shape="circle"
-                size="small"
-                icon={<DeleteOutlined />}
-                onClick={this.onUnbindClick}
-              />
+          <div key="bindingPath" className="ticl-e-hbox">
+            <span style={{flex: '0 1 100%'}}>{t('Binding Path')}:</span>
+            {bindingPath && paths.length === 1 ? (
+              <BindingSourceButton conn={conn} path={`${paths[0]}.${name}`} close={this.closeMenu} />
             ) : null}
           </div>,
           <div key="bindingInput" className="ticl-e-hbox">
-            <StringEditor
+            <BindingPathInput
               value={bindingPath || ''}
-              funcDesc={blankFuncDesc}
-              desc={blankPropDesc}
+              disabled={!canBind}
               onChange={this.onBindChange}
+              onUnbind={canBind ? this.onUnbindClick : undefined}
             />
           </div>
         );
       }
-
+    }
+    if (this.props.hasListener && paths.length === 1) {
+      const path = `${paths[0]}.${name}`;
+      menuItems.push(
+        <SubMenuItem
+          key="bindingTargets"
+          destroyPopupOnHide
+          popup={<BindingTargetsMenu key={path} path={path} conn={conn} close={this.closeMenu} />}
+        >
+          {t('Binding Targets')}
+        </SubMenuItem>
+      );
+    }
+    if (!propDesc.readonly) {
       // need this temporary variable to work around a compiler issue that () get removed and ?? and || can't be used together
       const resolvedValueDefined = valueDefined ?? valueDenfinedOverride;
       if ((resolvedValueDefined || bindingPath) && this.can('set')) {
@@ -342,8 +444,9 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
       }
     }
 
-    const canPin = this.can(display ? 'hideProps' : 'showProps');
+    const canPin = fromBlockStage && this.can(display ? 'hideProps' : 'showProps');
     const canInline =
+      fromBlockStage &&
       name !== '@b-inline' &&
       !name.endsWith('[]') &&
       !propDesc.readonly &&
@@ -460,7 +563,7 @@ export class PropertyDropdown extends React.PureComponent<Props, State> {
     const {visible} = this.state;
     return (
       <Popup
-        popup={this.menuOpened ? this.getMenu : null}
+        popup={visible ? this.getMenu : null}
         trigger={['contextMenu']}
         popupVisible={visible}
         onPopupVisibleChange={this.onMenuVisibleChange}

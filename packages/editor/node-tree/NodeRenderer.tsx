@@ -323,11 +323,15 @@ export interface ModuleAutoLoad {
   set: (path: string, enabled: boolean) => Promise<void>;
 }
 
+export type NodeTreePrefixRenderer = (item: NodeTreeItem, desc: FunctionDesc, isAncestor?: boolean) => React.ReactNode;
+
 interface Props {
   item: NodeTreeItem;
   style: React.CSSProperties;
   selected: boolean;
+  isAncestor?: boolean;
   onClick: (item: NodeTreeItem, event: React.MouseEvent) => void;
+  renderItemPrefix?: NodeTreePrefixRenderer;
   openActions?: readonly NodeTreeOpenAction[];
   moduleAutoLoad?: ModuleAutoLoad;
   onUnloadFlow?: (item: NodeTreeItem) => void;
@@ -611,6 +615,8 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     if (previous.item !== this.props.item) {
       this.unsubscribeValues();
       this.subscribeValues();
+    } else if (this.props.item.canApply && !this.hasChangeListener.path) {
+      this.hasChangeListener.subscribe(this.props.item.connection, `${this.props.item.key}.@has-change`);
     }
     this.syncAutoLoad();
   }
@@ -638,20 +644,21 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
   };
 
   onClickContent = (e: React.MouseEvent) => {
+    if (this.props.isAncestor) return;
     this.props.onClick(this.props.item, e);
   };
 
   renderImpl() {
-    const {item, style, selected} = this.props;
+    const {item, style, selected, isAncestor} = this.props;
     const {desc, error} = this.state;
     const dynamicStyle = this.styleListener.value;
     const displayName = this.nameListener.value;
-    const marginLeft = item.level * 20;
+    const marginLeft = isAncestor ? 0 : item.level * 12;
     let contentClassName = 'ticl-e-tree-node-content';
-    if (selected) {
+    if (selected && !isAncestor) {
       contentClassName += ' ticl-e-tree-node-selected';
     }
-    if (this.state.dropPosition === 'inside') contentClassName += ' ticl-e-tree-drop-inside';
+    if (!isAncestor && this.state.dropPosition === 'inside') contentClassName += ' ticl-e-tree-drop-inside';
     let icon: React.ReactElement;
 
     let [colorStyle, iconName] = getFuncStyleFromDesc(desc, item.getConn());
@@ -701,7 +708,8 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
       );
     }
     const onDoubleClick =
-      this.getOpenActions().length && (this.props.openActions !== undefined || quickOpenAllowed.has(item.functionId))
+      this.getOpenActions().length &&
+      (isAncestor || this.props.openActions !== undefined || quickOpenAllowed.has(item.functionId))
         ? this.onOpenBlock
         : null;
 
@@ -710,44 +718,52 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
       // Force the DropDown to show the disable menu by not giving it null value
       disabled = false;
     }
+    let rowClassName = isAncestor ? 'ticl-e-tree-row ticl-e-tree-row-ancestor' : 'ticl-e-tree-row';
     let nodeClassName = 'ticl-e-tree-node';
-    if (item.ordered) {
+    if (!isAncestor && item.ordered) {
       nodeClassName += ' ticl-e-tree-node-ordered';
     }
-    if (this.state.dropPosition === 'before' || this.state.dropPosition === 'after') {
+    if (!isAncestor && (this.state.dropPosition === 'before' || this.state.dropPosition === 'after')) {
+      rowClassName += ' ticl-e-tree-row-drop';
       nodeClassName += ` ticl-e-tree-drop-${this.state.dropPosition}`;
     }
     return (
-      <div style={{...style, marginLeft}} className={nodeClassName}>
-        <ExpandIcon opened={item.opened} onClick={this.onExpandClicked} />
-        <BlockDropdown
-          conn={item.getConn()}
-          path={item.key}
-          displayName={displayName}
-          functionId={item.functionId}
-          canApply={item.canApply}
-          getMenu={this.getMenu}
-          onUnloadFlow={this.props.onUnloadFlow && item.functionId === 'flow:main' ? this.unloadFlow : undefined}
-          menuVersion={item.functionId === 'flow:main' && !this.state.canAutoLoad ? undefined : this.state.autoLoad}
-          onMenuOpen={this.readAutoLoad}
-          disabled={disabled}
-          funcModule={item.funcModule}
-        >
-          <DragDrop
-            ref={this.dropRef}
-            className={contentClassName}
-            onClick={this.onClickContent}
-            onDragStartT={this.onDragStart}
-            onDragOverT={this.onDragOver}
-            onDragLeaveT={this.onDragLeave}
-            onDropT={this.onDrop}
-            onDoubleClick={onDoubleClick}
+      <div style={style} className={rowClassName}>
+        {this.props.renderItemPrefix?.(item, desc, isAncestor)}
+        <div style={{marginLeft}} className={nodeClassName}>
+          <ExpandIcon
+            opened={isAncestor ? 'disabled' : item.opened}
+            onClick={isAncestor ? undefined : this.onExpandClicked}
+          />
+          <BlockDropdown
+            conn={item.getConn()}
+            path={item.key}
+            displayName={displayName}
+            functionId={item.functionId}
+            canApply={item.canApply}
+            getMenu={this.getMenu}
+            onUnloadFlow={this.props.onUnloadFlow && item.functionId === 'flow:main' ? this.unloadFlow : undefined}
+            menuVersion={item.functionId === 'flow:main' && !this.state.canAutoLoad ? undefined : this.state.autoLoad}
+            onMenuOpen={this.readAutoLoad}
+            disabled={disabled}
+            funcModule={item.funcModule}
           >
-            {icon}
-            {nameNode}
-            {this.disabledListener.value ? <PauseCircleOutlined /> : null}
-          </DragDrop>
-        </BlockDropdown>
+            <DragDrop
+              ref={this.dropRef}
+              className={contentClassName}
+              onClick={isAncestor ? undefined : this.onClickContent}
+              onDragStartT={isAncestor ? undefined : this.onDragStart}
+              onDragOverT={isAncestor ? undefined : this.onDragOver}
+              onDragLeaveT={isAncestor ? undefined : this.onDragLeave}
+              onDropT={isAncestor ? undefined : this.onDrop}
+              onDoubleClick={onDoubleClick}
+            >
+              {icon}
+              {nameNode}
+              {this.disabledListener.value ? <PauseCircleOutlined /> : null}
+            </DragDrop>
+          </BlockDropdown>
+        </div>
       </div>
     );
   }

@@ -14,7 +14,7 @@ export function normalizeLibraryId(library?: string): string {
 
 /**
  * Classify a file-path string according to the Ticlo path rules:
- * 1) url: http://, https://, // (checked before '/' so '//' is not treated as external)
+ * 1) url: http://, https://, //, data: (checked before '/' so '//' is not treated as external)
  * 2) external: /, ./, ../
  * 3) frontend: ++project/path (frontend project file when connected to backend storage)
  * 4) project: +project/path
@@ -22,7 +22,7 @@ export function normalizeLibraryId(library?: string): string {
  */
 export function classifyFilePath(path: string): FilePathKind | undefined {
   if (typeof path !== 'string' || !path) return undefined;
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('//')) {
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('//') || path.startsWith('data:')) {
     return 'url';
   }
   if (path.startsWith('/') || path.startsWith('./') || path.startsWith('../')) {

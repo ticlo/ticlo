@@ -11,11 +11,11 @@
     "@ant-design/icons": "^6.3.4",
     "@ticlo/core": "workspace:^",
     "@ticlo/react": "workspace:^",
-    "@types/luxon": "^3.7.5",
+    "@types/luxon": "^3.7.6",
     "luxon": "^3.7.2"
   },
   "peerDependencies": {
-    "antd": "^6.6.3",
+    "antd": "^6.7.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   }

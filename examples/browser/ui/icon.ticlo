@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Built-in @ant-design/icons registry with color, size, spin, and rotation."
@@ -51,16 +51,16 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "i1",
-            "i2",
-            "i3",
-            "i4",
-            "i5",
-            "i6",
-            "i7",
-            "i8",
-            "i9",
-            "i10"
+            "icon1",
+            "icon2",
+            "icon3",
+            "icon4",
+            "icon5",
+            "icon6",
+            "icon7",
+            "icon8",
+            "icon9",
+            "icon10"
           ],
           "style": {
             "gap": 20,
@@ -68,52 +68,52 @@
             "flexWrap": "wrap",
             "alignItems": "center"
           },
-          "i1": {
+          "icon1": {
             "#is": "ui:icon",
             "name": "home"
           },
-          "i2": {
+          "icon2": {
             "#is": "ui:icon",
             "name": "setting"
           },
-          "i3": {
+          "icon3": {
             "#is": "ui:icon",
             "name": "search"
           },
-          "i4": {
+          "icon4": {
             "#is": "ui:icon",
             "name": "bell"
           },
-          "i5": {
+          "icon5": {
             "#is": "ui:icon",
             "name": "calendar"
           },
-          "i6": {
+          "icon6": {
             "#is": "ui:icon",
             "name": "mail"
           },
-          "i7": {
+          "icon7": {
             "#is": "ui:icon",
             "name": "heart",
             "style": {
               "color": "#eb2f96"
             }
           },
-          "i8": {
+          "icon8": {
             "#is": "ui:icon",
             "name": "check-circle",
             "style": {
               "color": "#52c41a"
             }
           },
-          "i9": {
+          "icon9": {
             "#is": "ui:icon",
             "name": "warning",
             "style": {
               "color": "#faad14"
             }
           },
-          "i10": {
+          "icon10": {
             "#is": "ui:icon",
             "name": "ant-design",
             "style": {
@@ -131,22 +131,22 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "spinSync",
-            "spinLoading",
-            "rotated",
-            "btnWithIcon"
+            "spinSyncIcon",
+            "spinLoadingIcon",
+            "rotatedIcon",
+            "iconButton"
           ],
           "style": {
             "gap": 18,
             "fontSize": 22,
             "alignItems": "center"
           },
-          "spinSync": {
+          "spinSyncIcon": {
             "#is": "ui:icon",
             "name": "setting",
             "spin": true
           },
-          "spinLoading": {
+          "spinLoadingIcon": {
             "#is": "ui:icon",
             "name": "loading",
             "spin": true,
@@ -154,12 +154,15 @@
               "color": "#1677ff"
             }
           },
-          "rotated": {
+          "rotatedIcon": {
             "#is": "ui:icon",
+            "#optional": [
+              "rotate"
+            ],
             "name": "arrow-right",
             "rotate": 45
           },
-          "btnWithIcon": {
+          "iconButton": {
             "#is": "ui:button",
             "type": "primary",
             "content": "Upload File",

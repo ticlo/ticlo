@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Single selection with search, multiple selection, tags mode, sizes, and status variants."
@@ -46,13 +46,13 @@
         "#is": "ui:card",
         "title": "Single, Multiple & Tags",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 10
@@ -60,15 +60,15 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "single",
-              "multi",
-              "tags"
+              "singleSelect",
+              "multiSelect",
+              "tagsSelect"
             ],
             "style": {
               "gap": 12,
               "flexWrap": "wrap"
             },
-            "single": {
+            "singleSelect": {
               "#is": "ui:select",
               "value": "lucy",
               "allowClear": true,
@@ -95,9 +95,12 @@
               ],
               "style": {
                 "width": 180
-              }
+              },
+              "@b-p": [
+                "value"
+              ]
             },
-            "multi": {
+            "multiSelect": {
               "#is": "ui:select",
               "mode": "multiple",
               "allowClear": true,
@@ -111,7 +114,7 @@
                 "width": 260
               }
             },
-            "tags": {
+            "tagsSelect": {
               "#is": "ui:select",
               "mode": "tags",
               "placeholder": "Type or pick tags",
@@ -125,13 +128,20 @@
               }
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Single selected: ",
-              "~1": "##.##.row.single.value"
+              "~1": "##.##.row.singleSelect.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }
@@ -145,18 +155,18 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "lg",
-            "sm",
-            "filled",
-            "err",
-            "dis"
+            "largeSelect",
+            "smallSelect",
+            "filledSelect",
+            "errorSelect",
+            "disabledSelect"
           ],
           "style": {
             "gap": 10,
             "flexWrap": "wrap",
             "alignItems": "center"
           },
-          "lg": {
+          "largeSelect": {
             "#is": "ui:select",
             "size": "large",
             "value": "Large",
@@ -165,7 +175,7 @@
               "width": 130
             }
           },
-          "sm": {
+          "smallSelect": {
             "#is": "ui:select",
             "size": "small",
             "value": "Small",
@@ -174,8 +184,11 @@
               "width": 130
             }
           },
-          "filled": {
+          "filledSelect": {
             "#is": "ui:select",
+            "#optional": [
+              "variant"
+            ],
             "variant": "filled",
             "value": "Filled",
             "options": "Filled, Outlined",
@@ -183,8 +196,11 @@
               "width": 140
             }
           },
-          "err": {
+          "errorSelect": {
             "#is": "ui:select",
+            "#optional": [
+              "status"
+            ],
             "status": "error",
             "placeholder": "Error status",
             "options": "One, Two",
@@ -192,7 +208,7 @@
               "width": 150
             }
           },
-          "dis": {
+          "disabledSelect": {
             "#is": "ui:select",
             "disabled": true,
             "value": "Locked",

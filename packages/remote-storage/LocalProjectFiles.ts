@@ -9,6 +9,7 @@ import {
   type FileRequest,
   type FileWriteOptions,
 } from '@ticlo/core/storage/FileAccess.ts';
+import {randomId} from '@ticlo/core/util/Uid.ts';
 
 export const BROWSER_LOCAL_LIBRARY = 'BrowserLocal';
 
@@ -156,7 +157,7 @@ export class LocalProjectFiles extends FileAccessBase {
         if (previous?.type === 'folder') throw new StorageError('Not a file', 'invalid-path');
         checkRevision(previous?.revision, options);
         await this.parents(entries, path);
-        const revision = crypto.randomUUID();
+        const revision = randomId();
         await request(
           entries.put({
             path,

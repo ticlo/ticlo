@@ -8,9 +8,9 @@
   "types": "./index.ts",
   "dependencies": {
     "@ticlo/core": "workspace:^",
-    "mqtt": "^5.14.1"
+    "mqtt": "^5.17.0"
   },
   "devDependencies": {
-    "aedes": "^0.51.3"
+    "aedes": "^2.1.0"
   }
 }

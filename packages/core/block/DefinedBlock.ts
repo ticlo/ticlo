@@ -20,9 +20,9 @@ function definedProperty(Base: PropertyClass) {
     }
 
     setBinding() {}
-    setEmbeddedBlockSlot() {}
+    setBindingBlockSlot() {}
     _listenRaw() {}
-    _loadEmbeddedBlock() {}
+    _loadBindingBlock() {}
 
     isCleared() {
       return false;

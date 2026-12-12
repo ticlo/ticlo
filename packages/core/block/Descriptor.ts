@@ -88,13 +88,16 @@ export interface PropDesc {
   // date, date-range, default is true
   showTime?: boolean;
 
-  // service: one creator; object: one embedded Block type or a list of choices
+  // service: one creator; object: one binding Block type or a list of choices
   create?: string | readonly string[];
-  // hide the Object Tools menu for embedded Block conversion
+  // hide the Object Tools menu for binding Block conversion
   disableObjectTools?: boolean;
 
   // allowed types in editor for dynamic types
   types?: ValueType[];
+
+  // tags of functions allowed as a direct child Block in this property slot
+  blockTags?: readonly string[];
 
   // table editor
   rowType?: 'object' | 'array';
@@ -164,7 +167,7 @@ export interface FunctionDesc {
   /** Up to ten optional property names used to seed empty search history, each with one use. */
   optionalSuggestions?: string[];
   commands?: {[key: string]: FunctionCommandDesc};
-  /** recipient property will receive value or binding when parent property is converted to subblock of this type */
+  /** recipient property will receive value or binding when parent property is converted to a binding Block of this type */
   recipient?: string;
   // used by service editor to filter global blocks
   tags?: string[];
@@ -267,7 +270,12 @@ export const attributeDescs: {[key: string]: PropDesc} = {
   '@b-view': {name: '@b-view', type: 'select', options: ['default', 'source'], default: 'default'},
   '@d-lock': {name: '@d-lock', type: 'toggle', default: false},
   '@d-seal': {name: '@d-seal', type: 'toggle', default: false},
+  '@d-hide': {name: '@d-hide', type: 'toggle', default: false},
 };
+
+export function hasAttributeDesc(desc: FunctionDesc | null | undefined, name: string): boolean {
+  return Boolean(desc?.attributes?.some((attr) => (typeof attr === 'string' ? attr === name : attr.name === name)));
+}
 
 export const attributeList: PropDesc[] = [
   attributeDescs['#label'],
@@ -455,7 +463,7 @@ export function getDefaultFuncData(desc: FunctionDesc) {
   initBlockProperties(data, desc.properties ?? []);
   return {...data, ...deepClone(desc.init)};
 }
-export function getSubBlockFuncData(data: DataMap) {
+export function getBindingBlockFuncData(data: DataMap) {
   if (Array.isArray(data['@b-p']) && data['@b-p'].includes('#output')) {
     return {...data, '@b-p': data['@b-p'].filter((str) => str !== '#output')};
   }

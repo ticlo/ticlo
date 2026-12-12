@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Single-line and multi-line watermarks wrapping child content."
@@ -46,24 +46,24 @@
         "#is": "ui:card",
         "title": "Basic Watermark",
         "#order": [
-          "wm"
+          "watermark"
         ],
-        "wm": {
+        "watermark": {
           "#is": "ui:watermark",
           "content": "Ticlo Design",
           "#order": [
-            "inner"
+            "innerDiv"
           ],
-          "inner": {
+          "innerDiv": {
             "#is": "react:div",
             "style": {
               "height": 180,
               "padding": 16
             },
             "#order": [
-              "p"
+              "paragraph"
             ],
-            "p": {
+            "paragraph": {
               "#is": "ui:paragraph",
               "content": "Protected document preview area with diagonal watermark text."
             }
@@ -74,10 +74,15 @@
         "#is": "ui:card",
         "title": "Multi-line & Custom Font",
         "#order": [
-          "wm"
+          "watermark"
         ],
-        "wm": {
+        "watermark": {
           "#is": "ui:watermark",
+          "#optional": [
+            "rotate",
+            "gap",
+            "font"
+          ],
           "content": [
             "Ticlo Studio",
             "Confidential"
@@ -92,18 +97,18 @@
             "fontSize": 15
           },
           "#order": [
-            "inner"
+            "innerDiv"
           ],
-          "inner": {
+          "innerDiv": {
             "#is": "react:div",
             "style": {
               "height": 180,
               "padding": 16
             },
             "#order": [
-              "p"
+              "paragraph"
             ],
-            "p": {
+            "paragraph": {
               "#is": "ui:paragraph",
               "content": "Custom multi-line watermark with adjusted rotation, gap, and font color."
             }

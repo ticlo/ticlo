@@ -1,12 +1,13 @@
 import Arrow from 'jsonesc';
 import {DateTime} from 'luxon';
 import {decodeDateTime, encodeDateTime, formatDate} from './DateTime.ts';
-import {decodeUnknown, encodeUnknown, NoSerialize} from './NoSerialize.ts';
+import {decodeUnknown, encodeUnknown, NoSerialize, SerializedBlock} from './NoSerialize.ts';
 import {ErrorEvent, WarningEvent} from '../block/Event.ts';
 
 const arrow = new Arrow({encodeDate: false, encodeBigInt: true});
 arrow.registerRaw('Ts', DateTime, encodeDateTime, decodeDateTime);
 arrow.registerRaw('', NoSerialize, encodeUnknown, decodeUnknown);
+arrow.registerRaw(null, SerializedBlock, encodeUnknown, null);
 
 function encodeError(error: Error & {code?: string | number}): string {
   const data: unknown[] = [error.message];
@@ -77,7 +78,7 @@ export function encodeRaw(obj: object) {
 
 // Local inspectors receive live instances. Use an object-valued Arrow representation when one is provided.
 export function objectPreview(value: any): any {
-  if (value && typeof value === 'object' && value.constructor !== Object && typeof value.toArrow === 'function') {
+  if (value && typeof value === 'object' && value.constructor !== Object && typeof value.toJsonEsc === 'function') {
     const encoded = encodeRaw(value);
     if (encoded?.constructor === Object || Array.isArray(encoded)) return encoded;
   }

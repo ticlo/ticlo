@@ -9,6 +9,7 @@ import {
   resolveDefaultElement,
   useBlockProps,
   useComponentRef,
+  useDesignHiddenStyle,
   useUiAddons,
   wrapWithAddons,
 } from '@ticlo/react';
@@ -19,7 +20,6 @@ export {resolveDefaultElement};
 const basePropMap = {
   'style': {value: UiValues.optionalObject},
   'className': {value: UiValues.optionalString, name: 'class'},
-  'nativeProps': {value: UiValues.optionalObject, name: 'props'},
   '#addon': {value: UiValues.any},
 };
 
@@ -93,7 +93,7 @@ export function useUiComp<RefType = Element>(
   {noChildren = false, ignoreContent = false, ref: localRef, resolveElement}: UseUiCompOptions<RefType> = {}
 ) {
   const {elementMap} = useContext(ComponentContext);
-  const {style, className, nativeProps, '#addon': rawAddons} = useBlockProps(block, basePropMap);
+  const {style, className, '#addon': rawAddons} = useBlockProps(block, basePropMap);
   const children = useUiChildren(block, !noChildren, ignoreContent);
   const addons = useUiAddons(block, rawAddons);
 
@@ -125,10 +125,11 @@ export function useUiComp<RefType = Element>(
     [addons]
   );
 
+  const resolvedStyle = useDesignHiddenStyle(block, style as React.CSSProperties | undefined);
+
   return {
-    style,
+    style: resolvedStyle,
     className,
-    nativeProps,
     children,
     ref: hostRefController.ref,
     wrap,

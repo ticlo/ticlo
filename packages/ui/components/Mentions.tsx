@@ -5,19 +5,21 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, parseSelectOptions, selectOptionsProperty, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {projectScalarObject} from '../util/luxonPicker.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const mentionsPlacements = ['top', 'bottom'] as const;
 const mentionsStatuses = ['error', 'warning'] as const;
@@ -32,6 +34,9 @@ const mentionsPropMap = {
   placeholder: {value: UiValues.optionalString},
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const mentionsOptionalMap = {
   rows: {value: UiValues.optionalNumber},
   autoSize: {value: UiValues.any},
   placement: {value: UiValues.optionalSelect, options: mentionsPlacements},
@@ -40,12 +45,15 @@ const mentionsPropMap = {
   size: {value: UiValues.optionalSelect, options: mentionsSizes},
   readOnly: {value: UiValues.optionalBoolean},
   loading: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onSelect: UiOptional.event,
+  onSearch: UiOptional.event,
 };
 
 const mentionsOmitKeys = new Set(['children', 'ref']);
 
 export function UiMentions({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<MentionsRef>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<MentionsRef>(block, {noChildren: true});
   const {
     options: rawOptions,
     value,
@@ -54,17 +62,10 @@ export function UiMentions({block}: {block: Block}) {
     placeholder,
     allowClear,
     disabled,
-    rows,
-    autoSize,
-    placement,
-    status,
-    variant,
-    size,
-    readOnly,
-    loading,
   } = useBlockProps(block, mentionsPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, mentionsOptionalMap);
 
-  const [controlValue, setValue] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', value);
   const options = useMemo<MentionsOptionProps[] | undefined>(() => {
     const parsed = parseSelectOptions(rawOptions);
     return parsed?.map((item) => ({
@@ -79,7 +80,9 @@ export function UiMentions({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const handleSelect = (option: MentionsOptionProps, selectedPrefix: string) => {
@@ -100,6 +103,7 @@ export function UiMentions({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     options,
     value: controlValue ?? '',
     prefix: prefix as MentionProps['prefix'],
@@ -107,17 +111,17 @@ export function UiMentions({block}: {block: Block}) {
     placeholder,
     allowClear,
     disabled,
-    rows,
-    autoSize: autoSize as MentionProps['autoSize'],
-    placement: placement as MentionProps['placement'],
-    status: status as InputStatus | undefined,
-    variant: variant as Variant | undefined,
-    size: size as SizeType | undefined,
-    readOnly,
-    loading,
+    rows: opt.rows,
+    autoSize: opt.autoSize as MentionProps['autoSize'],
+    placement: opt.placement as MentionProps['placement'],
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    size: opt.size as SizeType | undefined,
+    readOnly: opt.readOnly,
+    loading: opt.loading,
     onChange: handleChange,
-    onSelect: handleSelect,
-    onSearch: handleSearch,
+    onSelect: opt.onSelect ? handleSelect : undefined,
+    onSearch: opt.onSearch ? handleSearch : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: mentionsOmitKeys});
@@ -147,7 +151,7 @@ globalFunctions.addFactory(
     icon: 'antd:message',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       selectOptionsProperty,
       {name: 'value', type: 'string', pinned: true},

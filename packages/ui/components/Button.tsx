@@ -15,6 +15,7 @@ import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   composeCallbacks,
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
@@ -22,6 +23,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const buttonTypes = ['default', 'primary', 'dashed', 'link', 'text'] as const;
 const buttonVariants = ['outlined', 'dashed', 'solid', 'filled', 'text', 'link'] as const;
@@ -31,59 +33,55 @@ const buttonHtmlTypes = ['button', 'submit', 'reset'] as const;
 
 const buttonPropMap = {
   type: {value: UiValues.optionalSelect, options: buttonTypes},
-  variant: {value: UiValues.optionalSelect, options: buttonVariants},
-  color: {value: UiValues.optionalString},
   size: {value: UiValues.optionalSelect, options: buttonSizes},
   shape: {value: UiValues.optionalSelect, options: buttonShapes},
   disabled: {value: UiValues.optionalBoolean},
   loading: {value: UiValues.optionalBoolean},
   danger: {value: UiValues.optionalBoolean},
+  icon: {value: UiValues.any},
+};
+
+const buttonOptionalMap = {
+  variant: {value: UiValues.optionalSelect, options: buttonVariants},
+  color: {value: UiValues.optionalString},
   ghost: {value: UiValues.optionalBoolean},
   block: {value: UiValues.optionalBoolean},
   htmlType: {value: UiValues.optionalSelect, options: buttonHtmlTypes},
   href: {value: UiValues.optionalString},
-  icon: {value: UiValues.any},
+  onClick: UiOptional.event,
 };
 
 const buttonOmitKeys = new Set(['children', 'ref']);
 
 export function UiButton({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLButtonElement | HTMLAnchorElement>(block);
-  const {
-    type,
-    variant,
-    color,
-    size,
-    shape,
-    disabled,
-    loading,
-    danger,
-    ghost,
-    block: fullWidth,
-    htmlType,
-    href,
-    icon,
-  } = useBlockProps(block, buttonPropMap);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLButtonElement | HTMLAnchorElement>(block);
+  const {type, size, shape, disabled, loading, danger, icon} = useBlockProps(block, buttonPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, buttonOptionalMap);
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    opt.onClick
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const mergedProps = mergeUiProps(
     nativeProps,
     {
       type: type as ButtonType | undefined,
-      variant: variant as ButtonVariantType | undefined,
-      color: color as ButtonColorType | undefined,
+      variant: opt.variant as ButtonVariantType | undefined,
+      color: opt.color as ButtonColorType | undefined,
       size: size as SizeType | undefined,
       shape: shape as ButtonShape | undefined,
       disabled,
       loading,
       danger,
-      ghost,
-      block: fullWidth,
-      htmlType: htmlType as ButtonHTMLType | undefined,
-      href,
+      ghost: opt.ghost,
+      block: opt.block,
+      htmlType: opt.htmlType as ButtonHTMLType | undefined,
+      href: opt.href,
       icon: icon !== undefined ? renderUiNode(icon) : undefined,
       onClick,
     },
@@ -100,12 +98,10 @@ export function UiButton({block}: {block: Block}) {
 const buttonOptional: Record<string, PropDesc> = {
   variant: {name: 'variant', type: 'select', options: buttonVariants},
   color: {name: 'color', type: 'string'},
-  shape: {name: 'shape', type: 'select', options: buttonShapes},
   ghost: {name: 'ghost', type: 'toggle'},
   block: {name: 'block', type: 'toggle'},
   htmlType: {name: 'htmlType', type: 'select', options: buttonHtmlTypes},
   href: {name: 'href', type: 'string'},
-  icon: {name: 'icon', type: 'any'},
   onClick: {name: 'onClick', type: 'event', readonly: true},
   props: uiNativePropsProperty,
 };
@@ -123,14 +119,16 @@ globalFunctions.addFactory(
       {name: 'content', type: 'any'},
       {name: 'type', type: 'select', options: buttonTypes},
       {name: 'size', type: 'select', options: buttonSizes},
+      {name: 'shape', type: 'select', options: buttonShapes},
       {name: 'disabled', type: 'toggle'},
       {name: 'loading', type: 'toggle'},
       {name: 'danger', type: 'toggle'},
+      uiBlockSlot('icon'),
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: buttonOptional,
-    optionalSuggestions: ['icon', 'onClick', 'variant', 'color'],
+    optionalSuggestions: ['onClick', 'variant', 'color'],
     init: {'content': 'Button', '@d-seal': true},
   },
   'ui',

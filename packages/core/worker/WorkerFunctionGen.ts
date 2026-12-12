@@ -169,6 +169,15 @@ export class WorkerFunctionGen extends BaseFunction<Block> {
       for (const config of configs) configMap.set(config.name, config);
       desc.configs = [...configMap.values()];
     }
+    if (desc.tags?.some((tag) => tag === 'react-comp' || tag === 'react-svg')) {
+      const defaults = desc.childrenTags?.length ? ['@d-lock', '@d-seal', '@d-hide'] : ['@d-lock', '@d-hide'];
+      const existing = desc.attributes ?? [];
+      const names = new Set(existing.map((attr) => (typeof attr === 'string' ? attr : attr.name)));
+      const missing = defaults.filter((name) => !names.has(name));
+      if (missing.length) {
+        desc.attributes = [...existing, ...missing];
+      }
+    }
     desc.id = funcId;
     return desc;
   }

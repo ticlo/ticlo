@@ -8,12 +8,14 @@ import {emitUiEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const statisticPropMap = {
   title: {value: UiValues.any},
@@ -21,6 +23,9 @@ const statisticPropMap = {
   precision: {value: UiValues.optionalNumber},
   prefix: {value: UiValues.any},
   suffix: {value: UiValues.any},
+};
+
+const statisticOptionalMap = {
   loading: {value: UiValues.optionalBoolean},
   groupSeparator: {value: UiValues.optionalString},
   decimalSeparator: {value: UiValues.optionalString},
@@ -29,11 +34,12 @@ const statisticPropMap = {
 const statisticOmitKeys = new Set(['children', 'ref']);
 
 export function UiStatistic({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
-  const {title, value, precision, prefix, suffix, loading, groupSeparator, decimalSeparator} = useBlockProps(
-    block,
-    statisticPropMap
-  );
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {title, value, precision, prefix, suffix} = useBlockProps(block, statisticPropMap);
+  const {
+    optional: {loading, groupSeparator, decimalSeparator},
+    nativeProps,
+  } = useUiOptional(block, statisticOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     title: title !== undefined ? renderUiNode(title) : undefined,
@@ -52,9 +58,6 @@ export function UiStatistic({block}: {block: Block}) {
 }
 
 const statisticOptional: Record<string, PropDesc> = {
-  precision: {name: 'precision', type: 'number', min: 0, step: 1},
-  prefix: {name: 'prefix', type: 'any'},
-  suffix: {name: 'suffix', type: 'any'},
   loading: {name: 'loading', type: 'toggle'},
   groupSeparator: {name: 'groupSeparator', type: 'string'},
   decimalSeparator: {name: 'decimalSeparator', type: 'string'},
@@ -68,15 +71,18 @@ globalFunctions.addFactory(
     icon: 'antd:stock',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'value', type: 'any', types: ['number', 'string']},
+      {name: 'precision', type: 'number', min: 0, step: 1},
+      uiNodeSlot('prefix'),
+      uiNodeSlot('suffix'),
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: statisticOptional,
-    optionalSuggestions: ['precision', 'prefix', 'suffix', 'loading'],
+    optionalSuggestions: ['loading'],
     init: {title: 'Statistic', value: 0},
   },
   'ui',
@@ -95,6 +101,11 @@ const statisticTimerPropMap = {
   suffix: {value: UiValues.any},
 };
 
+const statisticTimerOptionalMap = {
+  onFinish: UiOptional.event,
+  onChange: UiOptional.event,
+};
+
 const timerOmitKeys = new Set(['children', 'ref', 'style', 'className']);
 
 function resolveTimerValue(value: unknown): number | string | undefined {
@@ -106,8 +117,9 @@ function resolveTimerValue(value: unknown): number | string | undefined {
 }
 
 export function UiStatisticTimer({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
   const {type, title, value, format, prefix, suffix} = useBlockProps(block, statisticTimerPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, statisticTimerOptionalMap);
 
   const handleFinish = () => {
     if (typeof nativeProps?.onFinish === 'function') {
@@ -130,8 +142,8 @@ export function UiStatisticTimer({block}: {block: Block}) {
     format,
     prefix: prefix !== undefined ? renderUiNode(prefix) : undefined,
     suffix: suffix !== undefined ? renderUiNode(suffix) : undefined,
-    onFinish: handleFinish,
-    onChange: handleChange,
+    onFinish: opt.onFinish ? handleFinish : undefined,
+    onChange: opt.onChange ? handleChange : undefined,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {omitKeys: timerOmitKeys});
@@ -155,23 +167,23 @@ globalFunctions.addFactory(
     icon: '^:tmr',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'type', type: 'select', options: timerTypes, default: 'countdown'},
-      {name: 'title', type: 'any'},
+      uiNodeSlot('title'),
       {name: 'value', type: 'any', types: ['number', 'string', 'date']},
       {name: 'format', type: 'string'},
+      uiNodeSlot('prefix'),
+      uiNodeSlot('suffix'),
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: {
-      prefix: {name: 'prefix', type: 'any'},
-      suffix: {name: 'suffix', type: 'any'},
       onFinish: {name: 'onFinish', type: 'event', readonly: true},
       onChange: {name: 'onChange', type: 'event', readonly: true},
       props: uiNativePropsProperty,
     },
-    optionalSuggestions: ['prefix', 'suffix', 'onFinish', 'onChange'],
+    optionalSuggestions: ['onFinish', 'onChange'],
     init: {title: 'Timer'},
   },
   'ui',

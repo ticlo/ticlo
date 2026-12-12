@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {Block, globalFunctions} from '@ticlo/core';
 import {metaKey} from '../comp/Component.tsx';
-import {elementAttributes, elementClassProperty, elementStyleProperty} from '../comp/CommontProps.ts';
+import {elementClassProperty, elementLeafAttributes, elementStyleProperty} from '../comp/CommontProps.ts';
 import {Values} from '../comp/Values.ts';
 import {useBlockConfigs} from '../hooks/useBlockConfigs.ts';
 import {useTicloComp} from '../hooks/useTicloComp.ts';
@@ -32,7 +32,7 @@ globalFunctions.addFactory(
     icon: '14^:md',
     base: 'react:element',
     optionalSuggestions: optionalHtmlSuggestions,
-    attributes: elementAttributes,
+    attributes: elementLeafAttributes,
     tags: ['react-comp'],
     properties: [
       {name: 'source', type: 'string', mime: 'text/x-markdown'},

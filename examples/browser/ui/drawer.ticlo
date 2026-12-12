@@ -1,38 +1,5 @@
 {
   "#is": "",
-  "openRight": {
-    "#is": "set-state",
-    "[]": 2,
-    "~#call": "##.#main.page.demoCard.row.rightBtn.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": true,
-    "~input1": "##.#main.drawer.placement",
-    "target1": "right"
-  },
-  "openLeft": {
-    "#is": "set-state",
-    "[]": 2,
-    "~#call": "##.#main.page.demoCard.row.leftBtn.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": true,
-    "~input1": "##.#main.drawer.placement",
-    "target1": "left"
-  },
-  "openBottom": {
-    "#is": "set-state",
-    "[]": 2,
-    "~#call": "##.#main.page.demoCard.row.bottomBtn.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": true,
-    "~input1": "##.#main.drawer.placement",
-    "target1": "bottom"
-  },
-  "closeViaExtra": {
-    "#is": "set-state",
-    "~#call": "##.#main.drawer.extra.onClick",
-    "~input0": "##.#main.drawer.open",
-    "target0": false
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -41,6 +8,11 @@
     ],
     "page": {
       "#is": "react:vertical",
+      "@b-xyw": [
+        36,
+        36,
+        168
+      ],
       "#order": [
         "header",
         "demoCard"
@@ -56,7 +28,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -69,40 +41,52 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Slide-out portal drawer supporting right, left, top, and bottom placements."
+          "content": "Slide-out portal drawer opened and closed directly with show / hide triggers across right, left, top, and bottom placements."
         }
       },
       "demoCard": {
         "#is": "ui:card",
-        "title": "Open Drawer by Placement",
+        "title": "Open Drawer via show / hide",
         "#order": [
           "row"
         ],
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "rightBtn",
-            "leftBtn",
-            "bottomBtn"
+            "placementSegmented",
+            "openButton"
           ],
           "style": {
-            "gap": 10
+            "gap": 12,
+            "alignItems": "center"
           },
-          "rightBtn": {
+          "placementSegmented": {
+            "#is": "ui:segmented",
+            "options": [
+              "right",
+              "left",
+              "top",
+              "bottom"
+            ],
+            "value": "right",
+            "@b-p": [
+              "value"
+            ]
+          },
+          "openButton": {
             "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
             "type": "primary",
-            "content": "Open Right"
-          },
-          "leftBtn": {
-            "#is": "ui:button",
-            "content": "Open Left"
-          },
-          "bottomBtn": {
-            "#is": "ui:button",
-            "content": "Open Bottom"
+            "content": "Open Drawer",
+            "@b-p": [
+              "content",
+              "onClick"
+            ]
           }
         }
       }
@@ -110,37 +94,73 @@
     "drawer": {
       "#is": "ui:drawer",
       "open": false,
-      "placement": "right",
+      "~placement": "##.page.demoCard.row.placementSegmented.value",
+      "~show": "##.page.demoCard.row.openButton.onClick",
+      "~hide": "extra.onClick",
       "title": "Drawer Panel",
+      "@b-p": [
+        "placement",
+        "show",
+        "hide"
+      ],
+      "@b-xyw": [
+        276,
+        36,
+        192
+      ],
       "extra": {
         "#is": "ui:button",
+        "#optional": [
+          "onClick"
+        ],
         "type": "primary",
         "size": "small",
-        "content": "Done"
+        "content": "Done",
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ]
       },
       "#order": [
-        "body"
+        "bodyColumn"
       ],
-      "body": {
+      "bodyColumn": {
         "#is": "react:vertical",
+        "@b-xyw": [
+          36,
+          156,
+          168
+        ],
         "#order": [
-          "p1",
-          "p2"
+          "introText",
+          "placementText"
         ],
         "style": {
           "gap": 8
         },
-        "p1": {
+        "introText": {
           "#is": "ui:text",
           "content": "Drawer content rendered via #order child blocks."
         },
-        "p2": {
+        "placementText": {
           "#is": "ui:text",
           "type": "secondary",
+          "@b-p": [
+            "content"
+          ],
           "~content": {
             "#is": "join",
             "0": "Current placement: ",
-            "~1": "##.##.##.placement"
+            "~1": "##.##.##.placement",
+            "@b-p": [
+              "0",
+              "1"
+            ]
           }
         }
       }

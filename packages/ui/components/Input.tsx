@@ -6,18 +6,21 @@ import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import type {Variant} from 'antd/es/config-provider/index.js';
 import type {InputStatus} from 'antd/es/_util/statusUtils.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {resolveDefaultElement, useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const inputSizes = ['small', 'medium', 'large'] as const;
 const inputStatuses = ['error', 'warning'] as const;
@@ -29,17 +32,6 @@ const baseTextInputPropMap = {
   size: {value: UiValues.optionalSelect, options: inputSizes},
   disabled: {value: UiValues.optionalBoolean},
   allowClear: {value: UiValues.optionalBoolean},
-  status: {value: UiValues.optionalSelect, options: inputStatuses},
-  variant: {value: UiValues.optionalSelect, options: inputVariants},
-  maxLength: {value: UiValues.optionalNumber},
-  showCount: {value: UiValues.optionalBoolean},
-  readOnly: {value: UiValues.optionalBoolean},
-};
-
-const inputWithAffixesPropMap = {
-  ...baseTextInputPropMap,
-  prefix: {value: UiValues.any},
-  suffix: {value: UiValues.any},
 };
 
 const textAreaPropMap = {
@@ -48,13 +40,8 @@ const textAreaPropMap = {
   autoSize: {value: UiValues.any},
 };
 
-const inputPasswordPropMap = {
-  ...inputWithAffixesPropMap,
-  visibilityToggle: {value: UiValues.optionalBoolean},
-};
-
 const inputSearchPropMap = {
-  ...inputWithAffixesPropMap,
+  ...baseTextInputPropMap,
   enterButton: {value: UiValues.any},
   loading: {value: UiValues.optionalBoolean},
 };
@@ -65,9 +52,40 @@ const inputOtpPropMap = {
   mask: {value: UiValues.any},
   size: {value: UiValues.optionalSelect, options: inputSizes},
   disabled: {value: UiValues.optionalBoolean},
+};
+
+const commonTextInputOptionalMap = {
+  status: {value: UiValues.optionalSelect, options: inputStatuses},
+  variant: {value: UiValues.optionalSelect, options: inputVariants},
+  maxLength: {value: UiValues.optionalNumber},
+  showCount: {value: UiValues.optionalBoolean},
+  readOnly: {value: UiValues.optionalBoolean},
+  onChange: UiOptional.event,
+  onPressEnter: UiOptional.event,
+};
+
+const affixOptionalMap = {
+  ...commonTextInputOptionalMap,
+  prefix: {value: UiValues.any},
+  suffix: {value: UiValues.any},
+};
+
+const inputPasswordOptionalMap = {
+  ...affixOptionalMap,
+  visibilityToggle: {value: UiValues.optionalBoolean},
+};
+
+const inputSearchOptionalMap = {
+  ...affixOptionalMap,
+  onSearch: UiOptional.event,
+};
+
+const inputOtpOptionalMap = {
   status: {value: UiValues.optionalSelect, options: inputStatuses},
   variant: {value: UiValues.optionalSelect, options: inputVariants},
   separator: {value: UiValues.any},
+  onChange: UiOptional.event,
+  onInput: UiOptional.event,
 };
 
 const inputOmitKeys = new Set(['children', 'ref']);
@@ -92,9 +110,11 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
   block: Block,
   value: string | undefined,
   getInputElement: () => El | null | undefined,
+  eventFlags: {onChange: boolean; onPressEnter: boolean},
   nativeProps?: Record<string, unknown>
 ) {
-  const [, setValue, isControlled] = useControlValue(block, 'value', value);
+  const [controlValue, setValue, isBound, formField] = useUiFormControl(block, 'value', value);
+  const isAsyncControlled = isBound;
   const composingRef = useRef(false);
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
   const [draft, setDraft] = useState<DraftState | undefined>();
@@ -116,8 +136,8 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     }, 50);
   };
 
-  const boundKey = value ?? '';
-  const activeDraft = isControlled && draft && draft.forValue === boundKey ? draft.text : undefined;
+  const boundKey = controlValue ?? '';
+  const activeDraft = isAsyncControlled && draft && draft.forValue === boundKey ? draft.text : undefined;
   const renderedValue = activeDraft ?? boundKey;
 
   useLayoutEffect(() => {
@@ -125,14 +145,19 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     const inputEl = getInputElement();
     if (!pending || !inputEl) return;
     if (renderedValue === pending.value) {
-      if (document.activeElement === inputEl && pending.start !== null && pending.end !== null) {
+      if (
+        document.activeElement === inputEl &&
+        pending.start !== null &&
+        pending.end !== null &&
+        (inputEl.selectionStart !== pending.start || inputEl.selectionEnd !== pending.end)
+      ) {
         inputEl.setSelectionRange(pending.start, pending.end, pending.direction ?? undefined);
       }
-      if (!isControlled || boundKey === pending.value) {
+      if (!isAsyncControlled || boundKey === pending.value) {
         pendingSelectionRef.current = null;
       }
     }
-  }, [renderedValue, boundKey, isControlled, getInputElement]);
+  }, [renderedValue, boundKey, isAsyncControlled, getInputElement]);
 
   const handleChange = (event: React.ChangeEvent<El>) => {
     const nextValue = event.target.value;
@@ -142,7 +167,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
       end: event.target.selectionEnd,
       direction: event.target.selectionDirection,
     };
-    if (isControlled) {
+    if (isAsyncControlled) {
       setDraft({forValue: boundKey, text: nextValue});
       if (!composingRef.current) scheduleDraftCleanup();
     }
@@ -150,10 +175,12 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(event);
     }
-    emitUiEvent(block, 'onChange', 'change', {
-      value: nextValue,
-      event: snapshotEvent(event),
-    });
+    if (eventFlags.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {
+        value: nextValue,
+        event: snapshotEvent(event),
+      });
+    }
   };
 
   const handleCompositionStart = (event: React.CompositionEvent<El>) => {
@@ -176,7 +203,7 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
       end: event.currentTarget.selectionEnd,
       direction: event.currentTarget.selectionDirection,
     };
-    if (isControlled) {
+    if (isAsyncControlled) {
       setDraft({forValue: boundKey, text: nextValue});
       scheduleDraftCleanup();
     }
@@ -198,11 +225,12 @@ function useControlledTextInput<El extends HTMLInputElement | HTMLTextAreaElemen
 
   return {
     controlledValue: renderedValue,
+    fieldId: formField?.id,
     handlers: {
       onChange: handleChange,
       onCompositionStart: handleCompositionStart,
       onCompositionEnd: handleCompositionEnd,
-      onPressEnter: handlePressEnter,
+      onPressEnter: eventFlags.onPressEnter ? handlePressEnter : undefined,
     },
   };
 }
@@ -213,6 +241,8 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
     size?: string;
     disabled?: boolean;
     allowClear?: boolean;
+  },
+  opt: {
     status?: string;
     variant?: string;
     maxLength?: number;
@@ -229,11 +259,11 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
     size: props.size as SizeType | undefined,
     disabled: props.disabled,
     allowClear: props.allowClear,
-    status: props.status as InputStatus | undefined,
-    variant: props.variant as Variant | undefined,
-    maxLength: props.maxLength,
-    showCount: props.showCount,
-    readOnly: props.readOnly,
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    maxLength: opt.maxLength,
+    showCount: opt.showCount,
+    readOnly: opt.readOnly,
     ...extra,
     ...handlers,
   };
@@ -241,20 +271,23 @@ function buildTextInputShortcuts<El extends HTMLInputElement | HTMLTextAreaEleme
 
 export function UiInput({block}: {block: Block}) {
   const inputRef = useRef<InputRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<InputRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<InputRef>(block, {
     noChildren: true,
     ref: inputRef,
   });
-  const props = useBlockProps(block, inputWithAffixesPropMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
+  const props = useBlockProps(block, baseTextInputPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, affixOptionalMap);
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
+    opt,
     nativeProps
   );
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
-    prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
-    suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
+    prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -263,18 +296,21 @@ export function UiInput({block}: {block: Block}) {
 
 export function UiTextArea({block}: {block: Block}) {
   const textAreaRef = useRef<TextAreaRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<TextAreaRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<TextAreaRef>(block, {
     noChildren: true,
     ref: textAreaRef,
   });
   const props = useBlockProps(block, textAreaPropMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLTextAreaElement>(
+  const {optional: opt, nativeProps} = useUiOptional(block, commonTextInputOptionalMap);
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLTextAreaElement>(
     block,
     props.value,
     () => textAreaRef.current?.resizableTextArea?.textArea,
+    opt,
     nativeProps
   );
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
     rows: props.rows,
     autoSize: props.autoSize,
   });
@@ -285,21 +321,24 @@ export function UiTextArea({block}: {block: Block}) {
 
 export function UiInputPassword({block}: {block: Block}) {
   const inputRef = useRef<InputRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<InputRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<InputRef>(block, {
     noChildren: true,
     ref: inputRef,
   });
-  const props = useBlockProps(block, inputPasswordPropMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
+  const props = useBlockProps(block, baseTextInputPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, inputPasswordOptionalMap);
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
+    opt,
     nativeProps
   );
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
-    visibilityToggle: props.visibilityToggle,
-    prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
-    suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
+    visibilityToggle: opt.visibilityToggle,
+    prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -313,16 +352,18 @@ function resolveSearchElement(instance: InputRef | null): Element | null {
 
 export function UiInputSearch({block}: {block: Block}) {
   const inputRef = useRef<InputRef | null>(null);
-  const {style, className, nativeProps, ref, wrap} = useUiComp<InputRef>(block, {
+  const {style, className, ref, wrap} = useUiComp<InputRef>(block, {
     noChildren: true,
     ref: inputRef,
     resolveElement: resolveSearchElement,
   });
   const props = useBlockProps(block, inputSearchPropMap);
-  const {controlledValue, handlers} = useControlledTextInput<HTMLInputElement>(
+  const {optional: opt, nativeProps} = useUiOptional(block, inputSearchOptionalMap);
+  const {controlledValue, fieldId, handlers} = useControlledTextInput<HTMLInputElement>(
     block,
     props.value,
     () => inputRef.current?.input,
+    opt,
     nativeProps
   );
   const handleSearch = (
@@ -340,7 +381,8 @@ export function UiInputSearch({block}: {block: Block}) {
     });
   };
 
-  const shortcuts = buildTextInputShortcuts(props, controlledValue, handlers, {
+  const shortcuts = buildTextInputShortcuts(props, opt, controlledValue, handlers, {
+    id: nativeProps?.id === undefined ? fieldId : undefined,
     enterButton:
       props.enterButton !== undefined
         ? typeof props.enterButton === 'boolean'
@@ -348,9 +390,9 @@ export function UiInputSearch({block}: {block: Block}) {
           : renderUiNode(props.enterButton)
         : undefined,
     loading: props.loading,
-    prefix: props.prefix !== undefined ? renderUiNode(props.prefix) : undefined,
-    suffix: props.suffix !== undefined ? renderUiNode(props.suffix) : undefined,
-    onSearch: handleSearch,
+    prefix: opt.prefix !== undefined ? renderUiNode(opt.prefix) : undefined,
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
+    onSearch: opt.onSearch ? handleSearch : undefined,
   });
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
 
@@ -358,9 +400,10 @@ export function UiInputSearch({block}: {block: Block}) {
 }
 
 export function UiInputOTP({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp<OTPRef>(block, {noChildren: true});
   const props = useBlockProps(block, inputOtpPropMap);
-  const [controlValue, setValue] = useControlValue(block, 'value', props.value);
+  const {optional: opt, nativeProps} = useUiOptional(block, inputOtpOptionalMap);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', props.value);
 
   const handleInput = (values: string[]) => {
     const joined = values.join('');
@@ -376,19 +419,22 @@ export function UiInputOTP({block}: {block: Block}) {
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextValue);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextValue});
+    }
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     value: controlValue ?? '',
     length: props.length,
     mask: props.mask as OTPProps['mask'],
     size: props.size as SizeType | undefined,
     disabled: props.disabled,
-    status: props.status as InputStatus | undefined,
-    variant: props.variant as Variant | undefined,
-    separator: props.separator !== undefined ? renderUiNode(props.separator) : undefined,
-    onInput: handleInput,
+    status: opt.status as InputStatus | undefined,
+    variant: opt.variant as Variant | undefined,
+    separator: opt.separator !== undefined ? renderUiNode(opt.separator) : undefined,
+    onInput: opt.onInput ? handleInput : undefined,
     onChange: handleChange,
   };
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: inputOmitKeys});
@@ -419,8 +465,8 @@ const commonTextInputOptional: Record<string, PropDesc> = {
 
 const affixOptional: Record<string, PropDesc> = {
   ...commonTextInputOptional,
-  prefix: {name: 'prefix', type: 'any'},
-  suffix: {name: 'suffix', type: 'any'},
+  prefix: uiNodeSlot('prefix'),
+  suffix: uiNodeSlot('suffix'),
 };
 
 globalFunctions.addFactory(
@@ -430,7 +476,7 @@ globalFunctions.addFactory(
     icon: '^:in',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTextInputProperties,
     optional: affixOptional,
     optionalSuggestions: ['onChange', 'onPressEnter', 'prefix', 'suffix', 'status'],
@@ -447,14 +493,14 @@ globalFunctions.addFactory(
     icon: 'antd:edit',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
-    properties: commonTextInputProperties,
-    optional: {
-      ...commonTextInputOptional,
-      rows: {name: 'rows', type: 'number', min: 1, step: 1},
-      autoSize: {name: 'autoSize', type: 'any'},
-    },
-    optionalSuggestions: ['rows', 'autoSize', 'onChange', 'onPressEnter', 'status'],
+    attributes: uiLeafAttributes,
+    properties: [
+      ...commonTextInputProperties,
+      {name: 'rows', type: 'number', min: 1, step: 1},
+      {name: 'autoSize', type: 'any'},
+    ],
+    optional: commonTextInputOptional,
+    optionalSuggestions: ['onChange', 'onPressEnter', 'status'],
   },
   'ui',
   undefined,
@@ -468,7 +514,7 @@ globalFunctions.addFactory(
     icon: 'antd:lock',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: commonTextInputProperties,
     optional: {
       ...affixOptional,
@@ -488,11 +534,11 @@ globalFunctions.addFactory(
     icon: 'antd:search',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'string', pinned: true},
       {name: 'placeholder', type: 'string'},
-      {name: 'enterButton', type: 'any'},
+      uiNodeSlot('enterButton', ['toggle', 'string', 'block']),
       {name: 'loading', type: 'toggle'},
       {name: 'size', type: 'select', options: inputSizes},
       {name: 'disabled', type: 'toggle'},
@@ -504,7 +550,7 @@ globalFunctions.addFactory(
       ...affixOptional,
       onSearch: {name: 'onSearch', type: 'event', readonly: true},
     },
-    optionalSuggestions: ['onSearch', 'onChange', 'enterButton', 'loading', 'status'],
+    optionalSuggestions: ['onSearch', 'onChange', 'status'],
   },
   'ui',
   undefined,
@@ -518,7 +564,7 @@ globalFunctions.addFactory(
     icon: '^:otp',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'string', pinned: true},
       {name: 'length', type: 'number', default: 6, min: 1, step: 1},
@@ -531,7 +577,7 @@ globalFunctions.addFactory(
     optional: {
       status: {name: 'status', type: 'select', options: inputStatuses},
       variant: {name: 'variant', type: 'select', options: inputVariants},
-      separator: {name: 'separator', type: 'any'},
+      separator: uiNodeSlot('separator'),
       onChange: {name: 'onChange', type: 'event', readonly: true},
       onInput: {name: 'onInput', type: 'event', readonly: true},
       props: uiNativePropsProperty,

@@ -1,13 +1,14 @@
 import React from 'react';
 import {ExpandState} from '../component/Tree.tsx';
 import VirtualList from '../component/Virtual.tsx';
-import {ClientConn, arrayEqual, blankFuncDesc, canAttachAddon, type DataMap} from '@ticlo/core/editor.ts';
+import {ClientConn, arrayEqual, blankFuncDesc, canAttachAddon, voidFunction, type DataMap} from '@ticlo/core/editor.ts';
 import {
   NodeTreeItem,
   NodeTreeRenderer,
   type ModuleAutoLoad,
   type NodeTreeFunctionDrag,
   type NodeTreeOpenAction,
+  type NodeTreePrefixRenderer,
 } from './NodeRenderer.tsx';
 import {LazyUpdateComponent} from '../component/LazyUpdateComponent.tsx';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
@@ -16,10 +17,16 @@ import {StoredFlowRenderer, type StoredFlowItem} from './StoredFlowItem.tsx';
 
 export type {NodeTreeOpenAction} from './NodeRenderer.tsx';
 export type {ModuleAutoLoad} from './NodeRenderer.tsx';
+export type {NodeTreePrefixRenderer} from './NodeRenderer.tsx';
+export {NodeTreeItem} from './NodeRenderer.tsx';
+
+const ancestorRowStyle: React.CSSProperties = {height: 30};
+const virtualListFlexStyle: React.CSSProperties = {flex: 1, minHeight: 0};
 
 interface Props {
   conn: ClientConn;
   basePaths: string[];
+  ancestorPaths?: string[];
   style?: React.CSSProperties;
   hideRoot?: boolean;
   tags?: readonly string[];
@@ -28,6 +35,7 @@ interface Props {
   /** Open these nodes initially and when the requested paths change. */
   expandPaths?: string[];
   onSelect?: (keys: string[]) => void;
+  renderItemPrefix?: NodeTreePrefixRenderer;
   /** Custom open actions; double-click uses the first action. */
   openActions?: readonly NodeTreeOpenAction[];
   moduleAutoLoad?: ModuleAutoLoad;
@@ -41,12 +49,14 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
   };
 
   rootList: NodeTreeItem[] = [];
+  ancestorItems: NodeTreeItem[] = [];
   list: NodeTreeItem[] = [];
   rows: (NodeTreeItem | StoredFlowItem)[] = [];
   private pendingExpansion: {path: string; openTarget: boolean}[] = [];
   private storedRoot: StoredFlowItem = {key: '', name: '', level: -1, children: new Map()};
   private expandedStored = new Set<string>();
   private storedRequest = 0;
+  private ancestorRequest = 0;
 
   refreshStoredFlows = async () => {
     if (!this.props.showStoredFlows) return;
@@ -333,6 +343,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
         style={style}
         selected={selectedKeys.includes(item.key)}
         onClick={this.onItemClick}
+        renderItemPrefix={this.props.renderItemPrefix}
         openActions={this.props.openActions}
         moduleAutoLoad={this.props.moduleAutoLoad}
         onUnloadFlow={this.props.showStoredFlows ? this.onUnloadFlow : undefined}
@@ -418,15 +429,22 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
       this.clearRoot(previous.conn);
       this.buildRoot();
       void this.refreshStoredFlows();
-    } else if (previous.showStoredFlows !== this.props.showStoredFlows) {
-      void this.refreshStoredFlows();
-    } else if (
-      !arrayEqual(previous.expandPaths ?? [], this.props.expandPaths ?? []) ||
-      previous.autoExpandSelected !== this.props.autoExpandSelected ||
-      previous.tags !== this.props.tags ||
-      !arrayEqual(previous.selectedKeys, this.props.selectedKeys)
-    ) {
-      this.updateSelectedExpansion(!arrayEqual(previous.expandPaths ?? [], this.props.expandPaths ?? []));
+    } else {
+      if (!arrayEqual(previous.ancestorPaths ?? [], this.props.ancestorPaths ?? [])) {
+        this.clearAncestors();
+        this.buildAncestors();
+        this.forceUpdate();
+      }
+      if (previous.showStoredFlows !== this.props.showStoredFlows) {
+        void this.refreshStoredFlows();
+      } else if (
+        !arrayEqual(previous.expandPaths ?? [], this.props.expandPaths ?? []) ||
+        previous.autoExpandSelected !== this.props.autoExpandSelected ||
+        previous.tags !== this.props.tags ||
+        !arrayEqual(previous.selectedKeys, this.props.selectedKeys)
+      ) {
+        this.updateSelectedExpansion(!arrayEqual(previous.expandPaths ?? [], this.props.expandPaths ?? []));
+      }
     }
   }
 
@@ -437,8 +455,46 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
     void this.refreshStoredFlows();
   }
 
+  buildAncestors() {
+    const {conn, ancestorPaths} = this.props;
+    if (!ancestorPaths?.length) return;
+    const request = ++this.ancestorRequest;
+    for (const path of ancestorPaths) {
+      const node = new NodeTreeItem(path, '');
+      node.level = 0;
+      node.opened = 'disabled';
+      node.connection = conn;
+      node.subscribe();
+      this.ancestorItems.push(node);
+      const dot = path.lastIndexOf('.');
+      const parent = dot < 0 ? '' : path.slice(0, dot);
+      const escaped = node.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      void Promise.resolve(conn.list(parent, `^${escaped}$`, 1))
+        .then((result) => {
+          if (request !== this.ancestorRequest || !(result && typeof result === 'object')) return;
+          const canApply = Boolean(
+            (result as DataMap & {children?: Record<string, {canApply?: boolean}>}).children?.[node.name]?.canApply
+          );
+          if (canApply) {
+            node.canApply = true;
+            node.forceUpdate();
+          }
+        })
+        .catch(voidFunction);
+    }
+  }
+
+  clearAncestors() {
+    ++this.ancestorRequest;
+    for (const node of this.ancestorItems) {
+      node.destroy();
+    }
+    this.ancestorItems = [];
+  }
+
   buildRoot() {
     const {conn, basePaths, hideRoot} = this.props;
+    this.buildAncestors();
     for (const basePath of basePaths) {
       const rootNode = new NodeTreeItem(basePath, '');
       rootNode.expandedStored = this.expandedStored;
@@ -459,14 +515,44 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
 
   renderImpl() {
     this.refreshList();
+    if (this.ancestorItems.length === 0) {
+      return (
+        <VirtualList
+          className="ticl-e-node-tree"
+          style={this.props.style}
+          renderer={this.renderChild}
+          itemCount={this.rows.length}
+          itemHeight={30}
+        />
+      );
+    }
     return (
-      <VirtualList
-        className="ticl-e-node-tree"
-        style={this.props.style}
-        renderer={this.renderChild}
-        itemCount={this.rows.length}
-        itemHeight={30}
-      />
+      <div className="ticl-e-node-tree-wrap" style={this.props.style}>
+        <div className="ticl-e-node-tree-ancestors">
+          {this.ancestorItems.map((item) => (
+            <NodeTreeRenderer
+              key={item.key}
+              item={item}
+              style={ancestorRowStyle}
+              selected={false}
+              isAncestor
+              onClick={voidFunction}
+              renderItemPrefix={this.props.renderItemPrefix}
+              openActions={this.props.openActions}
+              moduleAutoLoad={this.props.moduleAutoLoad}
+              onUnloadFlow={this.props.showStoredFlows ? this.onUnloadFlow : undefined}
+            />
+          ))}
+        </div>
+        <div className="ticl-e-node-tree-divider" />
+        <VirtualList
+          className="ticl-e-node-tree"
+          style={virtualListFlexStyle}
+          renderer={this.renderChild}
+          itemCount={this.rows.length}
+          itemHeight={30}
+        />
+      </div>
     );
   }
 
@@ -474,6 +560,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
     ++this.storedRequest;
     this.storedRoot = {key: '', name: '', level: -1, children: new Map()};
     this.expandedStored.clear();
+    this.clearAncestors();
     conn.childrenChangeStream().unlisten(this.onChildrenChange);
     for (const node of this.rootList) {
       node.destroy();

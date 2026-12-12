@@ -1,6 +1,6 @@
 # OAuth for HTTP and MQTT clients
 
-Set the `auth` property of an `http:client` or `mqtt:client` to an embedded `auth:oauth` Block or
+Set the `auth` property of an `http:client` or `mqtt:client` to a binding `auth:oauth` Block or
 bind it to a shared OAuth Block's `#output`. Bind `http:fetch.client` to an HTTP
 client, or MQTT Blocks' `client` property to an MQTT client. `auth:oauth` runs at
 priority `0`, while client Blocks run at priority `1` or higher. While an OAuth
@@ -9,7 +9,7 @@ unready profile and the client Block refuses to run instead of connecting
 anonymously. An unbound or `undefined` `auth` property connects without OAuth.
 
 An explicit OAuth binding that is waiting for user consent yields an
-`authorization-required` error when called. Client Blocks with an embedded `~auth`
+`authorization-required` error when called. Client Blocks with a binding `~auth`
 Block forward the hidden `startAuthorization` and `oauthStatus` commands to it so
 `@b-widget: 'web-authorization'` can be placed directly on the client Block.
 
@@ -98,10 +98,10 @@ An existing usable grant also emits `authorized` when the Block loads.
    Enable the Drive API and add your account as a test user if the app is in
    Testing. See [Google's web server OAuth setup](https://developers.google.com/identity/protocols/oauth2/web-server).
 2. Run `pnpm dev` and open **Examples → oauth → google-drive** in the local Editor.
-3. Select `googleDriveAuth`. Paste the matching Google Client Secret into
+3. Select `driveHttpClient.~auth`. Paste the matching Google Client Secret into
    `#secret` in the Properties panel, press Enter, and save the Flow.
-4. Click **Connect Google Drive** and complete authorization in the Google popup.
-   After consent, `getDriveUser.#output` displays the Drive account's name and email.
+4. Click **Connect Google Drive** on `driveHttpClient` and complete authorization in the Google popup.
+   After consent, `fetchDriveUser.#output` displays the Drive account's name and email.
 
 The development host binds to loopback and stores encrypted grants under
 `app/server/files/.oauth-grants`. It creates a browser session when the
@@ -122,7 +122,7 @@ The page host owns login and any additional consent for the signed-in user.
 ## Testing
 
 `pnpm test packages/web-server/__spec__/OAuth.spec.ts` exercises deployment
-authorization, refresh, `client_credentials`, embedded command forwarding, and
+authorization, refresh, `client_credentials`, binding auth command forwarding, and
 per-request grants with a local OAuth provider.
 `pnpm test connectors/mqtt/__spec__/MqttOAuth.node.test.ts` exercises MQTT
 OAuth auto-connect, proactive rotation, revocation recovery, `client_credentials`,

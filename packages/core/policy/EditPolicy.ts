@@ -32,6 +32,8 @@ export interface EditPolicy {
 
 const unrestrictedCommands = new Set([
   'get',
+  'getBindingSource',
+  'getBindingTargets',
   'list',
   'query',
   'subscribe',
@@ -137,7 +139,7 @@ export function checkEditPolicy(
     if (policy.allowBlockTypes?.length === 0) return 'restricted block type';
     const error = checkPath(target) || checkType(data?.['#is'] ?? (preview ? undefined : ''));
     if (error) return error;
-    // An embedded Block also replaces the parent field's binding.
+    // A binding Block also replaces the parent field's binding.
     const [parent, name] = splitPathName(target);
     if (name.startsWith('~')) {
       if (autoName && target === path) {

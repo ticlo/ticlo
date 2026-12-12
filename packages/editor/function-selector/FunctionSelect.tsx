@@ -73,16 +73,19 @@ export class FunctionSelect extends React.PureComponent<Props, State> {
       const isGlobal = addFunctionPrefix.startsWith('+');
       const funcId = `${addFunctionPrefix}${newFunctionName}`;
       const editPath = `#temp.#edit-${encodeTicloName(funcId)}`;
-      conn.editWorker(
-        editPath,
-        undefined,
-        funcId,
-        {'#inputs': {'#is': ''}, '#outputs': {'#is': ''}},
-        isGlobal ? undefined : funcModule
-      );
-      this.context.editFlow(editPath, () => {
-        conn.applyFlowChange(editPath, undefined, requestCallbacks);
-      });
+      const open = () =>
+        (this.context.editWorker ?? this.context.editFlow)?.(editPath, () => {
+          conn.applyFlowChange(editPath, undefined, requestCallbacks);
+        });
+      void Promise.resolve(
+        conn.editWorker(
+          editPath,
+          undefined,
+          funcId,
+          {'#inputs': {'#is': ''}, '#outputs': {'#is': ''}},
+          isGlobal ? undefined : funcModule
+        )
+      ).then(open, requestCallbacks.onError);
 
       this.setState({modelVisible: false, newFunctionName: ''});
       onFunctionClick?.(newFunctionName, {name: newFunctionName, id: funcId, src: 'worker'}, null);
@@ -106,7 +109,7 @@ export class FunctionSelect extends React.PureComponent<Props, State> {
     if (!conn) {
       return <div />;
     }
-    const showAddFunction = Boolean(this.context?.editFlow && tab === 'inFlow');
+    const showAddFunction = Boolean((this.context?.editWorker ?? this.context?.editFlow) && tab === 'inFlow');
     return (
       <div className="ticl-e-func-select" onClick={onClick}>
         <div className="ticl-e-top-menu-box ticl-e-hbox">

@@ -12,7 +12,8 @@ import {
   getDefaultFuncData,
   getFuncDefaultName,
   getOutputDesc,
-  getSubBlockFuncData,
+  getBindingBlockFuncData,
+  hasAttributeDesc,
   mapConfigDesc,
   mapAttributeDesc,
 } from '../Descriptor.ts';
@@ -40,14 +41,25 @@ describe('Descriptor', function () {
   it('resolves named attributes and custom descriptors in the property cache', function () {
     expect(mapAttributeDesc(null)).toBeUndefined();
     const custom: PropDesc = {name: '@custom', type: 'string'};
-    const attributes = ['@d-lock', '@invalid', '@d-seal', custom];
+    const attributes = ['@d-lock', '@invalid', '@d-seal', '@d-hide', custom];
     const mapped = mapAttributeDesc(attributes);
-    expect([...mapped]).toEqual([attributeDescs['@d-lock'], attributeDescs['@d-seal'], custom]);
+    expect([...mapped]).toEqual([
+      attributeDescs['@d-lock'],
+      attributeDescs['@d-seal'],
+      attributeDescs['@d-hide'],
+      custom,
+    ]);
     expect(mapAttributeDesc(mapped)).toBe(mapped);
     const cache = buildPropDescCache({name: 'example', attributes}, null);
     expect(findPropDesc('@d-lock', cache)).toBe(attributeDescs['@d-lock']);
     expect(findPropDesc('@d-seal', cache)).toBe(attributeDescs['@d-seal']);
+    expect(findPropDesc('@d-hide', cache)).toBe(attributeDescs['@d-hide']);
     expect(findPropDesc('@custom', cache)).toBe(custom);
+    expect(hasAttributeDesc({name: 'example', attributes}, '@d-lock')).toBe(true);
+    expect(hasAttributeDesc({name: 'example', attributes}, '@d-hide')).toBe(true);
+    expect(hasAttributeDesc({name: 'example', attributes}, '@custom')).toBe(true);
+    expect(hasAttributeDesc({name: 'example', attributes}, '@missing')).toBe(false);
+    expect(hasAttributeDesc(null, '@d-lock')).toBe(false);
   });
 
   it('getOutputDesc', function () {
@@ -58,7 +70,7 @@ describe('Descriptor', function () {
   });
 
   it('getDefaultFuncData', function () {
-    expect(getSubBlockFuncData(getDefaultFuncData(globalFunctions.getDescToSend('add')[0]))).toEqual({
+    expect(getBindingBlockFuncData(getDefaultFuncData(globalFunctions.getDescToSend('add')[0]))).toEqual({
       '#is': 'add',
       '@b-p': ['0', '1'],
     });

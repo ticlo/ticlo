@@ -2,10 +2,11 @@ import './browser-logging.ts';
 import {registerOAuth} from '@ticlo/oauth/browser';
 import './styles.ts';
 import '@ticlo/designer/style/index.css';
+import './AppHeader.scss';
 import React, {StrictMode, useContext} from 'react';
 import {App as AntdApp, Switch} from 'antd';
 import {ContainerFilled, EditOutlined} from '@ant-design/icons';
-import {Root, Flow, Logger, PropDispatcher} from '@ticlo/core';
+import {Block, Root, Flow, Logger, PropDispatcher} from '@ticlo/core';
 import {ClientConnection} from '@ticlo/core/connect/ClientConnection.ts';
 import {makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {
@@ -48,6 +49,7 @@ import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectD
 import {createModuleAutoLoad} from './module-auto-load.ts';
 import {initialUrlParams} from './url-state.ts';
 import {startStaticDesigner, usesDesignerStage} from './designer-flow.ts';
+import {recentHostKey, recordRecentFlow} from './recent-flows.ts';
 
 const FileVersionContext = React.createContext(0);
 const strictMode = initialUrlParams().has('strictMode');
@@ -58,6 +60,7 @@ function DesignerProperties({conn}: {conn: ClientConnection}) {
     <PropertyList
       conn={stage?.conn ?? conn}
       paths={stage?.selection.paths ?? []}
+      fromBlockStage={stage?.kind === 'dataflow'}
       funcModule={stage?.funcModule ?? stage?.basePath}
       style={{width: '100%', height: '100%', padding: 8}}
     />
@@ -108,6 +111,7 @@ function DesignerHeader({
   root,
   conn,
   files,
+  host,
   onFilesChange,
   onLibraryChange,
   onLibraryUnload,
@@ -120,6 +124,7 @@ function DesignerHeader({
   root: Root;
   conn: ClientConnection;
   files?: {storage: ProjectFiles; project: string};
+  host?: string;
   onFilesChange: () => void;
   onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
   onLibraryUnload: (name: string) => Promise<void>;
@@ -148,6 +153,7 @@ function DesignerHeader({
         root={root}
         conn={conn}
         files={files}
+        host={host}
         newPage
         onChange={onFilesChange}
         onLibraryChange={onLibraryChange}
@@ -177,6 +183,7 @@ interface Props {
   conn: ClientConnection;
   initialFlow?: string;
   files?: {storage: ProjectFiles; project: string};
+  host: string;
   onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
   onLibraryUnload: (name: string) => Promise<void>;
   onSetDefaultLibrary: (name: string) => Promise<void>;
@@ -336,14 +343,33 @@ class App extends React.PureComponent<Props, State> {
     this.layout = layout;
   };
 
-  openFlow = (path: string, onSave?: () => void) => this.showTab(this.createFlowTab(path, onSave));
-  editFlow = (path: string, onSave?: () => void) => this.showTab(this.createDataflowTab(path, onSave));
+  recordRecent = (path: string) => recordRecentFlow(this.props.host, this.props.root, path);
+
+  openFlow = (path: string, onSave?: () => void) => {
+    this.recordRecent(path);
+    return this.showTab(this.createFlowTab(path, onSave));
+  };
+  editFlow = (path: string, onSave?: () => void) => {
+    this.recordRecent(path);
+    return this.showTab(this.createDataflowTab(path, onSave));
+  };
 
   /// implements TicloLayoutContext
   ticloContext: DesignerLayoutContext = {
     language: this.lng,
     editFlow: this.editFlow,
+    editWorker: this.openFlow,
     designFlow: this.openFlow,
+    getBlockView: (path) => {
+      const block = this.props.root.queryValue(path);
+      if (!(block instanceof Block) || block.getName().startsWith('#-')) return;
+      const flow = block._flow;
+      const basePath = flow.getFullPath();
+      const mainPath = `${basePath}.#main`;
+      if ((path === mainPath || path.startsWith(`${mainPath}.`)) && usesDesignerStage(flow)) {
+        return {basePath, kind: 'designer', open: () => this.openFlow(basePath)};
+      }
+    },
 
     ...createLayoutActions(
       () => this.layout,
@@ -393,7 +419,7 @@ class App extends React.PureComponent<Props, State> {
     const id = `designer:${path}`;
     return connectStageTab(
       createStageTab(
-        {id, path, conn: this.conn, icon: <ContainerFilled />, onSave, onOpenFlow: this.editFlow},
+        {id, path, conn: this.conn, icon: <ContainerFilled />, onSave},
         <DesignerStage
           root={this.props.root}
           conn={this.conn}
@@ -417,6 +443,7 @@ class App extends React.PureComponent<Props, State> {
   closeEditors = () => this.editorWindows.close();
   componentDidMount() {
     window.addEventListener('beforeunload', this.closeEditors);
+    if (this.props.initialFlow) this.recordRecent(this.props.initialFlow);
   }
   componentWillUnmount() {
     window.removeEventListener('beforeunload', this.closeEditors);
@@ -439,6 +466,7 @@ class App extends React.PureComponent<Props, State> {
                   root={this.props.root}
                   conn={conn}
                   files={this.props.files}
+                  host={this.props.host}
                   onFilesChange={this.onFilesChange}
                   onLibraryChange={this.props.onLibraryChange}
                   onLibraryUnload={this.props.onLibraryUnload}
@@ -472,11 +500,13 @@ function DesignerWorkspace({
   conn,
   initialFlow,
   files,
+  host,
 }: {
   root: Root;
   conn: ClientConnection;
   initialFlow?: string;
   files: {storage: ProjectFiles; project: string};
+  host: string;
 }) {
   const selection = useLibrarySelection(conn, files.project, initialFlow);
   return (
@@ -486,6 +516,7 @@ function DesignerWorkspace({
       conn={conn}
       initialFlow={selection.initialFlow}
       files={{...files, project: selection.project}}
+      host={host}
       onLibraryChange={selection.selectLibrary}
       onLibraryUnload={selection.unloadLibrary}
       onSetDefaultLibrary={selection.setDefaultLibrary}
@@ -542,7 +573,7 @@ function DesignerWorkspace({
     false
   );
   createRoot(document.getElementById('app')).render(
-    <DesignerWorkspace root={root} conn={client} initialFlow={initialFlow} files={files} />
+    <DesignerWorkspace root={root} conn={client} initialFlow={initialFlow} files={files} host={recentHostKey(host)} />
   );
 })().catch((error) => {
   console.error(error);

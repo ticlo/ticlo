@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Line, step, circle, and dashboard progress indicators with live slider control."
@@ -46,41 +46,45 @@
         "#is": "ui:card",
         "title": "Line, Status & Steps",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "normal",
-            "active",
-            "exception",
-            "success",
-            "steps"
+            "normalProgress",
+            "activeProgress",
+            "exceptionProgress",
+            "successProgress",
+            "stepsProgress"
           ],
           "style": {
             "gap": 8,
             "width": 460
           },
-          "normal": {
+          "normalProgress": {
             "#is": "ui:progress",
             "percent": 30
           },
-          "active": {
+          "activeProgress": {
             "#is": "ui:progress",
             "percent": 50,
             "status": "active"
           },
-          "exception": {
+          "exceptionProgress": {
             "#is": "ui:progress",
             "percent": 70,
             "status": "exception"
           },
-          "success": {
+          "successProgress": {
             "#is": "ui:progress",
             "percent": 100
           },
-          "steps": {
+          "stepsProgress": {
             "#is": "ui:progress",
+            "#optional": [
+              "steps",
+              "strokeColor"
+            ],
             "percent": 60,
             "steps": 5,
             "strokeColor": "#52c41a"
@@ -91,9 +95,9 @@
         "#is": "ui:card",
         "title": "Interactive Circle & Dashboard",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "slider",
@@ -107,34 +111,68 @@
             "value": 68,
             "style": {
               "width": 320
-            }
+            },
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
+            ]
           },
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "circle",
-              "dashboard",
-              "smallCircle"
+              "circleProgress",
+              "dashboardProgress",
+              "smallCircleProgress"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              168
             ],
             "style": {
               "gap": 24,
               "alignItems": "center"
             },
-            "circle": {
+            "circleProgress": {
               "#is": "ui:progress",
               "type": "circle",
-              "~percent": "##.##.slider.value"
+              "~percent": "##.##.slider.value",
+              "@b-p": [
+                "percent"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                168
+              ]
             },
-            "dashboard": {
+            "dashboardProgress": {
               "#is": "ui:progress",
               "type": "dashboard",
-              "~percent": "##.##.slider.value"
+              "~percent": "##.##.slider.value",
+              "@b-p": [
+                "percent"
+              ],
+              "@b-xyw": [
+                36,
+                132,
+                168
+              ]
             },
-            "smallCircle": {
+            "smallCircleProgress": {
               "#is": "ui:progress",
               "type": "circle",
               "percent": 100,
-              "size": 80
+              "size": 80,
+              "@b-xyw": [
+                36,
+                228,
+                168
+              ]
             }
           }
         }

@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Default, simple image, and custom description + action empty states."
@@ -44,15 +44,15 @@
       "row": {
         "#is": "react:horizontal",
         "#order": [
-          "c1",
-          "c2",
-          "c3"
+          "defaultCard",
+          "simpleCard",
+          "actionCard"
         ],
         "style": {
           "gap": 16,
           "alignItems": "stretch"
         },
-        "c1": {
+        "defaultCard": {
           "#is": "ui:card",
           "title": "Default",
           "style": {
@@ -65,7 +65,7 @@
             "#is": "ui:empty"
           }
         },
-        "c2": {
+        "simpleCard": {
           "#is": "ui:card",
           "title": "Simple Image",
           "style": {
@@ -80,7 +80,7 @@
             "description": "No matching records"
           }
         },
-        "c3": {
+        "actionCard": {
           "#is": "ui:card",
           "title": "With Action Child",
           "style": {
@@ -93,9 +93,9 @@
             "#is": "ui:empty",
             "description": "Create your first flow",
             "#order": [
-              "btn"
+              "button"
             ],
-            "btn": {
+            "button": {
               "#is": "ui:button",
               "type": "primary",
               "content": "Create Now"

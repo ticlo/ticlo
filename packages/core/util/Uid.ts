@@ -13,3 +13,14 @@ export class Uid {
     return this._current;
   }
 }
+
+const RANDOM_RANGE = 36 ** 8;
+
+export function randomId(): string {
+  return (
+    Date.now().toString(36).slice(-4) +
+    Math.floor(Math.random() * RANDOM_RANGE)
+      .toString(36)
+      .padStart(8, '0')
+  );
+}

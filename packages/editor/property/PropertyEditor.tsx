@@ -14,7 +14,7 @@ import {
   ValueSubscriber,
   DataMap,
   isBindable,
-  getSubBlockFuncData,
+  getBindingBlockFuncData,
 } from '@ticlo/core/editor.ts';
 import {MultiSelectComponent, MultiSelectLoader} from './MultiSelectComponent.tsx';
 import {DragDrop, DragState} from 'rc-dock';
@@ -25,10 +25,16 @@ import {ReadonlyEditor} from './value/ReadonlyEditor.tsx';
 import {LocalizedPropertyName, t} from '../component/LocalizedLabel.tsx';
 import {PropertyDropdown} from '../popup/PropertyDropdown.tsx';
 import {typeEditorMap} from './value/index.ts';
-import {propAcceptsBlock} from '@ticlo/core';
+import {propAcceptsBlock, propMatchesBlockTags, getBlockRefPath} from '@ticlo/core';
 import {getDescModule} from '../util/FunctionModule.ts';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
-import {addSubBlock, canConvertEmbeddedBlock, convertEmbeddedBlock, hasEmbeddedBlockTypes} from './EmbeddedBlock.ts';
+import {
+  addChildBlock,
+  addBindingBlock,
+  canConvertBindingBlock,
+  convertBindingBlock,
+  hasBindingBlockTypes,
+} from './BindingBlock.ts';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
 
 class PropertyLoader extends MultiSelectLoader<PropertyEditor> {
@@ -44,23 +50,33 @@ class PropertyLoader extends MultiSelectLoader<PropertyEditor> {
     this.valueListener.subscribe(this.conn, `${this.path}.${this.name}`);
     this.displayListener.subscribe(this.conn, `${this.path}.@b-p`);
     const {propDesc, funcModule} = this.parent.props;
-    if (hasEmbeddedBlockTypes(propDesc) && typeof propDesc.create === 'string') {
+    if (hasBindingBlockTypes(propDesc) && typeof propDesc.create === 'string') {
       this.conn.watchDesc(propDesc.create, getDescModule(propDesc.create, funcModule), this.onCreateDesc);
     }
   }
 
   cache: ValueState;
-  subBlock = false;
-  embeddedBlockFuncId: string;
+  bindingBlock = false;
+  bindingBlockFuncId: string;
+  childBlock = false;
+  childBlockFuncId: string;
   createDesc: FunctionDesc;
   onCreateDesc = (desc: FunctionDesc) => {
     this.createDesc = desc;
     this.parent.forceUpdate();
   };
-  embeddedBlockListener = new ValueSubscriber({
+  bindingBlockListener = new ValueSubscriber({
     onUpdate: (response: ValueUpdate) => {
-      this.embeddedBlockFuncId = response.cache.value;
+      this.bindingBlockFuncId = response.cache.value;
       this.parent.forceUpdate();
+    },
+  });
+  childBlockListener = new ValueSubscriber({
+    onUpdate: (response: ValueUpdate) => {
+      if (this.childBlockFuncId !== response.cache.value) {
+        this.childBlockFuncId = response.cache.value;
+        this.parent.forceUpdate();
+      }
     },
   });
   valueListener = new ValueSubscriber({
@@ -69,13 +85,21 @@ class PropertyLoader extends MultiSelectLoader<PropertyEditor> {
       this.cache = response.cache;
       if (Object.hasOwn(response.change, 'hasListener')) changed = true;
       if (Object.hasOwn(response.change, 'value') || Object.hasOwn(response.change, 'bindingPath')) {
-        this.subBlock = response.cache.bindingPath === `~${this.name}.#output`;
+        this.bindingBlock = response.cache.bindingPath === `~${this.name}.#output`;
+        this.childBlock =
+          !response.cache.bindingPath && getBlockRefPath(response.cache.value) === `${this.path}.${this.name}`;
         const {propDesc} = this.parent.props;
-        if (this.subBlock && hasEmbeddedBlockTypes(propDesc)) {
-          this.embeddedBlockListener.subscribe(this.conn, `${this.path}.~${this.name}.#is`);
+        if (this.bindingBlock && hasBindingBlockTypes(propDesc)) {
+          this.bindingBlockListener.subscribe(this.conn, `${this.path}.~${this.name}.#is`);
         } else {
-          this.embeddedBlockListener.unsubscribe();
-          this.embeddedBlockFuncId = undefined;
+          this.bindingBlockListener.unsubscribe();
+          this.bindingBlockFuncId = undefined;
+        }
+        if (this.childBlock) {
+          this.childBlockListener.subscribe(this.conn, `${this.path}.${this.name}.#is`, true);
+        } else {
+          this.childBlockListener.unsubscribe();
+          this.childBlockFuncId = undefined;
         }
         changed = true;
       }
@@ -104,7 +128,8 @@ class PropertyLoader extends MultiSelectLoader<PropertyEditor> {
   destroy() {
     this.valueListener.unsubscribe();
     this.displayListener.unsubscribe();
-    this.embeddedBlockListener.unsubscribe();
+    this.bindingBlockListener.unsubscribe();
+    this.childBlockListener.unsubscribe();
     this.conn.unwatchDesc(this.onCreateDesc);
   }
 }
@@ -131,7 +156,7 @@ export interface PropertyEditorProps {
 
 interface State {
   unlocked: boolean;
-  showSubBlock: boolean;
+  showNestedBlock: boolean;
   showMenu: boolean;
   converting?: boolean;
 }
@@ -143,7 +168,9 @@ interface PropertyState {
   isTemp: boolean;
   bindingPath?: string;
   bindingSame: boolean;
-  subBlock: boolean;
+  bindingBlock: boolean;
+  childBlock: boolean;
+  childBlockFuncId?: string;
   display: boolean;
   displaySame: boolean;
 }
@@ -153,7 +180,8 @@ const notReadyState = {
   valueSame: false,
   isTemp: false,
   bindingSame: false,
-  subBlock: false,
+  bindingBlock: false,
+  childBlock: false,
   display: false,
   displaySame: false,
 };
@@ -185,7 +213,7 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
 
   constructor(props: Readonly<PropertyEditorProps>) {
     super(props);
-    this.state = {unlocked: false, showSubBlock: false, showMenu: false};
+    this.state = {unlocked: false, showNestedBlock: false, showMenu: false};
     this.updateLoaders(props.paths);
   }
 
@@ -193,20 +221,23 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     return new PropertyLoader(path, this);
   }
 
-  // map parent paths to subblock paths
+  // map parent paths to nested block paths
   // this needs to be cached to optimize children rendering
-  subBlockPaths: string[];
+  nestedBlockPaths: string[];
+  cachedIsChildBlock = false;
 
-  buildSubBlockPaths(props: PropertyEditorProps) {
+  buildNestedBlockPaths(props: PropertyEditorProps, isChildBlock = false) {
     const {name, paths} = props;
-    this.subBlockPaths = paths.map((s: string) => `${s}.~${name}`);
+    this.cachedPaths = paths;
+    this.cachedIsChildBlock = isChildBlock;
+    this.nestedBlockPaths = paths.map((s: string) => (isChildBlock ? `${s}.${name}` : `${s}.~${name}`));
   }
 
   unlock = (e: any) => {
     this.safeSetState({unlocked: !this.state.unlocked});
   };
-  expandSubBlock = (e: any) => {
-    this.safeSetState({showSubBlock: !this.state.showSubBlock});
+  expandNestedBlock = (e: any) => {
+    this.safeSetState({showNestedBlock: !this.state.showNestedBlock});
   };
 
   onChange = (value: any) => {
@@ -295,9 +326,16 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
       // check drag from type
       const blockData = DragState.getData('blockData', conn.getBaseConn());
       if (blockData && blockData['#is']) {
+        const desc = conn.watchDesc(blockData['#is'], getDescModule(blockData['#is'], this.props.funcModule));
+        if (propMatchesBlockTags(propDesc, desc)) {
+          if (!paths.every((path) => this.context.canCreateBlock(`${path}.${name}`, blockData['#is']))) {
+            return e.reject();
+          }
+          e.accept('tico-txt-plus');
+          return;
+        }
         if (!paths.every((path) => this.context.canCreateBlock(`${path}.~${name}`, blockData['#is'])))
           return e.reject();
-        const desc = conn.watchDesc(blockData['#is'], getDescModule(blockData['#is'], this.props.funcModule));
         const outProp = getOutputDesc(desc);
         if (outProp) {
           e.accept('tico-txt-plus');
@@ -346,7 +384,12 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
       // check drag from type
       const blockData = DragState.getData('blockData', conn.getBaseConn());
       if (blockData && blockData['#is']) {
-        this.onAddSubBlock(blockData['#is'], null, getSubBlockFuncData(blockData));
+        const desc = conn.watchDesc(blockData['#is'], getDescModule(blockData['#is'], this.props.funcModule));
+        if (propMatchesBlockTags(propDesc, desc)) {
+          this.onAddChildBlock(blockData['#is'], desc, blockData);
+          return;
+        }
+        this.onAddBindingBlock(blockData['#is'], null, getBindingBlockFuncData(blockData));
         return;
       }
     }
@@ -368,7 +411,10 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     let isTemp = firstCache.temp;
     let bindingPath = firstCache.bindingPath;
     let bindingSame = true;
-    let subBlock = firstLoader.subBlock;
+    let bindingBlock = firstLoader.bindingBlock;
+    let childBlock = firstLoader.childBlock;
+    const childBlockFuncId = firstLoader.childBlockFuncId;
+    let childBlockFuncSame = true;
     let display = firstLoader.bProperties.includes(name);
     let displaySame = true;
 
@@ -390,8 +436,13 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
         }
       }
 
-      if (!loader.subBlock) {
-        subBlock = false;
+      if (!loader.bindingBlock) {
+        bindingBlock = false;
+      }
+      if (!loader.childBlock) {
+        childBlock = false;
+      } else if (childBlockFuncId !== loader.childBlockFuncId) {
+        childBlockFuncSame = false;
       }
       const thisDisplay = loader.bProperties.includes(name) !== display;
       if (thisDisplay !== display) {
@@ -401,7 +452,22 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
         }
       }
     }
-    return {count, value, valueSame, isTemp, bindingPath, bindingSame, subBlock, display, displaySame};
+    if (childBlock) {
+      valueSame = childBlockFuncSame;
+    }
+    return {
+      count,
+      value,
+      valueSame,
+      isTemp,
+      bindingPath,
+      bindingSame,
+      bindingBlock,
+      childBlock,
+      childBlockFuncId,
+      display,
+      displaySame,
+    };
   }
 
   onBindChange = (str: string) => {
@@ -415,45 +481,64 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     }
   };
 
-  onAddSubBlock = async (id: string, desc?: FunctionDesc, data?: DataMap) => {
+  onAddBindingBlock = async (id: string, desc?: FunctionDesc, data?: DataMap) => {
     const props = this.props;
     try {
-      if ((await addSubBlock(props, this.context, id, desc, data)) && this.props === props) {
-        this.safeSetState({showSubBlock: true});
+      if ((await addBindingBlock(props, this.context, id, desc, data)) && this.props === props) {
+        this.safeSetState({showNestedBlock: true});
       }
     } catch (error) {
       requestCallbacks.onError(String(error));
     }
   };
 
-  canConvertObject(loader: PropertyLoader, toEmbeddedBlock: boolean) {
+  onAddChildBlock = async (id: string, desc?: FunctionDesc, data?: DataMap) => {
+    const props = this.props;
+    try {
+      if ((await addChildBlock(props, this.context, id, desc, data)) && this.props === props) {
+        this.safeSetState({showNestedBlock: true});
+      }
+    } catch (error) {
+      requestCallbacks.onError(String(error));
+    }
+  };
+
+  onChangeChildBlockFunc = (funcId: string) => {
+    const {conn, paths, name} = this.props;
+    if (!paths.every((path) => this.context.can({cmd: 'set', path: `${path}.${name}.#is`, value: funcId}))) return;
+    for (const path of paths) {
+      conn.setValue(`${path}.${name}.#is`, funcId);
+    }
+  };
+
+  canConvertObject(loader: PropertyLoader, toBindingBlock: boolean) {
     const {name, propDesc} = this.props;
-    if (!loader?.cache || (toEmbeddedBlock && !loader.createDesc)) return false;
+    if (!loader?.cache || (toBindingBlock && !loader.createDesc)) return false;
     const {value, bindingPath} = loader.cache;
-    return canConvertEmbeddedBlock(
+    return canConvertBindingBlock(
       this.context,
       loader.path,
       name,
       propDesc,
       value,
       bindingPath,
-      toEmbeddedBlock ? loader.createDesc : undefined,
-      loader.embeddedBlockFuncId
+      toBindingBlock ? loader.createDesc : undefined,
+      loader.bindingBlockFuncId
     );
   }
 
-  convertObject = async (toEmbeddedBlock: boolean) => {
+  convertObject = async (toBindingBlock: boolean) => {
     if (
       this.state.converting ||
-      ![...this.loaders.values()].every((loader) => this.canConvertObject(loader, toEmbeddedBlock))
+      ![...this.loaders.values()].every((loader) => this.canConvertObject(loader, toBindingBlock))
     )
       return;
     const {conn, paths, name, propDesc, funcModule} = this.props;
-    this.safeSetState({converting: true, showSubBlock: false});
+    this.safeSetState({converting: true, showNestedBlock: false});
     try {
       for (const path of paths) {
         const loader = this.loaders.get(path);
-        const converted = await convertEmbeddedBlock(
+        const converted = await convertBindingBlock(
           conn,
           this.context,
           path,
@@ -466,12 +551,12 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
             this.props.name === name &&
             this.props.propDesc === propDesc &&
             arrayEqual(this.props.paths, paths) &&
-            this.canConvertObject(this.loaders.get(path), toEmbeddedBlock),
-          toEmbeddedBlock ? loader.createDesc : undefined
+            this.canConvertObject(this.loaders.get(path), toBindingBlock),
+          toBindingBlock ? loader.createDesc : undefined
         );
         if (!converted) return;
       }
-      if (toEmbeddedBlock) this.safeSetState({showSubBlock: true});
+      if (toBindingBlock) this.safeSetState({showNestedBlock: true});
     } catch (error) {
       requestCallbacks.onError(String(error));
     } finally {
@@ -479,7 +564,7 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     }
   };
 
-  onConvertToEmbeddedBlock = () => this.convertObject(true);
+  onConvertToBindingBlock = () => this.convertObject(true);
   onConvertToObject = () => this.convertObject(false);
 
   cachedPaths: string[] = [];
@@ -487,12 +572,7 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     const {conn, paths, funcDesc, name, reorder, group, isCustom, baseName, funcModule} = this.props;
     const {propDesc} = this.props;
     const readonly = !this.canWrite();
-    const {unlocked, showSubBlock, showMenu} = this.state;
-
-    if (this.subBlockPaths && !arrayEqual(this.cachedPaths, paths)) {
-      this.cachedPaths = paths;
-      this.buildSubBlockPaths(this.props);
-    }
+    const {unlocked, showNestedBlock, showMenu} = this.state;
 
     const propertyName = isCustom ? <span>{name}</span> : <LocalizedPropertyName desc={funcDesc} name={name} />;
 
@@ -501,7 +581,8 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     const isIndexed = group != null && !name.endsWith('[]');
 
     const propertyState = this.mergePropertyState();
-    const {count, value, valueSame, isTemp, bindingSame, subBlock, display} = propertyState;
+    const {count, value, valueSame, isTemp, bindingSame, bindingBlock, childBlock, childBlockFuncId, display} =
+      propertyState;
     let {bindingPath} = propertyState;
     if (count === 0) {
       // not ready yet
@@ -515,7 +596,7 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
       );
     }
     let inBoundClass;
-    if (subBlock) {
+    if (bindingBlock || childBlock) {
       // inBoundClass = 'ticl-e-prop-inbound';
     } else if (bindingPath) {
       inBoundClass = 'ticl-e-property-inbound';
@@ -545,9 +626,12 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
     }
 
     // expand icon
-    const renderSubBlock = subBlock && showSubBlock;
-    if (renderSubBlock && !this.subBlockPaths) {
-      this.buildSubBlockPaths(this.props);
+    const hasNestedBlock = bindingBlock || childBlock;
+    const renderNestedBlock = hasNestedBlock && showNestedBlock;
+    if (this.nestedBlockPaths && (!arrayEqual(this.cachedPaths, paths) || this.cachedIsChildBlock !== childBlock)) {
+      this.buildNestedBlockPaths(this.props, childBlock);
+    } else if (renderNestedBlock && !this.nestedBlockPaths) {
+      this.buildNestedBlockPaths(this.props, childBlock);
     }
 
     let editor: React.ReactNode;
@@ -593,10 +677,14 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
           name={name}
           locked={locked && !unlocked}
           onChange={onChange}
-          addSubBlock={this.onAddSubBlock}
-          onConvertToEmbeddedBlock={
+          addBindingBlock={this.onAddBindingBlock}
+          childBlock={childBlock}
+          childBlockFuncId={childBlockFuncId}
+          addChildBlock={this.onAddChildBlock}
+          onChangeChildBlockFunc={this.onChangeChildBlockFunc}
+          onConvertToBindingBlock={
             !this.state.converting && [...this.loaders.values()].every((loader) => this.canConvertObject(loader, true))
-              ? this.onConvertToEmbeddedBlock
+              ? this.onConvertToBindingBlock
               : undefined
           }
           onConvertToObject={
@@ -629,7 +717,7 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
           paths={paths}
           name={name}
           baseName={baseName}
-          onAddSubBlock={this.onAddSubBlock}
+          onAddBindingBlock={this.onAddBindingBlock}
           funcModule={funcModule}
         >
           <DragDrop
@@ -653,10 +741,23 @@ export class PropertyEditor extends MultiSelectComponent<PropertyEditorProps, St
             />
           </Tooltip>
         ) : null}
-        {subBlock ? <ExpandIcon opened={showSubBlock ? 'opened' : 'closed'} onClick={this.expandSubBlock} /> : null}
+        {bindingBlock ? (
+          <ExpandIcon opened={showNestedBlock ? 'opened' : 'closed'} onClick={this.expandNestedBlock} />
+        ) : childBlock ? (
+          <ExpandIcon
+            className="ticl-e-tree-arr-child"
+            opened={showNestedBlock ? 'opened' : 'closed'}
+            onClick={this.expandNestedBlock}
+          />
+        ) : null}
         <div className="ticl-e-property-value">{editor}</div>
-        {renderSubBlock ? (
-          <PropertyList conn={conn} paths={this.subBlockPaths} mode="subBlock" funcModule={funcModule} />
+        {renderNestedBlock ? (
+          <PropertyList
+            conn={conn}
+            paths={this.nestedBlockPaths}
+            mode={childBlock ? 'blockSlot' : 'bindingBlock'}
+            funcModule={funcModule}
+          />
         ) : null}
       </div>
     );

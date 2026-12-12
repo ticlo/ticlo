@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Count, overflow, dot, and status badge containers plus corner ribbon containers."
@@ -51,19 +51,19 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "bCount",
-            "bOverflow",
-            "bZero",
-            "bDot",
-            "bColor",
-            "bStatus"
+            "countBadgeBox",
+            "overflowBadgeBox",
+            "zeroBadgeBox",
+            "dotBadgeBox",
+            "colorBadgeBox",
+            "statusBadgeBox"
           ],
           "style": {
             "gap": 24,
             "alignItems": "center",
             "flexWrap": "wrap"
           },
-          "bCount": {
+          "countBadgeBox": {
             "#is": "ui:badge-box",
             "count": 5,
             "#order": [
@@ -76,8 +76,11 @@
               "content": "A"
             }
           },
-          "bOverflow": {
+          "overflowBadgeBox": {
             "#is": "ui:badge-box",
+            "#optional": [
+              "overflowCount"
+            ],
             "count": 120,
             "overflowCount": 99,
             "#order": [
@@ -90,7 +93,7 @@
               "content": "B"
             }
           },
-          "bZero": {
+          "zeroBadgeBox": {
             "#is": "ui:badge-box",
             "count": 0,
             "showZero": true,
@@ -104,7 +107,7 @@
               "content": "0"
             }
           },
-          "bDot": {
+          "dotBadgeBox": {
             "#is": "ui:badge-box",
             "dot": true,
             "#order": [
@@ -118,19 +121,19 @@
               }
             }
           },
-          "bColor": {
+          "colorBadgeBox": {
             "#is": "ui:badge-box",
             "count": 8,
             "color": "#722ed1",
             "#order": [
-              "btn"
+              "button"
             ],
-            "btn": {
+            "button": {
               "#is": "ui:button",
               "content": "Custom Color"
             }
           },
-          "bStatus": {
+          "statusBadgeBox": {
             "#is": "ui:badge-box",
             "status": "processing",
             "text": "Running"
@@ -146,13 +149,13 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "endRibbon",
-            "startRibbon"
+            "endRibbonBox",
+            "startRibbonBox"
           ],
           "style": {
             "gap": 20
           },
-          "endRibbon": {
+          "endRibbonBox": {
             "#is": "ui:ribbon-box",
             "text": "Hippies",
             "color": "cyan",
@@ -168,15 +171,15 @@
               "size": "small",
               "title": "Pushes open the window",
               "#order": [
-                "body"
+                "bodyText"
               ],
-              "body": {
+              "bodyText": {
                 "#is": "ui:text",
                 "content": "Ribbon on end corner."
               }
             }
           },
-          "startRibbon": {
+          "startRibbonBox": {
             "#is": "ui:ribbon-box",
             "text": "VIP",
             "color": "magenta",
@@ -192,9 +195,9 @@
               "size": "small",
               "title": "Leading Badge",
               "#order": [
-                "body"
+                "bodyText"
               ],
-              "body": {
+              "bodyText": {
                 "#is": "ui:text",
                 "content": "Ribbon on start corner."
               }

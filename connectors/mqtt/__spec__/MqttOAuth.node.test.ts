@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {serve} from '@hono/node-server';
 import {Hono} from 'hono';
+import {Aedes} from 'aedes';
 import {Root, globalFunctions, makeLocalConnection, oauthProfiles, shouldHappen, type Block} from '@ticlo/core';
 import {SecretCipher} from '@ticlo/node';
 import {createFileOAuthGrantStore, registerOAuth, routeOAuth} from '@ticlo/oauth/node';
@@ -15,7 +16,6 @@ import type {Packet} from 'mqtt';
 import {MqttClient} from '../index.ts';
 
 const require = createRequire(import.meta.url);
-const createBroker: typeof import('aedes').createBroker = require('aedes');
 const mqttRequire = createRequire(require.resolve('mqtt'));
 const mqttPacket = mqttRequire('mqtt-packet') as {
   parser(opts: {protocolVersion: 5}): NodeJS.EventEmitter & {parse(buf: Buffer): void};
@@ -25,7 +25,7 @@ const mqttPacket = mqttRequire('mqtt-packet') as {
 async function startOAuthAedesBroker(validateToken: (token: string | undefined) => boolean) {
   const attempts: {clientId: string; username: string | undefined; token: string | undefined}[] = [];
   const sockets = new Set<Socket>();
-  const broker = createBroker({
+  const broker = await Aedes.createBroker({
     authenticate(client, username, password, done) {
       const token = password?.toString('utf8');
       attempts.push({clientId: client.id, username, token});

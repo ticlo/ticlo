@@ -1,9 +1,86 @@
 import type {CSSProperties} from 'react';
-import {defaultConfigs, type PropDesc} from '@ticlo/core';
+import {
+  BaseFunction,
+  Block,
+  BlockIO,
+  defaultConfigs,
+  Event,
+  EventType,
+  NO_EMIT,
+  type PropDesc,
+  type ValueType,
+} from '@ticlo/core';
 
-export const uiCommonAttributes = ['@d-lock', '@d-seal'];
+export const uiReactCompTags = ['react-comp'] as const;
+
+export function uiBlockSlot(name: string): PropDesc {
+  return {name, type: 'block', blockTags: uiReactCompTags};
+}
+
+export function uiNodeSlot(
+  name: string,
+  types: ValueType[] = ['string', 'block'],
+  extra?: Partial<PropDesc>
+): PropDesc {
+  return {name, type: 'any', types, blockTags: uiReactCompTags, ...extra};
+}
+
+export const uiCommonAttributes = ['@d-lock', '@d-seal', '@d-hide'];
+export const uiLeafAttributes = ['@d-lock', '@d-hide'];
 export const uiCommonConfigs = defaultConfigs.concat('#order');
 export const uiLeafConfigs = defaultConfigs;
+
+export const uiShowProperty: PropDesc = {
+  name: 'show',
+  type: 'event',
+};
+
+export const uiHideProperty: PropDesc = {
+  name: 'hide',
+  type: 'event',
+};
+
+function setUnboundOpen(block: Block, nextOpen: boolean) {
+  const property = block.getProperty('open', true);
+  // Replacing a child Block would destroy it and remove it from the saved flow.
+  if (property && !property.isBound() && !(property.getValue() instanceof Block)) {
+    property.setOutput(nextOpen);
+  }
+}
+
+export class UiOpenFunction extends BaseFunction<Block> {
+  onCall(): boolean {
+    return false;
+  }
+
+  inputChanged(input: BlockIO, val: unknown): boolean {
+    if (!this._data || this._data._disabled || !this._data._flow._enabled) return false;
+    if (input._name === 'show') {
+      if (Event.check(val) === EventType.TRIGGER) {
+        setUnboundOpen(this._data, true);
+      }
+    } else if (input._name === 'hide') {
+      if (Event.check(val) === EventType.TRIGGER) {
+        setUnboundOpen(this._data, false);
+      }
+    }
+    return false;
+  }
+
+  run() {
+    return NO_EMIT;
+  }
+}
+
+/** Variant of `UiOpenFunction` for controls whose `open`, `show`, and `hide` live in `#optional`. */
+export class UiOptionalOpenFunction extends UiOpenFunction {
+  inputChanged(input: BlockIO, val: unknown): boolean {
+    if (!this._data || this._data._disabled || !this._data._flow._enabled) return false;
+    const optional = this._data.getOptionalProps();
+    if (!optional.includes('open') || !optional.includes(input._name)) return false;
+    return super.inputChanged(input, val);
+  }
+}
 
 export const uiStyleProperty: PropDesc = {
   name: 'style',

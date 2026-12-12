@@ -3,7 +3,7 @@ import {Block, DataMap, FunctionDesc, globalFunctions, PropDesc} from '@ticlo/co
 import {useTicloComp} from '../hooks/useTicloComp.ts';
 import {metaKey} from '../comp/Component.tsx';
 import React from 'react';
-import {elementAttributes, elementClassProperty, elementConfigs, elementStyleProperty} from '../comp/CommontProps.ts';
+import {elementClassProperty, elementLeafAttributes, elementStyleProperty} from '../comp/CommontProps.ts';
 import {useBlockConfigs} from '../hooks/useBlockConfigs.ts';
 import {useResolvedFilePath} from '../hooks/useResolvedFilePath.ts';
 import {Values} from '../comp/Values.ts';
@@ -37,7 +37,7 @@ const imgElementDesc: FunctionDesc = {
   name: 'img',
   icon: '12^:img',
   base: 'react:element',
-  attributes: elementAttributes,
+  attributes: elementLeafAttributes,
   tags: ['react-comp'],
   properties: [
     {

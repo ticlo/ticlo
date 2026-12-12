@@ -3,13 +3,14 @@
   "#main": {
     "#is": "react:absolute",
     "#order": [
-      "demo"
+      "demoColumn"
     ],
-    "demo": {
+    "demoColumn": {
       "#is": "react:vertical",
       "#order": [
-        "note",
-        "deck"
+        "noteDiv",
+        "switchButton",
+        "viewDeck"
       ],
       "style": {
         "left": 24,
@@ -17,16 +18,63 @@
         "gap": 12,
         "padding": 20
       },
-      "note": {
+      "noteDiv": {
         "#is": "react:div",
-        "content": "Change selectedIndex on the view deck between 0 and 1."
+        "content": "Click the button to switch between Page 1 and Page 2 (counter with modulo 2).",
+        "@b-xyw": [
+          36,
+          36,
+          168
+        ]
       },
-      "deck": {
+      "switchButton": {
+        "#is": "react:button",
+        "#optional": [
+          "onClick"
+        ],
+        "content": "Switch Page",
+        "style": {
+          "alignSelf": "start"
+        },
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          120,
+          180
+        ]
+      },
+      "pageCounter": {
+        "#is": "counter",
+        "~#call": "##.switchButton.onClick",
+        "modulo": 2,
+        "@b-p": [
+          "#call",
+          "modulo",
+          "#output"
+        ],
+        "@b-xyw": [
+          288,
+          144,
+          180
+        ]
+      },
+      "viewDeck": {
         "#is": "react:view-deck",
-        "selectedIndex": 0,
+        "~selectedIndex": "##.pageCounter.#output",
+        "@b-p": [
+          "selectedIndex"
+        ],
+        "@b-xyw": [
+          540,
+          192,
+          180
+        ],
         "#order": [
-          "first",
-          "second"
+          "firstDiv",
+          "secondDiv"
         ],
         "style": {
           "width": 480,
@@ -34,7 +82,7 @@
           "border": "1px solid #ddd",
           "borderRadius": 10
         },
-        "first": {
+        "firstDiv": {
           "#is": "react:div",
           "content": "Page 1",
           "style": {
@@ -47,7 +95,7 @@
             "boxSizing": "border-box"
           }
         },
-        "second": {
+        "secondDiv": {
           "#is": "react:div",
           "content": "Page 2",
           "style": {

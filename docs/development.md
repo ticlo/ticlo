@@ -18,7 +18,9 @@ Edits to that project on port 8010 update the tracked files. The Node.js
 runtime keeps its own `app/server/files/serv/examples` project (seeded from
 `examples/node`, linked at `app/server/examples`), which includes
 the 100,000-row `+examples.large-table` Flow and the
-[Google Drive OAuth example](oauth.md#nodejs-google-drive-example).
+[Google Drive OAuth example](oauth.md#nodejs-google-drive-example). Follow the
+[flow authoring guidelines](flow-format.md#authoring-examples-and-flow-tests)
+when adding or updating example `.ticlo` files.
 
 When embedding the HTTP host, create its app before attaching storage so
 `^web-server` exists when global data and flows load:
@@ -40,15 +42,15 @@ and constant lifetime contract.
 See [OAuth for HTTP clients](oauth.md) for OAuth host configuration and local
 provider tests.
 
-| Change | Focused check |
-| --- | --- |
-| Core, Node, file server, remote storage, app helpers | `pnpm test <file-or-directory>` |
-| React, UI, designer, editor, HTML, charts | `pnpm test-browser <file-or-directory>` |
-| Ticlo flow tests (`.ticlo`) | `pnpm ticlo-test` or `pnpm ticlo-test <filter>` |
-| Connector | Its `*.node.test.ts` or `*.browser.test.tsx` tests |
-| TypeScript | `pnpm exec tsgo --noEmit` |
-| Formatting | `pnpm exec oxfmt --check <changed-files>` |
-| Lint | `pnpm oxlint` |
+| Change                                               | Focused check                                      |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| Core, Node, file server, remote storage, app helpers | `pnpm test <file-or-directory>`                    |
+| React, UI, designer, editor, HTML, charts            | `pnpm test-browser <file-or-directory>`            |
+| Ticlo flow tests (`.ticlo`)                          | `pnpm ticlo-test` or `pnpm ticlo-test <filter>`    |
+| Connector                                            | Its `*.node.test.ts` or `*.browser.test.tsx` tests |
+| TypeScript                                           | `pnpm exec tsgo --noEmit`                          |
+| Formatting                                           | `pnpm exec oxfmt --check <changed-files>`          |
+| Lint                                                 | `pnpm oxlint`                                      |
 
 `pnpm test` runs the full Node suite. `pnpm test-browser` runs the browser suite,
 including core tests in Chromium. Use the browser suite for DOM behavior and
@@ -58,7 +60,8 @@ maintained in [Node config](../vitest.config.mts) and
 
 ### Ticlo flow tests
 
-Run all `.ticlo` flow tests with:
+Follow the [flow authoring guidelines](flow-format.md#authoring-examples-and-flow-tests)
+when creating or updating `.ticlo` test flows. Run all `.ticlo` flow tests with:
 
 ```sh
 pnpm ticlo-test

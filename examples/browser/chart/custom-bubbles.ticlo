@@ -17,6 +17,14 @@
               "name": "label",
               "type": "string"
             }
+          ],
+          "@b-p": [
+            "label"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
           ]
         },
         "#main": {
@@ -34,11 +42,27 @@
             "color": "white",
             "fontWeight": 600
           },
-          "~content": "##.#inputs.label"
+          "~content": "##.#inputs.label",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            264,
+            36,
+            168
+          ]
         },
         "#outputs": {
           "#is": "",
-          "~#return": "##.#main"
+          "~#return": "##.#main",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            504,
+            60,
+            156
+          ]
         }
       }
     }
@@ -68,9 +92,9 @@
       }
     },
     "#order": [
-      "cities"
+      "citiesSeries"
     ],
-    "cities": {
+    "citiesSeries": {
       "#is": "chart:series",
       "label": "Cities",
       "dataset": {

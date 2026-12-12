@@ -19,7 +19,6 @@ import {TooltipIconButton} from '@ticlo/editor/component/TooltipIconButton.tsx';
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
 import {theme, darkTheme} from '@ticlo/editor/style/theme.ts';
 import {SecretPreferences} from './SecretPreferences.tsx';
-import './AppHeader.scss';
 
 export const appHeaderHeight = 40;
 
@@ -47,19 +46,36 @@ function flag(language: string) {
   return <img className="ticl-app-flag" src={new URL(icon, location.href).href} />;
 }
 
-function HeaderMenu({label, icon, items}: {label: string; icon: React.ReactNode; items?: MenuProps['items']}) {
+function HeaderMenu({
+  label,
+  icon,
+  items,
+  onOpenChange,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  items?: MenuProps['items'];
+  onOpenChange?: (open: boolean) => void;
+}) {
   const button = (
     <Button size="small" icon={icon} className="ticl-app-header-menu-button" disabled={!items?.length}>
       {t(label)}
     </Button>
   );
-  return items?.length ? <Dropdown menu={{items}}>{button}</Dropdown> : button;
+  return items?.length ? (
+    <Dropdown menu={{items}} onOpenChange={onOpenChange}>
+      {button}
+    </Dropdown>
+  ) : (
+    button
+  );
 }
 
 export function AppHeader({
   language,
   onLanguageChange,
   fileItems,
+  onFileMenuOpenChange,
   libraryItems,
   viewItems,
   browserSecrets = true,
@@ -68,6 +84,7 @@ export function AppHeader({
   language: string;
   onLanguageChange: (language: string) => void;
   fileItems?: MenuProps['items'];
+  onFileMenuOpenChange?: (open: boolean) => void;
   libraryItems?: MenuProps['items'];
   viewItems?: MenuProps['items'];
   browserSecrets?: boolean;
@@ -114,7 +131,9 @@ export function AppHeader({
     <header className="ticl-app-header">
       <div className="ticl-app-header-left">
         <img className="ticl-app-logo" src={new URL('./ticlo-header-icon.svg', import.meta.url).href} title="Ticlo" />
-        {fileItems?.length ? <HeaderMenu label="File" icon={<FileOutlined />} items={fileItems} /> : null}
+        {fileItems?.length ? (
+          <HeaderMenu label="File" icon={<FileOutlined />} items={fileItems} onOpenChange={onFileMenuOpenChange} />
+        ) : null}
         {libraryItems?.length ? <HeaderMenu label="Library" icon={<ApartmentOutlined />} items={libraryItems} /> : null}
         <HeaderMenu label="View" icon={<AppstoreOutlined />} items={viewItems} />
         {browserSecrets && (

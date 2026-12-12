@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Status tags, variants, icons, closable tags, and interactive checkable tags."
@@ -46,9 +46,9 @@
         "#is": "ui:card",
         "title": "Colors, Variants & Icons",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row1",
@@ -60,22 +60,22 @@
           "row1": {
             "#is": "react:horizontal",
             "#order": [
-              "def",
-              "suc",
-              "proc",
-              "warn",
-              "err",
-              "closable"
+              "defaultTag",
+              "successTag",
+              "processingTag",
+              "warningTag",
+              "errorTag",
+              "closableTag"
             ],
             "style": {
               "gap": 8,
               "flexWrap": "wrap"
             },
-            "def": {
+            "defaultTag": {
               "#is": "ui:tag",
               "content": "Default"
             },
-            "suc": {
+            "successTag": {
               "#is": "ui:tag",
               "color": "success",
               "content": "Success",
@@ -84,7 +84,7 @@
                 "name": "check-circle"
               }
             },
-            "proc": {
+            "processingTag": {
               "#is": "ui:tag",
               "color": "processing",
               "content": "Processing",
@@ -94,17 +94,17 @@
                 "spin": true
               }
             },
-            "warn": {
+            "warningTag": {
               "#is": "ui:tag",
               "color": "warning",
               "content": "Warning"
             },
-            "err": {
+            "errorTag": {
               "#is": "ui:tag",
               "color": "error",
               "content": "Error"
             },
-            "closable": {
+            "closableTag": {
               "#is": "ui:tag",
               "color": "blue",
               "closable": true,
@@ -114,34 +114,34 @@
           "row2": {
             "#is": "react:horizontal",
             "#order": [
-              "solid",
-              "filled",
-              "outlined",
-              "customHex"
+              "solidTag",
+              "filledTag",
+              "outlinedTag",
+              "customHexTag"
             ],
             "style": {
               "gap": 8,
               "flexWrap": "wrap"
             },
-            "solid": {
+            "solidTag": {
               "#is": "ui:tag",
               "color": "magenta",
               "variant": "solid",
               "content": "Magenta Solid"
             },
-            "filled": {
+            "filledTag": {
               "#is": "ui:tag",
               "color": "cyan",
               "variant": "filled",
               "content": "Cyan Filled"
             },
-            "outlined": {
+            "outlinedTag": {
               "#is": "ui:tag",
               "color": "purple",
               "variant": "outlined",
               "content": "Purple Outlined"
             },
-            "customHex": {
+            "customHexTag": {
               "#is": "ui:tag",
               "color": "#108ee9",
               "content": "#108ee9"
@@ -153,13 +153,13 @@
         "#is": "ui:card",
         "title": "Checkable Tags",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 10
@@ -167,42 +167,53 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "movies",
-              "books",
-              "music",
-              "sports"
+              "moviesCheckableTag",
+              "booksCheckableTag",
+              "musicCheckableTag",
+              "sportsCheckableTag"
             ],
             "style": {
               "gap": 8
             },
-            "movies": {
+            "moviesCheckableTag": {
               "#is": "ui:checkable-tag",
               "checked": true,
-              "content": "Movies"
+              "content": "Movies",
+              "@b-p": [
+                "content",
+                "checked"
+              ]
             },
-            "books": {
+            "booksCheckableTag": {
               "#is": "ui:checkable-tag",
               "checked": false,
               "content": "Books"
             },
-            "music": {
+            "musicCheckableTag": {
               "#is": "ui:checkable-tag",
               "checked": true,
               "content": "Music"
             },
-            "sports": {
+            "sportsCheckableTag": {
               "#is": "ui:checkable-tag",
               "checked": false,
               "content": "Sports"
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Movies checked: ",
-              "~1": "##.##.row.movies.checked"
+              "~1": "##.##.row.moviesCheckableTag.checked",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

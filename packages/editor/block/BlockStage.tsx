@@ -15,7 +15,7 @@ import debounce from 'lodash/debounce.js';
 import clamp from 'lodash/clamp.js';
 import {TooltipIconButton} from '../component/TooltipIconButton.tsx';
 import {DataMap, decode, encode} from '@ticlo/core';
-import {arrayEqual} from '@ticlo/core/editor.ts';
+import {arrayEqual, splitPathName} from '@ticlo/core/editor.ts';
 import {t} from '../component/LocalizedLabel.tsx';
 import {TicloCurrentFlowContext, TicloStage, TicloStageCommands} from '../component/LayoutContext.ts';
 
@@ -82,6 +82,39 @@ export class BlockStage extends BlockStageBase<BlockStageProps, StageState> impl
       this.context.registerStage(this.stageContext);
     }
     super.onSelectionChange(paths);
+  }
+
+  private pendingReveal?: string;
+  private loadedLayer?: string;
+
+  private revealBlock = (path: string): boolean => {
+    this.pendingReveal = undefined;
+    if (path === this.props.basePath) {
+      this.select([path]);
+      return true;
+    }
+    const [parent, name] = splitPathName(path);
+    const canvasPath = name.startsWith('#-') ? parent : path;
+    const item = this.getBlock(canvasPath);
+    if (item) {
+      this.select([path]);
+      item.revealOnRender = true;
+      item.forceUpdate();
+      return true;
+    }
+    if (splitPathName(canvasPath)[0] === this.props.basePath && this.loadedLayer !== this.props.basePath) {
+      this.pendingReveal = path;
+      return true;
+    }
+    return false;
+  };
+
+  override onChildUpdate(changes: DataMap, basePath: string) {
+    super.onChildUpdate(changes, basePath);
+    if (basePath === this.props.basePath) {
+      this.loadedLayer = basePath;
+      if (this.pendingReveal) this.revealBlock(this.pendingReveal);
+    }
   }
 
   private _rootNode!: HTMLElement;
@@ -161,6 +194,7 @@ export class BlockStage extends BlockStageBase<BlockStageProps, StageState> impl
       funcModule: this.props.funcModule,
       selection: {paths: []},
       select: this.select,
+      revealBlock: this.revealBlock,
       save: this.save,
       copy: this.copy,
       paste: this.paste,

@@ -38,6 +38,10 @@ interface Gesture extends Hit {
   toStage?: ReturnType<typeof createStagePointMapper>;
 }
 
+function isStageSelectable(block: Block): boolean {
+  return !block.getValue('@d-lock') && !block.getValue('@d-hide');
+}
+
 function supportsChildren(block: Block) {
   const id = block.getValue('#is') as string;
   if (!id) return false;
@@ -143,11 +147,11 @@ export function useStageInput(
         parent && parent !== main && parent._flow === flow;
         parent = parent.getParent()
       ) {
-        if (!parent.getValue('@d-lock') && elementMap.getElements(parent)?.some((element) => stage.contains(element)))
+        if (isStageSelectable(parent) && elementMap.getElements(parent)?.some((element) => stage.contains(element)))
           return parent;
       }
       const inner = findHit(target)?.block;
-      return inner && inner !== main && !inner.getValue('@d-lock') ? inner : undefined;
+      return inner && inner !== main && isStageSelectable(inner) ? inner : undefined;
     };
     const findSelectedHit = (mouse: MouseEvent): Hit | null => {
       const selected = new Set(selectionRef.current.blocks);
@@ -157,13 +161,13 @@ export function useStageInput(
         if (target instanceof SVGElement) {
           for (let element: Element | null = target; element instanceof SVGElement; element = element.parentElement) {
             const block = elementMap.getBlock(element);
-            if (block && selected.has(block) && !block.getValue('@d-lock')) return {block, element};
+            if (block && selected.has(block) && isStageSelectable(block)) return {block, element};
           }
         }
         const block = elementMap.getBlock(target);
         if (!block || !selected.has(block)) continue;
         const hit = findHit(target);
-        if (hit?.block === block && !block.getValue('@d-lock')) return hit;
+        if (hit?.block === block && isStageSelectable(block)) return hit;
       }
       return null;
     };
@@ -171,12 +175,12 @@ export function useStageInput(
       for (const target of document.elementsFromPoint(mouse.clientX, mouse.clientY)) {
         if (!container.element.contains(target)) continue;
         const block = findHit(target)?.block;
-        return block && block !== container.block && !block.getValue('@d-lock') ? block : undefined;
+        return block && block !== container.block && isStageSelectable(block) ? block : undefined;
       }
     };
     const findHover = (target: EventTarget | null) => {
       const hit = findHit(target);
-      return hit && !hit.block.getValue('@d-lock') ? hit.element : null;
+      return hit && isStageSelectable(hit.block) ? hit.element : null;
     };
     const cancelFrame = () => {
       if (frame !== null) view.cancelAnimationFrame(frame);
@@ -279,7 +283,7 @@ export function useStageInput(
         const children = getChildren(block, order, block.getValue('content'));
         const targets = new Map<Block, Element[]>();
         for (const child of children) {
-          if (child instanceof Block && child.getParent() === owner && !child.getValue('@d-lock'))
+          if (child instanceof Block && child.getParent() === owner && isStageSelectable(child))
             targets.set(
               child,
               (elementMap.getElements(child) ?? []).filter((element) => gesture.element.contains(element))
@@ -297,15 +301,15 @@ export function useStageInput(
         if (mouse.ctrlKey) {
           select([...selectionRef.current.blocks.filter((item) => item.getParent() === owner), ...selected]);
         } else select(selected);
-      } else if (mode === 'pending' && !block.getValue('@d-lock')) {
+      } else if (mode === 'pending' && isStageSelectable(block)) {
         if (mouse.ctrlKey) addSelection([block]);
         else select([block]);
       } else if (mode === 'ready' && stationary && gesture.clickCycle && !mouse.ctrlKey) {
         const next = gesture.clickCycle;
-        if (!next._destroyed && !next.getValue('@d-lock')) select([next]);
+        if (!next._destroyed && isStageSelectable(next)) select([next]);
       } else if (mode === 'ready' && gesture.clickChild && !mouse.ctrlKey && canSelectChildren(block)) {
         const child = gesture.clickChild;
-        if (!child._destroyed && !child.getValue('@d-lock')) select([child]);
+        if (!child._destroyed && isStageSelectable(child)) select([child]);
       }
       lastClick =
         stationary &&
@@ -424,7 +428,7 @@ export function useStageInput(
         const hit = findSelectedHit(mouse) ?? findHit(target);
         if (mouse.button !== 0 || !hit || (event instanceof PointerEvent && !event.isPrimary)) return;
         const {block} = hit;
-        const locked = block.getValue('@d-lock');
+        const locked = !isStageSelectable(block);
         const canMarquee = canSelectChildren(block) && supportsChildren(block);
         const selected = !locked && selectionRef.current.blocks.includes(block);
         const clickCycle =

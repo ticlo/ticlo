@@ -73,8 +73,14 @@
     '@name': 斜体 # translated from: Italic
   ellipsis:
     '@name': 省略 # translated from: Ellipsis
+  shimmer:
+    '@name': 流光效果 # translated from: Shimmer
   content:
     '@name': 内容 # translated from: Content
+  show:
+    '@name': 显示 # translated from: Show
+  hide:
+    '@name': 隐藏 # translated from: Hide
 
 button:
   '@name': 按钮 # translated from: Button
@@ -391,6 +397,11 @@ segmented:
 
 input-number:
   '@name': 数字输入框 # translated from: Input Number
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      input: 输入框 # translated from: Input
+      spinner: 步进器 # translated from: Spinner
   stringMode:
     '@name': 字符串模式 # translated from: String Mode
   controls:
@@ -409,6 +420,8 @@ input-number:
       underlined: 下划线 # translated from: Underlined
   onStep:
     '@name': 步进事件 # translated from: On Step
+  onClear:
+    '@name': 清除事件 # translated from: On Clear
 
 slider:
   '@name': 滑动输入条 # translated from: Slider
@@ -540,6 +553,11 @@ alert:
       info: 信息 # translated from: Info
       warning: 警告 # translated from: Warning
       error: 错误 # translated from: Error
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      filled: 填充 # translated from: Filled
   showIcon:
     '@name': 显示图标 # translated from: Show Icon
   closable:
@@ -1098,6 +1116,8 @@ cascader:
     '@name': 多选 # translated from: Multiple
   changeOnSelect:
     '@name': 选择即改变 # translated from: Change On Select
+  checkStrictly:
+    '@name': 严格勾选 # translated from: Check Strictly
   expandTrigger:
     '@name': 展开触发 # translated from: Expand Trigger
     '@options':
@@ -1843,6 +1863,21 @@ table:
     '@name': 排序输出 # translated from: Sorter Output
   filtersOutput:
     '@name': 筛选输出 # translated from: Filters Output
+  editMode:
+    '@name': 编辑模式 # translated from: Edit Mode
+    '@options':
+      none: 无 # translated from: None
+      cell: 单元格 # translated from: Cell
+      row: 整行 # translated from: Row
+      inline: 内联 # translated from: Inline
+  allowAdd:
+    '@name': 允许新增行 # translated from: Allow Add
+  allowDelete:
+    '@name': 允许删除行 # translated from: Allow Delete
+  newRowDefaults:
+    '@name': 新增行默认值 # translated from: New Row Defaults
+  onEdit:
+    '@name': 编辑事件 # translated from: On Edit
   onRowClick:
     '@name': 行点击事件 # translated from: On Row Click
   onRowDoubleClick:
@@ -1885,6 +1920,20 @@ table-column:
     '@name': 数据路径 # translated from: Data Index
   renderOptions:
     '@name': 渲染选项 # translated from: Render Options
+  editable:
+    '@name': 可编辑 # translated from: Editable
+  editType:
+    '@name': 编辑类型 # translated from: Edit Type
+    '@options':
+      auto: 自动 # translated from: Auto
+      text: 文本 # translated from: Text
+      number: 数字 # translated from: Number
+      boolean: 布尔 # translated from: Boolean
+      select: 下拉选择 # translated from: Select
+      date: 日期 # translated from: Date
+      color: 颜色 # translated from: Color
+  editOptions:
+    '@name': 编辑选项 # translated from: Edit Options
   align:
     '@name': 对齐方式 # translated from: Align
     '@options':
@@ -1955,5 +2004,208 @@ table-column:
     '@name': 当前筛选值 # translated from: Filtered Value
   defaultFilteredValue:
     '@name': 默认筛选值 # translated from: Default Filtered Value
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+listy:
+  '@name': 列表 # translated from: Listy
+  items:
+    '@name': 列表项 # translated from: Items
+  rowKey:
+    '@name': 行键 # translated from: Row Key
+  itemWorker:
+    '@name': 列表项渲染器 # translated from: Item Worker
+  height:
+    '@name': 高度 # translated from: Height
+  virtual:
+    '@name': 虚拟滚动 # translated from: Virtual Scroll
+  rowHoverable:
+    '@name': 悬停高亮 # translated from: Row Hoverable
+  groupBy:
+    '@name': 分组字段 # translated from: Group By
+  sticky:
+    '@name': 吸顶分组头 # translated from: Sticky Header
+  labelField:
+    '@name': 标题字段 # translated from: Label Field
+  descriptionField:
+    '@name': 描述字段 # translated from: Description Field
+  groupHeaderWorker:
+    '@name': 分组头渲染器 # translated from: Group Header Worker
+  scrollWidth:
+    '@name': 滚动宽度 # translated from: Scroll Width
+  scrollTo:
+    '@name': 滚动定位 # translated from: Scroll To
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+  onItemClick:
+    '@name': 列表项点击事件 # translated from: On Item Click
+  onScroll:
+    '@name': 滚动事件 # translated from: On Scroll
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+form:
+  '@name': 表单 # translated from: Form
+  layout:
+    '@name': 布局 # translated from: Layout
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+      inline: 行内 # translated from: Inline
+  variant:
+    '@name': 形态变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  initialValues:
+    '@name': 初始值 # translated from: Initial Values
+  labelCol:
+    '@name': 标签栅格 # translated from: Label Col
+  wrapperCol:
+    '@name': 控件栅格 # translated from: Wrapper Col
+  colon:
+    '@name': 显示冒号 # translated from: Colon
+  name:
+    '@name': 表单名称 # translated from: Name
+  labelAlign:
+    '@name': 标签对齐 # translated from: Label Align
+    '@options':
+      left: 左对齐 # translated from: Left
+      right: 右对齐 # translated from: Right
+  labelWrap:
+    '@name': 标签换行 # translated from: Label Wrap
+  requiredMark:
+    '@name': 必填标记 # translated from: Required Mark
+    '@options':
+      optional: 可选标记 # translated from: Optional
+  preserve:
+    '@name': 保留字段值 # translated from: Preserve
+  scrollToFirstError:
+    '@name': 滚动至首个错误 # translated from: Scroll To First Error
+  validateTrigger:
+    '@name': 校验触发时机 # translated from: Validate Trigger
+  validateMessages:
+    '@name': 校验提示模板 # translated from: Validate Messages
+  submit:
+    '@name': 提交 # translated from: Submit
+  reset:
+    '@name': 重置 # translated from: Reset
+  validate:
+    '@name': 校验 # translated from: Validate
+  setValues:
+    '@name': 设置表单值 # translated from: Set Values
+  values:
+    '@name': 当前值 # translated from: Values
+  submittedValues:
+    '@name': 提交值 # translated from: Submitted Values
+  errors:
+    '@name': 校验错误 # translated from: Errors
+  onFinish:
+    '@name': 提交成功事件 # translated from: On Finish
+  onFinishFailed:
+    '@name': 提交失败事件 # translated from: On Finish Failed
+  onValuesChange:
+    '@name': 值变更事件 # translated from: On Values Change
+  onFieldsChange:
+    '@name': 字段变更事件 # translated from: On Fields Change
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+form-item:
+  '@name': 表单项 # translated from: Form Item
+  name:
+    '@name': 字段名 # translated from: Name
+  label:
+    '@name': 标签 # translated from: Label
+  required:
+    '@name': 必填 # translated from: Required
+  rules:
+    '@name': 校验规则 # translated from: Rules
+  initialValue:
+    '@name': 初始值 # translated from: Initial Value
+  tooltip:
+    '@name': 提示信息 # translated from: Tooltip
+  extra:
+    '@name': 额外信息 # translated from: Extra
+  help:
+    '@name': 帮助提示 # translated from: Help
+  layout:
+    '@name': 布局 # translated from: Layout
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  labelAlign:
+    '@name': 标签对齐 # translated from: Label Align
+    '@options':
+      left: 左对齐 # translated from: Left
+      right: 右对齐 # translated from: Right
+  labelCol:
+    '@name': 标签栅格 # translated from: Label Col
+  wrapperCol:
+    '@name': 控件栅格 # translated from: Wrapper Col
+  colon:
+    '@name': 显示冒号 # translated from: Colon
+  hasFeedback:
+    '@name': 校验反馈图标 # translated from: Has Feedback
+  validateStatus:
+    '@name': 校验状态 # translated from: Validate Status
+    '@options':
+      success: 成功 # translated from: Success
+      warning: 警告 # translated from: Warning
+      error: 错误 # translated from: Error
+      validating: 校验中 # translated from: Validating
+  validateTrigger:
+    '@name': 校验触发时机 # translated from: Validate Trigger
+  validateFirst:
+    '@name': 遇错即停 # translated from: Validate First
+    '@options':
+      parallel: 并行校验 # translated from: Parallel
+  validateDebounce:
+    '@name': 校验防抖延迟 # translated from: Validate Debounce
+  dependencies:
+    '@name': 依赖字段 # translated from: Dependencies
+  hidden:
+    '@name': 隐藏字段 # translated from: Hidden
+  noStyle:
+    '@name': 无样式包裹 # translated from: No Style
+  preserve:
+    '@name': 保留字段值 # translated from: Preserve
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+form-list:
+  '@name': 动态表单列表 # translated from: Form List
+  name:
+    '@name': 字段名 # translated from: Name
+  itemWorker:
+    '@name': 列表项渲染器 # translated from: Item Worker
+  initialValue:
+    '@name': 初始列表 # translated from: Initial Value
+  rules:
+    '@name': 校验规则 # translated from: Rules
+  allowAdd:
+    '@name': 允许新增 # translated from: Allow Add
+  allowRemove:
+    '@name': 允许删除 # translated from: Allow Remove
+  addText:
+    '@name': 新增按钮文本 # translated from: Add Text
+  newItemDefaults:
+    '@name': 新增项默认值 # translated from: New Item Defaults
+  allowReorder:
+    '@name': 允许排序 # translated from: Allow Reorder
+  minCount:
+    '@name': 最少项数 # translated from: Min Count
+  maxCount:
+    '@name': 最多项数 # translated from: Max Count
+  add:
+    '@name': 新增一行 # translated from: Add
+  count:
+    '@name': 当前项数 # translated from: Count
+  errors:
+    '@name': 校验错误 # translated from: Errors
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs

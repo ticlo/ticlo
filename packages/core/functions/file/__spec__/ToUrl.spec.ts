@@ -50,6 +50,18 @@ describe('file:toUrl', () => {
       Root.run();
       expect(block.getValue('#output')).toBe('https://cdn.example.com/img/logo.png');
 
+      block.setValue('path', 'data:image/png;base64,AAA');
+      Root.run();
+      expect(block.getValue('#output')).toBe('data:image/png;base64,AAA');
+
+      block.setValue('host', undefined);
+      Root.run();
+      expect(block.getValue('#output')).toBe('data:image/png;base64,AAA');
+
+      block.setValue('css', true);
+      Root.run();
+      expect(block.getValue('#output')).toBe("url('data:image/png;base64,AAA')");
+
       // Project paths without a resolving storage output undefined (even with css enabled).
       block.setValue('css', true);
       block.setValue('path', '+/local.png');

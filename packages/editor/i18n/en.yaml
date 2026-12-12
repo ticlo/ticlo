@@ -4,6 +4,7 @@
 'Block': 'Block'
 'Misc': 'Misc'
 'Open': 'Open'
+'Open Recent': 'Open Recent'
 'Authorize': 'Authorize'
 'Authorization popup blocked': 'Authorization popup blocked'
 'Authorization URL missing': 'Authorization URL missing'
@@ -144,8 +145,10 @@
 'Display Name': 'Display Name'
 
 # popup/PropertyDropdown.tsx
-'Add Sub Block': 'Add Sub Block'
-'Binding': 'Binding'
+'Create Binding Block': 'Create Binding Block'
+'Binding Path': 'Binding Path'
+'Binding Targets': 'Binding Targets'
+'No binding targets': 'No binding targets'
 'Clear': 'Clear'
 'Restore Saved Value': 'Restore Saved Value'
 'Insert at {{n}}': 'Insert at {{n}}'

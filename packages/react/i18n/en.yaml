@@ -43,3 +43,6 @@ page-include:
       'on': Keep On
       'off': Unload
       disable: Disable
+
+create-array:
+  '@name': Create Array

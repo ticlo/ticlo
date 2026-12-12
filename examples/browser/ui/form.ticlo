@@ -1,0 +1,459 @@
+{
+"#functions": {
+ ":member-row": {
+  "type": "worker",
+  "worker": {
+   "#desc": {
+    "tags": [
+     "react-comp"
+    ]
+   },
+   "#inputs": {
+    "#custom": [
+     {
+      "name": "index",
+      "type": "number"
+     },
+     {
+      "name": "key",
+      "type": "number"
+     },
+     {
+      "name": "count",
+      "type": "number"
+     }
+    ],
+    "#is": "",
+    "@b-p": [
+     "index",
+     "key",
+     "count"
+    ],
+    "@b-xyw": [
+     36,
+     60,
+     160
+    ]
+   },
+   "#is": "",
+   "#main": {
+    "#is": "react:horizontal",
+    "#order": [
+     "nameItem",
+     "roleItem"
+    ],
+    "@b-xyw": [
+     420,
+     132,
+     143
+    ],
+    "nameItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "nameInput"
+     ],
+     "name": "name",
+     "nameInput": {
+      "#is": "ui:input",
+      "placeholder": "Member name"
+     },
+     "rules": [
+      {
+       "message": "Required",
+       "required": true
+      }
+     ],
+     "style": {
+      "marginBottom": 0,
+      "width": 220
+     }
+    },
+    "roleItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "roleSelect"
+     ],
+     "name": "role",
+     "roleSelect": {
+      "#is": "ui:select",
+      "options": [
+       {
+        "label": "Lead",
+        "value": "Lead"
+       },
+       {
+        "label": "Member",
+        "value": "Member"
+       },
+       {
+        "label": "Viewer",
+        "value": "Viewer"
+       }
+      ]
+     },
+     "style": {
+      "marginBottom": 0,
+      "width": 160
+     }
+    },
+    "style": {
+     "gap": 8
+    }
+   },
+   "#outputs": {
+    "#is": "",
+    "@b-xyw": [
+     420,
+     60,
+     160
+    ],
+    "~#return": "##.#main"
+   },
+   "note": {
+    "#is": "note",
+    "@b-p": [],
+    "@b-xyw": [
+     204,
+     228,
+     329
+    ],
+    "input": "There is no need to handle input output here\nIt's handled automatically in ui:form-list"
+   }
+  }
+ }
+},
+"#is": "",
+"#main": {
+ "#is": "react:absolute",
+ "#order": [
+  "page"
+ ],
+ "page": {
+  "#is": "react:vertical",
+  "#order": [
+   "header",
+   "profileCard",
+   "teamCard"
+  ],
+  "header": {
+   "#is": "react:vertical",
+   "#order": [
+    "title",
+    "description"
+   ],
+   "description": {
+    "#is": "ui:text",
+    "content": "Native Ant Design Form store with validated ui:form-item fields and dynamic ui:form-list rows.",
+    "type": "secondary"
+   },
+   "style": {
+    "gap": 6
+   },
+   "title": {
+    "#is": "ui:title",
+    "content": "Form (ui:form, ui:form-item, ui:form-list)",
+    "level": 3,
+    "style": {
+     "margin": 0
+    }
+   }
+  },
+  "profileCard": {
+   "#is": "ui:card",
+   "#order": [
+    "profileForm",
+    "submittedReadout"
+   ],
+   "profileForm": {
+    "#is": "ui:form",
+    "#optional": [
+     "submittedValues",
+     "onFinish",
+     "reset"
+    ],
+    "#order": [
+     "usernameItem",
+     "emailItem",
+     "roleItem",
+     "activeItem",
+     "ageItem",
+     "formActions"
+    ],
+    "activeItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "activeSwitch"
+     ],
+     "activeSwitch": {
+      "#is": "ui:switch"
+     },
+     "label": "Active",
+     "name": "active"
+    },
+    "ageItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "ageInput"
+     ],
+     "ageInput": {
+      "#is": "ui:input-number",
+      "style": {
+       "width": 120
+      }
+     },
+     "label": "Age",
+     "name": "age"
+    },
+    "emailItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "emailInput"
+     ],
+     "emailInput": {
+      "#is": "ui:input",
+      "allowClear": true,
+      "placeholder": "Enter email"
+     },
+     "label": "Email",
+     "name": "email",
+     "rules": [
+      {
+       "message": "Email is required",
+       "required": true
+      },
+      {
+       "message": "Please enter a valid email address",
+       "type": "email"
+      }
+     ]
+    },
+    "formActions": {
+     "#is": "react:horizontal",
+     "#order": [
+      "submitBtn",
+      "resetBtn"
+     ],
+     "resetBtn": {
+      "#is": "ui:button",
+      "#optional": [
+       "onClick"
+      ],
+      "content": "Reset"
+     },
+     "style": {
+      "gap": 8,
+      "paddingLeft": 168
+     },
+     "submitBtn": {
+      "#is": "ui:button",
+      "#optional": [
+       "htmlType"
+      ],
+      "content": "Submit",
+      "htmlType": "submit",
+      "type": "primary"
+     }
+    },
+    "initialValues": {
+     "active": true,
+     "age": 28,
+     "email": "alice@example.com",
+     "role": "admin",
+     "username": "alice"
+    },
+    "labelCol": {
+     "span": 6
+    },
+    "layout": "horizontal",
+    "roleItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "roleSelect"
+     ],
+     "label": "Role",
+     "name": "role",
+     "roleSelect": {
+      "#is": "ui:select",
+      "options": [
+       {
+        "label": "Admin",
+        "value": "admin"
+       },
+       {
+        "label": "Editor",
+        "value": "editor"
+       },
+       {
+        "label": "Viewer",
+        "value": "viewer"
+       }
+      ],
+      "style": {
+       "width": 200
+      }
+     }
+    },
+    "usernameItem": {
+     "#is": "ui:form-item",
+     "#order": [
+      "usernameInput"
+     ],
+     "label": "Username",
+     "name": "username",
+     "rules": [
+      {
+       "message": "Username is required",
+       "required": true
+      }
+     ],
+     "usernameInput": {
+      "#is": "ui:input",
+      "allowClear": true,
+      "placeholder": "Enter username"
+     }
+    },
+    "wrapperCol": {
+     "span": 14
+    },
+    "~reset": "formActions.resetBtn.onClick"
+   },
+   "submittedJson": {
+    "#custom": [
+     {
+      "name": "value",
+      "type": "object"
+     }
+    ],
+    "#is": "js",
+    "@b-p": [
+     "value",
+     "#output"
+    ],
+    "@b-xyw": [
+     280,
+     40,
+     180
+    ],
+    "script": "const v = this['value'];\nreturn v === undefined ? 'Click Submit to view submitted JSON.' : JSON.stringify(v, null, 2);",
+    "~value": "##.profileForm.submittedValues"
+   },
+   "submittedReadout": {
+    "#is": "ui:text",
+    "style": {
+     "background": "rgba(0, 0, 0, 0.03)",
+     "borderRadius": 6,
+     "display": "block",
+     "fontFamily": "monospace",
+     "fontSize": 12,
+     "marginTop": 12,
+     "padding": 12,
+     "whiteSpace": "pre-wrap"
+    },
+    "type": "secondary",
+    "~content": "##.submittedJson.#output"
+   },
+   "title": "Profile Form"
+  },
+  "style": {
+   "gap": 16,
+   "left": 24,
+   "paddingBottom": 32,
+   "top": 24,
+   "width": 720
+  },
+  "teamCard": {
+   "#is": "ui:card",
+   "#order": [
+    "teamForm",
+    "teamSubmittedReadout"
+   ],
+   "teamForm": {
+    "#is": "ui:form",
+    "#optional": [
+     "submittedValues",
+     "onFinish"
+    ],
+    "#order": [
+     "teamList",
+     "teamSubmitBtn"
+    ],
+    "layout": "vertical",
+    "teamList": {
+     "#is": "ui:form-list",
+     "#optional": [
+      "newItemDefaults",
+      "allowReorder"
+     ],
+     "addText": "Add Member",
+     "allowReorder": true,
+     "initialValue": [
+      {
+       "name": "Alice",
+       "role": "Lead"
+      }
+     ],
+     "itemWorker": ":member-row",
+     "name": "members",
+     "newItemDefaults": {
+      "name": "",
+      "role": "Member"
+     }
+    },
+    "teamSubmitBtn": {
+     "#is": "ui:button",
+     "#optional": [
+      "htmlType"
+     ],
+     "content": "Save Team",
+     "htmlType": "submit",
+     "style": {
+      "marginTop": 12
+     },
+     "type": "primary"
+    }
+   },
+   "teamSubmittedJson": {
+    "#custom": [
+     {
+      "name": "value",
+      "type": "object"
+     }
+    ],
+    "#is": "js",
+    "@b-p": [
+     "value",
+     "#output"
+    ],
+    "@b-xyw": [
+     280,
+     40,
+     180
+    ],
+    "script": "const v = this['value'];\nreturn v === undefined ? 'Click Save Team to view submitted JSON.' : JSON.stringify(v, null, 2);",
+    "~value": "##.teamForm.submittedValues"
+   },
+   "teamSubmittedReadout": {
+    "#is": "ui:text",
+    "style": {
+     "background": "rgba(0, 0, 0, 0.03)",
+     "borderRadius": 6,
+     "display": "block",
+     "fontFamily": "monospace",
+     "fontSize": 12,
+     "marginTop": 12,
+     "padding": 12,
+     "whiteSpace": "pre-wrap"
+    },
+    "type": "secondary",
+    "~content": "##.teamSubmittedJson.#output"
+   },
+   "title": "Team Members (ui:form-list)"
+  }
+ }
+},
+"@b-xyw": [
+ 48,
+ 48,
+ 160
+]
+}

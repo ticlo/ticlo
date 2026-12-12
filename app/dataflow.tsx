@@ -1,6 +1,7 @@
 import './browser-logging.ts';
 import {registerOAuth} from '@ticlo/oauth/browser';
 import './styles.ts';
+import './AppHeader.scss';
 import * as React from 'react';
 import {StrictMode} from 'react';
 import {App as AntdApp} from 'antd';
@@ -66,6 +67,7 @@ import {useLibrarySelection} from './useLibrarySelection.ts';
 import {createModuleAutoLoad} from './module-auto-load.ts';
 import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectDialog.tsx';
 import {initialUrlParams} from './url-state.ts';
+import {recentHostKey, recordRecentFlow} from './recent-flows.ts';
 
 const FileVersionContext = React.createContext(0);
 const strictMode = initialUrlParams().has('strictMode');
@@ -108,6 +110,7 @@ interface Props {
   conn: ClientConnection;
   initialFlow?: string;
   files?: {storage: ProjectFiles; project: string};
+  host: string;
   onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
   onLibraryUnload: (name: string) => Promise<void>;
   onSetDefaultLibrary: (name: string) => Promise<void>;
@@ -129,6 +132,10 @@ class App extends React.PureComponent<Props, State> {
     this.setState({conn: this.props.conn.withPolicy(policy)});
   };
   onFilesChange = () => this.setState(({fileVersion}) => ({fileVersion: fileVersion + 1}));
+  recordRecent = (path: string) => recordRecentFlow(this.props.host, Root.instance, path);
+  componentDidMount() {
+    if (this.props.initialFlow) this.recordRecent(this.props.initialFlow);
+  }
   openFlow = (path: string) => {
     const onSave = stageReadonly(Root.instance, path)
       ? null
@@ -301,6 +308,7 @@ class App extends React.PureComponent<Props, State> {
   ticloContext: TicloLayoutContext = {
     language: this.lng,
     editFlow: (path: string, onSave: () => void) => {
+      this.recordRecent(path);
       if (!this.layout.updateTab(`blockEditor:${path}`, null, true)) {
         this.layout.dockMove(this.createBlockEditorTab(path, onSave), 'main', 'middle');
       }
@@ -345,6 +353,7 @@ class App extends React.PureComponent<Props, State> {
                     root={Root.instance}
                     conn={conn}
                     files={this.props.files}
+                    host={this.props.host}
                     onOpen={this.openFlow}
                     onChange={this.onFilesChange}
                     onLibraryChange={this.props.onLibraryChange}
@@ -380,10 +389,12 @@ function DataflowWorkspace({
   conn,
   initialFlow,
   files,
+  host,
 }: {
   conn: ClientConnection;
   initialFlow?: string;
   files: {storage: ProjectFiles; project: string};
+  host: string;
 }) {
   const selection = useLibrarySelection(conn, files.project, initialFlow);
   return (
@@ -392,6 +403,7 @@ function DataflowWorkspace({
       conn={conn}
       initialFlow={selection.initialFlow}
       files={{...files, project: selection.project}}
+      host={host}
       onLibraryChange={selection.selectLibrary}
       onLibraryUnload={selection.unloadLibrary}
       onSetDefaultLibrary={selection.setDefaultLibrary}
@@ -443,7 +455,7 @@ function DataflowWorkspace({
 
   const [server, client] = makeLocalConnection(root);
   createRoot(document.getElementById('app')).render(
-    <DataflowWorkspace conn={client} initialFlow={initialFlow} files={files} />
+    <DataflowWorkspace conn={client} initialFlow={initialFlow} files={files} host={recentHostKey(host)} />
   );
 })().catch((error) => {
   console.error(error);

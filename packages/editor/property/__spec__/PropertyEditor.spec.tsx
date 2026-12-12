@@ -154,7 +154,7 @@ describe('PropertyEditor', function () {
     Root.instance.deleteValue('PropertyEditor1');
   });
 
-  it('subblock', async function () {
+  it('binding block', async function () {
     const flow = Root.instance.addFlow('PropertyEditor2');
     flow.load({
       add1: {
@@ -188,7 +188,7 @@ describe('PropertyEditor', function () {
     expect(expandIcon).not.toBeNull();
     expect(div.querySelector('.ticl-e-property-list')).toBeNull();
 
-    // subblock should expand
+    // binding block should expand
     simulate(expandIcon, 'click');
     await shouldHappen(() => div.querySelector('.ticl-e-property-list'));
     // find the child property group for [] 0 1

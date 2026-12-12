@@ -7,20 +7,22 @@ export type ExpandState = 'opened' | 'closed' | 'loading' | 'empty' | 'disabled'
 interface Props {
   opened: ExpandState;
   onClick: React.MouseEventHandler<HTMLElement>;
+  className?: string;
 }
 
 export function ExpandIcon(props: Props) {
+  const extraClass = props.className ? ` ${props.className}` : '';
   switch (props.opened) {
     case 'opened':
       return (
         <div
           onClick={props.onClick}
-          className="ticl-e-tree-arr ticl-e-tree-arr-expand"
+          className={`ticl-e-tree-arr ticl-e-tree-arr-expand${extraClass}`}
           style={{transform: 'rotate(90deg)'}}
         />
       );
     case 'closed':
-      return <div onClick={props.onClick} className="ticl-e-tree-arr ticl-e-tree-arr-expand" />;
+      return <div onClick={props.onClick} className={`ticl-e-tree-arr ticl-e-tree-arr-expand${extraClass}`} />;
     case 'loading':
       return <div className="ticl-e-tree-arr ticl-e-tree-arr-loading" />;
     case 'empty':

@@ -1,6 +1,7 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
 import {Modal} from 'antd';
 import type {ClientConn} from '@ticlo/core';
+import {randomId} from '@ticlo/core/util/Uid.ts';
 import {WorkerEditor} from './WorkerEditor.tsx';
 import type {ValueEditorProps} from './ValueEditorBase.ts';
 import {TicloLayoutContextType} from '../../component/LayoutContext.ts';
@@ -64,7 +65,7 @@ export function TableWorkerEditor(props: ValueEditorProps) {
   const [error, setError] = useState<string>();
   const latest = useRef(props);
   latest.current = props;
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(() => randomId());
   const tempPath = `#temp.table-worker-${id}`;
   const path = typeof value === 'string' ? `#temp.#edit-table-worker-${id}` : `${tempPath}.#edit-value`;
   const tempPaths = useRef(new Set<string>());

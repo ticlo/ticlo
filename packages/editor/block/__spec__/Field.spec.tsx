@@ -6,8 +6,11 @@ import {flushSync} from 'react-dom';
 import {simulate} from 'simulate-event';
 import React from 'react';
 import {BlockStage} from '../BlockStage.tsx';
+import {FieldView} from '../Field.tsx';
 import {EditPolicyProvider} from '../../component/EditPolicyContext.tsx';
-import {type Flow, PureFunction, Root} from '@ticlo/core';
+import {Block, type Flow, PureFunction, Root, globalFunctions} from '@ticlo/core';
+import {DragState} from 'rc-dock';
+import '../../../ui/index.ts';
 import {destroyLastLocalConnection, makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen, shouldReject} from '@ticlo/core/util/test-util.ts';
 import {fakeMouseEvent, removeLastTemplate, loadTemplate, querySingle} from '../../util/test-util.ts';
@@ -151,7 +154,7 @@ describe('editor Block Field', function () {
     expect(div.querySelector('.ticl-e-field-value').textContent).toContain('bound');
   });
 
-  it('creates embedded Blocks inline and displays their bound values without inline editors', async () => {
+  it('creates binding Blocks inline and displays their bound values without inline editors', async () => {
     const basePath = 'BlockFieldInlineHelper';
     const items = [{label: 'x'.repeat(3000)}, {label: 'second'}];
     flow = Root.instance.addFlow(basePath, {
@@ -452,7 +455,7 @@ describe('editor Block Field', function () {
     await conn.getValue(`${basePath}.schedule.config0`);
   });
 
-  it('sub block', async function () {
+  it('binding block', async function () {
     flow = Root.instance.addFlow('BlockField2');
     flow.load({
       add: {
@@ -489,18 +492,18 @@ describe('editor Block Field', function () {
 
     const fieldNames = subtractBlock.querySelectorAll('.ticl-e-field-name');
     expect(fieldNames[0].querySelector(':scope > span')?.textContent).toBe('0');
-    // property from sub blocks
+    // property from binding blocks
     expect(fieldNames[1].querySelector(':scope > span')?.textContent).toBe('0');
     expect(fieldNames[2].querySelector(':scope > span')?.textContent).toBe('1');
 
-    // hide sub block
+    // hide binding block
     simulate(fieldNames[0], 'dblclick');
 
     await shouldHappen(() => subtractBlock.querySelectorAll('.ticl-e-field').length === 1);
     // wire should still exists
     expect(document.querySelector('svg')).not.toBeNull();
 
-    // show sub block again
+    // show binding block again
     simulate(fieldNames[0], 'dblclick');
 
     await shouldHappen(() => subtractBlock.querySelectorAll('.ticl-e-field').length === 3);
@@ -667,7 +670,7 @@ describe('editor Block Field', function () {
     await shouldHappen(() => blockEl.querySelectorAll('.ticl-e-field-name').length === 3);
     const names = [...blockEl.querySelectorAll<HTMLElement>('.ticl-e-field-name')];
     await shouldHappen(() => Math.round(names[0].getBoundingClientRect().width) === 60);
-    // All rows (inline and sub-block) align their divider right edge at the same x.
+    // All rows (inline and binding-block) align their divider right edge at the same x.
     const dividerX = names[0].getBoundingClientRect().right;
     expect(names[1].getBoundingClientRect().right).toBeCloseTo(dividerX, 0);
     expect(names[2].getBoundingClientRect().right).toBeCloseTo(dividerX, 0);
@@ -828,5 +831,63 @@ describe('editor Block Field', function () {
     simulate(document, 'mousemove', fakeMouseEvent(roRect.right + 30, roRect.y + 8));
     expect(roBlock.classList.contains('ticl-e-block-fixed-label')).toBe(false);
     simulate(document, 'mouseup');
+  });
+
+  it('block slot child block in dataflow block field', async function () {
+    flow = Root.instance.addFlow('BlockFieldSlot');
+    flow.load({
+      btn: {
+        '#is': 'ui:button',
+        '@b-xyw': [100, 100, 200],
+        '@b-p': ['icon', 'label'],
+      },
+    });
+    const [, conn] = makeLocalConnection(Root.instance);
+    let stage: BlockStage;
+    const [, div] = loadTemplate(
+      <BlockStage
+        ref={(v) => {
+          stage = v;
+        }}
+        conn={conn}
+        basePath="BlockFieldSlot"
+        style={{width: 600, height: 500}}
+      />,
+      'editor'
+    );
+
+    await shouldHappen(() => stage?.getBlock('BlockFieldSlot.btn')?.fieldItems.get('icon')?._renderers.size);
+    const uiIconDesc = await shouldHappen(() => conn.watchDesc('ui:icon'));
+    const fieldView = [...stage.getBlock('BlockFieldSlot.btn').fieldItems.get('icon')._renderers][0] as FieldView;
+
+    const drag = new DragState(null, {dragType: 'left'} as any, true);
+    try {
+      drag.setData({blockData: {'#is': 'ui:icon', 'name': 'star'}, functionDesc: uiIconDesc}, conn.getBaseConn());
+      fieldView.onDragOver(drag);
+      expect(drag.rejected).toBe(false);
+      fieldView.onDrop(drag);
+    } finally {
+      drag.setData({}, conn.getBaseConn());
+    }
+
+    await shouldHappen(() => flow.queryValue('btn.icon') instanceof Block);
+    expect(flow.queryValue('btn.icon.#is')).toBe('ui:icon');
+    expect(flow.queryValue('btn.icon.name')).toBe('star');
+
+    const nestedBlockEl = await shouldHappen(() =>
+      div.querySelector<HTMLElement>('.ticl-e-field-nested.ticl-e-field-nested-child')
+    );
+    expect(nestedBlockEl.querySelector('.ticl-e-field-nested-icon')).not.toBeNull();
+    const valEl = nestedBlockEl.querySelector(':scope > .ticl-e-field > .ticl-e-field-value') as HTMLElement;
+    await shouldHappen(() => valEl.textContent === 'ui:icon');
+
+    const fieldName = nestedBlockEl.querySelector(':scope > .ticl-e-field > .ticl-e-field-name') as HTMLElement;
+    simulate(fieldName, 'dblclick');
+    await shouldHappen(() => flow.queryValue('btn.icon.@b-hide') === true);
+    await shouldHappen(() => nestedBlockEl.querySelector(':scope > .ticl-e-field.ticl-e-field-close'));
+
+    simulate(fieldName, 'dblclick');
+    await shouldHappen(() => flow.queryValue('btn.icon.@b-hide') === undefined);
+    await shouldHappen(() => !nestedBlockEl.querySelector(':scope > .ticl-e-field.ticl-e-field-close'));
   });
 });

@@ -8,9 +8,9 @@
     "column": {
       "#is": "react:vertical",
       "#order": [
-        "heading",
+        "headingDiv",
         "row",
-        "footer"
+        "footerDiv"
       ],
       "style": {
         "left": 24,
@@ -21,7 +21,7 @@
         "border": "1px solid #ddd",
         "borderRadius": 10
       },
-      "heading": {
+      "headingDiv": {
         "#is": "react:div",
         "content": "Header",
         "style": {
@@ -34,13 +34,13 @@
       "row": {
         "#is": "react:horizontal",
         "#order": [
-          "left",
-          "right"
+          "leftDiv",
+          "rightDiv"
         ],
         "style": {
           "gap": 12
         },
-        "left": {
+        "leftDiv": {
           "#is": "react:div",
           "content": "Left column",
           "style": {
@@ -51,7 +51,7 @@
             "flex": 1
           }
         },
-        "right": {
+        "rightDiv": {
           "#is": "react:div",
           "content": "Right column",
           "style": {
@@ -63,7 +63,7 @@
           }
         }
       },
-      "footer": {
+      "footerDiv": {
         "#is": "react:div",
         "content": "Footer",
         "style": {

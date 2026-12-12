@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Single/range sliders, custom marks, stepped dots, and live progress synchronization."
@@ -46,9 +46,9 @@
         "#is": "ui:card",
         "title": "Single Slider Synced with Progress & Range Slider",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
@@ -74,14 +74,30 @@
               "max": 100,
               "style": {
                 "width": 360
-              }
+              },
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                180
+              ]
             },
             "progress": {
               "#is": "ui:progress",
               "~percent": "##.slider.value",
               "style": {
                 "width": 260
-              }
+              },
+              "@b-p": [
+                "percent"
+              ],
+              "@b-xyw": [
+                288,
+                36,
+                180
+              ]
             }
           },
           "rangeSlider": {
@@ -115,6 +131,9 @@
           },
           "marksSlider": {
             "#is": "ui:slider",
+            "#optional": [
+              "dots"
+            ],
             "value": 37,
             "dots": true,
             "step": 10,
@@ -130,6 +149,9 @@
           },
           "verticalSlider": {
             "#is": "ui:slider",
+            "#optional": [
+              "vertical"
+            ],
             "vertical": true,
             "value": 60,
             "style": {

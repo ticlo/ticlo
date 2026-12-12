@@ -14,6 +14,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const carouselDotPlacements = ['top', 'bottom', 'start', 'end'] as const;
 const carouselEffects = ['scrollx', 'fade'] as const;
@@ -24,32 +25,26 @@ const carouselPropMap = {
   dots: {value: UiValues.any},
   dotPlacement: {value: UiValues.optionalSelect, options: carouselDotPlacements},
   effect: {value: UiValues.optionalSelect, options: carouselEffects},
-  autoplaySpeed: {value: UiValues.optionalNumber},
   arrows: {value: UiValues.optionalBoolean},
+};
+
+const carouselOptionalMap = {
+  autoplaySpeed: {value: UiValues.optionalNumber},
   infinite: {value: UiValues.optionalBoolean},
   speed: {value: UiValues.optionalNumber},
   draggable: {value: UiValues.optionalBoolean},
   waitForAnimate: {value: UiValues.optionalBoolean},
+  beforeChange: UiOptional.event,
+  afterChange: UiOptional.event,
 };
 
 const carouselOmitKeys = new Set(['children', 'ref']);
 
 export function UiCarousel({block}: {block: Block}) {
   const carouselRef = useRef<CarouselRef>(null);
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<CarouselRef>(block, {ref: carouselRef});
-  const {
-    current,
-    autoplay,
-    dots,
-    dotPlacement,
-    effect,
-    autoplaySpeed,
-    arrows,
-    infinite,
-    speed,
-    draggable,
-    waitForAnimate,
-  } = useBlockProps(block, carouselPropMap);
+  const {style, className, children, ref, wrap} = useUiComp<CarouselRef>(block, {ref: carouselRef});
+  const {current, autoplay, dots, dotPlacement, effect, arrows} = useBlockProps(block, carouselPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, carouselOptionalMap);
   const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
   const lastSlideRef = useRef<number | undefined>(undefined);
 
@@ -69,7 +64,9 @@ export function UiCarousel({block}: {block: Block}) {
     if (typeof nativeProps?.beforeChange === 'function') {
       nativeProps.beforeChange(curr, next);
     }
-    emitUiEvent(block, 'beforeChange', 'beforeChange', {current: curr, next});
+    if (opt.beforeChange) {
+      emitUiEvent(block, 'beforeChange', 'beforeChange', {current: curr, next});
+    }
   };
 
   const handleAfterChange = (curr: number) => {
@@ -78,7 +75,9 @@ export function UiCarousel({block}: {block: Block}) {
     if (typeof nativeProps?.afterChange === 'function') {
       nativeProps.afterChange(curr);
     }
-    emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
+    if (opt.afterChange) {
+      emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
+    }
     if (curr === lastSlideRef.current && block.getProperty('current').isBound()) {
       const boundSlide = block.getValue('current') ?? 0;
       if (typeof boundSlide === 'number' && boundSlide >= 0 && boundSlide < children.length && curr !== boundSlide) {
@@ -92,12 +91,12 @@ export function UiCarousel({block}: {block: Block}) {
     dots: dots as CarouselProps['dots'],
     dotPlacement: dotPlacement as DotPlacement | undefined,
     effect: effect as CarouselEffect | undefined,
-    autoplaySpeed,
+    autoplaySpeed: opt.autoplaySpeed,
     arrows,
-    infinite,
-    speed,
-    draggable,
-    waitForAnimate,
+    infinite: opt.infinite,
+    speed: opt.speed,
+    draggable: opt.draggable,
+    waitForAnimate: opt.waitForAnimate,
     beforeChange: handleBeforeChange,
     afterChange: handleAfterChange,
   };
@@ -113,7 +112,6 @@ export function UiCarousel({block}: {block: Block}) {
 
 const carouselOptional: Record<string, PropDesc> = {
   autoplaySpeed: {name: 'autoplaySpeed', type: 'number', default: 3000, min: 100, step: 100},
-  arrows: {name: 'arrows', type: 'toggle'},
   infinite: {name: 'infinite', type: 'toggle', default: true},
   speed: {name: 'speed', type: 'number', default: 500, min: 0, step: 50},
   draggable: {name: 'draggable', type: 'toggle'},
@@ -138,11 +136,12 @@ globalFunctions.addFactory(
       {name: 'dots', type: 'any', types: ['toggle', 'object'], default: true},
       {name: 'dotPlacement', type: 'select', options: carouselDotPlacements, default: 'bottom'},
       {name: 'effect', type: 'select', options: carouselEffects, default: 'scrollx'},
+      {name: 'arrows', type: 'toggle'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: carouselOptional,
-    optionalSuggestions: ['arrows', 'autoplaySpeed', 'beforeChange', 'afterChange', 'props'],
+    optionalSuggestions: ['autoplaySpeed', 'beforeChange', 'afterChange', 'props'],
     init: {
       'dots': true,
       '#order': ['slide1', 'slide2'],

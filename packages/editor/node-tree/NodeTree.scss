@@ -1,6 +1,46 @@
 @use '../style/variables' as *;
 
+.ticl-e-node-tree-wrap {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ticl-e-node-tree-ancestors {
+  flex-shrink: 0;
+
+  & > .ticl-e-tree-row {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+}
+
+.ticl-e-tree-row-ancestor .ticl-e-tree-node-content {
+  cursor: default;
+}
+
+.ticl-e-node-tree-divider {
+  flex-shrink: 0;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--ant-color-border-secondary, #f0f0f0);
+}
+
+.ticl-e-tree-row {
+  height: 100%;
+}
+
+.ticl-e-tree-row.ticl-e-tree-row-drop {
+  overflow: visible;
+}
+
 .ticl-e-tree-node {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   cursor: default;
 }
 

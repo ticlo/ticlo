@@ -13,6 +13,7 @@
 'Block': 数据块
 'Misc': 其他 # translated from: Misc
 'Open': 打开 # translated from: Open
+'Open Recent': 最近打开 # translated from: Open Recent
 'Authorize': 授权 # translated from: Authorize
 'Authorization popup blocked': 授权弹窗已被拦截 # translated from: Authorization popup -8EnVjZ0B
 'Authorization URL missing': 缺少授权地址 # translated from: Authorization URL missing
@@ -156,8 +157,10 @@
 'Display Name': 显示名称 # translated from: Display Name
 
 # popup/PropertyDropdown.tsx
-'Add Sub Block': 添加子块
-'Binding': 绑定 # translated from: Binding
+'Create Binding Block': 创建绑定块 # translated from: Create Binding Block
+'Binding Path': 绑定路径 # translated from: Binding Path
+'Binding Targets': 绑定目标 # translated from: Binding Targets
+'No binding targets': 没有绑定目标 # translated from: No binding targets
 'Clear': 清空
 'Restore Saved Value': 恢复保存值 # translated from: Restore Saved Value
 'Insert at {{n}}': 在{{n}}处插入

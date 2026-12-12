@@ -5,7 +5,7 @@ import {
   type FunctionDesc,
   type PropDesc,
   getDefaultFuncData,
-  getSubBlockFuncData,
+  getBindingBlockFuncData,
 } from '@ticlo/core/editor.ts';
 import {isBaseObject, isSavedBlock} from '@ticlo/core/util/DataTypes.ts';
 import {validateNodePath} from '@ticlo/core/util/Path.ts';
@@ -13,17 +13,17 @@ import {getDescModule} from '../util/FunctionModule.ts';
 
 const savedValue = (value: unknown) => (isSavedBlock(value) ? {'#is': value} : value);
 
-function getEmbeddedBlockData(
+function getBindingBlockData(
   desc: FunctionDesc,
   value: DataMap | unknown[],
   optional: Record<string, PropDesc>
 ): DataMap {
-  const data = getSubBlockFuncData(getDefaultFuncData(desc));
+  const data = getBindingBlockFuncData(getDefaultFuncData(desc));
   if (desc.recipient) {
     data[desc.recipient] = savedValue(value);
     return data;
   }
-  if (Array.isArray(value)) throw new Error('The embedded Block cannot receive an array');
+  if (Array.isArray(value)) throw new Error('The binding Block cannot receive an array');
 
   const optionalNames: string[] = [];
   const custom: PropDesc[] = [];
@@ -47,36 +47,59 @@ function getEmbeddedBlockData(
   return data;
 }
 
-type EmbeddedBlockTarget = {conn: ClientConn; paths: string[]; name: string; funcModule?: string};
+type PropertyBlockTarget = {conn: ClientConn; paths: string[]; name: string; funcModule?: string};
 
-export async function addSubBlock(
-  {conn, paths, name, funcModule}: EmbeddedBlockTarget,
+async function addPropertyBlock(
+  {conn, paths, name, funcModule}: PropertyBlockTarget,
   policy: EditPolicyView,
   id: string,
+  binding: boolean,
   desc?: FunctionDesc,
   data?: DataMap
 ) {
   if (!data) {
     desc ??= conn.watchDesc(id, getDescModule(id, funcModule));
     if (!desc) return false;
-    data = getSubBlockFuncData(getDefaultFuncData(desc));
+    const defaultData = getDefaultFuncData(desc);
+    data = binding ? getBindingBlockFuncData(defaultData) : defaultData;
   }
-  const targets = paths.map((path) => `${path}.~${name}`);
+  const targetName = binding ? `~${name}` : name;
+  const targets = paths.map((path) => `${path}.${targetName}`);
   if (!targets.length || !targets.every((path) => policy.can({cmd: 'addBlock', path, data}))) return false;
   for (const path of targets) await conn.addBlock(path, data);
   return true;
 }
 
-export function hasEmbeddedBlockTypes(desc: PropDesc) {
+export function addBindingBlock(
+  target: PropertyBlockTarget,
+  policy: EditPolicyView,
+  id: string,
+  desc?: FunctionDesc,
+  data?: DataMap
+) {
+  return addPropertyBlock(target, policy, id, true, desc, data);
+}
+
+export function addChildBlock(
+  target: PropertyBlockTarget,
+  policy: EditPolicyView,
+  id: string,
+  desc?: FunctionDesc,
+  data?: DataMap
+) {
+  return addPropertyBlock(target, policy, id, false, desc, data);
+}
+
+export function hasBindingBlockTypes(desc: PropDesc) {
   return Boolean(desc.create?.length && (desc.type === 'object' || desc.type === 'array' || desc.type === 'any'));
 }
 
-function isEmbeddedBlockValue(value: unknown, desc: PropDesc): value is DataMap | unknown[] {
+function isBindingBlockValue(value: unknown, desc: PropDesc): value is DataMap | unknown[] {
   if (Array.isArray(value)) return desc.type !== 'object';
   return desc.type !== 'array' && value != null && typeof value === 'object' && isBaseObject(value);
 }
 
-export function canConvertEmbeddedBlock(
+export function canConvertBindingBlock(
   policy: EditPolicyView,
   path: string,
   name: string,
@@ -84,34 +107,34 @@ export function canConvertEmbeddedBlock(
   value: unknown,
   bindingPath: string | null,
   creator?: FunctionDesc,
-  embeddedBlockType?: string
+  bindingBlockType?: string
 ) {
   if (
     desc.readonly ||
     desc.disableObjectTools ||
-    !hasEmbeddedBlockTypes(desc) ||
-    !isEmbeddedBlockValue(value, desc) ||
+    !hasBindingBlockTypes(desc) ||
+    !isBindingBlockValue(value, desc) ||
     !policy.can({cmd: 'get', path: `${path}.${name}`})
   )
     return false;
-  const embeddedBlockPath = `${path}.~${name}`;
+  const bindingBlockPath = `${path}.~${name}`;
   if (creator) {
     return (
       bindingPath == null &&
       (!Array.isArray(value) || Boolean(creator.recipient)) &&
-      policy.canCreateBlock(embeddedBlockPath, creator.id)
+      policy.canCreateBlock(bindingBlockPath, creator.id)
     );
   }
   return (
     bindingPath === `~${name}.#output` &&
-    Boolean(embeddedBlockType) &&
-    (typeof desc.create === 'string' ? desc.create === embeddedBlockType : desc.create.includes(embeddedBlockType)) &&
+    Boolean(bindingBlockType) &&
+    (typeof desc.create === 'string' ? desc.create === bindingBlockType : desc.create.includes(bindingBlockType)) &&
     policy.can({cmd: 'set', path: `${path}.${name}`}) &&
-    policy.canDeleteBlock(embeddedBlockPath)
+    policy.canDeleteBlock(bindingBlockPath)
   );
 }
 
-export async function convertEmbeddedBlock(
+export async function convertBindingBlock(
   conn: ClientConn,
   policy: EditPolicyView,
   path: string,
@@ -124,11 +147,11 @@ export async function convertEmbeddedBlock(
   const field = `${path}.${name}`;
   const {value} = await conn.getValue(field);
   if (!stillEditing()) return false;
-  if (!isEmbeddedBlockValue(value, desc)) throw new Error('Expected an object or array value');
+  if (!isBindingBlockValue(value, desc)) throw new Error('Expected an object or array value');
   if (creator) {
     if (Array.isArray(value) && !creator.recipient) return false;
-    const data = getEmbeddedBlockData(creator, value, conn.getOptionalProps(creator, funcModule) || {});
-    return addSubBlock({conn, paths: [path], name, funcModule}, policy, creator.id, creator, data);
+    const data = getBindingBlockData(creator, value, conn.getOptionalProps(creator, funcModule) || {});
+    return addBindingBlock({conn, paths: [path], name, funcModule}, policy, creator.id, creator, data);
   }
   if (!policy.can({cmd: 'set', path: field, value}) || !policy.canDeleteBlock(`${path}.~${name}`)) return false;
   await conn.setValue(field, value, true);

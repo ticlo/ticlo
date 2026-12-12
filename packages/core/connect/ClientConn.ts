@@ -22,6 +22,11 @@ import type {
 
 export type {ValueReadOptions, ValuePageOptions, ValuePage} from './ValuePage.ts';
 
+export interface BindingTarget {
+  path: string;
+  parentFuncId: string;
+}
+
 export interface LibraryRuntimeInfo extends LibraryGraph {
   canLoad: boolean;
   hasMetadata: boolean;
@@ -163,6 +168,14 @@ export abstract class ClientConn {
 
   setUnboundBinding(path: string, from: string, absolute = true): Promise<any> {
     return this.simpleRequest({cmd: 'bind', path, from, absolute, unbound: true});
+  }
+
+  getBindingTargets(path: string): Promise<{targets: BindingTarget[]}> {
+    return this.simpleRequest({cmd: 'getBindingTargets', path});
+  }
+
+  getBindingSource(path: string): Promise<{path?: string; blockPath?: string}> {
+    return this.simpleRequest({cmd: 'getBindingSource', path});
   }
 
   /**

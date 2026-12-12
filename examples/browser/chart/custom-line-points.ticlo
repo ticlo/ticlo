@@ -17,6 +17,14 @@
               "name": "label",
               "type": "string"
             }
+          ],
+          "@b-p": [
+            "label"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
           ]
         },
         "#main": {
@@ -33,11 +41,27 @@
             "boxSizing": "border-box",
             "boxShadow": "0 0 0 2px rgb(255, 99, 132)"
           },
-          "~title": "##.#inputs.label"
+          "~title": "##.#inputs.label",
+          "@b-p": [
+            "title"
+          ],
+          "@b-xyw": [
+            264,
+            36,
+            168
+          ]
         },
         "#outputs": {
           "#is": "",
-          "~#return": "##.#main"
+          "~#return": "##.#main",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            504,
+            60,
+            156
+          ]
         }
       }
     }
@@ -62,9 +86,9 @@
       }
     },
     "#order": [
-      "trend"
+      "trendSeries"
     ],
-    "trend": {
+    "trendSeries": {
       "#is": "chart:series",
       "label": "Trend",
       "dataset": {

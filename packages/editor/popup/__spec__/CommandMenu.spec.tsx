@@ -77,6 +77,8 @@ async function open(header: Element) {
 describe('Command menus', () => {
   let root: Root;
   beforeEach(async () => {
+    // Match the editor fixture so scrolling to the Run button doesn't dismiss the popup.
+    await page.viewport(1000, 1000);
     await initEditor();
     root = new Root();
     execute.mockReset();
@@ -190,7 +192,7 @@ describe('Command menus', () => {
             funcDesc={globalFunctions.getDesc(functionId)}
             propDesc={{name: 'value', type: 'any', commands: {inspect: commandDesc}}}
             bindingPath=""
-            onAddSubBlock={() => {}}
+            onAddBindingBlock={() => {}}
           >
             <div className="command-header">property</div>
           </PropertyDropdown>

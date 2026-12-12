@@ -1,0 +1,772 @@
+{
+  "#functions": {
+    ":progress-editor": {
+      "type": "worker",
+      "worker": {
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "value",
+              "type": "number"
+            }
+          ],
+          "@b-p": [
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            156
+          ]
+        },
+        "#is": "",
+        "draftHub": {
+          "#is": "hub",
+          "#sync": true,
+          "~default": "##.#inputs.value",
+          "~0": "##.#main.slider.onChange.data.value",
+          "@b-p": [
+            "default",
+            "0",
+            "#output"
+          ],
+          "@b-xyw": [
+            264,
+            36,
+            216
+          ]
+        },
+        "#main": {
+          "#is": "react:horizontal",
+          "#order": [
+            "slider",
+            "valueText"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            264,
+            180,
+            168
+          ],
+          "style": {
+            "gap": 8,
+            "alignItems": "center"
+          },
+          "slider": {
+            "#is": "ui:slider",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "style": {
+              "flex": 1,
+              "minWidth": 80
+            },
+            "#optional": [
+              "onChange",
+              "onChangeComplete"
+            ],
+            "~value": "##.##.draftHub.#output",
+            "@b-p": [
+              "value",
+              "onChange",
+              "onChangeComplete"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              192
+            ]
+          },
+          "valueText": {
+            "#is": "ui:text",
+            "style": {
+              "width": 40,
+              "textAlign": "right"
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              192
+            ],
+            "~content": {
+              "#is": "join",
+              "~0": "##.##.##.draftHub.#output",
+              "1": "%",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            }
+          }
+        },
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#main",
+          "~value": "##.draftHub.#output",
+          "~onCommit": "##.#main.slider.onChangeComplete",
+          "@b-p": [
+            "value",
+            "onCommit",
+            "#return"
+          ],
+          "@b-xyw": [
+            552,
+            84,
+            192
+          ]
+        }
+      }
+    },
+    ":row-actions": {
+      "type": "worker",
+      "worker": {
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "row",
+              "type": "object"
+            }
+          ],
+          "@b-p": [
+            "row"
+          ],
+          "@b-xyw": [
+            36,
+            60,
+            156
+          ]
+        },
+        "#is": "",
+        "addProgress": {
+          "#is": "add",
+          "~0": "##.#inputs.row.progress",
+          "1": 10,
+          "@b-p": [
+            "0",
+            "1",
+            "#output"
+          ],
+          "@b-xyw": [
+            264,
+            60,
+            168
+          ]
+        },
+        "joinCopyName": {
+          "#is": "join",
+          "~0": "##.#inputs.row.name",
+          "1": " Copy",
+          "@b-p": [
+            "0",
+            "1",
+            "#output"
+          ],
+          "@b-xyw": [
+            264,
+            240,
+            168
+          ]
+        },
+        "createDuplicateRowObject": {
+          "#is": "create-object",
+          "#custom": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "owner",
+              "type": "string"
+            },
+            {
+              "name": "priority",
+              "type": "string"
+            },
+            {
+              "name": "progress",
+              "type": "number"
+            },
+            {
+              "name": "active",
+              "type": "toggle"
+            }
+          ],
+          "~name": "##.joinCopyName.#output",
+          "~owner": "##.#inputs.row.owner",
+          "~priority": "##.#inputs.row.priority",
+          "~progress": "##.#inputs.row.progress",
+          "~active": "##.#inputs.row.active",
+          "@b-p": [
+            "name",
+            "owner",
+            "priority",
+            "progress",
+            "active",
+            "#output"
+          ],
+          "@b-xyw": [
+            504,
+            288,
+            180
+          ]
+        },
+        "editEventBoost": {
+          "#is": "table:edit-event",
+          "action": "updateCell",
+          "column": "progress",
+          "~value": "##.addProgress.#output",
+          "~#call": "##.#main.boostButton.onClick",
+          "@b-p": [
+            "#call",
+            "action",
+            "column",
+            "value",
+            "#output"
+          ],
+          "@b-xyw": [
+            756,
+            36,
+            204
+          ]
+        },
+        "#main": {
+          "#is": "react:horizontal",
+          "#order": [
+            "boostButton",
+            "duplicateButton",
+            "deleteButton"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            756,
+            228,
+            168
+          ],
+          "style": {
+            "gap": 6
+          },
+          "boostButton": {
+            "#is": "ui:button",
+            "size": "small",
+            "#optional": [
+              "onClick"
+            ],
+            "content": "+10%",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              168
+            ]
+          },
+          "duplicateButton": {
+            "#is": "ui:button",
+            "size": "small",
+            "#optional": [
+              "onClick"
+            ],
+            "content": "Duplicate",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              156,
+              168
+            ]
+          },
+          "deleteButton": {
+            "#is": "ui:button",
+            "size": "small",
+            "danger": true,
+            "#optional": [
+              "onClick"
+            ],
+            "content": "Delete",
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              276,
+              168
+            ]
+          }
+        },
+        "editEventDuplicate": {
+          "#is": "table:edit-event",
+          "action": "addRow",
+          "~row": "##.createDuplicateRowObject.#output",
+          "~#call": "##.#main.duplicateButton.onClick",
+          "@b-p": [
+            "#call",
+            "action",
+            "row",
+            "#output"
+          ],
+          "@b-xyw": [
+            756,
+            360,
+            204
+          ]
+        },
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#main",
+          "~onEdit": {
+            "#is": "hub",
+            "#sync": true,
+            "~0": "##.##.editEventBoost.#output",
+            "~1": "##.##.editEventDuplicate.#output",
+            "@b-p": [
+              "0",
+              "1"
+            ]
+          },
+          "~onDelete": "##.#main.deleteButton.onClick",
+          "@b-p": [
+            "onEdit",
+            "onDelete",
+            "#return"
+          ],
+          "@b-xyw": [
+            1032,
+            108,
+            216
+          ]
+        }
+      }
+    }
+  },
+  "#is": "",
+  "managedTable": {
+    "#is": "table:managed",
+    "#optional": [
+      "lastAction"
+    ],
+    "format": "object",
+    "rowKey": "id",
+    "data": [
+      {
+        "id": "1",
+        "name": "Gateway API",
+        "owner": "Alice",
+        "priority": "High",
+        "progress": 90,
+        "active": true
+      },
+      {
+        "id": "2",
+        "name": "ETL Pipeline",
+        "owner": "Bob",
+        "priority": "Medium",
+        "progress": 55,
+        "active": true
+      },
+      {
+        "id": "3",
+        "name": "Legacy Sync",
+        "owner": "Charlie",
+        "priority": "Low",
+        "progress": 20,
+        "active": false
+      }
+    ],
+    "~update": {
+      "#is": "hub",
+      "#sync": true,
+      "[]": 3,
+      "~0": "##.##.#main.page.cellCard.cellTable.onEdit",
+      "~1": "##.##.#main.page.rowCard.rowTable.onEdit",
+      "~2": "##.##.#main.page.workerCard.workerTable.onEdit",
+      "@b-p": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "@b-p": [
+      "data",
+      "format",
+      "rowKey",
+      "update"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      264
+    ]
+  },
+  "#main": {
+    "#is": "react:absolute",
+    "@b-xyw": [
+      372,
+      36,
+      168
+    ],
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "cellCard",
+        "rowCard",
+        "workerCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 900,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Editable Table (ui:table + table:managed + hub)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Three ui:table components (cell mode, row mode, and custom worker renderers) editing the same table:managed block via a sync hub."
+        }
+      },
+      "cellCard": {
+        "#is": "ui:card",
+        "title": "Table 1: Cell Editing + Add / Delete",
+        "#order": [
+          "cellTable"
+        ],
+        "cellTable": {
+          "#is": "ui:table",
+          "#optional": [
+            "editMode",
+            "allowAdd",
+            "allowDelete",
+            "newRowDefaults",
+            "onEdit"
+          ],
+          "~dataSource": "##.##.##.##.managedTable.data",
+          "@b-p": [
+            "dataSource",
+            "onEdit"
+          ],
+          "rowKey": "id",
+          "size": "small",
+          "bordered": true,
+          "pagination": false,
+          "columnMode": "replace",
+          "editMode": "cell",
+          "allowAdd": true,
+          "allowDelete": true,
+          "newRowDefaults": {
+            "name": "New Service",
+            "owner": "Unassigned",
+            "priority": "Medium",
+            "progress": 0,
+            "active": false
+          },
+          "#order": [
+            "idTableColumn",
+            "nameTableColumn",
+            "ownerTableColumn",
+            "priorityTableColumn",
+            "progressTableColumn",
+            "activeTableColumn"
+          ],
+          "idTableColumn": {
+            "#is": "ui:table-column",
+            "id": "id",
+            "column": "id",
+            "title": "ID",
+            "width": 70
+          },
+          "nameTableColumn": {
+            "#is": "ui:table-column",
+            "#optional": [
+              "editOptions"
+            ],
+            "id": "name",
+            "column": "name",
+            "title": "Service",
+            "editOptions": {
+              "required": true
+            }
+          },
+          "ownerTableColumn": {
+            "#is": "ui:table-column",
+            "id": "owner",
+            "column": "owner",
+            "title": "Owner"
+          },
+          "priorityTableColumn": {
+            "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
+            "id": "priority",
+            "column": "priority",
+            "title": "Priority",
+            "renderType": "tag",
+            "renderOptions": {
+              "colorMap": {
+                "High": "red",
+                "Medium": "blue",
+                "Low": "default"
+              }
+            },
+            "editType": "select",
+            "editOptions": {
+              "options": [
+                "High",
+                "Medium",
+                "Low"
+              ]
+            }
+          },
+          "progressTableColumn": {
+            "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
+            "id": "progress",
+            "column": "progress",
+            "title": "Progress",
+            "renderType": "number",
+            "editType": "number",
+            "editOptions": {
+              "min": 0,
+              "max": 100,
+              "step": 5
+            },
+            "width": 110
+          },
+          "activeTableColumn": {
+            "#is": "ui:table-column",
+            "id": "active",
+            "column": "active",
+            "title": "Active",
+            "renderType": "boolean",
+            "renderOptions": {
+              "trueLabel": "Yes",
+              "falseLabel": "No"
+            },
+            "width": 90
+          }
+        }
+      },
+      "rowCard": {
+        "#is": "ui:card",
+        "title": "Table 2: Row Editing (Synced via Hub)",
+        "#order": [
+          "rowTable"
+        ],
+        "rowTable": {
+          "#is": "ui:table",
+          "#optional": [
+            "editMode",
+            "allowDelete",
+            "onEdit"
+          ],
+          "~dataSource": "##.##.##.##.managedTable.data",
+          "@b-p": [
+            "dataSource",
+            "onEdit"
+          ],
+          "rowKey": "id",
+          "size": "small",
+          "bordered": true,
+          "pagination": false,
+          "columnMode": "replace",
+          "editMode": "row",
+          "allowDelete": true,
+          "#order": [
+            "idTableColumn",
+            "nameTableColumn",
+            "ownerTableColumn",
+            "priorityTableColumn",
+            "progressTableColumn",
+            "activeTableColumn"
+          ],
+          "idTableColumn": {
+            "#is": "ui:table-column",
+            "id": "id",
+            "column": "id",
+            "title": "ID",
+            "width": 70
+          },
+          "nameTableColumn": {
+            "#is": "ui:table-column",
+            "#optional": [
+              "editOptions"
+            ],
+            "id": "name",
+            "column": "name",
+            "title": "Service",
+            "editOptions": {
+              "required": true
+            }
+          },
+          "ownerTableColumn": {
+            "#is": "ui:table-column",
+            "id": "owner",
+            "column": "owner",
+            "title": "Owner"
+          },
+          "priorityTableColumn": {
+            "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
+            "id": "priority",
+            "column": "priority",
+            "title": "Priority",
+            "renderType": "tag",
+            "renderOptions": {
+              "colorMap": {
+                "High": "red",
+                "Medium": "blue",
+                "Low": "default"
+              }
+            },
+            "editType": "select",
+            "editOptions": {
+              "options": [
+                "High",
+                "Medium",
+                "Low"
+              ]
+            }
+          },
+          "progressTableColumn": {
+            "#is": "ui:table-column",
+            "#optional": [
+              "editType",
+              "editOptions"
+            ],
+            "id": "progress",
+            "column": "progress",
+            "title": "Progress",
+            "renderType": "progress",
+            "editType": "number",
+            "editOptions": {
+              "min": 0,
+              "max": 100,
+              "step": 5
+            },
+            "width": 150
+          },
+          "activeTableColumn": {
+            "#is": "ui:table-column",
+            "id": "active",
+            "column": "active",
+            "title": "Active",
+            "renderType": "boolean",
+            "renderOptions": {
+              "trueLabel": "Yes",
+              "falseLabel": "No"
+            },
+            "width": 90
+          }
+        }
+      },
+      "workerCard": {
+        "#is": "ui:card",
+        "title": "Table 3: Custom Worker Renderers (onCommit / onEdit / onDelete)",
+        "#order": [
+          "workerTable"
+        ],
+        "workerTable": {
+          "#is": "ui:table",
+          "#optional": [
+            "onEdit"
+          ],
+          "~dataSource": "##.##.##.##.managedTable.data",
+          "@b-p": [
+            "dataSource",
+            "onEdit"
+          ],
+          "rowKey": "id",
+          "size": "small",
+          "bordered": true,
+          "pagination": false,
+          "columnMode": "replace",
+          "#order": [
+            "idTableColumn",
+            "nameTableColumn",
+            "progressTableColumn",
+            "actionsTableColumn"
+          ],
+          "idTableColumn": {
+            "#is": "ui:table-column",
+            "id": "id",
+            "column": "id",
+            "title": "ID",
+            "width": 70
+          },
+          "nameTableColumn": {
+            "#is": "ui:table-column",
+            "id": "name",
+            "column": "name",
+            "title": "Service"
+          },
+          "progressTableColumn": {
+            "#is": "ui:table-column",
+            "id": "progress",
+            "column": "progress",
+            "title": "Progress (Slider Worker)",
+            "renderType": "worker",
+            "worker": ":progress-editor",
+            "width": 220
+          },
+          "actionsTableColumn": {
+            "#is": "ui:table-column",
+            "id": "actions",
+            "column": "",
+            "title": "Worker Actions",
+            "renderType": "worker",
+            "worker": ":row-actions",
+            "width": 240
+          }
+        }
+      }
+    }
+  }
+}

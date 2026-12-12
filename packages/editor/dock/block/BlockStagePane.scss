@@ -80,10 +80,18 @@
   display: flex;
   flex-direction: row-reverse;
 
-  &:hover {
+  @media (any-hover: hover) {
+    &:hover {
+      background: var(--ant-color-bg-container, #fff);
+      border: 1px solid var(--ant-color-border, #ddd);
+      width: 43px;
+    }
+  }
+
+  &.ticl-e-stage-panel-save-expanded {
     background: var(--ant-color-bg-container, #fff);
     border: 1px solid var(--ant-color-border, #ddd);
-    width: 42px;
+    width: 43px;
   }
 
   & > .ticl-e-icon-btn {

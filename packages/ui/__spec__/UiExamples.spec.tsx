@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(47);
+    expect(uiEntries.length).toBe(50);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,13 +80,87 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(74);
+    expect(registeredUiIds.length).toBe(78);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
     for (const id of usedIds) {
       expect(globalFunctions.getDesc(id), `Unknown block id ${id}`).toBeDefined();
     }
+  });
+
+  it('declares every used optional property in #optional across ui examples', () => {
+    const violations: string[] = [];
+
+    function auditNode(file: string, blockPath: string, node: unknown): void {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) auditNode(file, `${blockPath}[${i}]`, node[i]);
+        return;
+      }
+      const obj = node as Record<string, unknown>;
+      const id = obj['#is'];
+      if (typeof id === 'string' && id.startsWith('ui:')) {
+        const desc = globalFunctions.getDesc(id);
+        const optionalNames = new Set(Object.keys(desc?.optional ?? {}));
+        const declared = new Set(Array.isArray(obj['#optional']) ? (obj['#optional'] as string[]) : []);
+        const missing: string[] = [];
+        for (const key of Object.keys(obj)) {
+          if (key.startsWith('#')) continue;
+          const propName = key.startsWith('~') ? key.slice(1) : key;
+          if (optionalNames.has(propName) && !declared.has(propName)) {
+            missing.push(propName);
+          }
+        }
+        if (missing.length > 0) {
+          violations.push(`${file} ${blockPath} (${id}): missing #optional [${missing.join(', ')}]`);
+        }
+      }
+      for (const [key, value] of Object.entries(obj)) {
+        if (key === '#optional' || key === '#is') continue;
+        auditNode(file, `${blockPath}.${key}`, value);
+      }
+    }
+
+    for (const [path, raw] of Object.entries(uiModules)) {
+      const file = path.split('/').pop() ?? path;
+      const data = JSON.parse(raw) as DataMap;
+      auditNode(file, 'root', data);
+
+      const flow = new Flow();
+      flow.load(data);
+      const checkLiveBlock = (block: Block, node: DataMap, blockPath: string) => {
+        const id = block.getValue('#is');
+        if (typeof id === 'string' && id.startsWith('ui:')) {
+          const desc = globalFunctions.getDesc(id);
+          const optionalNames = new Set(Object.keys(desc?.optional ?? {}));
+          const declared = new Set(block.getOptionalProps());
+          for (const name of declared) {
+            if (!optionalNames.has(name)) {
+              violations.push(`${file} ${blockPath} (${id}): unknown #optional [${name}]`);
+            }
+          }
+          for (const opt of optionalNames) {
+            const prop = block.getProperty(opt, false);
+            if (prop && prop._listeners.size > 0 && !declared.has(opt)) {
+              violations.push(`${file} ${blockPath} (${id}): outgoing binding requires #optional [${opt}]`);
+            }
+          }
+        }
+        for (const key of Object.keys(node)) {
+          if (key === '#optional' || key === '#is' || key === '#order' || key === '#addon') continue;
+          const child = block.getValue(key);
+          const rawChild = node[key];
+          if (child instanceof Block && rawChild && typeof rawChild === 'object' && !Array.isArray(rawChild)) {
+            checkLiveBlock(child, rawChild as DataMap, `${blockPath}.${key}`);
+          }
+        }
+      };
+      checkLiveBlock(flow, data, 'root');
+      flow.destroy();
+    }
+
+    expect(violations, violations.join('\n')).toEqual([]);
   });
 
   it('mounts and renders every layout and ui example without errors', async () => {
@@ -140,7 +214,41 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
-    // 2. ui/button click counter
+    // 1b. layout/view-deck modulo counter
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(layoutModules['../../../examples/browser/layout/view-deck.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const deckEl = root.div.querySelector('.ticl-view-deck') as HTMLElement;
+      expect(deckEl).toBeInstanceOf(HTMLElement);
+      expect(deckEl.textContent).toContain('Page 1');
+      expect(deckEl.textContent).not.toContain('Page 2');
+      const switchBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Switch Page'));
+      expect(switchBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        switchBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(deckEl.textContent).toContain('Page 2');
+        expect(deckEl.textContent).not.toContain('Page 1');
+      });
+      await act(async () => {
+        switchBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(deckEl.textContent).toContain('Page 1');
+        expect(deckEl.textContent).not.toContain('Page 2');
+      });
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 2. ui/button click counter & reset
     {
       const flow = new Flow();
       flow.load(JSON.parse(uiModules['../../../examples/browser/ui/button.ticlo']) as DataMap);
@@ -155,6 +263,20 @@ describe('browser examples (layout & ui)', () => {
       Root.run();
       await root.waitRender();
       expect(root.div.textContent).toContain('Clicks: 1');
+      await act(async () => {
+        clickBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(root.div.textContent).toContain('Clicks: 2');
+      const resetBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Reset'));
+      expect(resetBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        resetBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(root.div.textContent).toContain('Clicks: 0');
       await root.waitRender(<div />);
       flow.destroy();
     }
@@ -187,6 +309,59 @@ describe('browser examples (layout & ui)', () => {
       flow.destroy();
     }
 
+    // 3b. ui/drawer open via show and close via hide
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/drawer.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const openBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open Drawer'));
+      expect(openBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        openBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Drawer Panel'));
+      expect(flow.queryValue('#main.drawer.open')).toBe(true);
+      const doneBtn = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.includes('Done'));
+      expect(doneBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        doneBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(flow.queryValue('#main.drawer.open')).toBe(false);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 3c. ui/popover open via show and close via hide
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/popover.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const showBtn = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open via show'));
+      expect(showBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        showBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Inspector Panel'));
+      const closeBtn = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Close');
+      expect(closeBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        closeBtn!.click();
+      });
+      Root.run();
+      await root.waitRender();
+      expect(flow.queryValue('#main.page.demoCard.row.clickButton.#-popover.open')).toBe(false);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
     // 4. ui/badge status text check
     {
       const flow = new Flow();
@@ -194,6 +369,20 @@ describe('browser examples (layout & ui)', () => {
       Root.run();
       await root.waitRender(<TicloPage block={flow} />);
       expect(root.div.textContent).toContain('Running');
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 4b. ui/card actions rendered via react:create-array
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/card.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      const actionsEl = root.div.querySelector('.ant-card-actions');
+      expect(actionsEl).toBeInstanceOf(HTMLElement);
+      expect(actionsEl?.querySelector('.anticon-setting')).toBeInstanceOf(Element);
+      expect(actionsEl?.querySelector('.anticon-edit')).toBeInstanceOf(Element);
       await root.waitRender(<div />);
       flow.destroy();
     }
@@ -231,5 +420,260 @@ describe('browser examples (layout & ui)', () => {
       await root.waitRender(<div />);
       flow.destroy();
     }
+
+    // 5b. ui/listy grouped + worker item & group header templates + ElementMap hit-testing
+    {
+      const elementMap = new ElementMap();
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/listy.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(
+        <ComponentContext.Provider
+          value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
+        >
+          <TicloPage block={flow} />
+        </ComponentContext.Provider>
+      );
+      await vi.waitFor(() => {
+        expect(root.div.textContent).toContain('API Gateway');
+        expect(root.div.textContent).toContain('Primary traffic router');
+        expect(root.div.textContent).toContain('Core · 2');
+        expect(root.div.textContent).toContain('Scheduler');
+        expect(root.div.textContent).toContain('Healthy');
+      });
+      const mainBlock = flow.getValue('#main') as Block;
+      const listyBlocks = collectOrderedBlocks(mainBlock).filter((b) => b.getValue('#is') === 'ui:listy');
+      expect(listyBlocks).toHaveLength(2);
+      for (const lst of listyBlocks) {
+        const el = elementMap.getElements(lst)?.[0] as HTMLElement;
+        expect(el).toBeInstanceOf(HTMLElement);
+        expect(root.div.contains(el)).toBe(true);
+        const itemEl = el.querySelector('.ant-listy-item') as HTMLElement;
+        expect(itemEl).toBeInstanceOf(HTMLElement);
+        expect(elementMap.findElementFromParent(itemEl, root.div)).toBe(el);
+      }
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 6. ui/table-edit two tables modifying the same table:managed via hub
+    {
+      const setNativeInputValue = (el: HTMLInputElement, value: string) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, value);
+        el.dispatchEvent(new Event('input', {bubbles: true}));
+      };
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/table-edit.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const tables = [...root.div.querySelectorAll<HTMLElement>('.ant-table-wrapper')];
+      expect(tables).toHaveLength(3);
+      const [cellTable, rowTable, workerTable] = tables;
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+
+      // Edit Service cell in Table 1 -> updates Table 2, Table 3, and managedTable.data.
+      const cellRow0 = cellTable.querySelectorAll('tbody tr.ant-table-row')[0];
+      const nameEditable = cellRow0.querySelectorAll('.ticl-table-editable-cell')[0] as HTMLElement;
+      await act(async () => {
+        nameEditable.click();
+      });
+      await root.waitRender();
+      const cellInput = cellRow0.querySelector('input') as HTMLInputElement;
+      await act(async () => {
+        setNativeInputValue(cellInput, 'Gateway v2');
+        cellInput.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}));
+        Root.run();
+      });
+      await root.waitRender();
+      expect(rowTable.textContent).toContain('Gateway v2');
+      expect(workerTable.textContent).toContain('Gateway v2');
+      expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[0].name).toBe('Gateway v2');
+
+      // Edit row 2 in Table 2 -> updates Table 1 and managedTable.data.
+      const rowTableRow1 = rowTable.querySelectorAll('tbody tr.ant-table-row')[1];
+      const editBtn = [...rowTableRow1.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Edit')!;
+      await act(async () => {
+        editBtn.click();
+      });
+      await root.waitRender();
+      const ownerInput = rowTableRow1.querySelectorAll<HTMLInputElement>('input')[1];
+      await act(async () => {
+        setNativeInputValue(ownerInput, 'Bobby');
+      });
+      const saveBtn = [...rowTableRow1.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save')!;
+      await act(async () => {
+        saveBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect(cellTable.textContent).toContain('Bobby');
+      expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[1].owner).toBe('Bobby');
+
+      // Table 3 custom workers: wait for worker controls to mount, then +10%, Duplicate, and Delete.
+      await act(async () => {
+        Root.run();
+      });
+      await root.waitRender();
+      await vi.waitFor(() => {
+        expect(workerTable.textContent).toContain('+10%');
+        expect(workerTable.textContent).toContain('90%');
+      });
+
+      const workerRow0 = workerTable.querySelectorAll('tbody tr.ant-table-row')[0];
+      const boostBtn = [...workerRow0.querySelectorAll('button')].find((b) => b.textContent?.trim() === '+10%')!;
+      await act(async () => {
+        boostBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect((flow.queryValue('managedTable.data') as Array<Record<string, unknown>>)[0].progress).toBe(100);
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')[0].textContent).toContain('100');
+
+      const dupBtn = [...workerRow0.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Duplicate')!;
+      await act(async () => {
+        dupBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+      expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+      expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(4);
+      expect(cellTable.textContent).toContain('Gateway v2 Copy');
+
+      await act(async () => {
+        Root.run();
+      });
+      await root.waitRender();
+      const workerRow3 = workerTable.querySelectorAll('tbody tr.ant-table-row')[3];
+      const workerDeleteBtn = [...workerRow3.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Delete'
+      )!;
+      await act(async () => {
+        workerDeleteBtn.click();
+        Root.run();
+      });
+      await root.waitRender();
+      expect(cellTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(rowTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+      expect(workerTable.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(3);
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 7. Readout & shared data bindings (cascader, checkbox, transfer, tree, tree-select)
+    for (const [name, expectedText] of [
+      ['cascader', 'Path: us / ca / sf'],
+      ['checkbox', 'Options group selected: Apple, Orange'],
+      ['transfer', 'Target keys: 2, 3'],
+      ['tree', 'Checked: 0-0-0-0'],
+      ['tree-select', 'Selected single value: leaf1'],
+    ] as const) {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules[`../../../examples/browser/ui/${name}.ticlo`]) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      expect(root.div.textContent, `${name} readout`).toContain(expectedText);
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 7. ui/form validation, submission, reset, and dynamic ui:form-list rows
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/form.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+
+      const cards = [...root.div.querySelectorAll<HTMLElement>('.ant-card')];
+      expect(cards).toHaveLength(2);
+      const [profileCard, teamCard] = cards;
+
+      const submitBtn = profileCard.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      expect(submitBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        submitBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      });
+      expect(profileCard.textContent).toContain('"username": "alice"');
+      expect(profileCard.textContent).toContain('"email": "alice@example.com"');
+      expect(profileCard.textContent).toContain('"role": "admin"');
+
+      const emailInput = profileCard.querySelector<HTMLInputElement>('input[placeholder="Enter email"]')!;
+      expect(emailInput).toBeInstanceOf(HTMLInputElement);
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(emailInput, 'not-an-email');
+        emailInput.dispatchEvent(new Event('input', {bubbles: true}));
+      });
+      await act(async () => {
+        submitBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      });
+      expect(profileCard.textContent).toContain('Please enter a valid email address');
+
+      const teamSubmitBtn = teamCard.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      expect(teamSubmitBtn).toBeInstanceOf(HTMLButtonElement);
+      await act(async () => {
+        teamSubmitBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      });
+      expect(teamCard.textContent).toContain('"members"');
+      expect(teamCard.textContent).toContain('"name": "Alice"');
+
+      const addMemberBtn = teamCard.querySelector<HTMLButtonElement>('.ticl-form-list-add')!;
+      expect(addMemberBtn).toBeInstanceOf(HTMLButtonElement);
+      expect(teamCard.querySelectorAll('.ticl-form-list-row')).toHaveLength(1);
+      await act(async () => {
+        addMemberBtn.click();
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+      expect(teamCard.querySelectorAll('.ticl-form-list-row')).toHaveLength(2);
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+  });
+
+  it('reuses cssVar.key across shared dark groups in ui/theme example with readable dark tokens', async () => {
+    const flow = new Flow();
+    flow.load(JSON.parse(uiModules['../../../examples/browser/ui/theme.ticlo']) as DataMap);
+    Root.run();
+    await root.waitRender(<TicloPage block={flow} />);
+
+    const cards = [...root.div.querySelectorAll<HTMLElement>('.ant-card')];
+    expect(cards).toHaveLength(3);
+    const [customCard, darkCard, sharedDarkCard] = cards;
+
+    expect(customCard.classList.contains('shared-dark-purple')).toBe(false);
+    expect(darkCard.classList.contains('shared-dark-purple')).toBe(true);
+    expect(sharedDarkCard.classList.contains('shared-dark-purple')).toBe(true);
+
+    const tokenStyles = [...document.head.querySelectorAll('style[data-token-hash="shared-dark-purple"]')].filter(
+      (style) => style.textContent?.includes('--ant-color-primary:')
+    );
+    expect(tokenStyles).toHaveLength(1);
+
+    for (const card of [darkCard, sharedDarkCard]) {
+      const styles = getComputedStyle(card);
+      expect(styles.getPropertyValue('--ant-color-bg-container').trim().toLowerCase()).toBe('#141414');
+      expect(styles.getPropertyValue('--ant-color-text-heading').trim()).toMatch(/^rgba\(\s*255,\s*255,\s*255/);
+    }
+
+    await root.waitRender(<div />);
+    flow.destroy();
   });
 });

@@ -29,6 +29,7 @@ import {CustomPropertyReorder} from './PropertyReorder.ts';
 import {t} from '../component/LocalizedLabel.tsx';
 import {getDescModule} from '../util/FunctionModule.ts';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
+import {BlockStagePropertyListContext} from '../popup/PropertyDropdown.tsx';
 
 function descToEditor(
   conn: ClientConn,
@@ -187,9 +188,10 @@ interface Props {
   paths: string[];
   funcModule?: string;
   style?: React.CSSProperties;
+  fromBlockStage?: boolean;
 
   // minimal is used when PropertyList is shown as popup, like in the ServiceEditor
-  mode?: 'minimal' | 'subBlock';
+  mode?: 'minimal' | 'bindingBlock' | 'blockSlot';
 }
 
 interface State {
@@ -312,6 +314,14 @@ export class PropertyList extends MultiSelectComponent<Props, State, BlockLoader
   };
 
   renderImpl() {
+    return (
+      <BlockStagePropertyListContext.Provider value={!!this.props.fromBlockStage}>
+        {this.renderProperties()}
+      </BlockStagePropertyListContext.Provider>
+    );
+  }
+
+  renderProperties() {
     const {conn, paths, style, mode, funcModule} = this.props;
     const {showConfig, showAttribute, showCustom, showAddCustomPopup} = this.state;
 
@@ -377,7 +387,7 @@ export class PropertyList extends MultiSelectComponent<Props, State, BlockLoader
         break;
       }
     }
-    if (mode === 'subBlock') {
+    if (mode === 'bindingBlock') {
       propMerger.remove('#output');
     }
     const firstLoader: BlockLoader = this.loaders.entries().next().value[1];
@@ -428,20 +438,27 @@ export class PropertyList extends MultiSelectComponent<Props, State, BlockLoader
         customExpand = showCustom ? 'opened' : 'closed';
       }
       return (
-        <div className="ticl-e-property-list" style={style}>
-          <PropertyEditor
-            name="#is"
-            paths={paths}
-            conn={conn}
-            funcDesc={funcDesc}
-            propDesc={configDescs['#is']}
-            funcModule={funcModule}
-          />
+        <div
+          className={`ticl-e-property-list${mode === 'blockSlot' ? ' ticl-e-property-list-child' : ''}`}
+          style={style}
+        >
+          {mode !== 'blockSlot' ? (
+            <>
+              <PropertyEditor
+                name="#is"
+                paths={paths}
+                conn={conn}
+                funcDesc={funcDesc}
+                propDesc={configDescs['#is']}
+                funcModule={funcModule}
+              />
 
-          {children.length ? (
-            <div className="ticl-e-property-divider">
-              <div className="ticl-e-h-line" />
-            </div>
+              {children.length ? (
+                <div className="ticl-e-property-divider">
+                  <div className="ticl-e-h-line" />
+                </div>
+              ) : null}
+            </>
           ) : null}
           {children}
 

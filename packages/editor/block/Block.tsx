@@ -46,6 +46,24 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
     this._rootNode = node;
   };
 
+  private scrollToSelection() {
+    const {item} = this.props;
+    if (!item.revealOnRender || !item.descLoaded || !this._rootNode) return;
+    item.revealOnRender = false;
+    const selected = this._rootNode.querySelector('.ticl-e-block-addon-selected') ?? this._rootNode;
+    selected.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
+
+  componentDidMount() {
+    super.componentDidMount();
+    this.scrollToSelection();
+  }
+
+  componentDidUpdate(previous: BlockViewProps) {
+    super.componentDidUpdate(previous);
+    this.scrollToSelection();
+  }
+
   renderXYW(x: number, y: number, w: number) {
     if (this._rootNode) {
       this._rootNode.style.left = `${x}px`;
@@ -402,6 +420,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
     const {moving, footDropping, addonDropping, resizing} = this.state;
     const FullView = item.desc.view as new () => React.Component<BlockWidgetProps>;
 
+    const selectedAddon = item.selectedAddon && <BlockAddons item={item} selectedAddon={item.selectedAddon} />;
     const classNames: string[] = [];
     if (item.selected) {
       classNames.push('ticl-e-block-selected');
@@ -439,6 +458,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
           onDragLeaveT={this.onDragLeaveFoot}
         >
           <FullView conn={item.conn} path={item.path} updateViewHeight={item.setViewH} />
+          {selectedAddon}
           <BlockStatus conn={item.conn} path={item.path} />
           {this.renderWidthDrag()}
         </DragDropDiv>
@@ -492,6 +512,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
                 </div>
               </div>
               <BlockStatus conn={item.conn} path={item.path} />
+              {selectedAddon}
               {this.renderWidthDrag()}
             </div>
           );
@@ -531,6 +552,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
           <div ref={this.getRef} className={classNames.join(' ')} style={{...colorStyle, top: item.y, left: item.x}}>
             <div className="ticl-e-block-min-bound" />
             {this.renderHead(icon, null, true)}
+            {selectedAddon}
             <BlockStatus conn={item.conn} path={item.path} />
           </div>
         );

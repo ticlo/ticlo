@@ -45,7 +45,7 @@ export function snapshotEvent(event: unknown): ScalarEventSnapshot | undefined {
 
 /** Serializable Ticlo event carrying a sanitized scalar/DTO payload. */
 export class UiEvent<T extends Record<string, unknown> = Record<string, unknown>> extends Event<T> {
-  toArrow() {
+  toJsonEsc() {
     return {type: this.type, data: this.data};
   }
 }

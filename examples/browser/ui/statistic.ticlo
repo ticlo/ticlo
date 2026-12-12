@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Numeric metrics with precision/affixes and live countdown/countup timers."
@@ -51,29 +51,32 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "users",
-            "revenue",
-            "growth",
-            "feedback"
+            "usersStatistic",
+            "revenueStatistic",
+            "growthStatistic",
+            "feedbackStatistic"
           ],
           "style": {
             "gap": 32,
             "flexWrap": "wrap"
           },
-          "users": {
+          "usersStatistic": {
             "#is": "ui:statistic",
             "title": "Active Users",
             "value": 112893
           },
-          "revenue": {
+          "revenueStatistic": {
             "#is": "ui:statistic",
             "title": "Account Balance (CNY)",
             "value": 112893.456,
             "precision": 2,
             "prefix": "¥"
           },
-          "growth": {
+          "growthStatistic": {
             "#is": "ui:statistic",
+            "#optional": [
+              "props"
+            ],
             "title": "Active Rate",
             "value": 11.28,
             "precision": 2,
@@ -90,7 +93,7 @@
               }
             }
           },
-          "feedback": {
+          "feedbackStatistic": {
             "#is": "ui:statistic",
             "title": "Feedback",
             "value": 1128,
@@ -111,28 +114,28 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "countdown",
-            "dayFormat",
-            "countup"
+            "countdownStatisticTimer",
+            "dayFormatStatisticTimer",
+            "countupStatisticTimer"
           ],
           "style": {
             "gap": 36,
             "flexWrap": "wrap"
           },
-          "countdown": {
+          "countdownStatisticTimer": {
             "#is": "ui:statistic-timer",
             "type": "countdown",
             "title": "Countdown (HH:mm:ss)",
             "value": 1893456000000
           },
-          "dayFormat": {
+          "dayFormatStatisticTimer": {
             "#is": "ui:statistic-timer",
             "type": "countdown",
             "title": "Day Format",
             "value": 1893456000000,
             "format": "D 天 H 时 m 分 s 秒"
           },
-          "countup": {
+          "countupStatisticTimer": {
             "#is": "ui:statistic-timer",
             "type": "countup",
             "title": "Elapsed Countup",

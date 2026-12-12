@@ -5,8 +5,8 @@ import {getPlaneInverse, getStageElementGeometry, projectPoint} from './StageGeo
 
 interface MoveTarget {
   block: Block;
-  embeddedBlock: Block | null;
-  createEmbeddedBlock: boolean;
+  bindingBlock: Block | null;
+  createBindingBlock: boolean;
   style: Record<string, unknown>;
   x: 'left' | 'right';
   y: 'top' | 'bottom';
@@ -66,15 +66,15 @@ function getMoveTarget(block: Block, element: Element): MoveTarget | null {
   const computed = element.ownerDocument.defaultView.getComputedStyle(element);
   if (computed.position !== 'absolute') return null;
   const property = block.getProperty('style', false);
-  const embeddedBlock = property?._embeddedBlockSlot?.getValue();
-  const ownEmbeddedBlock =
-    embeddedBlock instanceof Block &&
-    embeddedBlock.getParent() === block &&
-    embeddedBlock.getValue('#is') === 'html:create-style';
-  if (!ownEmbeddedBlock && (property?._bindingPath != null || property?._bindingSource)) return null;
+  const bindingBlock = property?._bindingBlockSlot?.getValue();
+  const ownBindingBlock =
+    bindingBlock instanceof Block &&
+    bindingBlock.getParent() === block &&
+    bindingBlock.getValue('#is') === 'html:create-style';
+  if (!ownBindingBlock && (property?._bindingPath != null || property?._bindingSource)) return null;
   const saved = property?._saved;
   if (
-    !ownEmbeddedBlock &&
+    !ownBindingBlock &&
     saved != null &&
     (typeof saved !== 'object' || Array.isArray(saved) || saved instanceof Block)
   )
@@ -82,20 +82,20 @@ function getMoveTarget(block: Block, element: Element): MoveTarget | null {
   const value = block.getValue('style');
   const style: Record<string, unknown> = value && typeof value === 'object' ? {...value} : {};
   const defined = (name: string) => {
-    const prop = ownEmbeddedBlock && embeddedBlock.getProperty(name, false);
+    const prop = ownBindingBlock && bindingBlock.getProperty(name, false);
     return style[name] != null || (prop && (prop._saved !== undefined || prop._bindingPath != null));
   };
   const x = !defined('left') && defined('right') ? 'right' : 'left';
   const y = !defined('top') && defined('bottom') ? 'bottom' : 'top';
-  const optionalValue = ownEmbeddedBlock && embeddedBlock.getValue('#optional');
+  const optionalValue = ownBindingBlock && bindingBlock.getValue('#optional');
   const optional: string[] = Array.isArray(optionalValue) ? optionalValue.slice() : [];
   const addOptional = !optional.includes(x) || !optional.includes(y);
   if (!optional.includes(x)) optional.push(x);
   if (!optional.includes(y)) optional.push(y);
   return {
     block,
-    embeddedBlock: ownEmbeddedBlock ? embeddedBlock : null,
-    createEmbeddedBlock: !ownEmbeddedBlock && saved == null,
+    bindingBlock: ownBindingBlock ? bindingBlock : null,
+    createBindingBlock: !ownBindingBlock && saved == null,
     style,
     x,
     y,
@@ -284,12 +284,12 @@ export function createStageMove(
     [target.y]: target.top + (target.y === 'bottom' ? -dy : dy),
   });
   const cancel = () => {
-    for (const {block, embeddedBlock, x, y, addOptional} of targets) {
-      if (block._destroyed || embeddedBlock?._destroyed) continue;
-      if (embeddedBlock) {
-        if (addOptional) restore(embeddedBlock.getProperty('#optional', false));
-        restore(embeddedBlock.getProperty(x, false));
-        restore(embeddedBlock.getProperty(y, false));
+    for (const {block, bindingBlock, x, y, addOptional} of targets) {
+      if (block._destroyed || bindingBlock?._destroyed) continue;
+      if (bindingBlock) {
+        if (addOptional) restore(bindingBlock.getProperty('#optional', false));
+        restore(bindingBlock.getProperty(x, false));
+        restore(bindingBlock.getProperty(y, false));
       } else {
         restore(block.getProperty('style', false));
       }
@@ -302,12 +302,12 @@ export function createStageMove(
       dx = Math.abs(delta.x) < 1e-9 ? 0 : delta.x;
       dy = Math.abs(delta.y) < 1e-9 ? 0 : delta.y;
       for (const target of targets) {
-        const {block, embeddedBlock, optional, addOptional} = target;
-        if (block._destroyed || embeddedBlock?._destroyed) continue;
+        const {block, bindingBlock, optional, addOptional} = target;
+        if (block._destroyed || bindingBlock?._destroyed) continue;
         const values = positions(target);
-        if (embeddedBlock) {
-          if (addOptional) embeddedBlock.updateValue('#optional', optional);
-          for (const [name, value] of Object.entries(values)) embeddedBlock.updateValue(name, value);
+        if (bindingBlock) {
+          if (addOptional) bindingBlock.updateValue('#optional', optional);
+          for (const [name, value] of Object.entries(values)) bindingBlock.updateValue(name, value);
         } else {
           block.updateValue('style', {...target.style, ...values});
         }
@@ -321,16 +321,16 @@ export function createStageMove(
       let changed = false;
       for (const target of targets) {
         const {block, style, optional, addOptional} = target;
-        let {embeddedBlock} = target;
-        if (block._destroyed || embeddedBlock?._destroyed) continue;
+        let {bindingBlock} = target;
+        if (block._destroyed || bindingBlock?._destroyed) continue;
         const values = positions(target);
-        if (target.createEmbeddedBlock) {
-          embeddedBlock = block.createEmbeddedBlock('style');
-          embeddedBlock.setValue('#is', 'html:create-style');
+        if (target.createBindingBlock) {
+          bindingBlock = block.createBindingBlock('style');
+          bindingBlock.setValue('#is', 'html:create-style');
         }
-        if (embeddedBlock) {
-          if (addOptional) embeddedBlock.setValue('#optional', optional);
-          for (const [name, value] of Object.entries(values)) embeddedBlock.setValue(name, value);
+        if (bindingBlock) {
+          if (addOptional) bindingBlock.setValue('#optional', optional);
+          for (const [name, value] of Object.entries(values)) bindingBlock.setValue(name, value);
         } else {
           block.setValue('style', {...style, ...values});
         }

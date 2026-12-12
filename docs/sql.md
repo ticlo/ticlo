@@ -66,11 +66,11 @@ SQLite (`sqlite-client`), PostgreSQL (`postgres-client`), and MySQL
 (`mysql-client`) appear under Database in the function selector.
 For existing flows, update the saved function IDs to the corresponding IDs below.
 
-| Previous ID | Current ID |
-| --- | --- |
-| `database:sqlite` | `sqlite:client` |
+| Previous ID         | Current ID        |
+| ------------------- | ----------------- |
+| `database:sqlite`   | `sqlite:client`   |
 | `database:postgres` | `postgres:client` |
-| `database:mysql` | `mysql:client` |
+| `database:mysql`    | `mysql:client`    |
 
 ### SQLite
 
@@ -158,7 +158,7 @@ GitHub Actions supplies both URLs through service containers.
 Choose `auth:password` in the Block's `auth` field or bind it to an existing
 password Auth Block. The database Block keeps its password in
 [`#secret`](runtime-lifecycle.md#block-secrets). An existing
-embedded [`system:env` Block](runtime-lifecycle.md#system-functions) can supply it.
+binding [`system:env` Block](runtime-lifecycle.md#system-functions) can supply it.
 Leave `auth` empty for connections without a password.
 
 To upgrade a saved Flow that already sets `#secret` directly or through a

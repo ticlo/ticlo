@@ -68,12 +68,13 @@ import {
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 export type UiIconComponent = ComponentType<{
   className?: string;
@@ -172,21 +173,34 @@ const iconPropMap = {
   size: {value: UiValues.optionalNumber},
   color: {value: UiValues.optionalString},
   spin: {value: UiValues.optionalBoolean},
+};
+
+const iconOptionalMap = {
   rotate: {value: UiValues.optionalNumber},
+  onClick: UiOptional.event,
 };
 
 const iconOmitKeys = new Set(['children', 'ref', 'component']);
 
 export function UiIcon({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
-  const {name, size, color, spin, rotate} = useBlockProps(block, iconPropMap);
+  const {style, className, ref, wrap} = useUiComp<HTMLSpanElement>(block, {noChildren: true});
+  const {name, size, color, spin} = useBlockProps(block, iconPropMap);
+  const {
+    optional: {rotate, onClick: emitOnClick},
+    nativeProps,
+  } = useUiOptional(block, iconOptionalMap);
 
   const IconComponent = name ? uiIcons.get(name) : undefined;
   if (!IconComponent) return null;
 
-  const onClick = composeCallbacks(nativeProps?.onClick, (event: React.MouseEvent<HTMLElement>) => {
-    emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
-  });
+  const onClick = composeCallbacks(
+    nativeProps?.onClick,
+    emitOnClick
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          emitUiEvent(block, 'onClick', 'click', snapshotEvent(event));
+        }
+      : undefined
+  );
 
   const extraStyle: React.CSSProperties | undefined =
     size !== undefined || color !== undefined || spin === false
@@ -224,7 +238,7 @@ globalFunctions.addFactory(
     icon: 'antd:star',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'name', type: 'combo-box', options: defaultUiIconNames},
       {name: 'size', type: 'number', min: 1},

@@ -30,10 +30,10 @@
       }
     },
     "#order": [
-      "area",
-      "line"
+      "areaSeries",
+      "lineSeries"
     ],
-    "area": {
+    "areaSeries": {
       "#is": "chart:series",
       "label": "Forecast area",
       "dataset": {
@@ -51,7 +51,7 @@
         "tension": 0.35
       }
     },
-    "line": {
+    "lineSeries": {
       "#is": "chart:series",
       "label": "Actual line",
       "dataset": {

@@ -1,0 +1,48 @@
+managed:
+  '@name': 可编辑表格 # translated from: Managed Table
+  data:
+    '@name': 数据 # translated from: Data
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      auto: 自动 # translated from: Auto
+      object: 对象数组 # translated from: Object Array
+      matrix: 矩阵 # translated from: Matrix
+  rowKey:
+    '@name': 行主键 # translated from: Row Key
+  update:
+    '@name': 更新事件 # translated from: Update
+  lastAction:
+    '@name': 最近操作 # translated from: Last Action
+
+'edit-event':
+  '@name': 表格编辑事件 # translated from: Edit Event
+  action:
+    '@name': 操作 # translated from: Action
+    '@options':
+      updateCell: 更新单元格 # translated from: Update Cell
+      updateRow: 更新整行 # translated from: Update Row
+      addRow: 新增行 # translated from: Add Row
+      deleteRow: 删除行 # translated from: Delete Row
+      replaceAll: 替换全部 # translated from: Replace All
+  rowKey:
+    '@name': 行主键 # translated from: Row Key
+  column:
+    '@name': 列名 # translated from: Column
+  value:
+    '@name': 值 # translated from: Value
+  values:
+    '@name': 字段集合 # translated from: Values
+  row:
+    '@name': 行数据 # translated from: Row
+  rowIndex:
+    '@name': 行序号 # translated from: Row Index
+  position:
+    '@name': 插入位置 # translated from: Position
+    '@options':
+      end: 末尾 # translated from: End
+      start: 开头 # translated from: Start
+  index:
+    '@name': 插入索引 # translated from: Index
+  data:
+    '@name': 数据 # translated from: Data

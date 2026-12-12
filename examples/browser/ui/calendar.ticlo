@@ -9,7 +9,7 @@
       "#is": "react:vertical",
       "#order": [
         "header",
-        "calCard"
+        "calendarCard"
       ],
       "style": {
         "left": 24,
@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,44 +35,67 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Compact card calendar with Luxon date selection and month/year mode switching."
         }
       },
-      "calCard": {
+      "calendarCard": {
         "#is": "ui:card",
         "title": "Card Calendar",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "cal",
-            "readout"
+            "calendar",
+            "readoutText"
           ],
           "style": {
             "gap": 12
           },
-          "cal": {
+          "calendar": {
             "#is": "ui:calendar",
+            "#optional": [
+              "modeOutput"
+            ],
             "fullscreen": false,
             "value": "2026-06-15",
             "style": {
               "width": 340,
               "border": "1px solid #f0f0f0",
               "borderRadius": 8
-            }
+            },
+            "@b-p": [
+              "modeOutput"
+            ],
+            "@b-xyw": [
+              36,
+              84,
+              180
+            ]
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              204
+            ],
             "~content": {
               "#is": "join",
               "0": "Mode: ",
-              "~1": "##.##.cal.modeOutput"
+              "~1": "##.##.calendar.modeOutput",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Standalone checkboxes, indeterminate state, and checkbox groups via options or child blocks."
@@ -51,32 +51,35 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "basic",
-            "indeterminate",
-            "disabledOff",
-            "disabledOn"
+            "basicCheckbox",
+            "indeterminateCheckbox",
+            "disabledOffCheckbox",
+            "disabledOnCheckbox"
           ],
           "style": {
             "gap": 16,
             "flexWrap": "wrap"
           },
-          "basic": {
+          "basicCheckbox": {
             "#is": "ui:checkbox",
             "checked": true,
             "content": "Remember me"
           },
-          "indeterminate": {
+          "indeterminateCheckbox": {
             "#is": "ui:checkbox",
+            "#optional": [
+              "indeterminate"
+            ],
             "indeterminate": true,
             "content": "Indeterminate"
           },
-          "disabledOff": {
+          "disabledOffCheckbox": {
             "#is": "ui:checkbox",
             "disabled": true,
             "checked": false,
             "content": "Disabled unchecked"
           },
-          "disabledOn": {
+          "disabledOnCheckbox": {
             "#is": "ui:checkbox",
             "disabled": true,
             "checked": true,
@@ -88,64 +91,101 @@
         "#is": "ui:card",
         "title": "Checkbox Groups",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
-            "optGroup",
-            "childGroup",
-            "readout"
+            "optionsCheckboxGroup",
+            "childrenCheckboxGroup",
+            "readoutText"
           ],
           "style": {
             "gap": 12
           },
-          "optGroup": {
+          "optionsCheckboxGroup": {
             "#is": "ui:checkbox-group",
             "options": "Apple, Pear, Orange",
             "value": [
               "Apple",
               "Orange"
+            ],
+            "@b-p": [
+              "value"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              180
             ]
           },
-          "childGroup": {
+          "childrenCheckboxGroup": {
             "#is": "ui:checkbox-group",
             "value": [
               "design"
             ],
-            "#order": [
-              "cb1",
-              "cb2",
-              "cb3"
+            "@b-xyw": [
+              36,
+              156,
+              180
             ],
-            "cb1": {
+            "#order": [
+              "checkbox1",
+              "checkbox2",
+              "checkbox3"
+            ],
+            "checkbox1": {
               "#is": "ui:checkbox",
               "value": "design",
               "content": "Design"
             },
-            "cb2": {
+            "checkbox2": {
               "#is": "ui:checkbox",
               "value": "runtime",
               "content": "Runtime"
             },
-            "cb3": {
+            "checkbox3": {
               "#is": "ui:checkbox",
               "value": "docs",
               "content": "Docs",
               "disabled": true
             }
           },
-          "readout": {
+          "joinSelected": {
+            "#is": "join",
+            "[]": 1,
+            "separator": ", ",
+            "~0": "##.optionsCheckboxGroup.value",
+            "@b-p": [
+              "0",
+              "separator",
+              "#output"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              192
+            ]
+          },
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              552,
+              36,
+              216
+            ],
             "~content": {
               "#is": "join",
               "0": "Options group selected: ",
-              "~1": {
-                "#is": "join",
-                "separator": ", ",
-                "~0": "##.##.##.optGroup.value"
-              }
+              "~1": "##.##.joinSelected.#output",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }

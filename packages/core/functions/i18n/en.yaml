@@ -13,6 +13,8 @@
     '@name': Repeat
   data:
     '@name': Data
+  table:
+    '@name': Table
   sql:
     '@name': SQL
   database:
@@ -94,6 +96,12 @@
     '@name': 'Widget'
     '@options':
       'web-authorization': 'Web Authorization'
+  '@d-lock':
+    '@name': 'Lock'
+  '@d-seal':
+    '@name': 'Seal'
+  '@d-hide':
+    '@name': 'Hide'
 
 log:
   '@name': Log

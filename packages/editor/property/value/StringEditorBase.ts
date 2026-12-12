@@ -4,7 +4,10 @@ import {ValueEditorProps} from './ValueEditorBase.ts';
 
 const {TextArea} = Input;
 
-export abstract class StringEditorBase extends React.PureComponent<ValueEditorProps, any> {
+export abstract class StringEditorBase<
+  P extends ValueEditorProps = ValueEditorProps,
+  S = any,
+> extends React.PureComponent<P, S> {
   // this is not a state because in commitChange() editorValue is changed but we don't want a re-render until prop change
   _pendingValue: any = null;
 

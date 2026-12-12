@@ -73,8 +73,14 @@
     '@name': Italic
   ellipsis:
     '@name': Ellipsis
+  shimmer:
+    '@name': Shimmer
   content:
     '@name': Content
+  show:
+    '@name': Show
+  hide:
+    '@name': Hide
 
 button:
   '@name': Button
@@ -391,6 +397,11 @@ segmented:
 
 input-number:
   '@name': Input Number
+  mode:
+    '@name': Mode
+    '@options':
+      input: Input
+      spinner: Spinner
   stringMode:
     '@name': String Mode
   controls:
@@ -409,6 +420,8 @@ input-number:
       underlined: Underlined
   onStep:
     '@name': On Step
+  onClear:
+    '@name': On Clear
 
 slider:
   '@name': Slider
@@ -540,6 +553,11 @@ alert:
       info: Info
       warning: Warning
       error: Error
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      filled: Filled
   showIcon:
     '@name': Show Icon
   closable:
@@ -1098,6 +1116,8 @@ cascader:
     '@name': Multiple
   changeOnSelect:
     '@name': Change On Select
+  checkStrictly:
+    '@name': Check Strictly
   expandTrigger:
     '@name': Expand Trigger
     '@options':
@@ -1843,6 +1863,21 @@ table:
     '@name': Sorter Output
   filtersOutput:
     '@name': Filters Output
+  editMode:
+    '@name': Edit Mode
+    '@options':
+      none: None
+      cell: Cell
+      row: Row
+      inline: Inline
+  allowAdd:
+    '@name': Allow Add
+  allowDelete:
+    '@name': Allow Delete
+  newRowDefaults:
+    '@name': New Row Defaults
+  onEdit:
+    '@name': On Edit
   onRowClick:
     '@name': On Row Click
   onRowDoubleClick:
@@ -1885,6 +1920,20 @@ table-column:
     '@name': Data Index
   renderOptions:
     '@name': Render Options
+  editable:
+    '@name': Editable
+  editType:
+    '@name': Edit Type
+    '@options':
+      auto: Auto
+      text: Text
+      number: Number
+      boolean: Boolean
+      select: Select
+      date: Date
+      color: Color
+  editOptions:
+    '@name': Edit Options
   align:
     '@name': Align
     '@options':
@@ -1955,5 +2004,208 @@ table-column:
     '@name': Filtered Value
   defaultFilteredValue:
     '@name': Default Filtered Value
+  callbackRefs:
+    '@name': Callback Refs
+
+listy:
+  '@name': Listy
+  items:
+    '@name': Items
+  rowKey:
+    '@name': Row Key
+  itemWorker:
+    '@name': Item Worker
+  height:
+    '@name': Height
+  virtual:
+    '@name': Virtual Scroll
+  rowHoverable:
+    '@name': Row Hoverable
+  groupBy:
+    '@name': Group By
+  sticky:
+    '@name': Sticky Header
+  labelField:
+    '@name': Label Field
+  descriptionField:
+    '@name': Description Field
+  groupHeaderWorker:
+    '@name': Group Header Worker
+  scrollWidth:
+    '@name': Scroll Width
+  scrollTo:
+    '@name': Scroll To
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+  onItemClick:
+    '@name': On Item Click
+  onScroll:
+    '@name': On Scroll
+  callbackRefs:
+    '@name': Callback Refs
+
+form:
+  '@name': Form
+  layout:
+    '@name': Layout
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+      inline: Inline
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  initialValues:
+    '@name': Initial Values
+  labelCol:
+    '@name': Label Col
+  wrapperCol:
+    '@name': Wrapper Col
+  colon:
+    '@name': Colon
+  name:
+    '@name': Name
+  labelAlign:
+    '@name': Label Align
+    '@options':
+      left: Left
+      right: Right
+  labelWrap:
+    '@name': Label Wrap
+  requiredMark:
+    '@name': Required Mark
+    '@options':
+      optional: Optional
+  preserve:
+    '@name': Preserve
+  scrollToFirstError:
+    '@name': Scroll To First Error
+  validateTrigger:
+    '@name': Validate Trigger
+  validateMessages:
+    '@name': Validate Messages
+  submit:
+    '@name': Submit
+  reset:
+    '@name': Reset
+  validate:
+    '@name': Validate
+  setValues:
+    '@name': Set Values
+  values:
+    '@name': Values
+  submittedValues:
+    '@name': Submitted Values
+  errors:
+    '@name': Errors
+  onFinish:
+    '@name': On Finish
+  onFinishFailed:
+    '@name': On Finish Failed
+  onValuesChange:
+    '@name': On Values Change
+  onFieldsChange:
+    '@name': On Fields Change
+  callbackRefs:
+    '@name': Callback Refs
+
+form-item:
+  '@name': Form Item
+  name:
+    '@name': Name
+  label:
+    '@name': Label
+  required:
+    '@name': Required
+  rules:
+    '@name': Rules
+  initialValue:
+    '@name': Initial Value
+  tooltip:
+    '@name': Tooltip
+  extra:
+    '@name': Extra
+  help:
+    '@name': Help
+  layout:
+    '@name': Layout
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  labelAlign:
+    '@name': Label Align
+    '@options':
+      left: Left
+      right: Right
+  labelCol:
+    '@name': Label Col
+  wrapperCol:
+    '@name': Wrapper Col
+  colon:
+    '@name': Colon
+  hasFeedback:
+    '@name': Has Feedback
+  validateStatus:
+    '@name': Validate Status
+    '@options':
+      success: Success
+      warning: Warning
+      error: Error
+      validating: Validating
+  validateTrigger:
+    '@name': Validate Trigger
+  validateFirst:
+    '@name': Validate First
+    '@options':
+      parallel: Parallel
+  validateDebounce:
+    '@name': Validate Debounce
+  dependencies:
+    '@name': Dependencies
+  hidden:
+    '@name': Hidden
+  noStyle:
+    '@name': No Style
+  preserve:
+    '@name': Preserve
+  callbackRefs:
+    '@name': Callback Refs
+
+form-list:
+  '@name': Form List
+  name:
+    '@name': Name
+  itemWorker:
+    '@name': Item Worker
+  initialValue:
+    '@name': Initial Value
+  rules:
+    '@name': Rules
+  allowAdd:
+    '@name': Allow Add
+  allowRemove:
+    '@name': Allow Remove
+  addText:
+    '@name': Add Text
+  newItemDefaults:
+    '@name': New Item Defaults
+  allowReorder:
+    '@name': Allow Reorder
+  minCount:
+    '@name': Min Count
+  maxCount:
+    '@name': Max Count
+  add:
+    '@name': Add
+  count:
+    '@name': Count
+  errors:
+    '@name': Errors
   callbackRefs:
     '@name': Callback Refs

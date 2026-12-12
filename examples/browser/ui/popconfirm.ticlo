@@ -1,18 +1,5 @@
 {
   "#is": "",
-  "status": "Waiting for confirmation",
-  "onConfirmed": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.demoCard.row.delBtn.#-confirm.onConfirm",
-    "~input0": "##.status",
-    "target0": "Confirmed deletion!"
-  },
-  "onCancelled": {
-    "#is": "set-state",
-    "~#call": "##.#main.page.demoCard.row.delBtn.#-confirm.onCancel",
-    "~input0": "##.status",
-    "target0": "Cancelled deletion"
-  },
   "#main": {
     "#is": "react:absolute",
     "#order": [
@@ -35,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -48,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Lightweight confirmation popover with onConfirm / onCancel events."
@@ -63,33 +50,88 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "delBtn",
-            "readout"
+            "deleteButton",
+            "readoutTag"
           ],
           "style": {
             "gap": 16,
             "alignItems": "center"
           },
-          "delBtn": {
+          "deleteButton": {
             "#is": "ui:button",
             "danger": true,
             "content": "Delete Item",
-            "#addon": [
-              "#-confirm"
+            "@b-xyw": [
+              36,
+              36,
+              180
             ],
-            "#-confirm": {
+            "#addon": [
+              "#-popconfirm"
+            ],
+            "#-popconfirm": {
               "#is": "ui:popconfirm",
+              "#optional": [
+                "okType",
+                "onConfirm",
+                "onCancel"
+              ],
               "title": "Delete the task?",
               "description": "Are you sure you want to delete this task?",
               "okText": "Yes",
               "cancelText": "No",
-              "okType": "primary"
+              "okType": "primary",
+              "@b-p": [
+                "title",
+                "onConfirm",
+                "onCancel"
+              ]
             }
           },
-          "readout": {
+          "readoutTag": {
             "#is": "ui:tag",
             "color": "blue",
-            "~content": "##.##.##.##.##.status"
+            "content": "Waiting for confirmation",
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              36,
+              192,
+              180
+            ]
+          },
+          "setConfirmState": {
+            "#is": "set-state",
+            "~#call": "##.deleteButton.#-popconfirm.onConfirm",
+            "~input0": "##.readoutTag.content",
+            "target0": "Confirmed deletion!",
+            "@b-p": [
+              "#call",
+              "input0",
+              "target0"
+            ],
+            "@b-xyw": [
+              288,
+              36,
+              240
+            ]
+          },
+          "setCancelState": {
+            "#is": "set-state",
+            "~#call": "##.deleteButton.#-popconfirm.onCancel",
+            "~input0": "##.readoutTag.content",
+            "target0": "Cancelled deletion",
+            "@b-p": [
+              "#call",
+              "input0",
+              "target0"
+            ],
+            "@b-xyw": [
+              288,
+              180,
+              240
+            ]
           }
         }
       }

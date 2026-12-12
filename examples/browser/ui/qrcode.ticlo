@@ -23,7 +23,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -36,7 +36,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Live input-bound QR code, custom colors, error correction levels, and status overlays."
@@ -51,27 +51,35 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "left",
-            "colored"
+            "leftColumn",
+            "coloredQrcode"
           ],
           "style": {
             "gap": 24,
             "alignItems": "center"
           },
-          "left": {
+          "leftColumn": {
             "#is": "react:vertical",
             "#order": [
-              "qr",
+              "qrcode",
               "urlInput"
             ],
             "style": {
               "gap": 10,
               "alignItems": "center"
             },
-            "qr": {
+            "qrcode": {
               "#is": "ui:qrcode",
               "~value": "##.urlInput.value",
-              "size": 140
+              "size": 140,
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                288,
+                36,
+                180
+              ]
             },
             "urlInput": {
               "#is": "ui:input",
@@ -79,11 +87,25 @@
               "placeholder": "Enter URL or text",
               "style": {
                 "width": 220
-              }
+              },
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                180
+              ]
             }
           },
-          "colored": {
+          "coloredQrcode": {
             "#is": "ui:qrcode",
+            "#optional": [
+              "color",
+              "bgColor",
+              "bordered",
+              "errorLevel"
+            ],
             "value": "https://ant.design",
             "type": "svg",
             "size": 140,
@@ -103,27 +125,27 @@
         "row": {
           "#is": "react:horizontal",
           "#order": [
-            "expired",
-            "loading",
-            "scanned"
+            "expiredQrcode",
+            "loadingQrcode",
+            "scannedQrcode"
           ],
           "style": {
             "gap": 20,
             "flexWrap": "wrap"
           },
-          "expired": {
+          "expiredQrcode": {
             "#is": "ui:qrcode",
             "value": "https://ticlo.org/expired",
             "size": 130,
             "status": "expired"
           },
-          "loading": {
+          "loadingQrcode": {
             "#is": "ui:qrcode",
             "value": "https://ticlo.org/loading",
             "size": 130,
             "status": "loading"
           },
-          "scanned": {
+          "scannedQrcode": {
             "#is": "ui:qrcode",
             "value": "https://ticlo.org/scanned",
             "size": 130,

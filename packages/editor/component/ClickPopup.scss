@@ -47,7 +47,7 @@
   cursor: pointer;
   transition: all 0.3s;
 
-  .anticon:first-child {
+  & > .anticon:first-child {
     min-width: 12px;
     margin-right: 8px;
   }
@@ -77,5 +77,22 @@
     bottom: 0;
     height: 14px;
     color: $text-color-light;
+  }
+}
+
+.ticl-e-binding-targets {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 4px 12px;
+}
+
+.ticl-e-binding-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  button {
+    margin-inline-start: auto;
   }
 }

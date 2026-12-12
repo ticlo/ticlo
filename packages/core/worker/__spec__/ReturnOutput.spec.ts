@@ -316,6 +316,49 @@ describe('Worker #return output', function () {
 
     expect(editor.applyChange()).toEqual(data);
     expect(functionModule.getDescToSend(':component')[0].tags).toBeUndefined();
+    expect(functionModule.getDescToSend(':component')[0].attributes).toBeUndefined();
+    flow.destroy();
+  });
+
+  it('populates designer attributes in collectDesc without polluting saved #desc', function () {
+    const flow = new Flow();
+    const functionModule = flow.getFuncModule();
+    functionModule.addFactory(null, {
+      id: ':view',
+      name: 'view',
+      tags: ['react-comp'],
+      childrenTags: ['react-comp'],
+    });
+    WorkerFunctionGen.registerType(
+      {
+        '#is': '',
+        '#inputs': {'#is': '', '#custom': [{name: '#order', type: 'array'}]},
+        '#main': {'#is': ':view'},
+        '#outputs': {'#is': ''},
+      },
+      {id: ':container', name: 'container'},
+      undefined,
+      functionModule
+    );
+    WorkerFunctionGen.registerType(
+      {
+        '#is': '',
+        '#main': {'#is': ':view'},
+        '#outputs': {'#is': ''},
+      },
+      {id: ':leaf', name: 'leaf'},
+      undefined,
+      functionModule
+    );
+    const containerEditor = FlowEditor.createFromFunction(flow, '#edit-container', ':container', null);
+    const savedContainer = containerEditor.applyChange() as DataMap;
+    expect(savedContainer['#desc']).toEqual({tags: ['react-comp'], childrenTags: ['react-comp']});
+    expect(functionModule.getDescToSend(':container')[0].attributes).toEqual(['@d-lock', '@d-seal', '@d-hide']);
+
+    const leafEditor = FlowEditor.createFromFunction(flow, '#edit-leaf', ':leaf', null);
+    const savedLeaf = leafEditor.applyChange() as DataMap;
+    expect(savedLeaf['#desc']).toEqual({tags: ['react-comp']});
+    expect(functionModule.getDescToSend(':leaf')[0].attributes).toEqual(['@d-lock', '@d-hide']);
     flow.destroy();
   });
 });

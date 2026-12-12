@@ -67,9 +67,11 @@ describe('RemoteStorage request compatibility', () => {
       fetch: fetch as typeof globalThis.fetch,
     });
 
-    // Case 1) URLs (including //) return as-is.
+    // Case 1) URLs (including // and data:) return as-is.
     expect(storage.resolveFilePath('https://cdn.example.com/a.txt', '+main')).toBe('https://cdn.example.com/a.txt');
     expect(storage.resolveFilePath('//cdn.example.com/proto.txt', '+main')).toBe('//cdn.example.com/proto.txt');
+    expect(storage.resolveFilePath('data:image/png;base64,AAA', '+main')).toBe('data:image/png;base64,AAA');
+    expect(storage.resolveFileUrl('data:image/png;base64,AAA', '+main')).toBe('data:image/png;base64,AAA');
     // Case 2) external paths default to returning as-is.
     expect(storage.resolveFilePath('/assets/logo.txt', '+main')).toBe('/assets/logo.txt');
     expect(storage.resolveFilePath('./rel.txt', '+main')).toBe('./rel.txt');

@@ -43,3 +43,6 @@ page-include:
       'on': 保持运行 # translated from: Keep On
       'off': 卸载 # translated from: Unload
       disable: 停用 # translated from: Disable
+
+create-array:
+  '@name': 创建数组 # translated from: Create Array

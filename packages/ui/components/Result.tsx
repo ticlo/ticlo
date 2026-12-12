@@ -5,13 +5,16 @@ import {metaKey, renderChildren, useBlockProps} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {
   mergeUiProps,
+  uiBlockSlot,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const resultStatuses = ['info', 'success', 'error', 'warning', '403', '404', '500'] as const;
 
@@ -19,15 +22,22 @@ const resultPropMap = {
   status: {value: UiValues.optionalSelect, options: resultStatuses},
   title: {value: UiValues.any},
   subTitle: {value: UiValues.any},
-  icon: {value: UiValues.any},
   extra: {value: UiValues.any},
+};
+
+const resultOptionalMap = {
+  icon: {value: UiValues.any},
 };
 
 const resultOmitKeys = new Set(['children', 'ref']);
 
 export function UiResult({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp(block);
-  const {status, title, subTitle, icon, extra} = useBlockProps(block, resultPropMap);
+  const {style, className, children, ref, wrap} = useUiComp(block);
+  const {status, title, subTitle, extra} = useBlockProps(block, resultPropMap);
+  const {
+    optional: {icon},
+    nativeProps,
+  } = useUiOptional(block, resultOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     status: status as ResultProps['status'],
@@ -47,8 +57,7 @@ export function UiResult({block}: {block: Block}) {
 }
 
 const resultOptional: Record<string, PropDesc> = {
-  icon: {name: 'icon', type: 'any'},
-  extra: {name: 'extra', type: 'any'},
+  icon: uiBlockSlot('icon'),
   props: uiNativePropsProperty,
 };
 
@@ -63,13 +72,14 @@ globalFunctions.addFactory(
     attributes: uiCommonAttributes,
     properties: [
       {name: 'status', type: 'select', options: resultStatuses, default: 'info'},
-      {name: 'title', type: 'any'},
-      {name: 'subTitle', type: 'any'},
+      uiNodeSlot('title'),
+      uiNodeSlot('subTitle'),
+      uiNodeSlot('extra'),
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: resultOptional,
-    optionalSuggestions: ['icon', 'extra'],
+    optionalSuggestions: ['icon'],
     init: {title: 'Result'},
   },
   'ui',

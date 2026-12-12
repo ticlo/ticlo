@@ -400,6 +400,7 @@ describe('mixed browser storage', () => {
   it('resolves StaticStorage URLs and BrowserLocal async ObjectURLs with cache invalidation', async () => {
     expect(storage.resolveFilePath('https://example.com/a.png')).toBe('https://example.com/a.png');
     expect(storage.resolveFilePath('//cdn.example.com/a.png')).toBe('//cdn.example.com/a.png');
+    expect(storage.resolveFilePath('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
     expect(storage.resolveFilePath('./rel.png', '+main')).toBe('./rel.png');
     expect(storage.resolveFilePath('+/entry.ticlo', '+main')).toBe(
       'https://static.example/files/proj/main/entry.ticlo'
@@ -427,5 +428,22 @@ describe('mixed browser storage', () => {
 
     await storage.deleteFile('BrowserLocal/pic.txt');
     expect(await storage.resolveFilePath('+/pic.txt', '+BrowserLocal')).toBeUndefined();
+  });
+
+  it('creates BrowserLocal files when crypto.randomUUID is unavailable', async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(Crypto.prototype, 'randomUUID');
+    Object.defineProperty(Crypto.prototype, 'randomUUID', {value: undefined, configurable: true});
+    try {
+      const first = await storage.uploadFile('BrowserLocal/no-random-uuid.ticlo', '{"value":1}');
+      expect(first.revision).toBeTruthy();
+      const second = await storage.uploadFile('BrowserLocal/no-random-uuid.ticlo', '{"value":2}', {
+        revision: first.revision,
+      });
+      expect(second.revision).toBeTruthy();
+      expect(second.revision).not.toBe(first.revision);
+      expect(await storage.loadFlow('+BrowserLocal.no-random-uuid')).toEqual({value: 2});
+    } finally {
+      if (descriptor) Object.defineProperty(Crypto.prototype, 'randomUUID', descriptor);
+    }
   });
 });

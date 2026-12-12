@@ -4,19 +4,25 @@ import type {RangePickerProps} from 'antd/es/date-picker/generatePicker/interfac
 import type {SizeType} from 'antd/es/config-provider/SizeContext.js';
 import {DateTime} from 'luxon';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues} from '../util/UiValues.ts';
+import {metaKey, useBlockProps} from '@ticlo/react';
+import {useUiFormControl} from '../util/formField.tsx';
+import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {LuxonDatePicker, LuxonRangePicker, parseLuxonDate, parseLuxonRange} from '../util/luxonPicker.ts';
 import {
+  UiOptionalOpenFunction,
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
 
 const pickerKinds = ['date', 'week', 'month', 'quarter', 'year'] as const;
 const pickerSizes = ['small', 'medium', 'large'] as const;
@@ -33,13 +39,6 @@ const datePickerPropMap = {
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: pickerSizes},
-  minDate: {value: UiValues.any},
-  maxDate: {value: UiValues.any},
-  status: {value: UiValues.optionalSelect, options: pickerStatuses},
-  variant: {value: UiValues.optionalSelect, options: pickerVariants},
-  placement: {value: UiValues.optionalSelect, options: pickerPlacements},
-  needConfirm: {value: UiValues.optionalBoolean},
-  open: {value: UiValues.optionalBoolean},
 };
 
 const dateRangePickerPropMap = {
@@ -47,24 +46,37 @@ const dateRangePickerPropMap = {
   picker: {value: UiValues.optionalSelect, options: pickerKinds},
   showTime: {value: UiValues.any},
   format: {value: UiValues.optionalString},
-  allowEmpty: {value: UiValues.any},
-  placeholder: {value: UiValues.optionalArray},
   allowClear: {value: UiValues.optionalBoolean},
   disabled: {value: UiValues.optionalBoolean},
   size: {value: UiValues.optionalSelect, options: pickerSizes},
+};
+
+const commonDatePickerOptionalMap = {
   minDate: {value: UiValues.any},
   maxDate: {value: UiValues.any},
   status: {value: UiValues.optionalSelect, options: pickerStatuses},
   variant: {value: UiValues.optionalSelect, options: pickerVariants},
   placement: {value: UiValues.optionalSelect, options: pickerPlacements},
+  suffix: {value: UiValues.any},
   needConfirm: {value: UiValues.optionalBoolean},
   open: {value: UiValues.optionalBoolean},
+  textOutput: UiOptional.output,
+  onChange: UiOptional.event,
+  onOpenChange: UiOptional.event,
+  onOk: UiOptional.event,
+};
+
+const dateRangePickerOptionalMap = {
+  ...commonDatePickerOptionalMap,
+  allowEmpty: {value: UiValues.any},
+  placeholder: {value: UiValues.optionalArray},
+  onCalendarChange: UiOptional.event,
 };
 
 const pickerOmitKeys = new Set(['children', 'ref']);
 
 export function UiDatePicker({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
   const {
     value: rawValue,
     picker,
@@ -74,38 +86,41 @@ export function UiDatePicker({block}: {block: Block}) {
     allowClear,
     disabled,
     size,
-    minDate: rawMinDate,
-    maxDate: rawMaxDate,
-    status,
-    variant,
-    placement,
-    needConfirm,
-    open,
   } = useBlockProps(block, datePickerPropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, commonDatePickerOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonDate(rawValue) : undefined), [rawValue]);
-  const minDate = useMemo(() => parseLuxonDate(rawMinDate) ?? undefined, [rawMinDate]);
-  const maxDate = useMemo(() => parseLuxonDate(rawMaxDate) ?? undefined, [rawMaxDate]);
-  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const minDate = useMemo(() => parseLuxonDate(opt.minDate) ?? undefined, [opt.minDate]);
+  const maxDate = useMemo(() => parseLuxonDate(opt.maxDate) ?? undefined, [opt.maxDate]);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', parsedValue, {
+    parse: parseLuxonDate,
+  });
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (date: DateTime | null, dateString: string | string[]) => {
     const nextDate = date && DateTime.isDateTime(date) && date.isValid ? date : null;
     const nextText = typeof dateString === 'string' ? dateString : (dateString?.[0] ?? '');
     setValue(nextDate);
-    block.updateValue('textOutput', nextText);
+    if (opt.textOutput) {
+      block.updateValue('textOutput', nextText);
+    }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(date, dateString);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextDate, text: nextText});
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (opt.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleOk = (date: DateTime) => {
@@ -116,6 +131,7 @@ export function UiDatePicker({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     picker: picker as PickerProps<DateTime>['picker'],
     showTime: showTime as PickerProps<DateTime>['showTime'],
     format,
@@ -125,18 +141,21 @@ export function UiDatePicker({block}: {block: Block}) {
     size: size as SizeType | undefined,
     minDate,
     maxDate,
-    status: status as PickerProps<DateTime>['status'],
-    variant: variant as PickerProps<DateTime>['variant'],
-    placement: placement as PickerProps<DateTime>['placement'],
-    needConfirm,
+    status: opt.status as PickerProps<DateTime>['status'],
+    variant: opt.variant as PickerProps<DateTime>['variant'],
+    placement: opt.placement as PickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
+    needConfirm: opt.needConfirm,
     onChange: handleChange,
-    onOpenChange: handleOpenChange,
-    onOk: handleOk,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
+    onOk: opt.onOk ? handleOk : undefined,
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
+  } else if (formField) {
+    shortcuts.value = null;
   }
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -154,41 +173,40 @@ function normalizeRangeTuple(dates: (DateTime | null)[] | null | undefined): [Da
 }
 
 export function UiDateRangePicker({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp(block, {noChildren: true});
+  const {style, className, ref, wrap} = useUiComp(block, {noChildren: true});
   const {
     value: rawValue,
     picker,
     showTime,
     format,
-    allowEmpty,
-    placeholder,
     allowClear,
     disabled,
     size,
-    minDate: rawMinDate,
-    maxDate: rawMaxDate,
-    status,
-    variant,
-    placement,
-    needConfirm,
-    open,
   } = useBlockProps(block, dateRangePickerPropMap);
+  const {optional: opt, nativeProps, enabled} = useUiOptional(block, dateRangePickerOptionalMap);
+  const hasOpen = enabled.has('open');
 
   const parsedValue = useMemo(() => (rawValue !== undefined ? parseLuxonRange(rawValue) : undefined), [rawValue]);
-  const minDate = useMemo(() => parseLuxonDate(rawMinDate) ?? undefined, [rawMinDate]);
-  const maxDate = useMemo(() => parseLuxonDate(rawMaxDate) ?? undefined, [rawMaxDate]);
-  const [controlValue, setValue] = useControlValue(block, 'value', parsedValue);
-  const [controlOpen, setOpen] = useControlValue(block, 'open', open);
+  const minDate = useMemo(() => parseLuxonDate(opt.minDate) ?? undefined, [opt.minDate]);
+  const maxDate = useMemo(() => parseLuxonDate(opt.maxDate) ?? undefined, [opt.maxDate]);
+  const [controlValue, setValue, , formField] = useUiFormControl(block, 'value', parsedValue, {
+    parse: parseLuxonRange,
+  });
+  const [controlOpen, setOpen] = useOptionalControlValue(block, 'open', opt.open, {enabled: hasOpen});
 
   const handleChange = (dates: [DateTime | null, DateTime | null] | null, dateStrings: [string, string]) => {
     const nextRange = normalizeRangeTuple(dates);
     const nextText = Array.isArray(dateStrings) ? dateStrings : ['', ''];
     setValue(nextRange);
-    block.updateValue('textOutput', nextText);
+    if (opt.textOutput) {
+      block.updateValue('textOutput', nextText);
+    }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(dates, dateStrings);
     }
-    emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    if (opt.onChange) {
+      emitUiEvent(block, 'onChange', 'change', {value: nextRange, text: nextText});
+    }
   };
 
   const handleCalendarChange = (
@@ -207,11 +225,13 @@ export function UiDateRangePicker({block}: {block: Block}) {
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    if (hasOpen) setOpen(nextOpen);
     if (typeof nativeProps?.onOpenChange === 'function') {
       nativeProps.onOpenChange(nextOpen);
     }
-    emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    if (opt.onOpenChange) {
+      emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen});
+    }
   };
 
   const handleOk = (dates: [DateTime | null, DateTime | null]) => {
@@ -222,29 +242,33 @@ export function UiDateRangePicker({block}: {block: Block}) {
   };
 
   const shortcuts: Record<string, unknown> = {
+    id: nativeProps?.id === undefined ? formField?.id : undefined,
     picker: picker as RangePickerProps<DateTime>['picker'],
     showTime: showTime as RangePickerProps<DateTime>['showTime'],
     format,
-    allowEmpty: allowEmpty as RangePickerProps<DateTime>['allowEmpty'],
-    placeholder: placeholder as RangePickerProps<DateTime>['placeholder'],
+    allowEmpty: opt.allowEmpty as RangePickerProps<DateTime>['allowEmpty'],
+    placeholder: opt.placeholder as RangePickerProps<DateTime>['placeholder'],
     allowClear,
     disabled,
     size: size as SizeType | undefined,
     minDate,
     maxDate,
-    status: status as RangePickerProps<DateTime>['status'],
-    variant: variant as RangePickerProps<DateTime>['variant'],
-    placement: placement as RangePickerProps<DateTime>['placement'],
-    needConfirm,
+    status: opt.status as RangePickerProps<DateTime>['status'],
+    variant: opt.variant as RangePickerProps<DateTime>['variant'],
+    placement: opt.placement as RangePickerProps<DateTime>['placement'],
+    suffix: opt.suffix !== undefined ? renderUiNode(opt.suffix) : undefined,
+    needConfirm: opt.needConfirm,
     onChange: handleChange,
-    onCalendarChange: handleCalendarChange,
-    onOpenChange: handleOpenChange,
-    onOk: handleOk,
+    onCalendarChange: opt.onCalendarChange ? handleCalendarChange : undefined,
+    onOpenChange: hasOpen || opt.onOpenChange ? handleOpenChange : undefined,
+    onOk: opt.onOk ? handleOk : undefined,
   };
   if (controlValue !== undefined) {
     shortcuts.value = controlValue;
+  } else if (formField) {
+    shortcuts.value = null;
   }
-  if (controlOpen !== undefined) {
+  if (hasOpen && controlOpen !== undefined) {
     shortcuts.open = Boolean(controlOpen);
   }
 
@@ -259,8 +283,11 @@ const commonDatePickerOptional: Record<string, PropDesc> = {
   status: {name: 'status', type: 'select', options: pickerStatuses},
   variant: {name: 'variant', type: 'select', options: pickerVariants},
   placement: {name: 'placement', type: 'select', options: pickerPlacements},
+  suffix: uiNodeSlot('suffix'),
   needConfirm: {name: 'needConfirm', type: 'toggle'},
   open: {name: 'open', type: 'toggle'},
+  show: uiShowProperty,
+  hide: uiHideProperty,
   onChange: {name: 'onChange', type: 'event', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   onOk: {name: 'onOk', type: 'event', readonly: true},
@@ -268,13 +295,14 @@ const commonDatePickerOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOptionalOpenFunction,
   {
     name: 'date-picker',
     icon: 'antd:calendar',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date', pinned: true},
       {name: 'picker', type: 'select', options: pickerKinds, default: 'date'},
@@ -299,13 +327,14 @@ globalFunctions.addFactory(
 );
 
 globalFunctions.addFactory(
-  null,
+  UiOptionalOpenFunction,
   {
     name: 'date-range-picker',
     icon: 'antd:calendar',
+    mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'value', type: 'date-range', pinned: true},
       {name: 'picker', type: 'select', options: pickerKinds, default: 'date'},

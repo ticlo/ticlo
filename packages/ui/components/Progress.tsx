@@ -6,12 +6,13 @@ import {UiValues} from '../util/UiValues.ts';
 import {
   mergeUiProps,
   uiClassProperty,
-  uiCommonAttributes,
+  uiLeafAttributes,
   uiLeafConfigs,
   uiNativePropsProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {useUiOptional} from '../util/useUiOptional.ts';
 
 const progressTypes = ['line', 'circle', 'dashboard'] as const;
 const progressStatuses = ['normal', 'exception', 'active', 'success'] as const;
@@ -22,32 +23,35 @@ const progressPropMap = {
   type: {value: UiValues.optionalSelect, options: progressTypes},
   status: {value: UiValues.optionalSelect, options: progressStatuses},
   showInfo: {value: UiValues.optionalBoolean},
+  size: {value: UiValues.any},
+};
+
+const progressOptionalMap = {
   strokeColor: {value: UiValues.any},
   railColor: {value: UiValues.optionalString},
   strokeWidth: {value: UiValues.optionalNumber},
   strokeLinecap: {value: UiValues.optionalSelect, options: progressLinecaps},
-  size: {value: UiValues.any},
   steps: {value: UiValues.any},
 };
 
 const progressOmitKeys = new Set(['children', 'ref']);
 
 export function UiProgress({block}: {block: Block}) {
-  const {style, className, nativeProps, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
-  const {percent, type, status, showInfo, strokeColor, railColor, strokeWidth, strokeLinecap, size, steps} =
-    useBlockProps(block, progressPropMap);
+  const {style, className, ref, wrap} = useUiComp<HTMLDivElement>(block, {noChildren: true});
+  const {percent, type, status, showInfo, size} = useBlockProps(block, progressPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, progressOptionalMap);
 
   const shortcuts: Record<string, unknown> = {
     percent,
     type: type as ProgressProps['type'],
     status: status as ProgressProps['status'],
     showInfo,
-    strokeColor,
-    railColor,
-    strokeWidth,
-    strokeLinecap: strokeLinecap as ProgressProps['strokeLinecap'],
+    strokeColor: opt.strokeColor,
+    railColor: opt.railColor,
+    strokeWidth: opt.strokeWidth,
+    strokeLinecap: opt.strokeLinecap as ProgressProps['strokeLinecap'],
     size,
-    steps,
+    steps: opt.steps,
   };
 
   const mergedProps = mergeUiProps(nativeProps, shortcuts, {style, className, omitKeys: progressOmitKeys});
@@ -60,7 +64,6 @@ const progressOptional: Record<string, PropDesc> = {
   railColor: {name: 'railColor', type: 'color'},
   strokeWidth: {name: 'strokeWidth', type: 'number', min: 1, step: 1},
   strokeLinecap: {name: 'strokeLinecap', type: 'select', options: progressLinecaps},
-  size: {name: 'size', type: 'any'},
   steps: {name: 'steps', type: 'any', types: ['number', 'object']},
   props: uiNativePropsProperty,
 };
@@ -72,17 +75,18 @@ globalFunctions.addFactory(
     icon: '^:pct',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
-    attributes: uiCommonAttributes,
+    attributes: uiLeafAttributes,
     properties: [
       {name: 'percent', type: 'number', default: 0, min: 0, max: 100},
       {name: 'type', type: 'select', options: progressTypes, default: 'line'},
       {name: 'status', type: 'select', options: progressStatuses},
       {name: 'showInfo', type: 'toggle', default: true},
+      {name: 'size', type: 'any'},
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: progressOptional,
-    optionalSuggestions: ['strokeColor', 'railColor', 'size', 'steps'],
+    optionalSuggestions: ['strokeColor', 'railColor', 'steps'],
   },
   'ui',
   undefined,

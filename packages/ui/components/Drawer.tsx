@@ -6,14 +6,19 @@ import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {mergeAddonRefs} from '../util/addons.tsx';
 import {
+  UiOpenFunction,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiHideProperty,
   uiNativePropsProperty,
+  uiNodeSlot,
+  uiShowProperty,
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const drawerPlacements = ['top', 'right', 'bottom', 'left'] as const;
 const drawerSizes = ['default', 'large'] as const;
@@ -25,6 +30,9 @@ const drawerPropMap = {
   size: {value: UiValues.any},
   extra: {value: UiValues.any},
   footer: {value: UiValues.any},
+};
+
+const drawerOptionalMap = {
   closable: {value: UiValues.optionalBoolean},
   mask: {value: UiValues.any},
   keyboard: {value: UiValues.optionalBoolean},
@@ -33,28 +41,16 @@ const drawerPropMap = {
   forceRender: {value: UiValues.optionalBoolean},
   zIndex: {value: UiValues.optionalNumber},
   getContainer: {value: UiValues.any},
+  onClose: UiOptional.event,
+  afterOpenChange: UiOptional.event,
 };
 
 const drawerOmitKeys = new Set(['children', 'ref', 'panelRef']);
 
 export function UiDrawer({block}: {block: Block}) {
-  const {style, className, nativeProps, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
-  const {
-    open,
-    title,
-    placement,
-    size,
-    extra,
-    footer,
-    closable,
-    mask,
-    keyboard,
-    loading,
-    destroyOnHidden,
-    forceRender,
-    zIndex,
-    getContainer,
-  } = useBlockProps(block, drawerPropMap);
+  const {style, className, children, ref, wrap} = useUiComp<HTMLDivElement>(block);
+  const {open, title, placement, size, extra, footer} = useBlockProps(block, drawerPropMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, drawerOptionalMap);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
   const handleClose = (event: React.MouseEvent | React.KeyboardEvent) => {
@@ -62,7 +58,9 @@ export function UiDrawer({block}: {block: Block}) {
     if (typeof nativeProps?.onClose === 'function') {
       nativeProps.onClose(event);
     }
-    emitUiEvent(block, 'onClose', 'close', {open: false, event: snapshotEvent(event)});
+    if (opt.onClose) {
+      emitUiEvent(block, 'onClose', 'close', {open: false, event: snapshotEvent(event)});
+    }
   };
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
@@ -82,16 +80,16 @@ export function UiDrawer({block}: {block: Block}) {
     size: size as DrawerProps['size'],
     extra: extra !== undefined ? renderUiNode(extra) : undefined,
     footer: resolvedFooter,
-    closable,
-    mask: mask as DrawerProps['mask'],
-    keyboard,
-    loading,
-    destroyOnHidden,
-    forceRender,
-    zIndex,
-    getContainer: getContainer as DrawerProps['getContainer'],
+    closable: opt.closable,
+    mask: opt.mask as DrawerProps['mask'],
+    keyboard: opt.keyboard,
+    loading: opt.loading,
+    destroyOnHidden: opt.destroyOnHidden,
+    forceRender: opt.forceRender,
+    zIndex: opt.zIndex,
+    getContainer: opt.getContainer as DrawerProps['getContainer'],
     onClose: handleClose,
-    afterOpenChange: handleAfterOpenChange,
+    afterOpenChange: opt.afterOpenChange ? handleAfterOpenChange : undefined,
     panelRef: mergeAddonRefs(
       ref as Ref<HTMLDivElement> | undefined,
       nativeProps?.panelRef as Ref<HTMLDivElement> | undefined
@@ -106,9 +104,6 @@ export function UiDrawer({block}: {block: Block}) {
 }
 
 const drawerOptional: Record<string, PropDesc> = {
-  size: {name: 'size', type: 'any', types: ['select', 'number', 'string'], options: drawerSizes, default: 'default'},
-  extra: {name: 'extra', type: 'any'},
-  footer: {name: 'footer', type: 'any'},
   closable: {name: 'closable', type: 'toggle', default: true},
   mask: {name: 'mask', type: 'any', types: ['toggle', 'object'], default: true},
   keyboard: {name: 'keyboard', type: 'toggle', default: true},
@@ -123,24 +118,36 @@ const drawerOptional: Record<string, PropDesc> = {
 };
 
 globalFunctions.addFactory(
-  null,
+  UiOpenFunction,
   {
     name: 'drawer',
     icon: 'antd:layout',
+    mode: 'onCall',
     tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
       {name: 'open', type: 'toggle'},
-      {name: 'title', type: 'any'},
+      uiShowProperty,
+      uiHideProperty,
+      uiNodeSlot('title'),
       {name: 'content', type: 'any'},
       {name: 'placement', type: 'select', options: drawerPlacements, default: 'right'},
+      {
+        name: 'size',
+        type: 'any',
+        types: ['select', 'number', 'string'],
+        options: drawerSizes,
+        default: 'default',
+      },
+      uiNodeSlot('extra'),
+      uiNodeSlot('footer', ['toggle', 'string', 'block']),
       uiStyleProperty,
       uiClassProperty,
     ],
     optional: drawerOptional,
-    optionalSuggestions: ['size', 'extra', 'footer', 'onClose', 'afterOpenChange'],
+    optionalSuggestions: ['onClose', 'afterOpenChange'],
     init: {title: 'Drawer', placement: 'right', content: 'Drawer content'},
   },
   'ui',

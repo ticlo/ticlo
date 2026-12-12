@@ -1,285 +1,324 @@
 {
-  "#is": "",
-  "#functions": {
-    ":status-cell": {
-      "type": "worker",
-      "worker": {
-        "#is": "",
-        "#desc": {
-          "tags": [
-            "react-comp"
-          ]
-        },
-        "#inputs": {
-          "#is": "",
-          "#custom": [
-            {
-              "name": "value",
-              "type": "string"
-            },
-            {
-              "name": "row",
-              "type": "object"
-            }
-          ]
-        },
-        "#main": {
-          "#is": "ui:tag",
-          "color": "blue",
-          "~content": {
-            "#is": "join",
-            "separator": " · ",
-            "~0": "##.##.#inputs.row.name",
-            "~1": "##.##.#inputs.value"
-          }
-        },
-        "#outputs": {
-          "#is": "",
-          "~#return": "##.#main"
-        }
+ "#functions": {
+  ":status-cell": {
+   "type": "worker",
+   "worker": {
+    "#desc": {
+     "tags": [
+      "react-comp"
+     ]
+    },
+    "#inputs": {
+     "#custom": [
+      {
+       "name": "value",
+       "type": "string"
+      },
+      {
+       "name": "row",
+       "type": "object"
       }
+     ],
+     "#is": "",
+     "@b-p": [
+      "row",
+      "value"
+     ],
+     "@b-xyw": [
+      36,
+      60,
+      156
+     ]
+    },
+    "#is": "",
+    "#main": {
+     "#is": "ui:tag",
+     "color": "blue",
+     "@b-p": [
+      "content"
+     ],
+     "@b-xyw": [
+      264,
+      36,
+      204
+     ],
+     "~content": {
+      "#is": "join",
+      "separator": " · ",
+      "~0": "##.##.#inputs.row.name",
+      "~1": "##.##.#inputs.value",
+      "@b-p": [
+       "0",
+       "1",
+       "separator"
+      ]
+     }
+    },
+    "#outputs": {
+     "#is": "",
+     "~#return": "##.#main",
+     "@b-p": [
+      "#return"
+     ],
+     "@b-xyw": [
+      540,
+      132,
+      156
+     ]
     }
-  },
-  "#main": {
-    "#is": "react:absolute",
-    "#order": [
-      "page"
-    ],
-    "page": {
-      "#is": "react:vertical",
-      "#order": [
-        "header",
-        "objectCard",
-        "matrixCard"
-      ],
-      "style": {
-        "left": 24,
-        "top": 24,
-        "width": 860,
-        "gap": 16,
-        "paddingBottom": 32
-      },
-      "header": {
-        "#is": "react:vertical",
-        "#order": [
-          "title",
-          "desc"
-        ],
-        "style": {
-          "gap": 4
-        },
-        "title": {
-          "#is": "ui:title",
-          "level": 3,
-          "content": "Table & TableColumn (ui:table, ui:table-column)",
-          "style": {
-            "margin": 0
-          }
-        },
-        "desc": {
-          "#is": "ui:text",
-          "type": "secondary",
-          "content": "Automatic support for object-array and matrix tables, custom column renderers, sorting, filtering, selection, and worker cell templates."
-        }
-      },
-      "objectCard": {
-        "#is": "ui:card",
-        "title": "Object Array Table with Built-in Column Renderers",
-        "#order": [
-          "tbl"
-        ],
-        "tbl": {
-          "#is": "ui:table",
-          "bordered": true,
-          "size": "medium",
-          "selectionType": "checkbox",
-          "columnMode": "after",
-          "pagination": {
-            "pageSize": 4
-          },
-          "dataSource": [
-            {
-              "key": "1",
-              "name": "Gateway API",
-              "status": "Running",
-              "budget": 12800.5,
-              "progress": 92,
-              "active": true,
-              "updated": "2026-06-15T10:30:00Z"
-            },
-            {
-              "key": "2",
-              "name": "ETL Pipeline",
-              "status": "Warning",
-              "budget": 4320,
-              "progress": 64,
-              "active": true,
-              "updated": "2026-06-14T08:15:00Z"
-            },
-            {
-              "key": "3",
-              "name": "Legacy Sync",
-              "status": "Stopped",
-              "budget": 950.25,
-              "progress": 25,
-              "active": false,
-              "updated": "2026-06-10T16:45:00Z"
-            }
-          ],
-          "#order": [
-            "hideKey",
-            "colStatus",
-            "colBudget",
-            "colProgress",
-            "colActive",
-            "colUpdated",
-            "colProgressNum"
-          ],
-          "hideKey": {
-            "#is": "ui:table-column",
-            "id": "key",
-            "column": "key",
-            "hidden": true
-          },
-          "colStatus": {
-            "#is": "ui:table-column",
-            "id": "status",
-            "column": "status",
-            "title": "Status",
-            "renderType": "tag",
-            "autoFilters": true,
-            "renderOptions": {
-              "colorMap": {
-                "Running": "green",
-                "Warning": "orange",
-                "Stopped": "red"
-              }
-            }
-          },
-          "colBudget": {
-            "#is": "ui:table-column",
-            "id": "budget",
-            "column": "budget",
-            "title": "Budget",
-            "align": "right",
-            "sorter": "number",
-            "renderType": "number",
-            "renderOptions": {
-              "style": "currency",
-              "currency": "USD",
-              "precision": 2
-            }
-          },
-          "colProgress": {
-            "#is": "ui:table-column",
-            "id": "progress",
-            "column": "progress",
-            "title": "Completion",
-            "width": 160,
-            "sorter": "number",
-            "renderType": "progress"
-          },
-          "colActive": {
-            "#is": "ui:table-column",
-            "id": "active",
-            "column": "active",
-            "title": "Active",
-            "renderType": "boolean",
-            "renderOptions": {
-              "trueLabel": "Yes",
-              "falseLabel": "No"
-            }
-          },
-          "colUpdated": {
-            "#is": "ui:table-column",
-            "id": "updated",
-            "column": "updated",
-            "title": "Updated",
-            "sorter": "date",
-            "renderType": "date",
-            "renderOptions": {
-              "format": "yyyy-MM-dd"
-            }
-          },
-          "colProgressNum": {
-            "#is": "ui:table-column",
-            "column": "progress",
-            "title": "Raw %",
-            "width": 80,
-            "renderType": "text"
-          }
-        }
-      },
-      "matrixCard": {
-        "#is": "ui:card",
-        "title": "Matrix {columns, rows} Table with React Worker Cell Renderer",
-        "#order": [
-          "matrixTbl"
-        ],
-        "matrixTbl": {
-          "#is": "ui:table",
-          "rowKey": "id",
-          "size": "small",
-          "pagination": false,
-          "columnMode": "after",
-          "dataSource": {
-            "columns": [
-              {
-                "name": "id",
-                "title": "ID",
-                "type": "string"
-              },
-              {
-                "name": "name",
-                "title": "Service",
-                "type": "string"
-              },
-              {
-                "name": "region",
-                "title": "Region",
-                "type": "string"
-              },
-              {
-                "name": "status",
-                "title": "Status",
-                "type": "string"
-              }
-            ],
-            "rows": [
-              [
-                "svc-1",
-                "Auth",
-                "us-west",
-                "Healthy"
-              ],
-              [
-                "svc-2",
-                "Storage",
-                "us-east",
-                "Degraded"
-              ],
-              [
-                "svc-3",
-                "Scheduler",
-                "eu-central",
-                "Healthy"
-              ]
-            ]
-          },
-          "#order": [
-            "workerCol"
-          ],
-          "workerCol": {
-            "#is": "ui:table-column",
-            "id": "status",
-            "column": "status",
-            "title": "Worker Summary",
-            "renderType": "worker",
-            "worker": ":status-cell",
-            "rowAsObject": true
-          }
-        }
-      }
-    }
+   }
   }
+ },
+ "#is": "",
+ "#main": {
+  "#is": "react:absolute",
+  "#order": [
+   "page"
+  ],
+  "page": {
+   "#is": "react:vertical",
+   "#order": [
+    "header",
+    "objectCard",
+    "matrixCard"
+   ],
+   "header": {
+    "#is": "react:vertical",
+    "#order": [
+     "title",
+     "descriptionText"
+    ],
+    "descriptionText": {
+     "#is": "ui:text",
+     "content": "Automatic support for object-array and matrix tables, custom column renderers, sorting, filtering, selection, and worker cell templates.",
+     "type": "secondary"
+    },
+    "style": {
+     "gap": 4
+    },
+    "title": {
+     "#is": "ui:title",
+     "content": "Table & TableColumn (ui:table, ui:table-column)",
+     "level": 3,
+     "style": {
+      "margin": 0
+     }
+    }
+   },
+   "matrixCard": {
+    "#is": "ui:card",
+    "#order": [
+     "matrixTable"
+    ],
+    "matrixTable": {
+     "#is": "ui:table",
+     "#order": [
+      "workerTableColumn"
+     ],
+     "columnMode": "after",
+     "dataSource": {
+      "columns": [
+       {
+        "name": "id",
+        "title": "ID",
+        "type": "string"
+       },
+       {
+        "name": "name",
+        "title": "Service",
+        "type": "string"
+       },
+       {
+        "name": "region",
+        "title": "Region",
+        "type": "string"
+       },
+       {
+        "name": "status",
+        "title": "Status",
+        "type": "string"
+       }
+      ],
+      "rows": [
+       [
+        "svc-1",
+        "Auth",
+        "us-west",
+        "Healthy"
+       ],
+       [
+        "svc-2",
+        "Storage",
+        "us-east",
+        "Degraded"
+       ],
+       [
+        "svc-3",
+        "Scheduler",
+        "eu-central",
+        "Healthy"
+       ]
+      ]
+     },
+     "pagination": false,
+     "rowKey": "id",
+     "size": "small",
+     "workerTableColumn": {
+      "#is": "ui:table-column",
+      "#optional": [
+       "rowAsObject"
+      ],
+      "column": "status",
+      "id": "status",
+      "renderType": "worker",
+      "rowAsObject": true,
+      "title": "Summary （Custom Worker )",
+      "worker": ":status-cell"
+     }
+    },
+    "title": "Matrix {columns, rows} Table with React Worker Cell Renderer"
+   },
+   "objectCard": {
+    "#is": "ui:card",
+    "#order": [
+     "objectTable"
+    ],
+    "objectTable": {
+     "#is": "ui:table",
+     "#order": [
+      "hideKeyTableColumn",
+      "statusTableColumn",
+      "budgetTableColumn",
+      "progressTableColumn",
+      "activeTableColumn",
+      "updatedTableColumn",
+      "progressNumberTableColumn"
+     ],
+     "bordered": true,
+     "activeTableColumn": {
+      "#is": "ui:table-column",
+      "column": "active",
+      "id": "active",
+      "renderOptions": {
+       "falseLabel": "No",
+       "trueLabel": "Yes"
+      },
+      "renderType": "boolean",
+      "title": "Active"
+     },
+     "budgetTableColumn": {
+      "#is": "ui:table-column",
+      "align": "right",
+      "column": "budget",
+      "id": "budget",
+      "renderOptions": {
+       "currency": "USD",
+       "precision": 2,
+       "style": "currency"
+      },
+      "renderType": "number",
+      "sorter": "number",
+      "title": "Budget"
+     },
+     "progressTableColumn": {
+      "#is": "ui:table-column",
+      "column": "progress",
+      "id": "progress",
+      "renderType": "progress",
+      "sorter": "number",
+      "title": "Completion",
+      "width": 160
+     },
+     "progressNumberTableColumn": {
+      "#is": "ui:table-column",
+      "column": "progress",
+      "renderType": "text",
+      "title": "Raw %",
+      "width": 80
+     },
+     "statusTableColumn": {
+      "#is": "ui:table-column",
+      "#optional": [
+       "autoFilters"
+      ],
+      "autoFilters": true,
+      "column": "status",
+      "id": "status",
+      "renderOptions": {
+       "colorMap": {
+        "Running": "green",
+        "Stopped": "red",
+        "Warning": "orange"
+       }
+      },
+      "renderType": "tag",
+      "title": "Status"
+     },
+     "updatedTableColumn": {
+      "#is": "ui:table-column",
+      "column": "updated",
+      "id": "updated",
+      "renderOptions": {
+       "format": "yyyy-MM-dd"
+      },
+      "renderType": "date",
+      "sorter": "date",
+      "title": "Updated"
+     },
+     "columnMode": "after",
+     "dataSource": [
+      {
+       "active": true,
+       "budget": 12800.5,
+       "key": "1",
+       "name": "Gateway API",
+       "progress": 92,
+       "status": "Running",
+       "updated": "2026-06-15T10:30:00Z"
+      },
+      {
+       "active": true,
+       "budget": 4320,
+       "key": "2",
+       "name": "ETL Pipeline",
+       "progress": 64,
+       "status": "Warning",
+       "updated": "2026-06-14T08:15:00Z"
+      },
+      {
+       "active": false,
+       "budget": 950.25,
+       "key": "3",
+       "name": "Legacy Sync",
+       "progress": 25,
+       "status": "Stopped",
+       "updated": "2026-06-10T16:45:00Z"
+      }
+     ],
+     "hideKeyTableColumn": {
+      "#is": "ui:table-column",
+      "#optional": [
+       "hidden"
+      ],
+      "column": "key",
+      "hidden": true,
+      "id": "key"
+     },
+     "pagination": {
+      "pageSize": 4
+     },
+     "selectionType": "checkbox",
+     "size": "medium"
+    },
+    "title": "Object Array Table with Built-in Column Renderers"
+   },
+   "style": {
+    "gap": 16,
+    "left": 24,
+    "paddingBottom": 32,
+    "top": 24,
+    "width": 860
+   }
+  }
+ }
 }

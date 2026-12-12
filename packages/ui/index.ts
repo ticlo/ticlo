@@ -15,10 +15,12 @@ import './components/Drawer.tsx';
 import './components/Dropdown.tsx';
 import './components/Empty.tsx';
 import './components/FloatButton.tsx';
+import './components/Form.tsx';
 import './components/Icon.tsx';
 import './components/Image.tsx';
 import './components/Input.tsx';
 import './components/InputNumber.tsx';
+import './components/Listy.tsx';
 import './components/Mentions.tsx';
 import './components/Modal.tsx';
 import './components/Pagination.tsx';
@@ -63,10 +65,12 @@ export {UiDrawer} from './components/Drawer.tsx';
 export {DropdownAddon} from './components/Dropdown.tsx';
 export {UiEmpty} from './components/Empty.tsx';
 export {UiBackTop, UiFloatButton, UiFloatButtonGroup} from './components/FloatButton.tsx';
+export {UiForm, UiFormItem, UiFormList} from './components/Form.tsx';
 export {UiIcon, registerUiIcons, unregisterUiIcons, getUiIconNames, type UiIconComponent} from './components/Icon.tsx';
 export {ImagePreviewGroupAddon, UiImage} from './components/Image.tsx';
 export {UiInput, UiInputOTP, UiInputPassword, UiInputSearch, UiTextArea} from './components/Input.tsx';
 export {UiInputNumber} from './components/InputNumber.tsx';
+export {UiListy} from './components/Listy.tsx';
 export {UiMentions} from './components/Mentions.tsx';
 export {UiModal} from './components/Modal.tsx';
 export {UiPagination} from './components/Pagination.tsx';
@@ -103,13 +107,39 @@ export {UiLink, UiParagraph, UiText, UiTitle} from './components/Typography.tsx'
 export {UiWatermark} from './components/Watermark.tsx';
 
 export {useUiChildren, useUiComp, resolveDefaultElement, type UseUiCompOptions} from './util/useUiComp.tsx';
+export {
+  FormFieldBridge,
+  UiFormFieldContext,
+  UiFormListRowContext,
+  useUiFormControl,
+  type FormFieldBridgeProps,
+  type UiFormFieldContextValue,
+  type UiFormListRowContextValue,
+  type UseUiFormControlOptions,
+} from './util/formField.tsx';
+export {
+  UiOptional,
+  useOptionalControlValue,
+  useUiOptional,
+  type UiOptionalEntry,
+  type UiOptionalFlag,
+  type UiOptionalInputEntry,
+  type UiOptionalMap,
+  type UiOptionalResult,
+  type UiOptionalValues,
+  type UseOptionalControlValueOptions,
+} from './util/useUiOptional.ts';
 export {UiValues, renderUiNode} from './util/UiValues.ts';
 export {
   normalizeTableData,
   composeTableColumns,
   readCellValue,
+  tableEditModes,
+  tableEditTypes,
   type NormalizedTableData,
   type TableColumnSpec,
+  type TableEditMode,
+  type TableEditType,
   type TableRenderType,
 } from './util/tableData.tsx';
 export {registerUiCallback, unregisterUiCallback, getUiCallback, applyUiCallbackRefs} from './util/callbacks.ts';
@@ -134,13 +164,17 @@ export {
   type UiAddonProps,
 } from './util/addons.tsx';
 export {
+  UiOpenFunction,
+  UiOptionalOpenFunction,
   composeCallbacks,
   mergeUiProps,
   uiClassProperty,
   uiCommonAttributes,
   uiCommonConfigs,
+  uiHideProperty,
   uiLeafConfigs,
   uiNativePropsProperty,
+  uiShowProperty,
   uiStyleProperty,
 } from './util/props.ts';
 

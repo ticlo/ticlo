@@ -22,7 +22,7 @@
         "#is": "react:vertical",
         "#order": [
           "title",
-          "desc"
+          "descriptionText"
         ],
         "style": {
           "gap": 4
@@ -35,7 +35,7 @@
             "margin": 0
           }
         },
-        "desc": {
+        "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
           "content": "Text input with dropdown suggestions, clear button, and variants."
@@ -45,13 +45,13 @@
         "#is": "ui:card",
         "title": "Suggestions & Variants",
         "#order": [
-          "col"
+          "column"
         ],
-        "col": {
+        "column": {
           "#is": "react:vertical",
           "#order": [
             "row",
-            "readout"
+            "readoutText"
           ],
           "style": {
             "gap": 12
@@ -59,26 +59,35 @@
           "row": {
             "#is": "react:horizontal",
             "#order": [
-              "basic",
-              "filled",
-              "warning"
+              "basicAutoComplete",
+              "filledAutoComplete",
+              "warningAutoComplete"
             ],
             "style": {
               "gap": 12,
               "flexWrap": "wrap"
             },
-            "basic": {
+            "basicAutoComplete": {
               "#is": "ui:auto-complete",
+              "#optional": [
+                "backfill"
+              ],
               "placeholder": "Type email or city",
               "allowClear": true,
               "backfill": true,
               "options": "Burns Bay Road, Downing Street, Wall Street, Market Street",
               "style": {
                 "width": 240
-              }
+              },
+              "@b-p": [
+                "value"
+              ]
             },
-            "filled": {
+            "filledAutoComplete": {
               "#is": "ui:auto-complete",
+              "#optional": [
+                "variant"
+              ],
               "variant": "filled",
               "placeholder": "Filled variant",
               "options": "Alpha, Beta, Gamma",
@@ -86,8 +95,11 @@
                 "width": 200
               }
             },
-            "warning": {
+            "warningAutoComplete": {
               "#is": "ui:auto-complete",
+              "#optional": [
+                "status"
+              ],
               "status": "warning",
               "placeholder": "Warning status",
               "options": "Option 1, Option 2",
@@ -96,13 +108,20 @@
               }
             }
           },
-          "readout": {
+          "readoutText": {
             "#is": "ui:text",
             "type": "secondary",
+            "@b-p": [
+              "content"
+            ],
             "~content": {
               "#is": "join",
               "0": "Current input: ",
-              "~1": "##.##.row.basic.value"
+              "~1": "##.##.row.basicAutoComplete.value",
+              "@b-p": [
+                "0",
+                "1"
+              ]
             }
           }
         }
