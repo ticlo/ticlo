@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {userEvent} from 'vitest/browser';
 import {simulate} from 'simulate-event';
 import {Root} from '@ticlo/core';
 import {makeLocalConnection, destroyLastLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
@@ -59,7 +60,7 @@ describe('Binding Targets menu', () => {
           ),
         ].find((el) => el.textContent === 'Binding Targets')
       );
-      item.click();
+      await userEvent.click(item);
       return shouldHappen(
         () => document.querySelectorAll<HTMLButtonElement>('.ticl-e-binding-target button').length === 2
       );
