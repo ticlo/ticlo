@@ -47,6 +47,7 @@ import './components/Transfer.tsx';
 import './components/Tree.tsx';
 import './components/TreeSelect.tsx';
 import './components/Typography.tsx';
+import './components/Upload.tsx';
 import './components/Watermark.tsx';
 
 export {ErrorBoundaryAddon, UiAlert} from './components/Alert.tsx';
@@ -104,6 +105,7 @@ export {UiTransfer} from './components/Transfer.tsx';
 export {UiDirectoryTree, UiTree} from './components/Tree.tsx';
 export {UiTreeSelect} from './components/TreeSelect.tsx';
 export {UiLink, UiParagraph, UiText, UiTitle} from './components/Typography.tsx';
+export {UiUpload, UiUploadDragger, type UiUploadFileMetadata} from './components/Upload.tsx';
 export {UiWatermark} from './components/Watermark.tsx';
 
 export {useUiChildren, useUiComp, resolveDefaultElement, type UseUiCompOptions} from './util/useUiComp.tsx';

@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(50);
+    expect(uiEntries.length).toBe(51);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(78);
+    expect(registeredUiIds.length).toBe(80);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -642,6 +642,52 @@ describe('browser examples (layout & ui)', () => {
         await new Promise((resolve) => setTimeout(resolve, 30));
       });
       expect(teamCard.querySelectorAll('.ticl-form-list-row')).toHaveLength(2);
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 8. ui/upload local form submission + dragger mock uploadWorker
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/upload.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+
+      const cards = [...root.div.querySelectorAll<HTMLElement>('.ant-card')];
+      expect(cards).toHaveLength(3);
+      const [formUploadCard, draggerCard] = cards;
+
+      const draggerInput = draggerCard.querySelector<HTMLInputElement>('input[type="file"]')!;
+      expect(draggerInput).toBeInstanceOf(HTMLInputElement);
+      const dt = new DataTransfer();
+      dt.items.add(new File(['demo content'], 'demo.txt', {type: 'text/plain'}));
+      Object.defineProperty(draggerInput, 'files', {configurable: true, value: dt.files});
+      await act(async () => {
+        draggerInput.dispatchEvent(new Event('change', {bubbles: true}));
+      });
+      await vi.waitFor(() => {
+        expect(draggerCard.textContent).toContain('demo.txt');
+        expect(draggerCard.querySelectorAll('.ant-upload-list-item-done').length).toBeGreaterThanOrEqual(1);
+      });
+
+      const formInput = formUploadCard.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const dt2 = new DataTransfer();
+      dt2.items.add(new File(['attach'], 'report.csv', {type: 'text/csv'}));
+      Object.defineProperty(formInput, 'files', {configurable: true, value: dt2.files});
+      await act(async () => {
+        formInput.dispatchEvent(new Event('change', {bubbles: true}));
+      });
+      const submitBtn = formUploadCard.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      await act(async () => {
+        submitBtn.click();
+      });
+      await vi.waitFor(() => {
+        expect(formUploadCard.textContent).toContain('"name": "report.csv"');
+      });
 
       await root.waitRender(<div />);
       flow.destroy();

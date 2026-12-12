@@ -2209,3 +2209,59 @@ form-list:
     '@name': Errors
   callbackRefs:
     '@name': Callback Refs
+
+upload:
+  '@name': Upload
+  fileList:
+    '@name': File List
+  uploadWorker:
+    '@name': Upload Worker
+  accept:
+    '@name': Accept
+  multiple:
+    '@name': Multiple
+  maxCount:
+    '@name': Max Count
+  listType:
+    '@name': List Type
+    '@options':
+      text: Text
+      picture: Picture
+      picture-card: Picture Card
+      picture-circle: Picture Circle
+  disabled:
+    '@name': Disabled
+  showUploadList:
+    '@name': Show Upload List
+  directory:
+    '@name': Directory
+  pastable:
+    '@name': Pastable
+  openFileDialogOnClick:
+    '@name': Open File Dialog On Click
+  maxSize:
+    '@name': Max Size (Bytes)
+  progress:
+    '@name': Progress Config
+  files:
+    '@name': Local Files
+  onChange:
+    '@name': On Change
+  onRemove:
+    '@name': On Remove
+  onPreview:
+    '@name': On Preview
+  onDownload:
+    '@name': On Download
+  onDrop:
+    '@name': On Drop
+  onReject:
+    '@name': On Reject
+  callbackRefs:
+    '@name': Callback Refs
+
+upload-dragger:
+  '@name': Upload Dragger
+  '@inherit': ui:upload
+  height:
+    '@name': Height

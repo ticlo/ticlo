@@ -2209,3 +2209,59 @@ form-list:
     '@name': 校验错误 # translated from: Errors
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs
+
+upload:
+  '@name': 上传 # translated from: Upload
+  fileList:
+    '@name': 文件列表 # translated from: File List
+  uploadWorker:
+    '@name': 上传工作流 # translated from: Upload Worker
+  accept:
+    '@name': 接受文件类型 # translated from: Accept
+  multiple:
+    '@name': 多选 # translated from: Multiple
+  maxCount:
+    '@name': 最大文件数 # translated from: Max Count
+  listType:
+    '@name': 列表样式 # translated from: List Type
+    '@options':
+      text: 文本 # translated from: Text
+      picture: 图片列表 # translated from: Picture
+      picture-card: 照片墙 # translated from: Picture Card
+      picture-circle: 圆形照片墙 # translated from: Picture Circle
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  showUploadList:
+    '@name': 显示文件列表 # translated from: Show Upload List
+  directory:
+    '@name': 文件夹上传 # translated from: Directory
+  pastable:
+    '@name': 允许粘贴 # translated from: Pastable
+  openFileDialogOnClick:
+    '@name': 点击打开文件选择 # translated from: Open File Dialog On Click
+  maxSize:
+    '@name': 最大字节数 # translated from: Max Size (Bytes)
+  progress:
+    '@name': 进度条配置 # translated from: Progress Config
+  files:
+    '@name': 本地文件对象 # translated from: Local Files
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onRemove:
+    '@name': 移除事件 # translated from: On Remove
+  onPreview:
+    '@name': 预览事件 # translated from: On Preview
+  onDownload:
+    '@name': 下载事件 # translated from: On Download
+  onDrop:
+    '@name': 拖放事件 # translated from: On Drop
+  onReject:
+    '@name': 拒绝事件 # translated from: On Reject
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+upload-dragger:
+  '@name': 拖拽上传 # translated from: Upload Dragger
+  '@inherit': ui:upload
+  height:
+    '@name': 高度 # translated from: Height

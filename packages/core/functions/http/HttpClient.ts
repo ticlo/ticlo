@@ -24,10 +24,15 @@ export interface HttpClient {
 
 function adjustRequestHeaders(config: AxiosRequestConfig) {
   if (config.data) {
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+      return config;
+    }
     if (!(config.headers?.['Content-Type'] || config.headers?.['content-type'])) {
       const headers = {...config.headers};
       if (typeof config.data === 'string') {
         headers['content-type'] = 'text/plain';
+      } else if (typeof Blob !== 'undefined' && config.data instanceof Blob) {
+        headers['content-type'] = config.data.type || 'application/octet-stream';
       } else if (typeof config.data === 'object') {
         if (config.data instanceof Uint8Array) {
           headers['content-type'] = 'application/octet-stream';
