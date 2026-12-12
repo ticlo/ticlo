@@ -117,7 +117,7 @@ jobs:
         env:
           TICLO_TEST_POSTGRES_URL: postgresql://postgres:ticlo_test@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
           TICLO_TEST_MYSQL_URL: mysql://root:ticlo_test@127.0.0.1:${{ job.services.mariadb.ports[3306] }}/ticlo_test
-          TICLO_TEST_MYSQL84_URL: mysql://root:ticlo_test@127.0.0.1:${{ job.services.mysql84.ports[3306] }}/ticlo_test
+          TICLO_TEST_MYSQL84_URL: mysql://root:ticlo_test@127.0.0.1:${{ job.services.mysql84.ports[3306] }}/ticlo_test?allowPublicKeyRetrieval=true
           TICLO_TEST_MQTT_CONTAINER_ENGINE: docker
         run: pnpm run test-coverage
       - name: Coveralls Vitest
