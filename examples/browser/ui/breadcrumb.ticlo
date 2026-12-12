@@ -1,0 +1,253 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "deckCard",
+        "menuCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Breadcrumb (ui:breadcrumb)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Hierarchical trail synced with react:view-deck via selectedIndex, plus custom separator and dropdown menu."
+        }
+      },
+      "deckCard": {
+        "#is": "ui:card",
+        "title": "Breadcrumb Navigation + ViewDeck",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "navBreadcrumb",
+            "pageDeck",
+            "statusText"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "navBreadcrumb": {
+            "#is": "ui:breadcrumb",
+            "#optional": [
+              "selectedKey",
+              "onItemClick"
+            ],
+            "selectedIndex": 0,
+            "items": [
+              {
+                "key": "home",
+                "title": "Home"
+              },
+              {
+                "key": "workspace",
+                "title": "Workspace"
+              },
+              {
+                "key": "settings",
+                "title": "Settings"
+              }
+            ],
+            "@b-p": [
+              "selectedIndex",
+              "selectedKey",
+              "onItemClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              210
+            ]
+          },
+          "pageDeck": {
+            "#is": "react:view-deck",
+            "animation": "fade",
+            "~selectedIndex": "##.navBreadcrumb.selectedIndex",
+            "style": {
+              "height": 110,
+              "border": "1px solid #d9d9d9",
+              "borderRadius": 8
+            },
+            "#order": [
+              "homePage",
+              "workspacePage",
+              "settingsPage"
+            ],
+            "homePage": {
+              "#is": "react:div",
+              "content": "Home Overview: Click any breadcrumb item above to switch this ViewDeck.",
+              "style": {
+                "padding": 16,
+                "background": "#f5f5f5"
+              }
+            },
+            "workspacePage": {
+              "#is": "react:div",
+              "content": "Workspace Projects: Browsing active workspace repositories.",
+              "style": {
+                "padding": 16,
+                "background": "#e6f4ff"
+              }
+            },
+            "settingsPage": {
+              "#is": "react:div",
+              "content": "Workspace Settings: Permissions and deployment targets.",
+              "style": {
+                "padding": 16,
+                "background": "#f6ffed"
+              }
+            },
+            "@b-p": [
+              "selectedIndex",
+              "animation"
+            ],
+            "@b-xyw": [
+              320,
+              36,
+              210
+            ]
+          },
+          "statusText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "[]": 2,
+              "0": "selectedIndex: ",
+              "~1": "##.##.navBreadcrumb.selectedIndex",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              320,
+              156,
+              210
+            ]
+          }
+        }
+      },
+      "menuCard": {
+        "#is": "ui:card",
+        "title": "Custom Separator & Dropdown Menu",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "menuBreadcrumb",
+            "menuReadoutText"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "menuBreadcrumb": {
+            "#is": "ui:breadcrumb",
+            "#optional": [
+              "onMenuClick"
+            ],
+            "separator": ">",
+            "selectedIndex": 2,
+            "items": [
+              {
+                "key": "root",
+                "title": "Ticlo"
+              },
+              {
+                "key": "packages",
+                "title": "Packages",
+                "menu": {
+                  "items": [
+                    {
+                      "key": "core",
+                      "label": "@ticlo/core"
+                    },
+                    {
+                      "key": "react",
+                      "label": "@ticlo/react"
+                    },
+                    {
+                      "key": "ui",
+                      "label": "@ticlo/ui"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "breadcrumb",
+                "title": "Breadcrumb"
+              }
+            ],
+            "@b-p": [
+              "selectedIndex",
+              "onMenuClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              210
+            ]
+          },
+          "menuReadoutText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "[]": 2,
+              "0": "Last menu item: ",
+              "~1": "##.##.menuBreadcrumb.onMenuClick.data.key",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              320,
+              36,
+              210
+            ]
+          }
+        }
+      }
+    }
+  }
+}

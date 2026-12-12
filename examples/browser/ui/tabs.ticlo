@@ -1,0 +1,304 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "containerCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Tabs (ui:tabs)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Pure container tabs pairing #order child panels by key, syncing selectedIndex with react:view-deck, plus card and editable-card variants."
+        }
+      },
+      "containerCard": {
+        "#is": "ui:card",
+        "title": "Container Tabs + Synced ViewDeck",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "mainTabs",
+            "companionDeck"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "mainTabs": {
+            "#is": "ui:tabs",
+            "#optional": [
+              "activeKey",
+              "tabBarExtraRight",
+              "onChange"
+            ],
+            "selectedIndex": 0,
+            "items": [
+              {
+                "key": "overview",
+                "label": "Overview"
+              },
+              {
+                "key": "metrics",
+                "label": "Metrics"
+              },
+              {
+                "key": "logs",
+                "label": "Logs"
+              }
+            ],
+            "tabBarExtraRight": {
+              "#is": "ui:tag",
+              "color": "blue",
+              "content": "Live"
+            },
+            "#order": [
+              "overview",
+              "metrics",
+              "logs"
+            ],
+            "overview": {
+              "#is": "react:div",
+              "content": "Overview Panel: Cluster health, active workers, and queue depth.",
+              "style": {
+                "padding": 12,
+                "background": "#fafafa",
+                "borderRadius": 6
+              }
+            },
+            "metrics": {
+              "#is": "react:div",
+              "content": "Metrics Panel: Throughput 1,420 req/s, p95 latency 18ms.",
+              "style": {
+                "padding": 12,
+                "background": "#f0f5ff",
+                "borderRadius": 6
+              }
+            },
+            "logs": {
+              "#is": "react:div",
+              "content": "Logs Panel: Streaming runtime worker events.",
+              "style": {
+                "padding": 12,
+                "background": "#f6ffed",
+                "borderRadius": 6
+              }
+            },
+            "@b-p": [
+              "selectedIndex",
+              "activeKey",
+              "onChange"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              210
+            ]
+          },
+          "companionDeck": {
+            "#is": "react:view-deck",
+            "animation": "fade",
+            "~selectedIndex": "##.mainTabs.selectedIndex",
+            "style": {
+              "height": 64,
+              "border": "1px dashed #d9d9d9",
+              "borderRadius": 8
+            },
+            "#order": [
+              "overviewSummary",
+              "metricsSummary",
+              "logsSummary"
+            ],
+            "overviewSummary": {
+              "#is": "react:div",
+              "content": "Synced ViewDeck Banner -> Overview (selectedIndex: 0)",
+              "style": {
+                "padding": 16
+              }
+            },
+            "metricsSummary": {
+              "#is": "react:div",
+              "content": "Synced ViewDeck Banner -> Metrics (selectedIndex: 1)",
+              "style": {
+                "padding": 16
+              }
+            },
+            "logsSummary": {
+              "#is": "react:div",
+              "content": "Synced ViewDeck Banner -> Logs (selectedIndex: 2)",
+              "style": {
+                "padding": 16
+              }
+            },
+            "@b-p": [
+              "selectedIndex",
+              "animation"
+            ],
+            "@b-xyw": [
+              320,
+              36,
+              210
+            ]
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Card Side Placement & Editable Card",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "sideTabs",
+            "editableTabs",
+            "editStatusText"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "sideTabs": {
+            "#is": "ui:tabs",
+            "type": "card",
+            "tabPlacement": "start",
+            "selectedIndex": 0,
+            "@b-xyw": [
+              36,
+              156,
+              210
+            ],
+            "items": [
+              {
+                "key": "general",
+                "label": "General"
+              },
+              {
+                "key": "security",
+                "label": "Security"
+              }
+            ],
+            "#order": [
+              "general",
+              "security"
+            ],
+            "general": {
+              "#is": "react:div",
+              "content": "General card panel on start placement.",
+              "style": {
+                "padding": 12
+              }
+            },
+            "security": {
+              "#is": "react:div",
+              "content": "Security card panel on start placement.",
+              "style": {
+                "padding": 12
+              }
+            }
+          },
+          "editableTabs": {
+            "#is": "ui:tabs",
+            "#optional": [
+              "onEdit"
+            ],
+            "type": "editable-card",
+            "selectedIndex": 0,
+            "items": [
+              {
+                "key": "doc1",
+                "label": "Document 1"
+              },
+              {
+                "key": "doc2",
+                "label": "Document 2",
+                "closable": true
+              }
+            ],
+            "#order": [
+              "doc1",
+              "doc2"
+            ],
+            "doc1": {
+              "#is": "react:div",
+              "content": "Document 1 editor surface.",
+              "style": {
+                "padding": 12
+              }
+            },
+            "doc2": {
+              "#is": "react:div",
+              "content": "Document 2 editor surface.",
+              "style": {
+                "padding": 12
+              }
+            },
+            "@b-p": [
+              "selectedIndex",
+              "onEdit"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              210
+            ]
+          },
+          "editStatusText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "#is": "join",
+              "[]": 2,
+              "0": "Last edit action: ",
+              "~1": "##.##.editableTabs.onEdit.data.action",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              320,
+              36,
+              210
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -194,13 +194,13 @@ globalFunctions.addFactory(
 const previewGroupPropMap = {
   items: {value: UiValues.optionalArray},
   open: {value: UiValues.optionalBoolean},
-  current: {value: UiValues.optionalNumber},
+  selectedIndex: {value: UiValues.optionalNumber},
 };
 
 const previewGroupOptionalMap = {
   fallback: {value: UiValues.optionalString},
   preview: {value: UiValues.any},
-  currentOutput: UiOptional.output,
+  selectedIndexOutput: UiOptional.output,
   onOpenChange: UiOptional.event,
   onChange: UiOptional.event,
 };
@@ -208,12 +208,12 @@ const previewGroupOptionalMap = {
 const previewGroupOmitKeys = new Set(['children', 'ref']);
 
 export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...rest}: UiAddonProps) {
-  const {items, open, current} = useBlockProps(block, previewGroupPropMap);
+  const {items, open, selectedIndex} = useBlockProps(block, previewGroupPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, previewGroupOptionalMap);
   const resolvedFallback = useResolvedFilePath(block, opt.fallback);
   const [controlOpen, setOpen, isOpenControlled] = useControlValue(block, 'open', open);
-  const [controlCurrent, setCurrent] = useControlValue(block, 'current', current, {
-    outputName: opt.currentOutput ? 'currentOutput' : false,
+  const [controlSelectedIndex, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex, {
+    outputName: opt.selectedIndexOutput ? 'selectedIndexOutput' : false,
   });
 
   const resolvedOpen = controlOpen !== undefined ? Boolean(controlOpen) : isOpenControlled ? false : undefined;
@@ -229,11 +229,11 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
       ...nativePreview,
       ...customPreview,
       ...(resolvedOpen !== undefined ? {open: resolvedOpen} : undefined),
-      ...(controlCurrent !== undefined ? {current: controlCurrent} : undefined),
+      ...(controlSelectedIndex !== undefined ? {current: controlSelectedIndex} : undefined),
       onOpenChange: (nextOpen: boolean, info: {current: number}) => {
         setOpen(nextOpen);
-        if (!nextOpen && typeof info?.current === 'number' && opt.currentOutput) {
-          block.updateValue('currentOutput', info.current);
+        if (!nextOpen && typeof info?.current === 'number' && opt.selectedIndexOutput) {
+          block.updateValue('selectedIndexOutput', info.current);
         }
         if (typeof nativePreview?.onOpenChange === 'function') {
           nativePreview.onOpenChange(nextOpen, info);
@@ -242,15 +242,15 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
           customPreview.onOpenChange(nextOpen, info);
         }
         if (opt.onOpenChange) {
-          emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, current: info?.current});
+          emitUiEvent(block, 'onOpenChange', 'openChange', {open: nextOpen, selectedIndex: info?.current});
         }
       },
       onChange: (nextCurrent: number, prevCurrent: number) => {
-        if (controlCurrent !== undefined) {
-          setCurrent(nextCurrent);
+        if (controlSelectedIndex !== undefined) {
+          setSelectedIndex(nextCurrent);
         }
-        if (opt.currentOutput) {
-          block.updateValue('currentOutput', nextCurrent);
+        if (opt.selectedIndexOutput) {
+          block.updateValue('selectedIndexOutput', nextCurrent);
         }
         if (typeof nativePreview?.onChange === 'function') {
           nativePreview.onChange(nextCurrent, prevCurrent);
@@ -259,7 +259,7 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
           customPreview.onChange(nextCurrent, prevCurrent);
         }
         if (opt.onChange) {
-          emitUiEvent(block, 'onChange', 'change', {current: nextCurrent, prevCurrent});
+          emitUiEvent(block, 'onChange', 'change', {selectedIndex: nextCurrent, prevIndex: prevCurrent});
         }
       },
     };
@@ -283,7 +283,7 @@ export function ImagePreviewGroupAddon({block, children, ref: _externalRef, ...r
 const previewGroupOptional: Record<string, PropDesc> = {
   fallback: {name: 'fallback', type: 'file-path'},
   preview: {name: 'preview', type: 'any', types: ['toggle', 'object'], default: true},
-  currentOutput: {name: 'currentOutput', type: 'number', readonly: true},
+  selectedIndexOutput: {name: 'selectedIndexOutput', type: 'number', readonly: true},
   onOpenChange: {name: 'onOpenChange', type: 'event', readonly: true},
   onChange: {name: 'onChange', type: 'event', readonly: true},
   props: uiNativePropsProperty,
@@ -302,10 +302,10 @@ globalFunctions.addFactory(
       {name: 'open', type: 'toggle'},
       uiShowProperty,
       uiHideProperty,
-      {name: 'current', type: 'number', min: 0, step: 1},
+      {name: 'selectedIndex', type: 'number', min: 0, step: 1},
     ],
     optional: previewGroupOptional,
-    optionalSuggestions: ['currentOutput', 'onOpenChange', 'onChange', 'fallback', 'props'],
+    optionalSuggestions: ['selectedIndexOutput', 'onOpenChange', 'onChange', 'fallback', 'props'],
     init: {},
   },
   'ui',

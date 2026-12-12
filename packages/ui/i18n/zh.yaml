@@ -1475,10 +1475,10 @@ image-preview-group:
     '@name': 预览 # translated from: Preview
   open:
     '@name': 展开 # translated from: Open
-  current:
-    '@name': 当前索引 # translated from: Current Index
-  currentOutput:
-    '@name': 当前索引输出 # translated from: Current Index Output
+  selectedIndex:
+    '@name': 当前索引 # translated from: Selected Index
+  selectedIndexOutput:
+    '@name': 当前索引输出 # translated from: Selected Index Output
   onOpenChange:
     '@name': 展开变更事件 # translated from: On Open Change
 
@@ -1678,8 +1678,8 @@ watermark:
 
 carousel:
   '@name': 走马灯 # translated from: Carousel
-  current:
-    '@name': 当前页 # translated from: Current Slide
+  selectedIndex:
+    '@name': 当前索引 # translated from: Selected Index
   autoplay:
     '@name': 自动切换 # translated from: Autoplay
   dots:
@@ -2265,3 +2265,142 @@ upload-dragger:
   '@inherit': ui:upload
   height:
     '@name': 高度 # translated from: Height
+
+breadcrumb:
+  '@name': 面包屑 # translated from: Breadcrumb
+  items:
+    '@name': 路由项 # translated from: Items
+  selectedIndex:
+    '@name': 当前索引 # translated from: Selected Index
+  separator:
+    '@name': 分隔符 # translated from: Separator
+  dropdownIcon:
+    '@name': 下拉图标 # translated from: Dropdown Icon
+  params:
+    '@name': 路由参数 # translated from: Route Params
+  selectedKey:
+    '@name': 当前键 # translated from: Selected Key
+  onItemClick:
+    '@name': 点击事件 # translated from: On Item Click
+  onMenuClick:
+    '@name': 菜单点击事件 # translated from: On Menu Click
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+steps:
+  '@name': 步骤条 # translated from: Steps
+  items:
+    '@name': 步骤项 # translated from: Items
+  selectedIndex:
+    '@name': 当前索引 # translated from: Selected Index
+  clickable:
+    '@name': 可点击切换 # translated from: Clickable
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      wait: 等待 # translated from: Wait
+      process: 进行中 # translated from: Process
+      finish: 完成 # translated from: Finish
+      error: 错误 # translated from: Error
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      default: 默认 # translated from: Default
+      navigation: 导航 # translated from: Navigation
+      inline: 内联 # translated from: Inline
+      panel: 面板 # translated from: Panel
+      dot: 点状 # translated from: Dot
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      filled: 填充 # translated from: Filled
+      outlined: 描边 # translated from: Outlined
+  titlePlacement:
+    '@name': 标题位置 # translated from: Title Placement
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  initial:
+    '@name': 起始序号 # translated from: Initial Index
+  percent:
+    '@name': 进度百分比 # translated from: Percent
+  responsive:
+    '@name': 响应式 # translated from: Responsive
+  ellipsis:
+    '@name': 省略溢出 # translated from: Ellipsis
+  maxCount:
+    '@name': 最大显示数 # translated from: Max Count
+  offset:
+    '@name': 偏移量 # translated from: Offset
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+tabs:
+  '@name': 标签页 # translated from: Tabs
+  items:
+    '@name': 标签项 # translated from: Items
+  selectedIndex:
+    '@name': 当前索引 # translated from: Selected Index
+  type:
+    '@name': 类型 # translated from: Type
+    '@options':
+      line: 线条 # translated from: Line
+      card: 卡片 # translated from: Card
+      editable-card: 可编辑卡片 # translated from: Editable Card
+  tabPlacement:
+    '@name': 标签位置 # translated from: Tab Placement
+    '@options':
+      top: 上 # translated from: Top
+      bottom: 下 # translated from: Bottom
+      start: 起始侧 # translated from: Start
+      end: 结束侧 # translated from: End
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  centered:
+    '@name': 居中显示 # translated from: Centered
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  activeKey:
+    '@name': 当前激活键 # translated from: Active Key
+  hideAdd:
+    '@name': 隐藏新增按钮 # translated from: Hide Add
+  tabBarGutter:
+    '@name': 标签间距 # translated from: Tab Bar Gutter
+  animated:
+    '@name': 切换动画 # translated from: Animated
+  indicator:
+    '@name': 指示条 # translated from: Indicator
+  tabBarExtraLeft:
+    '@name': 左侧附加内容 # translated from: Extra Left
+  tabBarExtraRight:
+    '@name': 右侧附加内容 # translated from: Extra Right
+  addIcon:
+    '@name': 新增图标 # translated from: Add Icon
+  removeIcon:
+    '@name': 关闭图标 # translated from: Remove Icon
+  moreIcon:
+    '@name': 更多图标 # translated from: More Icon
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  onTabClick:
+    '@name': 标签点击事件 # translated from: On Tab Click
+  onEdit:
+    '@name': 编辑事件 # translated from: On Edit
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs

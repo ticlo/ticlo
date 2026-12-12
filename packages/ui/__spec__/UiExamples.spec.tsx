@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(51);
+    expect(uiEntries.length).toBe(54);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(80);
+    expect(registeredUiIds.length).toBe(83);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -688,6 +688,70 @@ describe('browser examples (layout & ui)', () => {
       await vi.waitFor(() => {
         expect(formUploadCard.textContent).toContain('"name": "report.csv"');
       });
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 9. ui/breadcrumb, ui/steps, ui/tabs ViewDeck & selectedIndex interactions
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/breadcrumb.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const firstCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const links = firstCard.querySelectorAll<HTMLElement>('.ant-breadcrumb-link');
+      expect(links).toHaveLength(3);
+      expect(root.div.textContent).toContain('Home Overview');
+      await act(async () => {
+        links[1].click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Workspace Projects');
+      expect(root.div.textContent).toContain('selectedIndex: 1');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/steps.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const firstCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const steps = firstCard.querySelectorAll<HTMLElement>('.ant-steps-item-wrapper');
+      expect(steps).toHaveLength(3);
+      expect(root.div.textContent).toContain('Step 1 Panel');
+      await act(async () => {
+        steps[2].click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Step 3 Panel');
+      expect(root.div.textContent).toContain('Active step index: 2');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/tabs.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const firstCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const tabBtns = firstCard.querySelectorAll<HTMLElement>('.ant-tabs-tab-btn');
+      expect(tabBtns).toHaveLength(3);
+      expect(root.div.textContent).toContain('Overview Panel');
+      await act(async () => {
+        tabBtns[1].click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Metrics Panel');
+      expect(root.div.textContent).toContain('Synced ViewDeck Banner -> Metrics (selectedIndex: 1)');
 
       await root.waitRender(<div />);
       flow.destroy();

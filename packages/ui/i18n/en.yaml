@@ -1475,10 +1475,10 @@ image-preview-group:
     '@name': Preview
   open:
     '@name': Open
-  current:
-    '@name': Current Index
-  currentOutput:
-    '@name': Current Index Output
+  selectedIndex:
+    '@name': Selected Index
+  selectedIndexOutput:
+    '@name': Selected Index Output
   onOpenChange:
     '@name': On Open Change
 
@@ -1678,8 +1678,8 @@ watermark:
 
 carousel:
   '@name': Carousel
-  current:
-    '@name': Current Slide
+  selectedIndex:
+    '@name': Selected Index
   autoplay:
     '@name': Autoplay
   dots:
@@ -2265,3 +2265,142 @@ upload-dragger:
   '@inherit': ui:upload
   height:
     '@name': Height
+
+breadcrumb:
+  '@name': Breadcrumb
+  items:
+    '@name': Items
+  selectedIndex:
+    '@name': Selected Index
+  separator:
+    '@name': Separator
+  dropdownIcon:
+    '@name': Dropdown Icon
+  params:
+    '@name': Route Params
+  selectedKey:
+    '@name': Selected Key
+  onItemClick:
+    '@name': On Item Click
+  onMenuClick:
+    '@name': On Menu Click
+  callbackRefs:
+    '@name': Callback Refs
+
+steps:
+  '@name': Steps
+  items:
+    '@name': Items
+  selectedIndex:
+    '@name': Selected Index
+  clickable:
+    '@name': Clickable
+  status:
+    '@name': Status
+    '@options':
+      wait: Wait
+      process: Process
+      finish: Finish
+      error: Error
+  type:
+    '@name': Type
+    '@options':
+      default: Default
+      navigation: Navigation
+      inline: Inline
+      panel: Panel
+      dot: Dot
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+  variant:
+    '@name': Variant
+    '@options':
+      filled: Filled
+      outlined: Outlined
+  titlePlacement:
+    '@name': Title Placement
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  initial:
+    '@name': Initial Index
+  percent:
+    '@name': Percent
+  responsive:
+    '@name': Responsive
+  ellipsis:
+    '@name': Ellipsis
+  maxCount:
+    '@name': Max Count
+  offset:
+    '@name': Offset
+  onChange:
+    '@name': On Change
+  callbackRefs:
+    '@name': Callback Refs
+
+tabs:
+  '@name': Tabs
+  items:
+    '@name': Items
+  selectedIndex:
+    '@name': Selected Index
+  type:
+    '@name': Type
+    '@options':
+      line: Line
+      card: Card
+      editable-card: Editable Card
+  tabPlacement:
+    '@name': Tab Placement
+    '@options':
+      top: Top
+      bottom: Bottom
+      start: Start
+      end: End
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  centered:
+    '@name': Centered
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  activeKey:
+    '@name': Active Key
+  hideAdd:
+    '@name': Hide Add
+  tabBarGutter:
+    '@name': Tab Bar Gutter
+  animated:
+    '@name': Animated
+  indicator:
+    '@name': Indicator
+  tabBarExtraLeft:
+    '@name': Extra Left
+  tabBarExtraRight:
+    '@name': Extra Right
+  addIcon:
+    '@name': Add Icon
+  removeIcon:
+    '@name': Remove Icon
+  moreIcon:
+    '@name': More Icon
+  onChange:
+    '@name': On Change
+  onTabClick:
+    '@name': On Tab Click
+  onEdit:
+    '@name': On Edit
+  callbackRefs:
+    '@name': Callback Refs

@@ -20,7 +20,7 @@ const carouselDotPlacements = ['top', 'bottom', 'start', 'end'] as const;
 const carouselEffects = ['scrollx', 'fade'] as const;
 
 const carouselPropMap = {
-  current: {value: UiValues.optionalNumber},
+  selectedIndex: {value: UiValues.optionalNumber},
   autoplay: {value: UiValues.any},
   dots: {value: UiValues.any},
   dotPlacement: {value: UiValues.optionalSelect, options: carouselDotPlacements},
@@ -43,21 +43,21 @@ const carouselOmitKeys = new Set(['children', 'ref']);
 export function UiCarousel({block}: {block: Block}) {
   const carouselRef = useRef<CarouselRef>(null);
   const {style, className, children, ref, wrap} = useUiComp<CarouselRef>(block, {ref: carouselRef});
-  const {current, autoplay, dots, dotPlacement, effect, arrows} = useBlockProps(block, carouselPropMap);
+  const {selectedIndex, autoplay, dots, dotPlacement, effect, arrows} = useBlockProps(block, carouselPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, carouselOptionalMap);
-  const [controlCurrent, setCurrent] = useControlValue(block, 'current', current);
+  const [controlSelectedIndex, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex);
   const lastSlideRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (
-      typeof controlCurrent === 'number' &&
-      Number.isFinite(controlCurrent) &&
-      controlCurrent !== lastSlideRef.current
+      typeof controlSelectedIndex === 'number' &&
+      Number.isFinite(controlSelectedIndex) &&
+      controlSelectedIndex !== lastSlideRef.current
     ) {
-      lastSlideRef.current = controlCurrent;
-      carouselRef.current?.goTo(controlCurrent, false);
+      lastSlideRef.current = controlSelectedIndex;
+      carouselRef.current?.goTo(controlSelectedIndex, false);
     }
-  }, [controlCurrent]);
+  }, [controlSelectedIndex]);
 
   const handleBeforeChange = (curr: number, next: number) => {
     if (curr !== next) lastSlideRef.current = next;
@@ -65,21 +65,21 @@ export function UiCarousel({block}: {block: Block}) {
       nativeProps.beforeChange(curr, next);
     }
     if (opt.beforeChange) {
-      emitUiEvent(block, 'beforeChange', 'beforeChange', {current: curr, next});
+      emitUiEvent(block, 'beforeChange', 'beforeChange', {selectedIndex: curr, next});
     }
   };
 
   const handleAfterChange = (curr: number) => {
     // Slick can finish an interrupted animation after announcing its replacement.
-    if (curr === lastSlideRef.current) setCurrent(curr);
+    if (curr === lastSlideRef.current) setSelectedIndex(curr);
     if (typeof nativeProps?.afterChange === 'function') {
       nativeProps.afterChange(curr);
     }
     if (opt.afterChange) {
-      emitUiEvent(block, 'afterChange', 'afterChange', {current: curr});
+      emitUiEvent(block, 'afterChange', 'afterChange', {selectedIndex: curr});
     }
-    if (curr === lastSlideRef.current && block.getProperty('current').isBound()) {
-      const boundSlide = block.getValue('current') ?? 0;
+    if (curr === lastSlideRef.current && block.getProperty('selectedIndex').isBound()) {
+      const boundSlide = block.getValue('selectedIndex') ?? 0;
       if (typeof boundSlide === 'number' && boundSlide >= 0 && boundSlide < children.length && curr !== boundSlide) {
         carouselRef.current?.goTo(boundSlide, true);
       }
@@ -131,7 +131,7 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'current', type: 'number', min: 0, step: 1},
+      {name: 'selectedIndex', type: 'number', min: 0, step: 1},
       {name: 'autoplay', type: 'any', types: ['toggle', 'object']},
       {name: 'dots', type: 'any', types: ['toggle', 'object'], default: true},
       {name: 'dotPlacement', type: 'select', options: carouselDotPlacements, default: 'bottom'},
@@ -156,7 +156,7 @@ globalFunctions.addFactory(
       [metaKey]: UiCarousel,
       [revealChildMetaKey](block: Block, child: Block) {
         const index = getChildren(block, block.getValue('#order'), block.getValue('content')).indexOf(child);
-        if (index >= 0) block.updateValue('current', index);
+        if (index >= 0) block.updateValue('selectedIndex', index);
       },
     },
   }
