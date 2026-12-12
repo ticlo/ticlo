@@ -12,6 +12,6 @@ overrides:
   'test-exclude@8>minimatch': ^11.0.12
 minimumReleaseAgeExclude:
   - jsonesc@2.0.0
-  - rc-dock@5.0.0-alpha.4 || 5.0.0 || 5.1.0
+  - rc-dock@5.1.1
   - ticlo-big-calendar@2.2.0
   - ticlo-tsdb@0.3.0

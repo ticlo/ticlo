@@ -358,8 +358,8 @@ importers:
         specifier: ^30.5.1
         version: 30.5.1
       rc-dock:
-        specifier: ^5.1.0
-        version: 5.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^5.1.1
+        version: 5.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -463,8 +463,8 @@ importers:
         specifier: ^26.7.2
         version: 26.7.2(typescript@6.0.3)
       rc-dock:
-        specifier: ^5.1.0
-        version: 5.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^5.1.1
+        version: 5.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -695,8 +695,8 @@ importers:
         specifier: ^18.4.1
         version: 18.4.1
       rc-dock:
-        specifier: ^5.1.0
-        version: 5.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^5.1.1
+        version: 5.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       rc-trigger:
         specifier: ^5.3.4
         version: 5.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4279,8 +4279,8 @@ packages:
       react: '>=16.9.0'
       react-dom: '>=16.9.0'
 
-  rc-dock@5.1.0:
-    resolution: {integrity: sha512-9VeanE+CG75qtJshO6dc3ciDAR7KRcUyi3AsjGxDfdM1iGChGF0E6V647kbn/tTi1GIB6AZcUErlW8gOYc30sw==}
+  rc-dock@5.1.1:
+    resolution: {integrity: sha512-CvfmRTyoGNVjnLs8WlilRkGQafdb6dz+B+GwU4VfyxJupexz5z44wJz1hoUAAOLCl6jJkRSIpw1XLiGUh5fMzA==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -8548,7 +8548,7 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       resize-observer-polyfill: 1.5.1
 
-  rc-dock@5.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  rc-dock@5.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@rc-component/dropdown': 1.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@rc-component/menu': 1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
