@@ -20,7 +20,7 @@ import './sample-blocks.ts';
 import {Logger} from '@ticlo/core/util/Logger.ts';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
-import {TicloApp} from '@ticlo/editor/component/TicloApp.tsx';
+import {getDockPopupContainer, TicloApp} from '@ticlo/editor/component/TicloApp.tsx';
 import {
   TicloCurrentFlowConsumer,
   TicloLayoutContext,
@@ -355,6 +355,7 @@ class App extends React.PureComponent<Props, State> {
                   onSetDefaultLibrary={this.props.onSetDefaultLibrary}
                 />
                 <DockLayout
+                  getPopupContainer={getDockPopupContainer}
                   defaultLayout={this.defaultDockLayout}
                   tabs={this.tabs}
                   sideColumns={leftSideColumns}
