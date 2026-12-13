@@ -2349,8 +2349,6 @@ steps:
 
 tabs:
   '@name': 标签页 # translated from: Tabs
-  items:
-    '@name': 标签项 # translated from: Items
   selectedIndex:
     '@name': 当前索引 # translated from: Selected Index
   type:
@@ -2402,5 +2400,62 @@ tabs:
     '@name': 标签点击事件 # translated from: On Tab Click
   onEdit:
     '@name': 编辑事件 # translated from: On Edit
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+menu:
+  '@name': 导航菜单 # translated from: Menu
+  items:
+    '@name': 菜单项 # translated from: Items
+  mode:
+    '@name': 菜单类型 # translated from: Mode
+    '@options':
+      vertical: 垂直 # translated from: Vertical
+      horizontal: 水平 # translated from: Horizontal
+      inline: 内嵌 # translated from: Inline
+  theme:
+    '@name': 主题色 # translated from: Theme
+    '@options':
+      light: 亮色 # translated from: Light
+      dark: 暗色 # translated from: Dark
+  selectedKeys:
+    '@name': 选中键值列表 # translated from: Selected Keys
+  openKeys:
+    '@name': 展开子菜单键 # translated from: Open Keys
+  inlineCollapsed:
+    '@name': 折叠收起 # translated from: Inline Collapsed
+  selectable:
+    '@name': 允许选中 # translated from: Selectable
+  multiple:
+    '@name': 允许多选 # translated from: Multiple
+  selectedKey:
+    '@name': 当前选中键 # translated from: Selected Key
+  clickedKey:
+    '@name': 最近点击键 # translated from: Clicked Key
+  inlineIndent:
+    '@name': 缩进宽度 # translated from: Inline Indent
+  triggerSubMenuAction:
+    '@name': 子菜单触发方式 # translated from: SubMenu Trigger
+    '@options':
+      hover: 悬停 # translated from: Hover
+      click: 点击 # translated from: Click
+  expandIcon:
+    '@name': 展开图标 # translated from: Expand Icon
+  overflowedIndicator:
+    '@name': 折叠省略图标 # translated from: Overflowed Indicator
+  subMenuOpenDelay:
+    '@name': 子菜单打开延时 # translated from: SubMenu Open Delay
+  subMenuCloseDelay:
+    '@name': 子菜单关闭延时 # translated from: SubMenu Close Delay
+  tooltip:
+    '@name': 提示配置 # translated from: Tooltip
+  onClick:
+    '@name': 点击事件 # translated from: On Click
+  onSelect:
+    '@name': 选中事件 # translated from: On Select
+  onDeselect:
+    '@name': 取消选中事件 # translated from: On Deselect
+  onOpenChange:
+    '@name': 展开变更事件 # translated from: On Open Change
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs

@@ -47,8 +47,29 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     expect(tabsDesc?.tags).toContain('react-comp');
     expect(tabsDesc?.childrenTags).toContain('react-comp');
     expect(tabsDesc?.properties.some((prop) => prop.name === 'selectedIndex')).toBe(true);
+    expect(tabsDesc?.properties.some((prop) => prop.name === 'items')).toBe(false);
     expect(tabsDesc?.optional?.activeKey).toBeTruthy();
     expect(tabsFactory?.getMeta(metaKey)).toBeTruthy();
+
+    const menuDesc = globalFunctions.getDesc('ui:menu');
+    const menuFactory = globalFunctions.listen('ui:menu', null)?.getValue();
+    expect(menuDesc?.tags).toContain('react-comp');
+    expect(menuDesc?.childrenTags).toBeUndefined();
+    expect(menuDesc?.properties.map((prop) => prop.name)).toEqual(
+      expect.arrayContaining([
+        'items',
+        'mode',
+        'theme',
+        'selectedKeys',
+        'openKeys',
+        'inlineCollapsed',
+        'selectable',
+        'multiple',
+      ])
+    );
+    expect(menuDesc?.optional?.selectedKey).toBeTruthy();
+    expect(menuDesc?.optional?.clickedKey).toBeTruthy();
+    expect(menuFactory?.getMeta(metaKey)).toBeTruthy();
   });
 
   it('ui:breadcrumb tracks selectedIndex without mutating items, handles separators, dropdown menus, addons, and ViewDeck', async () => {
@@ -246,7 +267,7 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     expect(steps.getValue('selectedIndex')).toBe(1);
   });
 
-  it('ui:tabs pairs #order children by key and position, syncs selectedIndex/activeKey/ViewDeck, editable onEdit, destroyOnHidden, and revealChild', async () => {
+  it('ui:tabs renders #order children with #label or name fallback, syncs selectedIndex/activeKey/ViewDeck, editable onEdit, destroyOnHidden, and revealChild', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
 
@@ -259,22 +280,19 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     tabs.setValue('#optional', ['activeKey', 'tabBarExtraRight', 'onChange', 'onEdit']);
     tabs.setValue('type', 'editable-card');
     tabs.setValue('selectedIndex', 0);
-    tabs.setValue('items', [
-      {key: 'first', label: 'First Tab', closable: false},
-      {key: 'second', label: 'Second Tab', closable: true},
-    ]);
     const extraTag = tabs.createBlock('extraTag');
     extraTag.setValue('#is', 'ui:tag');
     extraTag.setValue('content', 'Extra Badge');
     tabs.setValue('tabBarExtraRight', extraTag);
 
-    // Intentionally place child order inverted/mixed relative to items to test key-matching first, plus an extra fallback child!
-    tabs.setValue('#order', ['second', 'first', 'extraPanel']);
+    tabs.setValue('#order', ['first', 'second', 'extraPanel']);
     const pFirst = tabs.createBlock('first');
     pFirst.setValue('#is', 'react:div');
+    pFirst.setValue('#label', 'First Tab');
     pFirst.setValue('content', 'First Panel Body');
     const pSecond = tabs.createBlock('second');
     pSecond.setValue('#is', 'react:div');
+    pSecond.setValue('#label', 'Second Tab');
     pSecond.setValue('content', 'Second Panel Body');
     const pExtra = tabs.createBlock('extraPanel');
     pExtra.setValue('#is', 'react:div');
@@ -318,6 +336,17 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     // Click Second Tab -> selectedIndex becomes 1, activeKey becomes 'second', ViewDeck switches to Deck 1
     const tabButtons = root.div.querySelectorAll<HTMLElement>('.ant-tabs-tab');
     expect(tabButtons).toHaveLength(3);
+    expect(tabButtons[0].querySelector('.ant-tabs-tab-btn')?.textContent).toBe('First Tab');
+    expect(tabButtons[1].querySelector('.ant-tabs-tab-btn')?.textContent).toBe('Second Tab');
+    expect(tabButtons[2].querySelector('.ant-tabs-tab-btn')?.textContent).toBe('extraPanel');
+
+    // Updating a child's #label updates the tab label reactively.
+    await act(async () => {
+      pExtra.setValue('#label', 'Renamed Extra');
+      flow.applyChange();
+    });
+    expect(tabButtons[2].querySelector('.ant-tabs-tab-btn')?.textContent).toBe('Renamed Extra');
+
     await act(async () => {
       tabButtons[1].querySelector<HTMLElement>('.ant-tabs-tab-btn')!.click();
     });
@@ -373,5 +402,180 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     });
     expect(tabs.getValue('selectedIndex')).toBe(0);
     expect(root.div.textContent).toContain('First Panel Body');
+  });
+
+  it('ui:menu handles single/multi/non-selectable items, openKeys, inlineCollapsed warning guard, addons, ElementMap, and ViewDeck', async () => {
+    const warnSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const flow = new Flow();
+      const elementMap = new ElementMap();
+
+      const col = flow.createBlock('col');
+      col.setValue('#is', 'react:vertical');
+      col.setValue('#order', ['menu', 'deck', 'multiMenu', 'actionMenu']);
+
+      const menu = col.createBlock('menu');
+      menu.setValue('#is', 'ui:menu');
+      menu.setValue('#optional', ['selectedKey', 'clickedKey', 'onClick', 'onSelect', 'onOpenChange']);
+      menu.setValue('mode', 'inline');
+      // Setting inlineCollapsed on a horizontal menu later must not trigger Antd dev warnings.
+      menu.setValue('inlineCollapsed', false);
+      menu.setValue('selectedKeys', ['home']);
+      menu.setValue('openKeys', ['sub']);
+      menu.setValue('items', [
+        {key: 'home', label: 'Home'},
+        {type: 'divider'},
+        {
+          key: 'sub',
+          label: 'Workspace',
+          children: [
+            {key: 'projects', label: 'Projects'},
+            {key: 'locked', label: 'Locked', disabled: true},
+          ],
+        },
+        {
+          key: 'grp',
+          type: 'group',
+          label: 'Admin',
+          children: [{key: 'settings', label: 'Settings'}],
+        },
+      ]);
+
+      const tip = menu.createBlock('#-tip');
+      tip.setValue('#is', 'ui:tooltip');
+      tip.setValue('title', 'Menu Hint');
+      menu.setValue('#addon', ['#-tip']);
+
+      const idxBlock = col.createBlock('idx');
+      idxBlock.setValue('#is', 'js');
+      idxBlock.setBinding('value', '##.menu.selectedKey');
+      idxBlock.setValue(
+        'script',
+        "const i = ['home', 'projects', 'settings'].indexOf(this['value']); return i >= 0 ? i : 0;"
+      );
+
+      const deck = col.createBlock('deck');
+      deck.setValue('#is', 'react:view-deck');
+      deck.setBinding('selectedIndex', '##.idx.#output');
+      deck.setValue('#order', ['p0', 'p1', 'p2']);
+      for (const [name, text] of [
+        ['p0', 'Deck Home'],
+        ['p1', 'Deck Projects'],
+        ['p2', 'Deck Settings'],
+      ] as const) {
+        const d = deck.createBlock(name);
+        d.setValue('#is', 'react:div');
+        d.setValue('content', text);
+      }
+
+      const multiMenu = col.createBlock('multiMenu');
+      multiMenu.setValue('#is', 'ui:menu');
+      multiMenu.setValue('#optional', ['onSelect', 'onDeselect']);
+      multiMenu.setValue('multiple', true);
+      multiMenu.setValue('selectedKeys', ['a']);
+      multiMenu.setValue('items', [
+        {key: 'a', label: 'Alpha'},
+        {key: 'b', label: 'Beta'},
+      ]);
+
+      const actionMenu = col.createBlock('actionMenu');
+      actionMenu.setValue('#is', 'ui:menu');
+      actionMenu.setValue('#optional', ['clickedKey', 'onClick']);
+      actionMenu.setValue('selectable', false);
+      actionMenu.setValue('selectedKeys', ['pinned']);
+      actionMenu.setValue('items', [
+        {key: 'pinned', label: 'Pinned'},
+        {key: 'run', label: 'Run Task'},
+      ]);
+
+      flow.applyChange();
+      await root.waitRender(
+        <ComponentContext.Provider value={makeCtx(elementMap)}>
+          <TicloComp block={col} />
+        </ComponentContext.Provider>
+      );
+
+      const menuListEl = elementMap.getElements(menu)[0] as HTMLElement;
+      expect(menuListEl).toBeInstanceOf(HTMLUListElement);
+      expect(menuListEl.classList.contains('ant-menu')).toBe(true);
+      expect(menu.getValue('selectedKey')).toBe('home');
+      expect(root.div.textContent).toContain('Deck Home');
+
+      // Click Projects -> updates selectedKeys, selectedKey, clickedKey, emits events, switches ViewDeck
+      const projectsItem = [...menuListEl.querySelectorAll<HTMLElement>('.ant-menu-item')].find((el) =>
+        el.textContent?.includes('Projects')
+      )!;
+      await act(async () => {
+        projectsItem.click();
+      });
+      flow.applyChange();
+      expect(menu.getValue('selectedKeys')).toEqual(['projects']);
+      expect(menu.getValue('selectedKey')).toBe('projects');
+      expect(menu.getValue('clickedKey')).toBe('projects');
+      expect((menu.getValue('onClick') as UiEvent).data).toMatchObject({key: 'projects', keyPath: ['projects', 'sub']});
+      expect((menu.getValue('onSelect') as UiEvent).data).toMatchObject({
+        key: 'projects',
+        selectedKeys: ['projects'],
+      });
+      expect(root.div.textContent).toContain('Deck Projects');
+
+      // Toggle submenu collapse updates openKeys & emits onOpenChange
+      const subTitle = menuListEl.querySelector<HTMLElement>('.ant-menu-submenu-title')!;
+      await act(async () => {
+        subTitle.click();
+      });
+      flow.applyChange();
+      expect(menu.getValue('openKeys')).toEqual([]);
+      expect((menu.getValue('onOpenChange') as UiEvent).data).toEqual({openKeys: []});
+
+      // Switch to horizontal with inlineCollapsed=true guarded cleanly (no Antd inlineCollapsed warning)
+      await act(async () => {
+        menu.setValue('inlineCollapsed', true);
+        menu.setValue('mode', 'horizontal');
+        flow.applyChange();
+      });
+      const inlineCollapsedWarnings = warnSpy.mock.calls
+        .map((args) => args.map(String).join(' '))
+        .filter((msg) => msg.includes('inlineCollapsed'));
+      expect(inlineCollapsedWarnings).toHaveLength(0);
+
+      // Multi-select menu adds Beta then deselects Alpha
+      const multiEl = elementMap.getElements(multiMenu)[0] as HTMLElement;
+      const alphaItem = [...multiEl.querySelectorAll<HTMLElement>('.ant-menu-item')].find((el) =>
+        el.textContent?.includes('Alpha')
+      )!;
+      const betaItem = [...multiEl.querySelectorAll<HTMLElement>('.ant-menu-item')].find((el) =>
+        el.textContent?.includes('Beta')
+      )!;
+      await act(async () => {
+        betaItem.click();
+      });
+      flow.applyChange();
+      expect(multiMenu.getValue('selectedKeys')).toEqual(['a', 'b']);
+
+      await act(async () => {
+        alphaItem.click();
+      });
+      flow.applyChange();
+      expect(multiMenu.getValue('selectedKeys')).toEqual(['b']);
+      expect((multiMenu.getValue('onDeselect') as UiEvent).data).toMatchObject({
+        key: 'a',
+        selectedKeys: ['b'],
+      });
+
+      // Non-selectable command menu updates clickedKey without overwriting selectedKeys
+      const actionEl = elementMap.getElements(actionMenu)[0] as HTMLElement;
+      const runItem = [...actionEl.querySelectorAll<HTMLElement>('.ant-menu-item')].find((el) =>
+        el.textContent?.includes('Run Task')
+      )!;
+      await act(async () => {
+        runItem.click();
+      });
+      flow.applyChange();
+      expect(actionMenu.getValue('clickedKey')).toBe('run');
+      expect(actionMenu.getValue('selectedKeys')).toEqual(['pinned']);
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });

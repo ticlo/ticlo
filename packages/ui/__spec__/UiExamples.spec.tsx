@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(54);
+    expect(uiEntries.length).toBe(55);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(83);
+    expect(registeredUiIds.length).toBe(84);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -752,6 +752,38 @@ describe('browser examples (layout & ui)', () => {
       flow.applyChange();
       expect(root.div.textContent).toContain('Metrics Panel');
       expect(root.div.textContent).toContain('Synced ViewDeck Banner -> Metrics (selectedIndex: 1)');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 10. ui/menu horizontal ViewDeck navigation + collapsible inline sidebar
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/menu.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const cards = root.div.querySelectorAll<HTMLElement>('.ant-card');
+      const [navCard, sidebarCard] = cards;
+      expect(navCard.textContent).toContain('Overview Panel');
+
+      const settingsItem = [...navCard.querySelectorAll<HTMLElement>('.ant-menu-item')].find((el) =>
+        el.textContent?.includes('Settings')
+      )!;
+      await act(async () => {
+        settingsItem.click();
+      });
+      flow.applyChange();
+      expect(navCard.textContent).toContain('Settings Panel');
+      expect(navCard.textContent).toContain('selectedKey: settings');
+
+      const collapseSwitch = sidebarCard.querySelector<HTMLButtonElement>('button[role="switch"]')!;
+      await act(async () => {
+        collapseSwitch.click();
+      });
+      flow.applyChange();
+      expect(sidebarCard.querySelector('.ant-menu-inline-collapsed')).toBeTruthy();
 
       await root.waitRender(<div />);
       flow.destroy();

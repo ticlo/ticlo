@@ -23,6 +23,7 @@ import './components/Input.tsx';
 import './components/InputNumber.tsx';
 import './components/Listy.tsx';
 import './components/Mentions.tsx';
+import './components/Menu.tsx';
 import './components/Modal.tsx';
 import './components/Pagination.tsx';
 import './components/Popconfirm.tsx';
@@ -77,6 +78,7 @@ export {UiInput, UiInputOTP, UiInputPassword, UiInputSearch, UiTextArea} from '.
 export {UiInputNumber} from './components/InputNumber.tsx';
 export {UiListy} from './components/Listy.tsx';
 export {UiMentions} from './components/Mentions.tsx';
+export {UiMenu} from './components/Menu.tsx';
 export {UiModal} from './components/Modal.tsx';
 export {UiPagination} from './components/Pagination.tsx';
 export {PopconfirmAddon} from './components/Popconfirm.tsx';

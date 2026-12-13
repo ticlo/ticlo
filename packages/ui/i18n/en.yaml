@@ -2349,8 +2349,6 @@ steps:
 
 tabs:
   '@name': Tabs
-  items:
-    '@name': Items
   selectedIndex:
     '@name': Selected Index
   type:
@@ -2402,5 +2400,62 @@ tabs:
     '@name': On Tab Click
   onEdit:
     '@name': On Edit
+  callbackRefs:
+    '@name': Callback Refs
+
+menu:
+  '@name': Menu
+  items:
+    '@name': Items
+  mode:
+    '@name': Mode
+    '@options':
+      vertical: Vertical
+      horizontal: Horizontal
+      inline: Inline
+  theme:
+    '@name': Theme
+    '@options':
+      light: Light
+      dark: Dark
+  selectedKeys:
+    '@name': Selected Keys
+  openKeys:
+    '@name': Open Keys
+  inlineCollapsed:
+    '@name': Inline Collapsed
+  selectable:
+    '@name': Selectable
+  multiple:
+    '@name': Multiple
+  selectedKey:
+    '@name': Selected Key
+  clickedKey:
+    '@name': Clicked Key
+  inlineIndent:
+    '@name': Inline Indent
+  triggerSubMenuAction:
+    '@name': SubMenu Trigger
+    '@options':
+      hover: Hover
+      click: Click
+  expandIcon:
+    '@name': Expand Icon
+  overflowedIndicator:
+    '@name': Overflowed Indicator
+  subMenuOpenDelay:
+    '@name': SubMenu Open Delay
+  subMenuCloseDelay:
+    '@name': SubMenu Close Delay
+  tooltip:
+    '@name': Tooltip
+  onClick:
+    '@name': On Click
+  onSelect:
+    '@name': On Select
+  onDeselect:
+    '@name': On Deselect
+  onOpenChange:
+    '@name': On Open Change
   callbackRefs:
     '@name': Callback Refs

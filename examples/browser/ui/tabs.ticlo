@@ -39,7 +39,7 @@
         "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Pure container tabs pairing #order child panels by key, syncing selectedIndex with react:view-deck, plus card and editable-card variants."
+          "content": "Pure container tabs using #order child panels labeled by #label (or child name), syncing selectedIndex with react:view-deck, plus card and editable-card variants."
         }
       },
       "containerCard": {
@@ -65,20 +65,6 @@
               "onChange"
             ],
             "selectedIndex": 0,
-            "items": [
-              {
-                "key": "overview",
-                "label": "Overview"
-              },
-              {
-                "key": "metrics",
-                "label": "Metrics"
-              },
-              {
-                "key": "logs",
-                "label": "Logs"
-              }
-            ],
             "tabBarExtraRight": {
               "#is": "ui:tag",
               "color": "blue",
@@ -91,6 +77,7 @@
             ],
             "overview": {
               "#is": "react:div",
+              "#label": "Overview",
               "content": "Overview Panel: Cluster health, active workers, and queue depth.",
               "style": {
                 "padding": 12,
@@ -100,6 +87,7 @@
             },
             "metrics": {
               "#is": "react:div",
+              "#label": "Metrics",
               "content": "Metrics Panel: Throughput 1,420 req/s, p95 latency 18ms.",
               "style": {
                 "padding": 12,
@@ -109,6 +97,7 @@
             },
             "logs": {
               "#is": "react:div",
+              "#label": "Logs",
               "content": "Logs Panel: Streaming runtime worker events.",
               "style": {
                 "padding": 12,
@@ -200,22 +189,13 @@
               156,
               210
             ],
-            "items": [
-              {
-                "key": "general",
-                "label": "General"
-              },
-              {
-                "key": "security",
-                "label": "Security"
-              }
-            ],
             "#order": [
               "general",
               "security"
             ],
             "general": {
               "#is": "react:div",
+              "#label": "General",
               "content": "General card panel on start placement.",
               "style": {
                 "padding": 12
@@ -223,6 +203,7 @@
             },
             "security": {
               "#is": "react:div",
+              "#label": "Security",
               "content": "Security card panel on start placement.",
               "style": {
                 "padding": 12
@@ -236,23 +217,13 @@
             ],
             "type": "editable-card",
             "selectedIndex": 0,
-            "items": [
-              {
-                "key": "doc1",
-                "label": "Document 1"
-              },
-              {
-                "key": "doc2",
-                "label": "Document 2",
-                "closable": true
-              }
-            ],
             "#order": [
               "doc1",
               "doc2"
             ],
             "doc1": {
               "#is": "react:div",
+              "#label": "Document 1",
               "content": "Document 1 editor surface.",
               "style": {
                 "padding": 12
@@ -260,6 +231,7 @@
             },
             "doc2": {
               "#is": "react:div",
+              "#label": "Document 2",
               "content": "Document 2 editor surface.",
               "style": {
                 "padding": 12

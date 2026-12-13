@@ -5,6 +5,7 @@ import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {applyUiCallbackRefs} from '../util/callbacks.ts';
+import {normalizeMenuItems} from '../util/menuItems.ts';
 import {
   mergeUiProps,
   uiClassProperty,
@@ -40,20 +41,6 @@ const breadcrumbOmitKeys = new Set(['children', 'ref']);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function normalizeBreadcrumbMenuItem(item: unknown): BreadcrumbMenuItem | undefined {
-  if (!isPlainObject(item)) return undefined;
-  const next: Record<string, unknown> = {...item};
-  if (item.label !== undefined) next.label = renderUiNode(item.label);
-  if (item.icon !== undefined) next.icon = renderUiNode(item.icon);
-  if (item.extra !== undefined) next.extra = renderUiNode(item.extra);
-  if (Array.isArray(item.children)) {
-    next.children = item.children
-      .map(normalizeBreadcrumbMenuItem)
-      .filter((entry): entry is BreadcrumbMenuItem => entry !== undefined);
-  }
-  return next as BreadcrumbMenuItem;
 }
 
 export function UiBreadcrumb({block}: {block: Block}) {
@@ -95,9 +82,7 @@ export function UiBreadcrumb({block}: {block: Block}) {
         const rawMenu = raw.menu;
         const nativeMenuClick = typeof rawMenu.onClick === 'function' ? rawMenu.onClick : undefined;
         const menuItems = Array.isArray(rawMenu.items)
-          ? rawMenu.items
-              .map(normalizeBreadcrumbMenuItem)
-              .filter((entry): entry is BreadcrumbMenuItem => entry !== undefined)
+          ? normalizeMenuItems<BreadcrumbMenuItem>(rawMenu.items)
           : undefined;
         next.menu = {
           ...rawMenu,

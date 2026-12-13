@@ -1,7 +1,15 @@
 import React, {useEffect, useMemo} from 'react';
 import {Tabs, type TabsProps, type TabsRef} from 'antd';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {getChildren, metaKey, revealChildMetaKey, TicloComp, useBlockProps, useControlValue} from '@ticlo/react';
+import {
+  getChildren,
+  metaKey,
+  revealChildMetaKey,
+  TicloComp,
+  useBlockProps,
+  useControlValue,
+  useValue,
+} from '@ticlo/react';
 import {UiValues, renderUiNode} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {applyUiCallbackRefs} from '../util/callbacks.ts';
@@ -24,7 +32,6 @@ const tabsSizes = ['small', 'medium', 'large'] as const;
 type TabItem = NonNullable<TabsProps['items']>[number];
 
 const tabsPropMap = {
-  items: {value: UiValues.optionalArray},
   selectedIndex: {value: UiValues.optionalNumber},
   type: {value: UiValues.optionalSelect, options: tabsTypes},
   tabPlacement: {value: UiValues.optionalSelect, options: tabsPlacements},
@@ -50,87 +57,16 @@ const tabsOptionalMap = {
   callbackRefs: {value: UiValues.optionalObject},
 };
 
-const tabsOmitKeys = new Set(['children', 'ref']);
+const tabsOmitKeys = new Set(['children', 'ref', 'items']);
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-interface ResolvedTabEntry {
-  key: string;
-  raw: Record<string, unknown>;
-  childBlock?: Block;
-}
-
-/**
- * Pair `items` entries with `#order` child Blocks by matching `child._prop._name === item.key` first,
- * then falling back positionally for unmatched children, and appending extra `#order` children.
- */
-function resolveTabEntries(rawItems: unknown[] | undefined, childBlocks: Block[]): ResolvedTabEntry[] {
-  const childByName = new Map<string, Block>();
-  for (const child of childBlocks) {
-    childByName.set(child._prop._name, child);
-  }
-  const claimed = new Set<Block>();
-  const entries: ResolvedTabEntry[] = [];
-
-  if (Array.isArray(rawItems)) {
-    for (let i = 0; i < rawItems.length; ++i) {
-      const raw = rawItems[i];
-      if (!isPlainObject(raw)) continue;
-      const key =
-        typeof raw.key === 'string' && raw.key !== ''
-          ? raw.key
-          : typeof raw.key === 'number'
-            ? String(raw.key)
-            : String(i);
-      const matched = childByName.get(key);
-      if (matched && !claimed.has(matched)) {
-        claimed.add(matched);
-        entries.push({key, raw, childBlock: matched});
-      } else {
-        entries.push({key, raw});
-      }
-    }
-  }
-
-  let nextUnclaimed = 0;
-  const getNextUnclaimed = () => {
-    while (nextUnclaimed < childBlocks.length && claimed.has(childBlocks[nextUnclaimed])) {
-      nextUnclaimed++;
-    }
-    if (nextUnclaimed < childBlocks.length) {
-      const candidate = childBlocks[nextUnclaimed++];
-      claimed.add(candidate);
-      return candidate;
-    }
-    return undefined;
-  };
-
-  for (const entry of entries) {
-    if (!entry.childBlock && entry.raw.children === undefined) {
-      const fallbackChild = getNextUnclaimed();
-      if (fallbackChild) entry.childBlock = fallbackChild;
-    }
-  }
-
-  for (const child of childBlocks) {
-    if (!claimed.has(child)) {
-      const name = child._prop._name;
-      entries.push({
-        key: name,
-        raw: {key: name, label: name},
-        childBlock: child,
-      });
-    }
-  }
-
-  return entries;
-}
+const TabChildLabel = React.memo(function TabChildLabel({block}: {block: Block}) {
+  const label = useValue<string>(block, '#label');
+  return <>{typeof label === 'string' && label ? label : block._prop._name}</>;
+});
 
 export function UiTabs({block}: {block: Block}) {
   const {style, className, children, ref, wrap} = useUiComp<TabsRef>(block, {ignoreContent: true});
-  const {items, selectedIndex, type, tabPlacement, size, centered, destroyOnHidden} = useBlockProps(block, tabsPropMap);
+  const {selectedIndex, type, tabPlacement, size, centered, destroyOnHidden} = useBlockProps(block, tabsPropMap);
   const {optional: opt, nativeProps, enabled} = useUiOptional(block, tabsOptionalMap);
   const [controlSelectedIndex, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex);
 
@@ -140,48 +76,36 @@ export function UiTabs({block}: {block: Block}) {
   });
   const activeKeyBound = activeKeyEnabled && block.getProperty('activeKey').isBound();
 
-  const rawItems = items ?? (Array.isArray(nativeProps?.items) ? nativeProps.items : undefined);
   const childBlocks = useMemo(() => children.filter((child): child is Block => child instanceof Block), [children]);
 
-  const entries = useMemo(() => resolveTabEntries(rawItems, childBlocks), [rawItems, childBlocks]);
-
-  const normalizedItems = useMemo<TabItem[]>(
+  const tabItems = useMemo<TabItem[]>(
     () =>
-      entries.map(({key, raw, childBlock}) => {
-        const next: Record<string, unknown> = {
-          ...raw,
-          key,
-          label: renderUiNode(raw.label ?? key),
-          children: childBlock ? (
-            <TicloComp block={childBlock} />
-          ) : raw.children !== undefined ? (
-            renderUiNode(raw.children)
-          ) : undefined,
-        };
-        if (raw.icon !== undefined) next.icon = renderUiNode(raw.icon);
-        if (raw.closeIcon !== undefined) next.closeIcon = renderUiNode(raw.closeIcon);
-        return next as unknown as TabItem;
-      }),
-    [entries]
+      childBlocks.map((child) => ({
+        key: child._prop._name,
+        label: <TabChildLabel block={child} />,
+        children: <TicloComp block={child} />,
+      })),
+    [childBlocks]
   );
 
   let resolvedIndex = -1;
   let resolvedActiveKey: string | undefined;
-  if (entries.length > 0) {
+  if (childBlocks.length > 0) {
     if (
       activeKeyEnabled &&
       (activeKeyBound || (controlActiveKey !== undefined && controlSelectedIndex === undefined))
     ) {
-      const byKey = controlActiveKey !== undefined ? entries.findIndex((entry) => entry.key === controlActiveKey) : -1;
+      const byKey =
+        controlActiveKey !== undefined ? childBlocks.findIndex((child) => child._prop._name === controlActiveKey) : -1;
       resolvedIndex = byKey >= 0 ? byKey : 0;
     } else {
       const rawIdx =
         typeof controlSelectedIndex === 'number' && Number.isFinite(controlSelectedIndex)
           ? Math.trunc(controlSelectedIndex)
           : 0;
-      resolvedIndex = Math.max(0, Math.min(entries.length - 1, rawIdx));
+      resolvedIndex = Math.max(0, Math.min(childBlocks.length - 1, rawIdx));
     }
-    resolvedActiveKey = entries[resolvedIndex]?.key;
+    resolvedActiveKey = childBlocks[resolvedIndex]?._prop._name;
   }
 
   useEffect(() => {
@@ -202,7 +126,7 @@ export function UiTabs({block}: {block: Block}) {
   }, [activeKeyBound, resolvedIndex, controlSelectedIndex, setSelectedIndex]);
 
   const handleChange: NonNullable<TabsProps['onChange']> = (nextKey) => {
-    const nextIndex = entries.findIndex((entry) => entry.key === nextKey);
+    const nextIndex = childBlocks.findIndex((child) => child._prop._name === nextKey);
     if (nextIndex >= 0) {
       setSelectedIndex(nextIndex);
     }
@@ -226,7 +150,7 @@ export function UiTabs({block}: {block: Block}) {
       ? (key: string, event: React.KeyboardEvent | React.MouseEvent) => {
           nativeTabClick?.(key, event);
           if (opt.onTabClick) {
-            const idx = entries.findIndex((entry) => entry.key === key);
+            const idx = childBlocks.findIndex((child) => child._prop._name === key);
             emitUiEvent(block, 'onTabClick', 'tabClick', {
               key,
               selectedIndex: idx >= 0 ? idx : undefined,
@@ -263,7 +187,7 @@ export function UiTabs({block}: {block: Block}) {
     : undefined;
 
   const shortcuts: Record<string, unknown> = {
-    items: normalizedItems,
+    items: tabItems,
     activeKey: resolvedActiveKey,
     type: type as TabsProps['type'],
     tabPlacement: tabPlacement as TabsProps['tabPlacement'],
@@ -319,7 +243,6 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'items', type: 'array', pinned: true},
       {name: 'selectedIndex', type: 'number', default: 0, min: 0, step: 1, pinned: true},
       {name: 'type', type: 'select', options: tabsTypes, default: 'line'},
       {name: 'tabPlacement', type: 'select', options: tabsPlacements, default: 'top'},
@@ -333,13 +256,9 @@ globalFunctions.addFactory(
     optionalSuggestions: ['activeKey', 'onChange', 'onTabClick', 'onEdit', 'tabBarExtraRight', 'props'],
     init: {
       'selectedIndex': 0,
-      'items': [
-        {key: 'tab1', label: 'Tab 1'},
-        {key: 'tab2', label: 'Tab 2'},
-      ],
       '#order': ['tab1', 'tab2'],
-      'tab1': {'#is': 'react:div', 'content': 'Tab 1 Content', 'style': {padding: 12}},
-      'tab2': {'#is': 'react:div', 'content': 'Tab 2 Content', 'style': {padding: 12}},
+      'tab1': {'#is': 'react:div', '#label': 'Tab 1', 'content': 'Tab 1 Content', 'style': {padding: 12}},
+      'tab2': {'#is': 'react:div', '#label': 'Tab 2', 'content': 'Tab 2 Content', 'style': {padding: 12}},
     },
   },
   'ui',
@@ -348,16 +267,14 @@ globalFunctions.addFactory(
     meta: {
       [metaKey]: UiTabs,
       [revealChildMetaKey](block: Block, child: Block) {
-        const rawItems = UiValues.optionalArray.convert(block.getValue('items'));
         const childBlocks = getChildren(block, block.getValue('#order'), undefined).filter(
           (entry): entry is Block => entry instanceof Block
         );
-        const entries = resolveTabEntries(rawItems, childBlocks);
-        const index = entries.findIndex((entry) => entry.childBlock === child);
+        const index = childBlocks.indexOf(child);
         if (index >= 0) {
           block.updateValue('selectedIndex', index);
           if (block.getOptionalProps().includes('activeKey')) {
-            block.updateValue('activeKey', entries[index].key);
+            block.updateValue('activeKey', child._prop._name);
           }
         }
       },
