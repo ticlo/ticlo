@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(56);
+    expect(uiEntries.length).toBe(57);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(85);
+    expect(registeredUiIds.length).toBe(86);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -817,6 +817,29 @@ describe('browser examples (layout & ui)', () => {
       });
       flow.applyChange();
       expect(variantsCard.textContent).toContain('Accordion activeKey: faq2');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 12. ui/timeline reverse toggle
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/timeline.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const releaseCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const readOrder = () =>
+        [...releaseCard.querySelectorAll<HTMLElement>('.ant-timeline-item-content')].map((el) => el.textContent);
+      expect(readOrder()[0]).toContain('Initialize repository');
+
+      const reverseSwitch = releaseCard.querySelector<HTMLButtonElement>('button[role="switch"]')!;
+      await act(async () => {
+        reverseSwitch.click();
+      });
+      flow.applyChange();
+      expect(readOrder()[0]).toContain('Rolling out next release candidate');
 
       await root.waitRender(<div />);
       flow.destroy();

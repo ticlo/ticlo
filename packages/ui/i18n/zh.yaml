@@ -2497,3 +2497,30 @@ collapse:
     '@name': 变更事件 # translated from: On Change
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs
+
+timeline:
+  '@name': 时间轴 # translated from: Timeline
+  items:
+    '@name': 节点列表 # translated from: Items
+  mode:
+    '@name': 排列方式 # translated from: Mode
+    '@options':
+      start: 起始侧 # translated from: Start
+      alternate: 交替两侧 # translated from: Alternate
+      end: 结束侧 # translated from: End
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      vertical: 垂直 # translated from: Vertical
+      horizontal: 水平 # translated from: Horizontal
+  variant:
+    '@name': 节点样式 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      filled: 填充 # translated from: Filled
+  reverse:
+    '@name': 节点倒序 # translated from: Reverse
+  titleSpan:
+    '@name': 标题占位宽度 # translated from: Title Span
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs

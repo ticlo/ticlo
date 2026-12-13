@@ -2497,3 +2497,30 @@ collapse:
     '@name': On Change
   callbackRefs:
     '@name': Callback Refs
+
+timeline:
+  '@name': Timeline
+  items:
+    '@name': Items
+  mode:
+    '@name': Mode
+    '@options':
+      start: Start
+      alternate: Alternate
+      end: End
+  orientation:
+    '@name': Orientation
+    '@options':
+      vertical: Vertical
+      horizontal: Horizontal
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      filled: Filled
+  reverse:
+    '@name': Reverse
+  titleSpan:
+    '@name': Title Span
+  callbackRefs:
+    '@name': Callback Refs

@@ -15,7 +15,7 @@ function makeCtx(elementMap: ElementMap) {
   };
 }
 
-describe('ui display panels (collapse)', () => {
+describe('ui display panels (collapse & timeline)', () => {
   let root: ReactRoot;
   let previousActEnv: boolean | undefined;
 
@@ -187,5 +187,78 @@ describe('ui display panels (collapse)', () => {
     });
     flow.applyChange();
     expect(collapse.getValue('activeKeys')).toEqual(['thirdPanel']);
+  });
+
+  it('registers ui:timeline and renders items (mapping legacy keys without warnings), reverse, alternate mode, horizontal orientation, addons, and ElementMap', async () => {
+    const desc = globalFunctions.getDesc('ui:timeline');
+    const factory = globalFunctions.listen('ui:timeline', null)?.getValue();
+    expect(desc?.tags).toContain('react-comp');
+    expect(desc?.childrenTags).toBeUndefined();
+    expect(desc?.properties.map((prop) => prop.name)).toEqual(
+      expect.arrayContaining(['items', 'mode', 'orientation', 'variant', 'reverse'])
+    );
+    expect(desc?.optional?.titleSpan).toBeTruthy();
+    expect(factory?.getMeta(metaKey)).toBeTruthy();
+
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const flow = new Flow();
+      const elementMap = new ElementMap();
+
+      const timeline = flow.createBlock('timeline');
+      timeline.setValue('#is', 'ui:timeline');
+      timeline.setValue('#optional', ['titleSpan']);
+      timeline.setValue('titleSpan', 120);
+      timeline.setValue('mode', 'alternate');
+      timeline.setValue('variant', 'filled');
+      timeline.setValue('items', [
+        {key: '1', title: 'Step A', content: 'Created', color: 'green'},
+        {key: '2', label: 'Legacy B', children: 'Legacy Body', dot: '*', position: 'right', loading: true},
+        {key: '3', title: 'Step C', content: 'Deployed', placement: 'end'},
+      ]);
+
+      const tip = timeline.createBlock('#-tip');
+      tip.setValue('#is', 'ui:tooltip');
+      tip.setValue('title', 'Timeline Hint');
+      timeline.setValue('#addon', ['#-tip']);
+
+      flow.applyChange();
+      await root.waitRender(
+        <ComponentContext.Provider value={makeCtx(elementMap)}>
+          <TicloComp block={timeline} />
+        </ComponentContext.Provider>
+      );
+
+      const els = elementMap.getElements(timeline);
+      expect(els).toHaveLength(1);
+      const timelineRoot = els[0].querySelector('.ant-timeline') as HTMLElement;
+      expect(timelineRoot).toBeTruthy();
+      expect(timelineRoot.classList.contains('ant-timeline-layout-alternate')).toBe(true);
+
+      const contents = [...timelineRoot.querySelectorAll('.ant-timeline-item-content')].map((el) => el.textContent);
+      expect(contents).toEqual(['Created', 'Legacy Body', 'Deployed']);
+      expect(timelineRoot.textContent).toContain('Step A');
+      expect(timelineRoot.textContent).toContain('Legacy B');
+      expect(timelineRoot.textContent).toContain('*');
+
+      const timelineWarnings = errSpy.mock.calls
+        .map((args) => args.map(String).join(' '))
+        .filter((msg) => msg.includes('Timeline') || msg.includes('deprecated'));
+      expect(timelineWarnings).toHaveLength(0);
+
+      // reverse flips rendered item order, orientation changes layout class
+      await act(async () => {
+        timeline.setValue('reverse', true);
+        timeline.setValue('orientation', 'horizontal');
+        flow.applyChange();
+      });
+      const reversedContents = [...timelineRoot.querySelectorAll('.ant-timeline-item-content')].map(
+        (el) => el.textContent
+      );
+      expect(reversedContents).toEqual(['Deployed', 'Legacy Body', 'Created']);
+      expect(timelineRoot.classList.contains('ant-timeline-horizontal')).toBe(true);
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 });
