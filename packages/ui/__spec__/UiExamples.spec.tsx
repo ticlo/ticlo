@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(55);
+    expect(uiEntries.length).toBe(56);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(84);
+    expect(registeredUiIds.length).toBe(85);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -784,6 +784,39 @@ describe('browser examples (layout & ui)', () => {
       });
       flow.applyChange();
       expect(sidebarCard.querySelector('.ant-menu-inline-collapsed')).toBeTruthy();
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 11. ui/collapse multi-expand & accordion panels
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/collapse.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const cards = root.div.querySelectorAll<HTMLElement>('.ant-card');
+      const [basicCard, variantsCard] = cards;
+      expect(basicCard.textContent).toContain('Open panels: overview');
+
+      const basicHeaders = basicCard.querySelectorAll<HTMLElement>('.ant-collapse-header');
+      await act(async () => {
+        basicHeaders[1].click();
+      });
+      flow.applyChange();
+      expect(basicCard.textContent).toContain('Open panels: overview, metrics');
+      expect(basicCard.textContent).toContain('1,420 req/s');
+
+      expect(variantsCard.textContent).toContain('Accordion activeKey: faq1');
+      const faqHeaders = variantsCard
+        .querySelectorAll<HTMLElement>('.ant-collapse')[0]
+        .querySelectorAll<HTMLElement>('.ant-collapse-header');
+      await act(async () => {
+        faqHeaders[1].click();
+      });
+      flow.applyChange();
+      expect(variantsCard.textContent).toContain('Accordion activeKey: faq2');
 
       await root.waitRender(<div />);
       flow.destroy();

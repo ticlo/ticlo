@@ -2459,3 +2459,41 @@ menu:
     '@name': On Open Change
   callbackRefs:
     '@name': Callback Refs
+
+collapse:
+  '@name': Collapse
+  activeKeys:
+    '@name': Active Keys
+  accordion:
+    '@name': Accordion
+  bordered:
+    '@name': Bordered
+  ghost:
+    '@name': Ghost
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  expandIconPlacement:
+    '@name': Icon Placement
+    '@options':
+      start: Start
+      end: End
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  activeKey:
+    '@name': Active Key
+  collapsible:
+    '@name': Collapsible
+    '@options':
+      header: Header
+      icon: Icon
+      disabled: Disabled
+  expandIcon:
+    '@name': Expand Icon
+  onChange:
+    '@name': On Change
+  callbackRefs:
+    '@name': Callback Refs

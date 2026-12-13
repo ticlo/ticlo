@@ -2459,3 +2459,41 @@ menu:
     '@name': 展开变更事件 # translated from: On Open Change
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs
+
+collapse:
+  '@name': 折叠面板 # translated from: Collapse
+  activeKeys:
+    '@name': 激活面板键列表 # translated from: Active Keys
+  accordion:
+    '@name': 手风琴模式 # translated from: Accordion
+  bordered:
+    '@name': 带边框 # translated from: Bordered
+  ghost:
+    '@name': 幽灵透明 # translated from: Ghost
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  expandIconPlacement:
+    '@name': 图标位置 # translated from: Icon Placement
+    '@options':
+      start: 起始侧 # translated from: Start
+      end: 结束侧 # translated from: End
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  activeKey:
+    '@name': 当前激活键 # translated from: Active Key
+  collapsible:
+    '@name': 可折叠区域 # translated from: Collapsible
+    '@options':
+      header: 整行头部 # translated from: Header
+      icon: 仅图标 # translated from: Icon
+      disabled: 禁用 # translated from: Disabled
+  expandIcon:
+    '@name': 展开图标 # translated from: Expand Icon
+  onChange:
+    '@name': 变更事件 # translated from: On Change
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
