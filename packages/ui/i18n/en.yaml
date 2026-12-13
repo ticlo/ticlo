@@ -2524,3 +2524,283 @@ timeline:
     '@name': Title Span
   callbackRefs:
     '@name': Callback Refs
+
+
+divider:
+  '@name': Divider
+  content:
+    '@name': Content
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  variant:
+    '@name': Variant
+    '@options':
+      solid: Solid
+      dashed: Dashed
+      dotted: Dotted
+  titlePlacement:
+    '@name': Title Placement
+    '@options':
+      start: Start
+      center: Center
+      end: End
+  plain:
+    '@name': Plain
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  dashed:
+    '@name': Dashed
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+
+row:
+  '@name': Row
+  gutter:
+    '@name': Gutter
+  align:
+    '@name': Align
+    '@options':
+      top: Top
+      middle: Middle
+      bottom: Bottom
+      stretch: Stretch
+  justify:
+    '@name': Justify
+    '@options':
+      start: Start
+      end: End
+      center: Center
+      space-around: Space Around
+      space-between: Space Between
+      space-evenly: Space Evenly
+  wrap:
+    '@name': Wrap
+
+col:
+  '@name': Col
+  span:
+    '@name': Span
+  offset:
+    '@name': Offset
+  flex:
+    '@name': Flex
+  order:
+    '@name': Order
+  push:
+    '@name': Push
+  pull:
+    '@name': Pull
+  xs:
+    '@name': XS
+  sm:
+    '@name': SM
+  md:
+    '@name': MD
+  lg:
+    '@name': LG
+  xl:
+    '@name': XL
+  xxl:
+    '@name': XXL
+
+layout:
+  '@name': Layout
+  hasSider:
+    '@name': Has Sider
+
+layout-header:
+  '@name': Layout Header
+
+layout-sider:
+  '@name': Layout Sider
+  collapsed:
+    '@name': Collapsed
+  collapsible:
+    '@name': Collapsible
+  width:
+    '@name': Width
+  collapsedWidth:
+    '@name': Collapsed Width
+  theme:
+    '@name': Theme
+    '@options':
+      dark: Dark
+      light: Light
+  breakpoint:
+    '@name': Breakpoint
+    '@options':
+      xs: XS
+      sm: SM
+      md: MD
+      lg: LG
+      xl: XL
+      xxl: XXL
+  defaultCollapsed:
+    '@name': Default Collapsed
+  reverseArrow:
+    '@name': Reverse Arrow
+  trigger:
+    '@name': Trigger
+  zeroWidthTriggerStyle:
+    '@name': Zero Trigger Style
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+  broken:
+    '@name': Broken
+  onCollapse:
+    '@name': On Collapse
+  onBreakpoint:
+    '@name': On Breakpoint
+
+layout-content:
+  '@name': Layout Content
+
+layout-footer:
+  '@name': Layout Footer
+
+masonry:
+  '@name': Masonry
+  columns:
+    '@name': Columns
+  gutter:
+    '@name': Gutter
+  fresh:
+    '@name': Fresh
+  items:
+    '@name': Items
+  rowKey:
+    '@name': Row Key
+  itemWorker:
+    '@name': Item Worker
+  labelField:
+    '@name': Label Field
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+  onLayoutChange:
+    '@name': On Layout Change
+  callbackRefs:
+    '@name': Callback Refs
+
+space:
+  '@name': Space
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  size:
+    '@name': Size
+  align:
+    '@name': Align
+    '@options':
+      start: Start
+      end: End
+      center: Center
+      baseline: Baseline
+  wrap:
+    '@name': Wrap
+  separator:
+    '@name': Separator
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+
+space-compact:
+  '@name': Space Compact
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  size:
+    '@name': Size
+    '@options':
+      small: Small
+      medium: Medium
+      large: Large
+  block:
+    '@name': Block
+
+space-addon:
+  '@name': Space Addon
+  content:
+    '@name': Content
+  variant:
+    '@name': Variant
+    '@options':
+      outlined: Outlined
+      borderless: Borderless
+      filled: Filled
+      underlined: Underlined
+  status:
+    '@name': Status
+    '@options':
+      error: Error
+      warning: Warning
+  disabled:
+    '@name': Disabled
+
+splitter:
+  '@name': Splitter
+  orientation:
+    '@name': Orientation
+    '@options':
+      horizontal: Horizontal
+      vertical: Vertical
+  lazy:
+    '@name': Lazy
+  destroyOnHidden:
+    '@name': Destroy On Hidden
+  collapsible:
+    '@name': Collapsible
+  draggerIcon:
+    '@name': Dragger Icon
+  classNames:
+    '@name': Class Names
+  styles:
+    '@name': Styles
+  sizes:
+    '@name': Sizes
+  collapsed:
+    '@name': Collapsed
+  onResizeStart:
+    '@name': On Resize Start
+  onResize:
+    '@name': On Resize
+  onResizeEnd:
+    '@name': On Resize End
+  onCollapse:
+    '@name': On Collapse
+  onDraggerDoubleClick:
+    '@name': On Dragger Double Click
+
+splitter-panel:
+  '@name': Splitter Panel
+  defaultSize:
+    '@name': Default Size
+  size:
+    '@name': Size
+  min:
+    '@name': Min
+  max:
+    '@name': Max
+  resizable:
+    '@name': Resizable
+  collapsible:
+    '@name': Collapsible
+  destroyOnHidden:
+    '@name': Destroy On Hidden

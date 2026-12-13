@@ -1,0 +1,146 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "horizontalCard",
+        "verticalCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Splitter (ui:splitter & ui:splitter-panel)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Resizable and collapsible split panels supporting horizontal and vertical layouts."
+        }
+      },
+      "horizontalCard": {
+        "#is": "ui:card",
+        "title": "Horizontal Collapsible Splitter",
+        "#order": [
+          "mainSplitter"
+        ],
+        "mainSplitter": {
+          "#is": "ui:splitter",
+          "style": {
+            "height": 180,
+            "boxShadow": "0 0 0 1px #f0f0f0"
+          },
+          "#optional": [
+            "sizes",
+            "onResizeEnd",
+            "onCollapse"
+          ],
+          "#order": [
+            "leftPanel",
+            "rightPanel"
+          ],
+          "leftPanel": {
+            "#is": "ui:splitter-panel",
+            "defaultSize": "35%",
+            "min": "20%",
+            "max": "65%",
+            "collapsible": true,
+            "style": {
+              "padding": 16
+            },
+            "#order": [
+              "leftText"
+            ],
+            "leftText": {
+              "#is": "ui:text",
+              "content": "Left Panel (defaultSize: 35%, collapsible)"
+            }
+          },
+          "rightPanel": {
+            "#is": "ui:splitter-panel",
+            "style": {
+              "padding": 16
+            },
+            "#order": [
+              "rightText"
+            ],
+            "rightText": {
+              "#is": "ui:text",
+              "content": "Right Panel (fills remaining width)"
+            }
+          }
+        }
+      },
+      "verticalCard": {
+        "#is": "ui:card",
+        "title": "Vertical Splitter",
+        "#order": [
+          "verticalSplitter"
+        ],
+        "verticalSplitter": {
+          "#is": "ui:splitter",
+          "orientation": "vertical",
+          "style": {
+            "height": 200,
+            "boxShadow": "0 0 0 1px #f0f0f0"
+          },
+          "#order": [
+            "topPanel",
+            "bottomPanel"
+          ],
+          "topPanel": {
+            "#is": "ui:splitter-panel",
+            "defaultSize": 90,
+            "style": {
+              "padding": 12
+            },
+            "#order": [
+              "topText"
+            ],
+            "topText": {
+              "#is": "ui:text",
+              "content": "Top Editor Pane"
+            }
+          },
+          "bottomPanel": {
+            "#is": "ui:splitter-panel",
+            "style": {
+              "padding": 12
+            },
+            "#order": [
+              "bottomText"
+            ],
+            "bottomText": {
+              "#is": "ui:text",
+              "content": "Bottom Console Pane"
+            }
+          }
+        }
+      }
+    }
+  }
+}

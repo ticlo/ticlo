@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(57);
+    expect(uiEntries.length).toBe(63);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(86);
+    expect(registeredUiIds.length).toBe(100);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -840,6 +840,25 @@ describe('browser examples (layout & ui)', () => {
       });
       flow.applyChange();
       expect(readOrder()[0]).toContain('Rolling out next release candidate');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 13. ui/layout sider collapse toggle
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/layout.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      expect(root.div.textContent).toContain('Sider collapsed: false');
+      const trigger = root.div.querySelector<HTMLElement>('.ant-layout-sider-trigger')!;
+      await act(async () => {
+        trigger.click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Sider collapsed: true');
 
       await root.waitRender(<div />);
       flow.destroy();

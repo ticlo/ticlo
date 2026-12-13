@@ -2524,3 +2524,283 @@ timeline:
     '@name': 标题占位宽度 # translated from: Title Span
   callbackRefs:
     '@name': 回调引用 # translated from: Callback Refs
+
+
+divider:
+  '@name': 分割线 # translated from: Divider
+  content:
+    '@name': 内容 # translated from: Content
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      solid: 实线 # translated from: Solid
+      dashed: 虚线 # translated from: Dashed
+      dotted: 点线 # translated from: Dotted
+  titlePlacement:
+    '@name': 标题位置 # translated from: Title Placement
+    '@options':
+      start: 起始 # translated from: Start
+      center: 居中 # translated from: Center
+      end: 末尾 # translated from: End
+  plain:
+    '@name': 普通文本 # translated from: Plain
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  dashed:
+    '@name': 虚线 # translated from: Dashed
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+
+row:
+  '@name': 栅格行 # translated from: Row
+  gutter:
+    '@name': 栅格间隔 # translated from: Gutter
+  align:
+    '@name': 垂直对齐 # translated from: Align
+    '@options':
+      top: 顶部 # translated from: Top
+      middle: 居中 # translated from: Middle
+      bottom: 底部 # translated from: Bottom
+      stretch: 拉伸 # translated from: Stretch
+  justify:
+    '@name': 水平排列 # translated from: Justify
+    '@options':
+      start: 起始 # translated from: Start
+      end: 末尾 # translated from: End
+      center: 居中 # translated from: Center
+      space-around: 环绕 # translated from: Space Around
+      space-between: 两端 # translated from: Space Between
+      space-evenly: 均分 # translated from: Space Evenly
+  wrap:
+    '@name': 自动换行 # translated from: Wrap
+
+col:
+  '@name': 栅格列 # translated from: Col
+  span:
+    '@name': 栅格占位 # translated from: Span
+  offset:
+    '@name': 左侧间隔 # translated from: Offset
+  flex:
+    '@name': Flex 布局 # translated from: Flex
+  order:
+    '@name': 栅格顺序 # translated from: Order
+  push:
+    '@name': 向右移动 # translated from: Push
+  pull:
+    '@name': 向左移动 # translated from: Pull
+  xs:
+    '@name': 超小屏 xs # translated from: XS
+  sm:
+    '@name': 小屏 sm # translated from: SM
+  md:
+    '@name': 中屏 md # translated from: MD
+  lg:
+    '@name': 大屏 lg # translated from: LG
+  xl:
+    '@name': 超大屏 xl # translated from: XL
+  xxl:
+    '@name': 特大屏 xxl # translated from: XXL
+
+layout:
+  '@name': 布局容器 # translated from: Layout
+  hasSider:
+    '@name': 包含侧边栏 # translated from: Has Sider
+
+layout-header:
+  '@name': 顶部布局 # translated from: Layout Header
+
+layout-sider:
+  '@name': 侧边栏 # translated from: Layout Sider
+  collapsed:
+    '@name': 收起状态 # translated from: Collapsed
+  collapsible:
+    '@name': 可收起 # translated from: Collapsible
+  width:
+    '@name': 宽度 # translated from: Width
+  collapsedWidth:
+    '@name': 收起宽度 # translated from: Collapsed Width
+  theme:
+    '@name': 主题 # translated from: Theme
+    '@options':
+      dark: 深色 # translated from: Dark
+      light: 浅色 # translated from: Light
+  breakpoint:
+    '@name': 响应式断点 # translated from: Breakpoint
+    '@options':
+      xs: xs # translated from: XS
+      sm: sm # translated from: SM
+      md: md # translated from: MD
+      lg: lg # translated from: LG
+      xl: xl # translated from: XL
+      xxl: xxl # translated from: XXL
+  defaultCollapsed:
+    '@name': 默认收起 # translated from: Default Collapsed
+  reverseArrow:
+    '@name': 翻转箭头 # translated from: Reverse Arrow
+  trigger:
+    '@name': 触发器 # translated from: Trigger
+  zeroWidthTriggerStyle:
+    '@name': 零宽触发器样式 # translated from: Zero Trigger Style
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+  broken:
+    '@name': 触发断点 # translated from: Broken
+  onCollapse:
+    '@name': 收起事件 # translated from: On Collapse
+  onBreakpoint:
+    '@name': 断点事件 # translated from: On Breakpoint
+
+layout-content:
+  '@name': 内容区 # translated from: Layout Content
+
+layout-footer:
+  '@name': 底部布局 # translated from: Layout Footer
+
+masonry:
+  '@name': 瀑布流 # translated from: Masonry
+  columns:
+    '@name': 列数 # translated from: Columns
+  gutter:
+    '@name': 间距 # translated from: Gutter
+  fresh:
+    '@name': 动态更新 # translated from: Fresh
+  items:
+    '@name': 数据项 # translated from: Items
+  rowKey:
+    '@name': 行键名 # translated from: Row Key
+  itemWorker:
+    '@name': 项目模板 # translated from: Item Worker
+  labelField:
+    '@name': 标签字段 # translated from: Label Field
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+  onLayoutChange:
+    '@name': 布局变更事件 # translated from: On Layout Change
+  callbackRefs:
+    '@name': 回调引用 # translated from: Callback Refs
+
+space:
+  '@name': 间距 # translated from: Space
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  size:
+    '@name': 间距大小 # translated from: Size
+  align:
+    '@name': 对齐方式 # translated from: Align
+    '@options':
+      start: 起始 # translated from: Start
+      end: 末尾 # translated from: End
+      center: 居中 # translated from: Center
+      baseline: 基线 # translated from: Baseline
+  wrap:
+    '@name': 自动换行 # translated from: Wrap
+  separator:
+    '@name': 分隔符 # translated from: Separator
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+
+space-compact:
+  '@name': 紧凑组合 # translated from: Space Compact
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  size:
+    '@name': 尺寸 # translated from: Size
+    '@options':
+      small: 小 # translated from: Small
+      medium: 中 # translated from: Medium
+      large: 大 # translated from: Large
+  block:
+    '@name': 块级 # translated from: Block
+
+space-addon:
+  '@name': 紧凑附加项 # translated from: Space Addon
+  content:
+    '@name': 内容 # translated from: Content
+  variant:
+    '@name': 变体 # translated from: Variant
+    '@options':
+      outlined: 描边 # translated from: Outlined
+      borderless: 无边框 # translated from: Borderless
+      filled: 填充 # translated from: Filled
+      underlined: 下划线 # translated from: Underlined
+  status:
+    '@name': 状态 # translated from: Status
+    '@options':
+      error: 错误 # translated from: Error
+      warning: 警告 # translated from: Warning
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+
+splitter:
+  '@name': 分割面板 # translated from: Splitter
+  orientation:
+    '@name': 方向 # translated from: Orientation
+    '@options':
+      horizontal: 水平 # translated from: Horizontal
+      vertical: 垂直 # translated from: Vertical
+  lazy:
+    '@name': 延迟拖拽 # translated from: Lazy
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden
+  collapsible:
+    '@name': 可折叠配置 # translated from: Collapsible
+  draggerIcon:
+    '@name': 拖拽图标 # translated from: Dragger Icon
+  classNames:
+    '@name': 语义类名 # translated from: Class Names
+  styles:
+    '@name': 语义样式 # translated from: Styles
+  sizes:
+    '@name': 面板尺寸 # translated from: Sizes
+  collapsed:
+    '@name': 折叠状态 # translated from: Collapsed
+  onResizeStart:
+    '@name': 开始调整事件 # translated from: On Resize Start
+  onResize:
+    '@name': 调整中事件 # translated from: On Resize
+  onResizeEnd:
+    '@name': 结束调整事件 # translated from: On Resize End
+  onCollapse:
+    '@name': 折叠事件 # translated from: On Collapse
+  onDraggerDoubleClick:
+    '@name': 双击分隔条 # translated from: On Dragger Double Click
+
+splitter-panel:
+  '@name': 分割子面板 # translated from: Splitter Panel
+  defaultSize:
+    '@name': 默认尺寸 # translated from: Default Size
+  size:
+    '@name': 尺寸 # translated from: Size
+  min:
+    '@name': 最小尺寸 # translated from: Min
+  max:
+    '@name': 最大尺寸 # translated from: Max
+  resizable:
+    '@name': 可调整大小 # translated from: Resizable
+  collapsible:
+    '@name': 可折叠 # translated from: Collapsible
+  destroyOnHidden:
+    '@name': 隐藏时销毁 # translated from: Destroy On Hidden

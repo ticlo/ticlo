@@ -1,0 +1,118 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "childrenCard",
+        "dataCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Masonry (ui:masonry)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Multi-column masonry grid supporting both #order child Blocks and data-driven items arrays."
+        }
+      },
+      "childrenCard": {
+        "#is": "ui:card",
+        "title": "Container Mode (#order Children)",
+        "#order": [
+          "cardsMasonry"
+        ],
+        "cardsMasonry": {
+          "#is": "ui:masonry",
+          "columns": 3,
+          "gutter": 12,
+          "#order": [
+            "note1",
+            "note2",
+            "note3",
+            "note4"
+          ],
+          "note1": {
+            "#is": "ui:card",
+            "size": "small",
+            "title": "Design Review",
+            "content": "Verify layout tokens and spacing."
+          },
+          "note2": {
+            "#is": "ui:card",
+            "size": "small",
+            "title": "API Sync",
+            "content": "Align schema definitions, pagination cursors, and retry defaults across endpoints."
+          },
+          "note3": {
+            "#is": "ui:card",
+            "size": "small",
+            "title": "Release Checklist",
+            "content": "Run browser tests and check bundle assets."
+          },
+          "note4": {
+            "#is": "ui:card",
+            "size": "small",
+            "title": "Docs Update",
+            "content": "Document new layout components in ui.md."
+          }
+        }
+      },
+      "dataCard": {
+        "#is": "ui:card",
+        "title": "Data-Driven Mode (items)",
+        "#order": [
+          "dataMasonry"
+        ],
+        "dataMasonry": {
+          "#is": "ui:masonry",
+          "columns": 2,
+          "gutter": 12,
+          "#optional": [
+            "items"
+          ],
+          "items": [
+            {
+              "key": "d1",
+              "title": "Alpha Card"
+            },
+            {
+              "key": "d2",
+              "title": "Beta Card"
+            },
+            {
+              "key": "d3",
+              "title": "Gamma Card"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

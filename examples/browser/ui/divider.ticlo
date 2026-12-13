@@ -1,0 +1,144 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "horizontalCard",
+        "verticalCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 760,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Divider (ui:divider)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Horizontal and vertical separators with solid, dashed, or dotted lines and optional title placement."
+        }
+      },
+      "horizontalCard": {
+        "#is": "ui:card",
+        "title": "Horizontal Dividers",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "introText",
+            "solidDivider",
+            "middleText",
+            "dashedStartDivider",
+            "detailText",
+            "dottedEndDivider",
+            "footerText"
+          ],
+          "style": {
+            "gap": 4
+          },
+          "introText": {
+            "#is": "ui:text",
+            "content": "First section above default centered divider."
+          },
+          "solidDivider": {
+            "#is": "ui:divider",
+            "content": "Section Title"
+          },
+          "middleText": {
+            "#is": "ui:text",
+            "content": "Second section before a dashed left-aligned plain divider."
+          },
+          "dashedStartDivider": {
+            "#is": "ui:divider",
+            "content": "Left Plain",
+            "variant": "dashed",
+            "titlePlacement": "start",
+            "plain": true
+          },
+          "detailText": {
+            "#is": "ui:text",
+            "content": "Third section before a dotted end-aligned divider."
+          },
+          "dottedEndDivider": {
+            "#is": "ui:divider",
+            "content": "End Dotted",
+            "variant": "dotted",
+            "titlePlacement": "end",
+            "size": "small"
+          },
+          "footerText": {
+            "#is": "ui:text",
+            "content": "Final section below divider."
+          }
+        }
+      },
+      "verticalCard": {
+        "#is": "ui:card",
+        "title": "Vertical Inline Dividers",
+        "#order": [
+          "inlineRow"
+        ],
+        "inlineRow": {
+          "#is": "react:horizontal",
+          "#order": [
+            "homeLink",
+            "firstVerticalDivider",
+            "docsLink",
+            "secondVerticalDivider",
+            "settingsLink"
+          ],
+          "style": {
+            "alignItems": "center"
+          },
+          "homeLink": {
+            "#is": "ui:link",
+            "content": "Home"
+          },
+          "firstVerticalDivider": {
+            "#is": "ui:divider",
+            "orientation": "vertical"
+          },
+          "docsLink": {
+            "#is": "ui:link",
+            "content": "Docs"
+          },
+          "secondVerticalDivider": {
+            "#is": "ui:divider",
+            "orientation": "vertical",
+            "variant": "dashed"
+          },
+          "settingsLink": {
+            "#is": "ui:link",
+            "content": "Settings"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "columnsCard",
+        "flexCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Grid (ui:row & ui:col)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "24-column responsive grid system with gutter spacing, offsets, alignment, and flex sizing."
+        }
+      },
+      "columnsCard": {
+        "#is": "ui:card",
+        "title": "24-Column Grid & Offset",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "threeColRow",
+            "offsetRow"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "threeColRow": {
+            "#is": "ui:row",
+            "gutter": [
+              16,
+              16
+            ],
+            "#order": [
+              "leftCol",
+              "centerCol",
+              "rightCol"
+            ],
+            "leftCol": {
+              "#is": "ui:col",
+              "span": 8,
+              "#order": [
+                "leftCard"
+              ],
+              "leftCard": {
+                "#is": "ui:card",
+                "size": "small",
+                "title": "span: 8",
+                "content": "Left column"
+              }
+            },
+            "centerCol": {
+              "#is": "ui:col",
+              "span": 8,
+              "#order": [
+                "centerCard"
+              ],
+              "centerCard": {
+                "#is": "ui:card",
+                "size": "small",
+                "title": "span: 8",
+                "content": "Middle column"
+              }
+            },
+            "rightCol": {
+              "#is": "ui:col",
+              "span": 8,
+              "#order": [
+                "rightCard"
+              ],
+              "rightCard": {
+                "#is": "ui:card",
+                "size": "small",
+                "title": "span: 8",
+                "content": "Right column"
+              }
+            }
+          },
+          "offsetRow": {
+            "#is": "ui:row",
+            "gutter": 16,
+            "justify": "space-between",
+            "#order": [
+              "firstOffsetCol",
+              "secondOffsetCol"
+            ],
+            "firstOffsetCol": {
+              "#is": "ui:col",
+              "span": 6,
+              "#order": [
+                "firstTag"
+              ],
+              "firstTag": {
+                "#is": "ui:tag",
+                "color": "blue",
+                "content": "span 6"
+              }
+            },
+            "secondOffsetCol": {
+              "#is": "ui:col",
+              "span": 10,
+              "offset": 4,
+              "#order": [
+                "secondTag"
+              ],
+              "secondTag": {
+                "#is": "ui:tag",
+                "color": "green",
+                "content": "span 10, offset 4"
+              }
+            }
+          }
+        }
+      },
+      "flexCard": {
+        "#is": "ui:card",
+        "title": "Flex & Responsive Columns",
+        "#order": [
+          "flexRow"
+        ],
+        "flexRow": {
+          "#is": "ui:row",
+          "gutter": 16,
+          "align": "middle",
+          "#order": [
+            "fixedCol",
+            "autoCol"
+          ],
+          "fixedCol": {
+            "#is": "ui:col",
+            "flex": "180px",
+            "#optional": [
+              "md"
+            ],
+            "md": 6,
+            "#order": [
+              "fixedButton"
+            ],
+            "fixedButton": {
+              "#is": "ui:button",
+              "#optional": [
+                "block"
+              ],
+              "block": true,
+              "content": "180px Sidebar"
+            }
+          },
+          "autoCol": {
+            "#is": "ui:col",
+            "flex": "auto",
+            "#optional": [
+              "md"
+            ],
+            "md": 18,
+            "#order": [
+              "autoAlert"
+            ],
+            "autoAlert": {
+              "#is": "ui:alert",
+              "type": "info",
+              "title": "Flexible area expands to fill remaining row width."
+            }
+          }
+        }
+      }
+    }
+  }
+}
