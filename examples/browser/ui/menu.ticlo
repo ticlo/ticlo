@@ -386,31 +386,59 @@
               200
             ]
           },
-          "formatKeys": {
-            "#is": "js",
-            "~value": "##.filterMenu.selectedKeys",
-            "script": "const keys = this['value'];\nreturn Array.isArray(keys) && keys.length ? 'Selected filters: ' + keys.join(', ') : 'Selected filters: (none)';",
+          "joinKeys": {
+            "#is": "string:join",
+            "[]": 1,
+            "separator": ", ",
+            "~0": "##.filterMenu.selectedKeys",
             "@b-p": [
-              "value",
+              "0",
+              "separator",
               "#output"
             ],
             "@b-xyw": [
               290,
               36,
-              200
+              180
+            ]
+          },
+          "nonEmptyKeys": {
+            "#is": "if",
+            "~input": "##.joinKeys.#output",
+            "~then": "##.joinKeys.#output",
+            "else": "(none)",
+            "@b-p": [
+              "input",
+              "then",
+              "else",
+              "#output"
+            ],
+            "@b-xyw": [
+              520,
+              84,
+              180
             ]
           },
           "multiReadoutText": {
             "#is": "ui:text",
             "type": "secondary",
-            "~content": "##.formatKeys.#output",
+            "~content": {
+              "#is": "string:join",
+              "[]": 2,
+              "0": "Selected filters: ",
+              "~1": "##.##.nonEmptyKeys.#output",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
             "@b-p": [
               "content"
             ],
             "@b-xyw": [
-              550,
-              36,
-              200
+              750,
+              108,
+              220
             ]
           }
         }

@@ -7,6 +7,8 @@
     '@name': String
   array:
     '@name': Array
+  json:
+    '@name': JSON
   script:
     '@name': Script
   compare:

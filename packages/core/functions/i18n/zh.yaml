@@ -11,6 +11,8 @@
     '@name': 字符串
   array:
     '@name': 数组 # translated from: Array
+  json:
+    '@name': JSON # no translate
   script:
     '@name': 脚本
   compare:

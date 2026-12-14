@@ -318,15 +318,10 @@
     "~reset": "formActions.resetBtn.onClick"
    },
    "submittedJson": {
-    "#custom": [
-     {
-      "name": "value",
-      "type": "object"
-     }
-    ],
-    "#is": "js",
+    "#is": "json:stringify",
     "@b-p": [
-     "value",
+     "input",
+     "indent",
      "#output"
     ],
     "@b-xyw": [
@@ -334,8 +329,8 @@
      40,
      180
     ],
-    "script": "const v = this['value'];\nreturn v === undefined ? 'Click Submit to view submitted JSON.' : JSON.stringify(v, null, 2);",
-    "~value": "##.profileForm.submittedValues"
+    "indent": 2,
+    "~input": "##.profileForm.submittedValues"
    },
    "submittedReadout": {
     "#is": "ui:text",
@@ -350,7 +345,15 @@
      "whiteSpace": "pre-wrap"
     },
     "type": "secondary",
-    "~content": "##.submittedJson.#output"
+    "~content": {
+     "#is": "default-value",
+     "@b-p": [
+      "input",
+      "default"
+     ],
+     "default": "Click Submit to view submitted JSON.",
+     "~input": "##.##.submittedJson.#output"
+    }
    },
    "title": "Profile Form"
   },
@@ -413,15 +416,10 @@
     }
    },
    "teamSubmittedJson": {
-    "#custom": [
-     {
-      "name": "value",
-      "type": "object"
-     }
-    ],
-    "#is": "js",
+    "#is": "json:stringify",
     "@b-p": [
-     "value",
+     "input",
+     "indent",
      "#output"
     ],
     "@b-xyw": [
@@ -429,8 +427,8 @@
      40,
      180
     ],
-    "script": "const v = this['value'];\nreturn v === undefined ? 'Click Save Team to view submitted JSON.' : JSON.stringify(v, null, 2);",
-    "~value": "##.teamForm.submittedValues"
+    "indent": 2,
+    "~input": "##.teamForm.submittedValues"
    },
    "teamSubmittedReadout": {
     "#is": "ui:text",
@@ -445,7 +443,15 @@
      "whiteSpace": "pre-wrap"
     },
     "type": "secondary",
-    "~content": "##.teamSubmittedJson.#output"
+    "~content": {
+     "#is": "default-value",
+     "@b-p": [
+      "input",
+      "default"
+     ],
+     "default": "Click Save Team to view submitted JSON.",
+     "~input": "##.##.teamSubmittedJson.#output"
+    }
    },
    "title": "Team Members (ui:form-list)"
   }

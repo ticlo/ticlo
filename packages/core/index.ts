@@ -150,6 +150,7 @@ import './functions/data/State.ts';
 import './functions/data/Hub.ts';
 import './functions/table/index.ts';
 import './functions/array/index.ts';
+import './functions/json/index.ts';
 import './functions/date/index.ts';
 import './functions/time/Delay.ts';
 import './functions/time/Timer.ts';

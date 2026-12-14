@@ -48,33 +48,36 @@
     "#is": "",
     "#outputs": {
      "#is": "",
+     "@b-p": [
+      "#return"
+     ],
      "@b-xyw": [
-      540,
-      48,
+      560,
+      192,
       160
      ],
-     "~#return": "##.formatter.#output"
+     "~#return": "##.delayBlock.#output"
     },
     "delayBlock": {
-     "#is": "delay",
+     "#is": "time:delay",
      "@b-p": [
       "input",
       "delay",
       "#output"
      ],
      "@b-xyw": [
-      220,
-      48,
+      390,
+      144,
       150
      ],
      "delay": 0.02,
-     "~input": "##.#inputs.name"
+     "~input": "##.responseObject.#output"
     },
-    "formatter": {
+    "responseObject": {
      "#custom": [
       {
-       "name": "trigger",
-       "type": "string"
+       "name": "uploaded",
+       "type": "toggle"
       },
       {
        "name": "name",
@@ -85,22 +88,21 @@
        "type": "number"
       }
      ],
-     "#is": "js",
+     "#is": "create-object",
      "@b-p": [
-      "trigger",
+      "uploaded",
       "name",
       "size",
       "#output"
      ],
      "@b-xyw": [
-      380,
-      48,
+      220,
+      72,
       150
      ],
-     "script": "if (this['trigger'] === undefined) return;\nreturn {uploaded: true, name: this['name'], size: this['size']};",
+     "uploaded": true,
      "~name": "##.#inputs.name",
-     "~size": "##.#inputs.size",
-     "~trigger": "##.delayBlock.#output"
+     "~size": "##.#inputs.size"
     }
    }
   }
@@ -142,15 +144,10 @@
      "submittedReadout"
     ],
     "submittedJson": {
-     "#custom": [
-      {
-       "name": "value",
-       "type": "object"
-      }
-     ],
-     "#is": "js",
+     "#is": "json:stringify",
      "@b-p": [
-      "value",
+      "input",
+      "indent",
       "#output"
      ],
      "@b-xyw": [
@@ -158,8 +155,8 @@
       40,
       180
      ],
-     "script": "const v = this['value'];\nreturn v === undefined ? 'Select files locally and click Submit to inspect serialized form metadata.' : JSON.stringify(v, null, 2);",
-     "~value": "##.uploadForm.submittedValues"
+     "indent": 2,
+     "~input": "##.uploadForm.submittedValues"
     },
     "submittedReadout": {
      "#is": "ui:text",
@@ -174,7 +171,15 @@
       "whiteSpace": "pre-wrap"
      },
      "type": "secondary",
-     "~content": "##.submittedJson.#output"
+     "~content": {
+      "#is": "default-value",
+      "@b-p": [
+       "input",
+       "default"
+      ],
+      "default": "Select files locally and click Submit to inspect serialized form metadata.",
+      "~input": "##.##.submittedJson.#output"
+     }
     },
     "title": "Local Form Upload (ui:form-item + ui:upload)",
     "uploadForm": {
