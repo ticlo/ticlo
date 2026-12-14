@@ -136,7 +136,7 @@
             ]
           },
           "joinKeys": {
-            "#is": "join",
+            "#is": "string:join",
             "[]": 1,
             "separator": ", ",
             "~0": "##.transfer.targetKeys",
@@ -163,7 +163,7 @@
               204
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Target keys: ",
               "~1": "##.##.joinKeys.#output",
               "@b-p": [

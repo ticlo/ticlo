@@ -109,7 +109,7 @@
               228
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 4,
               "0": "Page: ",
               "~1": "##.##.pagination.current",

@@ -9,7 +9,7 @@ describe('CompareString', function () {
 
     const aBlock = flow.createBlock('a');
     aBlock._load({
-      '#is': 'start-with',
+      '#is': 'string:start-with',
       'input': 'abc',
       'search': 'ab',
     });
@@ -48,7 +48,7 @@ describe('CompareString', function () {
 
     const aBlock = flow.createBlock('a');
     aBlock._load({
-      '#is': 'end-with',
+      '#is': 'string:end-with',
       'input': 'abc',
       'search': 'bc',
     });
@@ -87,7 +87,7 @@ describe('CompareString', function () {
 
     const aBlock = flow.createBlock('a');
     aBlock._load({
-      '#is': 'contain',
+      '#is': 'string:contain',
       'input': 'abc',
       'search': 'b',
     });

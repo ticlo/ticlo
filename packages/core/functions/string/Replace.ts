@@ -22,6 +22,7 @@ export class ReplaceFunction extends PureFunction {
 
 globalFunctions.addFactory(ReplaceFunction, {
   ...descriptor,
+  id: 'string:replace',
   name: 'replace',
   icon: '15:re',
   properties: [
@@ -56,6 +57,7 @@ export class ReplaceRegexFunction extends PureFunction {
 
 globalFunctions.addFactory(ReplaceRegexFunction, {
   ...descriptor,
+  id: 'string:replace-regex',
   name: 'replace-regex',
   icon: '15:r*',
   properties: [

@@ -83,7 +83,7 @@
               204
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Score: ",
               "~1": "##.##.starsRate.value",
               "@b-p": [

@@ -7,7 +7,7 @@ describe('Slice', function () {
     const flow = new Flow();
 
     const aBlock = flow.createBlock('a');
-    aBlock.setValue('#is', 'slice');
+    aBlock.setValue('#is', 'string:slice');
     expect(aBlock.getValue('#output')).not.toBeDefined();
 
     aBlock.setValue('input', 'abcdef');
@@ -36,7 +36,7 @@ describe('Slice', function () {
     const flow = new Flow();
 
     const aBlock = flow.createBlock('a');
-    aBlock.setValue('#is', 'substr');
+    aBlock.setValue('#is', 'string:substr');
     aBlock.setValue('input', 'abcdef');
     aBlock.setValue('start', 2);
     aBlock.setValue('length', 3);

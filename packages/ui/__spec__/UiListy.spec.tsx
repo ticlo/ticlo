@@ -303,7 +303,7 @@ describe('ui:listy', () => {
             ],
           },
           'label': {
-            '#is': 'join',
+            '#is': 'string:join',
             'separator': ':',
             '~0': '##.#inputs.groupKey',
             '~1': '##.#inputs.count',

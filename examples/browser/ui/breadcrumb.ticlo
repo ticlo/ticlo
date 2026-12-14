@@ -142,7 +142,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "selectedIndex: ",
               "~1": "##.##.navBreadcrumb.selectedIndex",
@@ -228,7 +228,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Last menu item: ",
               "~1": "##.##.menuBreadcrumb.onMenuClick.data.key",

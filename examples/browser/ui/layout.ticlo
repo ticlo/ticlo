@@ -174,7 +174,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Sider collapsed: ",
               "~1": "##.##.appLayout.mainSider.collapsed",

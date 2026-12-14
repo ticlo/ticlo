@@ -157,7 +157,7 @@
               ]
             },
             "joinKeys": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 1,
               "separator": ", ",
               "~0": "##.tree.checkedKeysOutput",
@@ -184,7 +184,7 @@
                 204
               ],
               "~content": {
-                "#is": "join",
+                "#is": "string:join",
                 "0": "Checked: ",
                 "~1": "##.##.joinKeys.#output",
                 "@b-p": [

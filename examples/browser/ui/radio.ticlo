@@ -127,7 +127,7 @@
               204
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Selected: ",
               "~1": "##.##.radioGroup.value",
               "@b-p": [

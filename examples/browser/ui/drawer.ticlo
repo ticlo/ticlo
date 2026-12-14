@@ -154,7 +154,7 @@
             "content"
           ],
           "~content": {
-            "#is": "join",
+            "#is": "string:join",
             "0": "Current placement: ",
             "~1": "##.##.##.placement",
             "@b-p": [

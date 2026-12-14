@@ -105,16 +105,22 @@
             ]
           },
           "mapMenuIndex": {
-            "#is": "js",
-            "~value": "##.topMenu.selectedKey",
-            "script": "const idx = ['overview', 'traffic', 'revenue', 'settings'].indexOf(this['value']);\nreturn idx >= 0 ? idx : 0;",
+            "#is": "array:index-of",
+            "input": [
+              "overview",
+              "traffic",
+              "revenue",
+              "settings"
+            ],
+            "~search": "##.topMenu.selectedKey",
             "@b-p": [
-              "value",
+              "input",
+              "search",
               "#output"
             ],
             "@b-xyw": [
               290,
-              48,
+              36,
               180
             ]
           },
@@ -171,7 +177,7 @@
             ],
             "@b-xyw": [
               520,
-              36,
+              84,
               200
             ]
           },
@@ -179,7 +185,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "selectedKey: ",
               "~1": "##.##.topMenu.selectedKey",
@@ -193,7 +199,7 @@
             ],
             "@b-xyw": [
               520,
-              164,
+              204,
               200
             ]
           }
@@ -303,7 +309,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Sidebar selectedKey: ",
               "~1": "##.##.sidebarMenu.selectedKey",

@@ -145,7 +145,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Active step index: ",
               "~1": "##.##.wizardSteps.selectedIndex",

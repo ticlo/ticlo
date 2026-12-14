@@ -202,7 +202,7 @@
             }
           },
           "joinPath": {
-            "#is": "join",
+            "#is": "string:join",
             "[]": 1,
             "separator": " / ",
             "~0": "##.row.basicCascader.value",
@@ -229,7 +229,7 @@
               204
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Path: ",
               "~1": "##.##.joinPath.#output",
               "@b-p": [

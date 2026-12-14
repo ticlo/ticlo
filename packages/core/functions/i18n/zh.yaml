@@ -9,6 +9,8 @@
     '@name': 数学
   string:
     '@name': 字符串
+  array:
+    '@name': 数组 # translated from: Array
   script:
     '@name': 脚本
   compare:
@@ -135,3 +137,11 @@ history:
       number: 数值 # translated from: Number
       boolean: 布尔值 # translated from: Boolean
       value: 任意值 # translated from: Value
+
+'index-of':
+  '@name': 查找位置 # translated from: Index Of
+  '@keywords': find,search,position,查找,搜索,索引,位置 # translated from: find,search,position
+  search:
+    '@name': 搜索 # translated from: Search
+  start:
+    '@name': 起始位置 # translated from: Start

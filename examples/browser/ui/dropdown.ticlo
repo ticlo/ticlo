@@ -137,7 +137,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Last clicked key: ",
               "~1": "##.##.row.hoverDropdownButton.#-dropdown.clickedKey",
               "@b-p": [

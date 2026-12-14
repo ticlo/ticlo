@@ -5,6 +5,8 @@
     '@name': Math
   string:
     '@name': String
+  array:
+    '@name': Array
   script:
     '@name': Script
   compare:
@@ -135,3 +137,11 @@ history:
       number: Number
       boolean: Boolean
       value: Value
+
+'index-of':
+  '@name': Index Of
+  '@keywords': 'find,search,position'
+  search:
+    '@name': Search
+  start:
+    '@name': Start

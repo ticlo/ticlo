@@ -9,7 +9,7 @@ describe('Join', function () {
 
     const aBlock = flow.createBlock('a');
     aBlock._load({
-      '#is': 'join',
+      '#is': 'string:join',
       '0': 2,
       '1': 'a',
     });

@@ -447,12 +447,9 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
       menu.setValue('#addon', ['#-tip']);
 
       const idxBlock = col.createBlock('idx');
-      idxBlock.setValue('#is', 'js');
-      idxBlock.setBinding('value', '##.menu.selectedKey');
-      idxBlock.setValue(
-        'script',
-        "const i = ['home', 'projects', 'settings'].indexOf(this['value']); return i >= 0 ? i : 0;"
-      );
+      idxBlock.setValue('#is', 'array:index-of');
+      idxBlock.setValue('input', ['home', 'projects', 'settings']);
+      idxBlock.setBinding('search', '##.menu.selectedKey');
 
       const deck = col.createBlock('deck');
       deck.setValue('#is', 'react:view-deck');

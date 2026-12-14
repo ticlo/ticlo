@@ -141,7 +141,7 @@
               204
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Current value: ",
               "~1": "##.##.affixInput.value",
               "@b-p": [

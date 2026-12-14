@@ -98,7 +98,7 @@
               192
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "~0": "##.##.##.draftHub.#output",
               "1": "%",
               "@b-p": [
@@ -168,7 +168,7 @@
           ]
         },
         "joinCopyName": {
-          "#is": "join",
+          "#is": "string:join",
           "~0": "##.#inputs.row.name",
           "1": " Copy",
           "@b-p": [

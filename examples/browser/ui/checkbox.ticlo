@@ -152,7 +152,7 @@
             }
           },
           "joinSelected": {
-            "#is": "join",
+            "#is": "string:join",
             "[]": 1,
             "separator": ", ",
             "~0": "##.optionsCheckboxGroup.value",
@@ -179,7 +179,7 @@
               216
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Options group selected: ",
               "~1": "##.##.joinSelected.#output",
               "@b-p": [

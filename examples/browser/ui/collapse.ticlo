@@ -98,7 +98,7 @@
             ]
           },
           "joinKeys": {
-            "#is": "join",
+            "#is": "string:join",
             "[]": 1,
             "separator": ", ",
             "~0": "##.detailsCollapse.activeKeys",
@@ -117,7 +117,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Open panels: ",
               "~1": "##.##.joinKeys.#output",
@@ -192,7 +192,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Accordion activeKey: ",
               "~1": "##.##.faqCollapse.activeKey",

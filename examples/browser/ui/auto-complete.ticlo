@@ -115,7 +115,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Current input: ",
               "~1": "##.##.row.basicAutoComplete.value",
               "@b-p": [

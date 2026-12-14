@@ -7,7 +7,7 @@ describe('Replace', function () {
     const flow = new Flow();
 
     const aBlock = flow.createBlock('a');
-    aBlock._load({'#is': 'replace', 'input': 'a-b-a', 'search': 'a', 'replacement': 'x'});
+    aBlock._load({'#is': 'string:replace', 'input': 'a-b-a', 'search': 'a', 'replacement': 'x'});
     Root.run();
     expect(aBlock.getValue('#output')).toBe('x-b-x');
 
@@ -20,7 +20,7 @@ describe('Replace', function () {
     const flow = new Flow();
 
     const aBlock = flow.createBlock('a');
-    aBlock._load({'#is': 'replace-regex', 'input': 'a1 b22 c333', 'pattern': '\\d+', 'replacement': '#'});
+    aBlock._load({'#is': 'string:replace-regex', 'input': 'a1 b22 c333', 'pattern': '\\d+', 'replacement': '#'});
     Root.run();
     expect(aBlock.getValue('#output')).toBe('a# b# c#');
 

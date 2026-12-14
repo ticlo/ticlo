@@ -251,7 +251,7 @@
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "[]": 2,
               "0": "Last edit action: ",
               "~1": "##.##.editableTabs.onEdit.data.action",

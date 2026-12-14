@@ -167,7 +167,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Selected single value: ",
               "~1": "##.##.row.singleTreeSelect.value",
               "@b-p": [

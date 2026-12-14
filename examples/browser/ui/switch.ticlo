@@ -147,7 +147,7 @@
               204
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Disabled: ",
               "~1": "##.##.toggleSwitch.checked",
               "@b-p": [

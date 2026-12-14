@@ -207,7 +207,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Movies checked: ",
               "~1": "##.##.row.moviesCheckableTag.checked",
               "@b-p": [

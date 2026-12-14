@@ -96,7 +96,7 @@
      ],
      "strong": true,
      "~content": {
-      "#is": "join",
+      "#is": "string:join",
       "0": "Clicks: ",
       "@b-p": [
        "0",
