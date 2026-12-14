@@ -154,6 +154,7 @@ import './functions/json/index.ts';
 import './functions/date/index.ts';
 import './functions/time/Delay.ts';
 import './functions/time/Timer.ts';
+import './functions/condition/Case.ts';
 import './functions/condition/DefaultValue.ts';
 import './functions/condition/If.ts';
 import './worker/MapFunction.ts';

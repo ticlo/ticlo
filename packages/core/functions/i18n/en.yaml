@@ -145,5 +145,44 @@ history:
   '@keywords': 'find,search,position'
   search:
     '@name': Search
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
   start:
     '@name': Start
+
+filter:
+  '@name': Filter
+  '@keywords': 'select,match,where'
+  search:
+    '@name': Search
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+
+case:
+  '@name': Case
+  '@keywords': 'switch,match,branch'
+  '':
+    '@name': 'Cases '
+  case:
+    '@name': 'Case '
+  then:
+    '@name': 'Then '
+  else:
+    '@name': Else
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
