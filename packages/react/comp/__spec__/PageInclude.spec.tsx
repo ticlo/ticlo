@@ -256,6 +256,23 @@ describe('PageInclude', () => {
     await reactRoot.waitRender();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(root.getFlowState({library: 'main', kind: 'flow', name: 'CC'})).toBe('disabled');
+
+    // Unmounting PageInclude with '#closeMode': 'off' unloads a dirty target flow and discards unsaved changes.
+    p1.setValue('#closeMode', 'off');
+    p1.setValue('src', '+/BB.ticlo');
+    await reactRoot.waitRender();
+    await shouldHappen(() => root.getFlowState({library: 'main', kind: 'flow', name: 'BB'}) === 'enabled');
+    const bb = root.queryValue('+main.BB') as Flow;
+    bb.startHistory();
+    (bb.getValue('#main') as Block).setValue('content', 'Edited BB');
+    bb.trackChange();
+    expect(bb.getValue('@has-change')).toBe(true);
+    main.setValue('#order', []);
+    await reactRoot.waitRender();
+    await shouldHappen(() => root.getFlowState({library: 'main', kind: 'flow', name: 'BB'}) === 'unloaded');
+    const reloadedBb = await root.loadFlow({library: 'main', kind: 'flow', name: 'BB'});
+    expect(reloadedBb.queryValue('#main.content')).toBe('BB');
+    expect(reloadedBb.getValue('@has-change')).toBeUndefined();
   });
 
   it('enforces default (8) and custom #inputs.#maxInstance and stops self-include safely', async () => {

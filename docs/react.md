@@ -57,8 +57,8 @@ property for current state or to the event for the requested edit.
   shared live Flow instance rather than an isolated worker, bridging `#inputs` and
   `#outputs` between the host block and target Flow.
 - `#closeMode` (`'on' | 'off' | 'disable'`, default `'off'`) controls what the last
-  closing holder does to a clean included Flow; concurrent includes are capped by the
-  target Flow's `#inputs.#maxInstance` (default `8`).
+  closing holder does to an included Flow (unloading discards unsaved changes);
+  concurrent includes are capped by the target Flow's `#inputs.#maxInstance` (default `8`).
 - `enterPageFlow` and `leavePageFlow` coordinate browser mounts on ordinary
   storage-backed Flows (`flow:main`); Node.js runtime does not participate.
 

@@ -93,10 +93,8 @@ export function DesignerStage({
     const watcher = {watchHistory: true, onChildChange() {}};
     flow.watch(watcher);
     return () => {
-      const dirty = !flow._destroyed && Boolean(flow.getValue('@has-change') || flow._history?._tracking);
       flow.unwatch(watcher);
       if (!ref) return;
-      if (dirty && !flow._destroyed && closeModeRef.current === 'off') flow.updateValue('@has-change', true);
       // Bulk closing the designer must keep the flow loaded for any surviving view of it.
       const hasOpenView =
         tab?.stage?.closingInBulk &&
@@ -104,7 +102,7 @@ export function DesignerStage({
           const path = item.stage?.path;
           return path === basePath || path?.startsWith(`${basePath}.`);
         });
-      leavePageFlow(flowRoot, ref, 'stage', token, dirty || hasOpenView ? 'on' : closeModeRef.current);
+      leavePageFlow(flowRoot, ref, 'stage', token, hasOpenView ? 'on' : closeModeRef.current);
     };
   }, [root, flow, dock, id, basePath]);
   const {selection, selectionRef, select, addSelection} = useSelection(root, flow);
