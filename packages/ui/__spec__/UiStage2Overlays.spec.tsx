@@ -702,22 +702,28 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(wmEl.textContent).not.toContain('SECRET WATERMARK');
   });
 
-  it('ui:carousel renders slides, dotPlacement, updates selectedIndex/revealChild', async () => {
+  it('ui:carousel renders slides, dotPlacement, updates selectedIndex/activeKey/revealChild, and resolves string names', async () => {
+    const carouselDesc = globalFunctions.getDesc('ui:carousel');
+    expect(carouselDesc?.optional?.activeKey).toMatchObject({type: 'string', readonly: true});
+
     const flow = new Flow();
     const elementMap = new ElementMap();
 
     const carousel = flow.createBlock('carousel');
     carousel.setValue('#is', 'ui:carousel');
-    carousel.setValue('#optional', ['speed', 'afterChange']);
+    carousel.setValue('#optional', ['activeKey', 'speed', 'afterChange']);
     carousel.setValue('dotPlacement', 'top');
     carousel.setValue('speed', 20);
-    carousel.setValue('#order', ['s1', 's2']);
+    carousel.setValue('#order', ['s1', 's2', '1']);
     const s1 = carousel.createBlock('s1');
     s1.setValue('#is', 'react:div');
     s1.setValue('content', 'Slide One');
     const s2 = carousel.createBlock('s2');
     s2.setValue('#is', 'react:div');
     s2.setValue('content', 'Slide Two');
+    const sNumeric = carousel.createBlock('1');
+    sNumeric.setValue('#is', 'react:div');
+    sNumeric.setValue('content', 'Slide Numeric');
 
     flow.applyChange();
 
@@ -731,29 +737,51 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(carouselEl).toBeTruthy();
     expect(carouselEl.textContent).toContain('Slide One');
     expect(carouselEl.textContent).toContain('Slide Two');
+    expect(carouselEl.textContent).toContain('Slide Numeric');
     expect(carouselEl.querySelector('.slick-dots-top')).toBeTruthy();
+    expect(carousel.getValue('activeKey')).toBe('s1');
+
+    // String selectedIndex matches #order child name, including numeric string '1' (index 2, not 1)
+    await act(async () => {
+      carousel.updateValue('selectedIndex', '1');
+      flow.applyChange();
+    });
+    const dots = carouselEl.querySelectorAll<HTMLButtonElement>('.slick-dots button');
+    await vi.waitFor(() => expect(dots[2].parentElement.classList.contains('slick-active')).toBe(true));
+    expect(carousel.getValue('activeKey')).toBe('1');
+
+    // Unmatched string does not crash or change slide; revealChild switches to s2 and updates activeKey
+    await act(async () => {
+      carousel.updateValue('selectedIndex', 'missing');
+      flow.applyChange();
+    });
+    expect(dots[2].parentElement.classList.contains('slick-active')).toBe(true);
 
     await act(async () => {
       revealChild(carousel, s2);
     });
     flow.applyChange();
     expect(carousel.getValue('selectedIndex')).toBe(1);
-    const dots = carouselEl.querySelectorAll<HTMLButtonElement>('.slick-dots button');
+    expect(carousel.getValue('activeKey')).toBe('s2');
     await vi.waitFor(() => expect(dots[1].parentElement.classList.contains('slick-active')).toBe(true));
     await act(async () => dots[0].click());
     await vi.waitFor(() => expect(carousel.getValue('selectedIndex')).toBe(0));
+    expect(carousel.getValue('activeKey')).toBe('s1');
     expect(flow.save().carousel).not.toHaveProperty('selectedIndex');
 
-    flow.setValue('slide', 0);
+    flow.setValue('slide', 's2');
     carousel.setBinding('selectedIndex', '##.slide');
+    await vi.waitFor(() => expect(dots[1].parentElement.classList.contains('slick-active')).toBe(true));
+    expect(carousel.getValue('activeKey')).toBe('s2');
     const requestedSlide = carousel.waitNextValue(
       'afterChange',
-      (event) => event instanceof UiEvent && event.data.selectedIndex === 1
+      (event) => event instanceof UiEvent && event.data.selectedIndex === 0
     );
-    await act(async () => dots[1].click());
+    await act(async () => dots[0].click());
     await requestedSlide;
-    await vi.waitFor(() => expect(dots[0].parentElement.classList.contains('slick-active')).toBe(true));
-    expect(carousel.getValue('selectedIndex')).toBe(0);
+    await vi.waitFor(() => expect(dots[1].parentElement.classList.contains('slick-active')).toBe(true));
+    expect(carousel.getValue('selectedIndex')).toBe('s2');
+    expect(carousel.getValue('activeKey')).toBe('s2');
   });
 
   it('ui:theme configures ConfigProvider token/algorithm/size/disabled/variant/direction/locale/renderEmpty/popupContainer/props and avoids unnecessary child renders', async () => {

@@ -13,6 +13,8 @@
     '@name': Style
   selectedIndex:
     '@name': Selected Index
+  activeKey:
+    '@name': Active Key
 
 view-deck:
   '@name': View Deck

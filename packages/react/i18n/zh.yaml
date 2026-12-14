@@ -13,6 +13,8 @@
     '@name': 样式
   selectedIndex:
     '@name': 选中索引 # translated from: Selected Index
+  activeKey:
+    '@name': 当前激活键 # translated from: Active Key
 
 view-deck:
   '@name': 视图容器 # translated from: View Deck

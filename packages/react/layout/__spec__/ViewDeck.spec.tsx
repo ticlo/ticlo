@@ -2,7 +2,7 @@ import React, {useEffect} from 'react';
 import {Block, BlockOrder, Flow, Root, globalFunctions} from '@ticlo/core';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
-import {ComponentContext, TicloComp, ViewDeck, metaKey, toSelectedIndex} from '../../index.ts';
+import {ComponentContext, TicloComp, ViewDeck, metaKey, revealChild, toSelectedIndex} from '../../index.ts';
 import {defaultComponentContext} from '../../ComponentContext.ts';
 import {creatReactRoot, type ReactRoot} from '../../functions/__spec__/render.ts';
 import '../../style/index.css';
@@ -99,9 +99,9 @@ describe('View Deck', () => {
     ['invalid', -1],
     [-1, -1],
     [0, 0],
-    ['1', 1],
+    ['1', -1],
     [1.9, 1],
-    ['2.9', 2],
+    ['2.9', -1],
     ['1,2', -1],
   ])('normalizes single index %j to %s with an empty-selection default', (value, expected) => {
     expect(toSelectedIndex(value)).toBe(expected);
@@ -143,12 +143,12 @@ describe('View Deck', () => {
   it('uses the deck default for invalid indices and renders nothing for an index beyond its children', async () => {
     const deck = createDeck();
     await root.waitRender(<ViewDeck block={deck} />);
-    for (const value of [null, '', false, NaN, Infinity, 'invalid', -1, -10]) {
+    for (const value of [null, '', false, NaN, Infinity, 'invalid', '1', '1.9', -1, -10]) {
       deck.updateValue('selectedIndex', value);
       await root.waitRender();
       expect(root.div.textContent).toBe('First');
     }
-    for (const value of [1, 1.9, '1', '1.9']) {
+    for (const value of [1, 1.9]) {
       deck.updateValue('selectedIndex', value);
       await root.waitRender();
       expect(root.div.textContent).toBe('Second');
@@ -175,11 +175,16 @@ describe('View Deck', () => {
     await root.waitRender(<TicloComp block={deck} />);
     expect(root.div.textContent).toBe('First');
 
-    flow.updateValue('index', '1.9');
+    flow.updateValue('index', 1.9);
     await root.waitRender();
     expect(root.div.textContent).toBe('Second');
     expect(flow.save()).toEqual(saved);
     expect(deck.getProperty('selectedIndex')._bindingPath).toBe('##.index');
+
+    flow.updateValue('index', 'first');
+    await root.waitRender();
+    expect(root.div.textContent).toBe('First');
+    expect(flow.save()).toEqual(saved);
 
     deck.updateValue('selectedIndex', 0);
     await root.waitRender();
@@ -296,6 +301,87 @@ describe('View Deck', () => {
     replacement.setValue('content', 'Replacement');
     await root.waitRender();
     expect(root.div.textContent).toBe('Replacement');
+
+    main.setValue('#optional', ['activeKey']);
+    deck.updateValue('selectedIndex', 'first');
+    await root.waitRender();
+    expect(root.div.textContent).toBe('First');
+    expect(main.getValue('activeKey')).toBe('first');
+  });
+
+  it('resolves string selectedIndex strictly in #order without searching content/repeater children', async () => {
+    const deck = createDeck();
+    const numericChild = deck.createBlock('1');
+    numericChild.setValue('#is', probeId);
+    numericChild.setValue('label', 'NumericName');
+    const repeated = flow.createBlock('repeated-only');
+    repeated._load({'#is': probeId, 'label': 'RepeatedOnly'});
+    deck.setValue('content', [repeated]);
+    deck.setValue('#order', ['first', 'content', 'second', '1']);
+    deck.setValue('selectedIndex', '1');
+
+    await root.waitRender(<TicloComp block={deck} />);
+    expect(root.div.textContent).toBe('NumericName');
+
+    deck.updateValue('selectedIndex', 'second');
+    await root.waitRender();
+    expect(root.div.textContent).toBe('Second');
+
+    // Repeater/content child names and 'content' itself must not match; falls back to default index 0.
+    for (const key of ['repeated-only', 'content', 'missing']) {
+      deck.updateValue('selectedIndex', key);
+      await root.waitRender();
+      expect(root.div.textContent).toBe('First');
+    }
+  });
+
+  it('exposes optional readonly activeKey without leaking onto DOM or triggering extra renders', async () => {
+    const viewDeckDesc = globalFunctions.getDesc('react:view-deck');
+    expect(viewDeckDesc?.base).toBe('react:element');
+    expect(globalFunctions.getDesc(viewDeckDesc!.base!)?.optional?.id).toBeTruthy();
+    expect(viewDeckDesc?.optional?.activeKey).toMatchObject({type: 'string', readonly: true});
+
+    const deck = createDeck();
+    const first = deck.getValue('first') as Block;
+    const second = deck.getValue('second') as Block;
+    const repeated = flow.createBlock('repeated');
+    repeated._load({'#is': probeId, 'label': 'Repeated'});
+    deck.setValue('content', [repeated]);
+    deck.setValue('#order', ['first', 'second']);
+
+    await root.waitRender(<TicloComp block={deck} />);
+    expect(deck.getValue('activeKey')).toBeUndefined();
+    const deckEl = root.div.firstElementChild as HTMLElement;
+    expect(deckEl.hasAttribute('activeKey')).toBe(false);
+
+    deck.setValue('#optional', ['id', 'activeKey']);
+    deck.setValue('id', 'deck-id');
+    await root.waitRender();
+    expect(deckEl.id).toBe('deck-id');
+    expect(deckEl.hasAttribute('activeKey')).toBe(false);
+    expect(deck.getValue('activeKey')).toBe('first');
+
+    const rendersBefore = rendered.length;
+    deck.updateValue('selectedIndex', 'second');
+    await root.waitRender();
+    expect(deck.getValue('activeKey')).toBe('second');
+    expect(rendered.length).toBe(rendersBefore + 1);
+    expect(rendered[rendered.length - 1]).toBe(second);
+
+    deck.setValue('#order', ['second', 'first']);
+    await root.waitRender();
+    expect(deck.getValue('activeKey')).toBe('second');
+
+    revealChild(deck, first);
+    await root.waitRender();
+    expect(deck.getValue('selectedIndex')).toBe(1);
+    expect(deck.getValue('activeKey')).toBe('first');
+
+    // Selecting a content/repeater child emits undefined for activeKey.
+    deck.updateValue('selectedIndex', 2);
+    await root.waitRender();
+    expect(root.div.textContent).toBe('Repeated');
+    expect(deck.getValue('activeKey')).toBeUndefined();
   });
 
   it.each(['div', 'horizontal', 'vertical', 'absolute'])(

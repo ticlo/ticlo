@@ -108,7 +108,8 @@ function useOptionalHandlers(
   block: Block,
   optionalList: string[],
   optionalHandler: ((block: Block, name: string) => unknown) | undefined,
-  designMode: boolean
+  designMode: boolean,
+  ignoreOptional?: ReadonlySet<string>
 ) {
   // cache handlers
   const cache = useRef<Record<string, Function>>({});
@@ -116,6 +117,7 @@ function useOptionalHandlers(
     const result: Record<string, unknown> = {};
     if (Array.isArray(optionalList) && optionalList.length) {
       for (const name of optionalList) {
+        if (ignoreOptional?.has(name)) continue;
         if (cache.current[name]) {
           result[name] = cache.current[name];
           continue;
@@ -153,7 +155,7 @@ function useOptionalHandlers(
       return result;
     }
     return undefined;
-  }, [block, optionalList, optionalHandler, optionalList?.length ? designMode : null]);
+  }, [block, optionalList, optionalHandler, optionalList?.length ? designMode : null, ignoreOptional]);
 }
 
 export function useTicloComp(
@@ -162,10 +164,12 @@ export function useTicloComp(
     optionalHandler,
     noChildren,
     ref,
+    ignoreOptional,
   }: {
     optionalHandler?: (block: Block, name: string) => unknown;
     noChildren?: boolean;
     ref?: Ref<Element>;
+    ignoreOptional?: ReadonlySet<string>;
   } = {}
 ) {
   const componentContext = useContext(ComponentContext);
@@ -193,11 +197,13 @@ export function useTicloComp(
 
   // resolve optional properties
   const optionalRef = useValueRef(optionalList);
+  const ignoreOptionalRef = useValueRef(ignoreOptional);
   const [optionalHandlers, updateOptionalHandlers] = useOptionalHandlers(
     block,
     optionalList,
     optionalHandler,
-    designMode
+    designMode,
+    ignoreOptional
   );
   const handlerRef = optionalHandlers?.ref as Ref<Element> | undefined;
   const componentRef = useComponentRef(block, elementMap, ref, handlerRef);
@@ -230,11 +236,15 @@ export function useTicloComp(
       const order = getBlockOrder(block, orderRef.current);
       if (needChildren && order?.owner === block && order.order.includes(property._name)) {
         updateResolvedChildren();
-      } else if (Array.isArray(optionalRef.current) && optionalRef.current.includes(property._name)) {
+      } else if (
+        Array.isArray(optionalRef.current) &&
+        !ignoreOptionalRef.current?.has(property._name) &&
+        optionalRef.current.includes(property._name)
+      ) {
         updateOptionalHandlers();
       }
     },
-    [block, needChildren, orderRef, optionalRef, updateResolvedChildren, updateOptionalHandlers]
+    [block, needChildren, orderRef, optionalRef, ignoreOptionalRef, updateResolvedChildren, updateOptionalHandlers]
   );
 
   useEffect(() => {
@@ -269,6 +279,8 @@ export function useTicloComp(
     style: resolvedStyle,
     children: resolvedChildren,
     optionalHandlers: handlers,
+    optionalList,
+    orderList,
     wrap,
   };
 }

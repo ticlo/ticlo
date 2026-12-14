@@ -42,13 +42,16 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
       expect(factory?.getMeta(metaKey), id).toBeTruthy();
     }
 
+    const stepsDesc = globalFunctions.getDesc('ui:steps');
+    expect(stepsDesc?.optional?.selectedKey).toMatchObject({type: 'string', readonly: true});
+
     const tabsDesc = globalFunctions.getDesc('ui:tabs');
     const tabsFactory = globalFunctions.listen('ui:tabs', null)?.getValue();
     expect(tabsDesc?.tags).toContain('react-comp');
     expect(tabsDesc?.childrenTags).toContain('react-comp');
     expect(tabsDesc?.properties.some((prop) => prop.name === 'selectedIndex')).toBe(true);
     expect(tabsDesc?.properties.some((prop) => prop.name === 'items')).toBe(false);
-    expect(tabsDesc?.optional?.activeKey).toBeTruthy();
+    expect(tabsDesc?.optional?.activeKey).toMatchObject({type: 'string', readonly: true});
     expect(tabsFactory?.getMeta(metaKey)).toBeTruthy();
 
     const menuDesc = globalFunctions.getDesc('ui:menu');
@@ -132,7 +135,19 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     const navEl = root.div.querySelector('nav.ant-breadcrumb');
     expect(navEl).toBeTruthy();
     expect(elementMap.getElements(crumb)).toEqual([navEl!]);
+    expect(crumb.getValue('selectedKey')).toBe('detail');
     expect(root.div.textContent).toContain('Detail View');
+
+    await act(async () => {
+      crumb.setValue('selectedIndex', 1);
+      flow.applyChange();
+    });
+    expect(crumb.getValue('selectedKey')).toBe('section');
+    await act(async () => {
+      crumb.setValue('selectedIndex', 2);
+      flow.applyChange();
+    });
+    expect(crumb.getValue('selectedKey')).toBe('detail');
 
     const links = root.div.querySelectorAll<HTMLElement>('.ant-breadcrumb-link');
     expect(links).toHaveLength(3);
@@ -200,7 +215,7 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
 
     const steps = col.createBlock('steps');
     steps.setValue('#is', 'ui:steps');
-    steps.setValue('#optional', ['onChange']);
+    steps.setValue('#optional', ['selectedKey', 'onChange']);
     steps.setValue('selectedIndex', 0);
     steps.setValue('clickable', true);
     steps.setValue('items', [
@@ -233,20 +248,34 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     const stepsEls = elementMap.getElements(steps);
     expect(stepsEls).toHaveLength(1);
     expect(stepsEls[0].querySelector('.ant-steps')).toBeTruthy();
+    expect(steps.getValue('selectedKey')).toBe('s1');
     expect(root.div.textContent).toContain('Legacy fallback content');
     expect(root.div.textContent).toContain('Pane Account');
 
     const stepContainers = root.div.querySelectorAll<HTMLElement>('.ant-steps-item-wrapper');
     expect(stepContainers).toHaveLength(3);
 
-    // Click step 2 -> updates selectedIndex & switches ViewDeck
+    // Click step 2 -> updates selectedIndex, selectedKey & switches ViewDeck
     await act(async () => {
       stepContainers[1].click();
     });
     flow.applyChange();
     expect(steps.getValue('selectedIndex')).toBe(1);
+    expect(steps.getValue('selectedKey')).toBe('s2');
     expect((steps.getValue('onChange') as UiEvent).data).toEqual({selectedIndex: 1, key: 's2'});
     expect(root.div.textContent).toContain('Pane Preferences');
+
+    // Programmatic selectedIndex updates selectedKey
+    await act(async () => {
+      steps.setValue('selectedIndex', 0);
+      flow.applyChange();
+    });
+    expect(steps.getValue('selectedKey')).toBe('s1');
+    await act(async () => {
+      steps.setValue('selectedIndex', 1);
+      flow.applyChange();
+    });
+    expect(steps.getValue('selectedKey')).toBe('s2');
 
     // Disabled step 3 cannot be clicked
     await act(async () => {
@@ -393,15 +422,38 @@ describe('ui navigation components (breadcrumb, steps, tabs)', () => {
     expect(root.div.textContent).toContain('Extra Panel Body');
     expect(root.div.textContent).toContain('Deck 2');
 
-    // Bound activeKey drives active tab and mirrors selectedIndex
+    // Bound string selectedIndex drives active tab, mirrors readonly activeKey, and resolves numeric string names
     await act(async () => {
-      flow.setValue('targetKey', 'first');
-      tabs.setBinding('activeKey', '##.targetKey');
+      col.setValue('targetKey', 'first');
+      tabs.setBinding('selectedIndex', '##.targetKey');
       flow.applyChange();
       await new Promise((resolve) => setTimeout(resolve));
     });
-    expect(tabs.getValue('selectedIndex')).toBe(0);
+    expect(tabs.getValue('selectedIndex')).toBe('first');
+    expect(tabs.getValue('activeKey')).toBe('first');
     expect(root.div.textContent).toContain('First Panel Body');
+
+    // Clicking another tab while selectedIndex is bound does not overwrite bound selectedIndex or activeKey
+    await act(async () => {
+      tabButtons[1].querySelector<HTMLElement>('.ant-tabs-tab-btn')!.click();
+    });
+    flow.applyChange();
+    expect(tabs.getValue('selectedIndex')).toBe('first');
+    expect(tabs.getValue('activeKey')).toBe('first');
+
+    // Numeric child name '1' matches by name rather than index 1
+    const pNumeric = tabs.createBlock('1');
+    pNumeric.setValue('#is', 'react:div');
+    pNumeric.setValue('#label', 'Numeric Tab');
+    pNumeric.setValue('content', 'Numeric Panel Body');
+    await act(async () => {
+      tabs.setValue('#order', ['first', 'second', 'extraPanel', '1']);
+      col.setValue('targetKey', '1');
+      flow.applyChange();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(tabs.getValue('activeKey')).toBe('1');
+    expect(root.div.textContent).toContain('Numeric Panel Body');
   });
 
   it('ui:menu handles single/multi/non-selectable items, openKeys, inlineCollapsed warning guard, addons, ElementMap, and ViewDeck', async () => {

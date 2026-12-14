@@ -1,4 +1,4 @@
-import React, {type CSSProperties, useMemo} from 'react';
+import React, {type CSSProperties, useEffect, useMemo} from 'react';
 import {Steps, type StepsProps} from 'antd';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
@@ -37,6 +37,7 @@ const stepsPropMap = {
 };
 
 const stepsOptionalMap = {
+  selectedKey: UiOptional.output,
   titlePlacement: {value: UiValues.optionalSelect, options: stepTitlePlacements},
   initial: {value: UiValues.optionalNumber},
   percent: {value: UiValues.optionalNumber},
@@ -85,6 +86,21 @@ export function UiSteps({block}: {block: Block}) {
     return mapped;
   }, [rawItems]);
 
+  const initialOffset = typeof opt.initial === 'number' && Number.isFinite(opt.initial) ? opt.initial : 0;
+  const resolveStepKey = (index: number): string | undefined => {
+    const item = normalizedItems?.[index - initialOffset];
+    return item && (typeof item.key === 'string' || typeof item.key === 'number') ? String(item.key) : undefined;
+  };
+
+  const currentIndex = controlSelectedIndex ?? 0;
+  const resolvedSelectedKey = opt.selectedKey ? resolveStepKey(currentIndex) : undefined;
+
+  useEffect(() => {
+    if (opt.selectedKey) {
+      block.updateValue('selectedKey', resolvedSelectedKey);
+    }
+  }, [block, opt.selectedKey, resolvedSelectedKey]);
+
   const isClickable = clickable !== false;
   const nativeOnChange = typeof nativeProps?.onChange === 'function' ? nativeProps.onChange : undefined;
 
@@ -93,15 +109,15 @@ export function UiSteps({block}: {block: Block}) {
       ? (nextCurrent: number) => {
           if (isClickable) {
             setSelectedIndex(nextCurrent);
+            if (opt.selectedKey && !block.getProperty('selectedIndex').isBound()) {
+              block.updateValue('selectedKey', resolveStepKey(nextCurrent));
+            }
           }
           nativeOnChange?.(nextCurrent);
           if (isClickable && opt.onChange) {
-            const initialOffset = typeof opt.initial === 'number' && Number.isFinite(opt.initial) ? opt.initial : 0;
-            const item = normalizedItems?.[nextCurrent - initialOffset];
             emitUiEvent(block, 'onChange', 'change', {
               selectedIndex: nextCurrent,
-              key:
-                item && (typeof item.key === 'string' || typeof item.key === 'number') ? String(item.key) : undefined,
+              key: resolveStepKey(nextCurrent),
             });
           }
         }
@@ -109,7 +125,7 @@ export function UiSteps({block}: {block: Block}) {
 
   const shortcuts: Record<string, unknown> = {
     items: normalizedItems,
-    current: controlSelectedIndex ?? 0,
+    current: currentIndex,
     status: status as StepsProps['status'],
     type: type as StepsProps['type'],
     orientation: orientation as StepsProps['orientation'],
@@ -145,6 +161,7 @@ export function UiSteps({block}: {block: Block}) {
 }
 
 const stepsOptional: Record<string, PropDesc> = {
+  selectedKey: {name: 'selectedKey', type: 'string', readonly: true},
   titlePlacement: {name: 'titlePlacement', type: 'select', options: stepTitlePlacements, default: 'horizontal'},
   initial: {name: 'initial', type: 'number', default: 0, step: 1},
   percent: {name: 'percent', type: 'number', min: 0, max: 100, step: 1},
@@ -178,7 +195,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: stepsOptional,
-    optionalSuggestions: ['onChange', 'titlePlacement', 'percent', 'initial', 'props'],
+    optionalSuggestions: ['selectedKey', 'onChange', 'titlePlacement', 'percent', 'initial', 'props'],
     init: {
       selectedIndex: 0,
       clickable: true,

@@ -2,7 +2,17 @@ import React, {useEffect, useRef} from 'react';
 import {Carousel, type CarouselProps} from 'antd';
 import type {CarouselEffect, CarouselRef, DotPlacement} from 'antd/es/carousel/index.js';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
-import {getChildren, metaKey, renderChildren, revealChildMetaKey, useBlockProps, useControlValue} from '@ticlo/react';
+import {
+  getActiveOrderKey,
+  getChildren,
+  metaKey,
+  renderChildren,
+  resolveSelectedIndex,
+  revealChildMetaKey,
+  selectedIndexProperty,
+  useBlockProps,
+  useControlValue,
+} from '@ticlo/react';
 import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent} from '../util/UiEvent.ts';
 import {
@@ -20,7 +30,7 @@ const carouselDotPlacements = ['top', 'bottom', 'start', 'end'] as const;
 const carouselEffects = ['scrollx', 'fade'] as const;
 
 const carouselPropMap = {
-  selectedIndex: {value: UiValues.optionalNumber},
+  selectedIndex: {value: UiValues.optionalStrOrNum},
   autoplay: {value: UiValues.any},
   dots: {value: UiValues.any},
   dotPlacement: {value: UiValues.optionalSelect, options: carouselDotPlacements},
@@ -29,6 +39,7 @@ const carouselPropMap = {
 };
 
 const carouselOptionalMap = {
+  activeKey: UiOptional.output,
   autoplaySpeed: {value: UiValues.optionalNumber},
   infinite: {value: UiValues.optionalBoolean},
   speed: {value: UiValues.optionalNumber},
@@ -46,18 +57,26 @@ export function UiCarousel({block}: {block: Block}) {
   const {selectedIndex, autoplay, dots, dotPlacement, effect, arrows} = useBlockProps(block, carouselPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, carouselOptionalMap);
   const [controlSelectedIndex, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex);
+  const resolvedSelectedIndex = resolveSelectedIndex(block, controlSelectedIndex, -1);
   const lastSlideRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (
-      typeof controlSelectedIndex === 'number' &&
-      Number.isFinite(controlSelectedIndex) &&
-      controlSelectedIndex !== lastSlideRef.current
-    ) {
-      lastSlideRef.current = controlSelectedIndex;
-      carouselRef.current?.goTo(controlSelectedIndex, false);
+    if (resolvedSelectedIndex >= 0 && resolvedSelectedIndex !== lastSlideRef.current) {
+      lastSlideRef.current = resolvedSelectedIndex;
+      carouselRef.current?.goTo(resolvedSelectedIndex, false);
     }
-  }, [controlSelectedIndex]);
+  }, [resolvedSelectedIndex]);
+
+  const currentSlideIndex =
+    children.length > 0 ? (resolvedSelectedIndex >= 0 ? Math.min(resolvedSelectedIndex, children.length - 1) : 0) : -1;
+  const activeKey =
+    opt.activeKey && currentSlideIndex >= 0 ? getActiveOrderKey(block, children[currentSlideIndex]) : undefined;
+
+  useEffect(() => {
+    if (opt.activeKey) {
+      block.updateValue('activeKey', activeKey);
+    }
+  }, [block, opt.activeKey, activeKey]);
 
   const handleBeforeChange = (curr: number, next: number) => {
     if (curr !== next) lastSlideRef.current = next;
@@ -70,17 +89,23 @@ export function UiCarousel({block}: {block: Block}) {
   };
 
   const handleAfterChange = (curr: number) => {
+    const isBound = block.getProperty('selectedIndex').isBound();
     // Slick can finish an interrupted animation after announcing its replacement.
-    if (curr === lastSlideRef.current) setSelectedIndex(curr);
+    if (curr === lastSlideRef.current) {
+      setSelectedIndex(curr);
+      if (opt.activeKey && !isBound) {
+        block.updateValue('activeKey', getActiveOrderKey(block, children[curr]));
+      }
+    }
     if (typeof nativeProps?.afterChange === 'function') {
       nativeProps.afterChange(curr);
     }
     if (opt.afterChange) {
       emitUiEvent(block, 'afterChange', 'afterChange', {selectedIndex: curr});
     }
-    if (curr === lastSlideRef.current && block.getProperty('selectedIndex').isBound()) {
-      const boundSlide = block.getValue('selectedIndex') ?? 0;
-      if (typeof boundSlide === 'number' && boundSlide >= 0 && boundSlide < children.length && curr !== boundSlide) {
+    if (curr === lastSlideRef.current && isBound) {
+      const boundSlide = resolveSelectedIndex(block, block.getValue('selectedIndex'), 0);
+      if (boundSlide >= 0 && boundSlide < children.length && curr !== boundSlide) {
         carouselRef.current?.goTo(boundSlide, true);
       }
     }
@@ -111,6 +136,7 @@ export function UiCarousel({block}: {block: Block}) {
 }
 
 const carouselOptional: Record<string, PropDesc> = {
+  activeKey: {name: 'activeKey', type: 'string', readonly: true},
   autoplaySpeed: {name: 'autoplaySpeed', type: 'number', default: 3000, min: 100, step: 100},
   infinite: {name: 'infinite', type: 'toggle', default: true},
   speed: {name: 'speed', type: 'number', default: 500, min: 0, step: 50},
@@ -131,7 +157,7 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'selectedIndex', type: 'number', min: 0, step: 1},
+      selectedIndexProperty,
       {name: 'autoplay', type: 'any', types: ['toggle', 'object']},
       {name: 'dots', type: 'any', types: ['toggle', 'object'], default: true},
       {name: 'dotPlacement', type: 'select', options: carouselDotPlacements, default: 'bottom'},
@@ -141,7 +167,7 @@ globalFunctions.addFactory(
       uiClassProperty,
     ],
     optional: carouselOptional,
-    optionalSuggestions: ['autoplaySpeed', 'beforeChange', 'afterChange', 'props'],
+    optionalSuggestions: ['activeKey', 'autoplaySpeed', 'beforeChange', 'afterChange', 'props'],
     init: {
       'dots': true,
       '#order': ['slide1', 'slide2'],
@@ -156,7 +182,12 @@ globalFunctions.addFactory(
       [metaKey]: UiCarousel,
       [revealChildMetaKey](block: Block, child: Block) {
         const index = getChildren(block, block.getValue('#order'), block.getValue('content')).indexOf(child);
-        if (index >= 0) block.updateValue('selectedIndex', index);
+        if (index >= 0) {
+          block.updateValue('selectedIndex', index);
+          if (block.getOptionalProps().includes('activeKey')) {
+            block.updateValue('activeKey', getActiveOrderKey(block, child));
+          }
+        }
       },
     },
   }

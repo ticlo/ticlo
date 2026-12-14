@@ -28,7 +28,15 @@ export {
 export * from './markdown/index.ts';
 export {Horizontal, Vertical, Absolute} from './layout/Layout.tsx';
 export {ViewDeck} from './layout/ViewDeck.tsx';
-export {revealChild, revealChildMetaKey, selectedIndexProperty, toSelectedIndex} from './comp/Selection.ts';
+export {
+  getActiveOrderKey,
+  resolveSelectedIndex,
+  revealChild,
+  revealChildMetaKey,
+  selectedIndexProperty,
+  toSelectedIndex,
+  type ResolveSelectedIndexOptions,
+} from './comp/Selection.ts';
 export {parseSelectOptions, selectOptionsProperty, type SelectOptionItem} from './comp/Options.ts';
 export {
   addonMetaKey,

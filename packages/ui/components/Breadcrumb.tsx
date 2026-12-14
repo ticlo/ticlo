@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useEffect, useMemo} from 'react';
 import {Breadcrumb, type BreadcrumbProps, type BreadcrumbRef} from 'antd';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {metaKey, useBlockProps, useControlValue} from '@ticlo/react';
@@ -47,14 +47,15 @@ export function UiBreadcrumb({block}: {block: Block}) {
   const {style, className, ref, wrap} = useUiComp<BreadcrumbRef>(block, {noChildren: true});
   const {items, selectedIndex, separator} = useBlockProps(block, breadcrumbPropMap);
   const {optional: opt, nativeProps} = useUiOptional(block, breadcrumbOptionalMap);
-  const [, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex);
+  const [controlSelectedIndex, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex);
 
   const rawItems = items ?? (Array.isArray(nativeProps?.items) ? nativeProps.items : undefined);
 
-  const normalizedItems = useMemo<BreadcrumbItem[] | undefined>(() => {
-    if (!rawItems) return undefined;
+  const {normalizedItems, crumbKeys} = useMemo(() => {
+    if (!rawItems) return {normalizedItems: undefined as BreadcrumbItem[] | undefined, crumbKeys: [] as string[]};
     let crumbIndex = 0;
     const mapped: BreadcrumbItem[] = [];
+    const keys: string[] = [];
 
     for (const raw of rawItems) {
       if (!isPlainObject(raw)) continue;
@@ -105,7 +106,7 @@ export function UiBreadcrumb({block}: {block: Block}) {
       next.onClick = (event: React.MouseEvent<HTMLAnchorElement | HTMLSpanElement>) => {
         nativeItemClick?.(event);
         setSelectedIndex(index);
-        if (opt.selectedKey) {
+        if (opt.selectedKey && !block.getProperty('selectedIndex').isBound()) {
           block.updateValue('selectedKey', key);
         }
         if (opt.onItemClick) {
@@ -120,11 +121,23 @@ export function UiBreadcrumb({block}: {block: Block}) {
         }
       };
 
+      keys.push(key);
       mapped.push(next as BreadcrumbItem);
     }
 
-    return mapped;
+    return {normalizedItems: mapped, crumbKeys: keys};
   }, [rawItems, block, opt.selectedKey, opt.onItemClick, opt.onMenuClick, setSelectedIndex]);
+
+  const resolvedSelectedKey =
+    opt.selectedKey && typeof controlSelectedIndex === 'number' && Number.isFinite(controlSelectedIndex)
+      ? crumbKeys[Math.trunc(controlSelectedIndex)]
+      : undefined;
+
+  useEffect(() => {
+    if (opt.selectedKey) {
+      block.updateValue('selectedKey', resolvedSelectedKey);
+    }
+  }, [block, opt.selectedKey, resolvedSelectedKey]);
 
   const shortcuts: Record<string, unknown> = {
     items: normalizedItems,

@@ -1680,6 +1680,8 @@ carousel:
   '@name': 走马灯 # translated from: Carousel
   selectedIndex:
     '@name': 当前索引 # translated from: Selected Index
+  activeKey:
+    '@name': 当前激活键 # translated from: Active Key
   autoplay:
     '@name': 自动切换 # translated from: Autoplay
   dots:
@@ -2293,6 +2295,8 @@ steps:
     '@name': 步骤项 # translated from: Items
   selectedIndex:
     '@name': 当前索引 # translated from: Selected Index
+  selectedKey:
+    '@name': 当前键 # translated from: Selected Key
   clickable:
     '@name': 可点击切换 # translated from: Clickable
   status:

@@ -1680,6 +1680,8 @@ carousel:
   '@name': Carousel
   selectedIndex:
     '@name': Selected Index
+  activeKey:
+    '@name': Active Key
   autoplay:
     '@name': Autoplay
   dots:
@@ -2293,6 +2295,8 @@ steps:
     '@name': Items
   selectedIndex:
     '@name': Selected Index
+  selectedKey:
+    '@name': Selected Key
   clickable:
     '@name': Clickable
   status:

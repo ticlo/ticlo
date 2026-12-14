@@ -2,9 +2,12 @@ import React, {useEffect, useMemo} from 'react';
 import {Tabs, type TabsProps, type TabsRef} from 'antd';
 import {Block, globalFunctions, type PropDesc} from '@ticlo/core';
 import {
+  getActiveOrderKey,
   getChildren,
   metaKey,
+  resolveSelectedIndex,
   revealChildMetaKey,
+  selectedIndexProperty,
   TicloComp,
   useBlockProps,
   useControlValue,
@@ -23,7 +26,7 @@ import {
   uiStyleProperty,
 } from '../util/props.ts';
 import {useUiComp} from '../util/useUiComp.tsx';
-import {UiOptional, useOptionalControlValue, useUiOptional} from '../util/useUiOptional.ts';
+import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
 const tabsTypes = ['line', 'card', 'editable-card'] as const;
 const tabsPlacements = ['top', 'bottom', 'start', 'end'] as const;
@@ -32,7 +35,7 @@ const tabsSizes = ['small', 'medium', 'large'] as const;
 type TabItem = NonNullable<TabsProps['items']>[number];
 
 const tabsPropMap = {
-  selectedIndex: {value: UiValues.optionalNumber},
+  selectedIndex: {value: UiValues.optionalStrOrNum},
   type: {value: UiValues.optionalSelect, options: tabsTypes},
   tabPlacement: {value: UiValues.optionalSelect, options: tabsPlacements},
   size: {value: UiValues.optionalSelect, options: tabsSizes},
@@ -41,7 +44,7 @@ const tabsPropMap = {
 };
 
 const tabsOptionalMap = {
-  activeKey: {value: UiValues.optionalString},
+  activeKey: UiOptional.output,
   hideAdd: {value: UiValues.optionalBoolean},
   tabBarGutter: {value: UiValues.optionalNumber},
   animated: {value: UiValues.any},
@@ -67,14 +70,8 @@ const TabChildLabel = React.memo(function TabChildLabel({block}: {block: Block})
 export function UiTabs({block}: {block: Block}) {
   const {style, className, children, ref, wrap} = useUiComp<TabsRef>(block, {ignoreContent: true});
   const {selectedIndex, type, tabPlacement, size, centered, destroyOnHidden} = useBlockProps(block, tabsPropMap);
-  const {optional: opt, nativeProps, enabled} = useUiOptional(block, tabsOptionalMap);
+  const {optional: opt, nativeProps} = useUiOptional(block, tabsOptionalMap);
   const [controlSelectedIndex, setSelectedIndex] = useControlValue(block, 'selectedIndex', selectedIndex);
-
-  const activeKeyEnabled = enabled.has('activeKey');
-  const [controlActiveKey, setActiveKey] = useOptionalControlValue(block, 'activeKey', opt.activeKey, {
-    enabled: activeKeyEnabled,
-  });
-  const activeKeyBound = activeKeyEnabled && block.getProperty('activeKey').isBound();
 
   const childBlocks = useMemo(() => children.filter((child): child is Block => child instanceof Block), [children]);
 
@@ -88,50 +85,26 @@ export function UiTabs({block}: {block: Block}) {
     [childBlocks]
   );
 
-  let resolvedIndex = -1;
   let resolvedActiveKey: string | undefined;
   if (childBlocks.length > 0) {
-    if (
-      activeKeyEnabled &&
-      (activeKeyBound || (controlActiveKey !== undefined && controlSelectedIndex === undefined))
-    ) {
-      const byKey =
-        controlActiveKey !== undefined ? childBlocks.findIndex((child) => child._prop._name === controlActiveKey) : -1;
-      resolvedIndex = byKey >= 0 ? byKey : 0;
-    } else {
-      const rawIdx =
-        typeof controlSelectedIndex === 'number' && Number.isFinite(controlSelectedIndex)
-          ? Math.trunc(controlSelectedIndex)
-          : 0;
-      resolvedIndex = Math.max(0, Math.min(childBlocks.length - 1, rawIdx));
-    }
+    const rawIdx = resolveSelectedIndex(block, controlSelectedIndex, 0, {ignoreContent: true});
+    const resolvedIndex = Math.max(0, Math.min(childBlocks.length - 1, rawIdx));
     resolvedActiveKey = childBlocks[resolvedIndex]?._prop._name;
   }
 
   useEffect(() => {
-    if (
-      activeKeyEnabled &&
-      !activeKeyBound &&
-      resolvedActiveKey !== undefined &&
-      resolvedActiveKey !== controlActiveKey
-    ) {
-      setActiveKey(resolvedActiveKey);
+    if (opt.activeKey) {
+      block.updateValue('activeKey', resolvedActiveKey);
     }
-  }, [activeKeyEnabled, activeKeyBound, resolvedActiveKey, controlActiveKey, setActiveKey]);
-
-  useEffect(() => {
-    if (activeKeyBound && resolvedIndex >= 0 && resolvedIndex !== controlSelectedIndex) {
-      setSelectedIndex(resolvedIndex);
-    }
-  }, [activeKeyBound, resolvedIndex, controlSelectedIndex, setSelectedIndex]);
+  }, [block, opt.activeKey, resolvedActiveKey]);
 
   const handleChange: NonNullable<TabsProps['onChange']> = (nextKey) => {
     const nextIndex = childBlocks.findIndex((child) => child._prop._name === nextKey);
     if (nextIndex >= 0) {
       setSelectedIndex(nextIndex);
     }
-    if (activeKeyEnabled) {
-      setActiveKey(nextKey);
+    if (opt.activeKey && !block.getProperty('selectedIndex').isBound()) {
+      block.updateValue('activeKey', nextKey);
     }
     if (typeof nativeProps?.onChange === 'function') {
       nativeProps.onChange(nextKey);
@@ -216,7 +189,7 @@ export function UiTabs({block}: {block: Block}) {
 }
 
 const tabsOptional: Record<string, PropDesc> = {
-  activeKey: {name: 'activeKey', type: 'string'},
+  activeKey: {name: 'activeKey', type: 'string', readonly: true},
   hideAdd: {name: 'hideAdd', type: 'toggle'},
   tabBarGutter: {name: 'tabBarGutter', type: 'number', min: 0, step: 2},
   animated: {name: 'animated', type: 'any', types: ['toggle', 'object']},
@@ -243,7 +216,7 @@ globalFunctions.addFactory(
     configs: uiCommonConfigs,
     attributes: uiCommonAttributes,
     properties: [
-      {name: 'selectedIndex', type: 'number', default: 0, min: 0, step: 1, pinned: true},
+      {...selectedIndexProperty, default: 0, pinned: true},
       {name: 'type', type: 'select', options: tabsTypes, default: 'line'},
       {name: 'tabPlacement', type: 'select', options: tabsPlacements, default: 'top'},
       {name: 'size', type: 'select', options: tabsSizes, default: 'medium'},
@@ -274,7 +247,7 @@ globalFunctions.addFactory(
         if (index >= 0) {
           block.updateValue('selectedIndex', index);
           if (block.getOptionalProps().includes('activeKey')) {
-            block.updateValue('activeKey', child._prop._name);
+            block.updateValue('activeKey', getActiveOrderKey(block, child) ?? child._prop._name);
           }
         }
       },
