@@ -14,6 +14,7 @@ export default defineConfig({
       'packages/web-server/**/*.spec.ts',
       'packages/file-server/**/*.spec.ts',
       'packages/remote-storage/**/*.spec.ts',
+      'tool/**/*.spec.ts',
       'packages/editor/**/*.node.test.ts',
       'connectors/**/*.node.test.ts',
     ],
@@ -31,7 +32,6 @@ export default defineConfig({
       'packages/editor/**/*.spec.tsx',
       'bin/**',
       'example/**',
-      'tool/**',
     ],
   },
 });

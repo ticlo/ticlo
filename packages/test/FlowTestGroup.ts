@@ -1,4 +1,4 @@
-import {Block, BlockProperty, DataMap, Flow, FlowFolder} from '@ticlo/core';
+import {Block, BlockProperty, DataMap, FlowFolder} from '@ticlo/core';
 import {ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
 import {FlowConfigGenerators} from '@ticlo/core/block/FlowConfigs.ts';
 import {BlockConfig} from '@ticlo/core/block/BlockProperty.ts';
@@ -20,6 +20,8 @@ export class FlowTestGroup extends FlowFolder implements TestsRunner {
   ) {
     super(parent, null, property);
   }
+
+  onStartRequested?: (group: FlowTestGroup) => void;
 
   _createConfig(field: string): BlockProperty {
     if (field in FlowTestGroupConfigGenerators) {
@@ -76,7 +78,6 @@ export class FlowTestGroup extends FlowFolder implements TestsRunner {
             ++waiting;
             break;
           }
-          // case TestState.DISABLED:
           default: {
             // void
           }
@@ -106,9 +107,18 @@ export class FlowTestGroup extends FlowFolder implements TestsRunner {
 
   destroy() {
     this.testParent?.updateTestState(this, TestState.REMOVED);
+    super.destroy();
   }
 
   updateLabel(stat: string) {
     this.updateValue('#label', `${this._prop._name}-${stat}-#`);
+  }
+
+  executeCommand(command: string, _params: DataMap, readonly = false): DataMap {
+    if (readonly) return null;
+    if (command === 'start') {
+      this.onStartRequested?.(this);
+    }
+    return null;
   }
 }

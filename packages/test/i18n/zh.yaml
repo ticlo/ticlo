@@ -3,17 +3,147 @@
     '@name': 测试 # translated from: Test
 
 assert:
-  '@name': 匹配
-  '@keywords': test
+  '@name': 断言 # translated from: Assert
+  '@keywords': 'test'
   actual:
-    '@name': 实际 # translated from: Actual\s
+    '@name': '实际值 ' # translated from: Actual
   expect:
-    '@name': 预期
+    '@name': '期望值 ' # translated from: Expect
     '@commands':
       copyFromActual:
-        '@name': 从实际复制 # translated from: Copy from Actual
+        '@name': 从实际值复制 # translated from: Copy from Actual
   matchMode:
     '@name': 匹配模式 # translated from: Match Mode
     '@options':
       match-once: 匹配一次 # translated from: Match Once
       always-match: 始终匹配 # translated from: Always Match
+      wait-match: 等待匹配 # translated from: Wait Match
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+wait:
+  '@name': 等待 # translated from: Wait
+  waitType:
+    '@name': 等待类型 # translated from: Wait Type
+    '@options':
+      condition: 条件 # translated from: Condition
+      delay: 延迟 # translated from: Delay
+      frame: 帧 # translated from: Frame
+  condition:
+    '@name': 条件 # translated from: Condition
+  delay:
+    '@name': 延迟 # translated from: Delay
+  frames:
+    '@name': 帧数 # translated from: Frames
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+assert-dom:
+  '@name': 断言 DOM # translated from: Assert DOM
+  target:
+    '@name': 目标 # translated from: Target
+  selector:
+    '@name': 选择器 # translated from: Selector
+  matchText:
+    '@name': 匹配文本 # translated from: Match Text
+  exists:
+    '@name': 存在 # translated from: Exists
+  visible:
+    '@name': 可见 # translated from: Visible
+  text:
+    '@name': 文本 # translated from: Text
+  textContains:
+    '@name': 包含文本 # translated from: Text Contains
+  value:
+    '@name': 值 # translated from: Value
+  checked:
+    '@name': 选中 # translated from: Checked
+  disabled:
+    '@name': 禁用 # translated from: Disabled
+  hasClass:
+    '@name': 包含类名 # translated from: Has Class
+  count:
+    '@name': 数量 # translated from: Count
+  attributes:
+    '@name': 属性 # translated from: Attributes
+  style:
+    '@name': 样式 # translated from: Style
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+click:
+  '@name': 点击 # translated from: Click
+  target:
+    '@name': 目标 # translated from: Target
+  selector:
+    '@name': 选择器 # translated from: Selector
+  matchText:
+    '@name': 匹配文本 # translated from: Match Text
+  action:
+    '@name': 动作 # translated from: Action
+  force:
+    '@name': 强制 # translated from: Force
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+type:
+  '@name': 输入 # translated from: Type
+  target:
+    '@name': 目标 # translated from: Target
+  selector:
+    '@name': 选择器 # translated from: Selector
+  matchText:
+    '@name': 匹配文本 # translated from: Match Text
+  value:
+    '@name': 值 # translated from: Value
+  mode:
+    '@name': 模式 # translated from: Mode
+  pressEnter:
+    '@name': 按回车 # translated from: Press Enter
+  blur:
+    '@name': 失焦 # translated from: Blur
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+key:
+  '@name': 按键 # translated from: Key
+  target:
+    '@name': 目标 # translated from: Target
+  selector:
+    '@name': 选择器 # translated from: Selector
+  matchText:
+    '@name': 匹配文本 # translated from: Match Text
+  key:
+    '@name': 键 # translated from: Key
+  action:
+    '@name': 动作 # translated from: Action
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+focus:
+  '@name': 聚焦 # translated from: Focus
+  target:
+    '@name': 目标 # translated from: Target
+  selector:
+    '@name': 选择器 # translated from: Selector
+  matchText:
+    '@name': 匹配文本 # translated from: Match Text
+  action:
+    '@name': 动作 # translated from: Action
+  timeout:
+    '@name': 超时 # translated from: Timeout
+
+event:
+  '@name': 派发事件 # translated from: Dispatch Event
+  target:
+    '@name': 目标 # translated from: Target
+  selector:
+    '@name': 选择器 # translated from: Selector
+  matchText:
+    '@name': 匹配文本 # translated from: Match Text
+  eventType:
+    '@name': 事件类型 # translated from: Event Type
+  init:
+    '@name': 初始化参数 # translated from: Init
+  timeout:
+    '@name': 超时 # translated from: Timeout

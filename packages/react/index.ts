@@ -5,6 +5,7 @@ export {useValue} from './hooks/useValue.ts';
 export {ComponentContext} from './ComponentContext.ts';
 export type {ComponentContextValue} from './ComponentContext.ts';
 export {ElementMap} from './util/ElementMap.ts';
+export {getFlowElementMap, registerFlowElementMap, subscribeFlowElementMap} from './util/FlowElementMap.ts';
 export {getChildren, useTicloComp} from './hooks/useTicloComp.ts';
 export {useDesignHidden, useDesignHiddenStyle} from './hooks/useDesignHidden.ts';
 export {useComponentRef} from './hooks/useComponentRef.ts';
@@ -58,6 +59,7 @@ export {
 import {globalFunctions} from '@ticlo/core';
 import './functions/ToComponent.tsx';
 import './functions/RenderDom.ts';
+import './functions/GetElement.ts';
 import './elements/HtmlAttributes.ts';
 import './elements/SvgAttributes.ts';
 import './elements/CommonElements.tsx';

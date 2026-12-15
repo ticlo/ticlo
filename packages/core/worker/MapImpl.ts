@@ -117,7 +117,9 @@ export abstract class MapImpl extends StatefulFunction implements WorkerHost {
     const worker = this._workers.get(key);
     if (worker) {
       (worker._outputObj as WorkerOutput).cancel();
-      this._funcBlock.deleteValue(key.toString());
+      if (this._funcBlock && !this._funcBlock._destroyed) {
+        this._funcBlock.deleteValue(key.toString());
+      }
       this._workers.delete(key);
     }
   }

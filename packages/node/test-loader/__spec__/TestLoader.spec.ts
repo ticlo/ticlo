@@ -114,7 +114,8 @@ describe('TestLoader', () => {
 
     resolveRead!(encode({stale: 1}));
     await pending!;
-    expect(flow.getValue('stale')).toBeUndefined();
+    expect(flow.isDestroyed()).toBe(true);
+    expect(flow._props.has('stale')).toBe(false);
 
     flow._onStateChange = undefined;
     root.destroy();

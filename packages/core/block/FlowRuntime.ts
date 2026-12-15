@@ -236,7 +236,9 @@ export class FlowRuntime {
     if (version !== this.libraryVersions.get(library)) throw new Error(`Library selection cancelled: ${library}`);
     for (const folder of folders) {
       const path = `${libraryPrefix(library)}${folder}`;
-      if (!this.root.queryValue(path)) this.root.addFlowFolder(path, {}, true);
+      if (!this.root.queryValue(path)) {
+        this.root.addFlowFolder(path, this.root._storage?.getFolderLoader?.(path, null) ?? {}, true);
+      }
     }
     for (const {ref, data} of flows) {
       const key = this.key(ref);

@@ -28,7 +28,7 @@ export function usesDesignerStage(flow: unknown): boolean {
   if (type === 'flow:editor' || type === 'flow:worker') {
     return isReactComponent(main);
   }
-  if (type !== 'flow:main') return false;
+  if (type !== 'flow:main' && type !== 'flow:test-case') return false;
   if (main instanceof Block || isValidElement(main)) return true;
   if (main != null) return false;
   return !flow.findFirst((_, value, prop) => (value instanceof Block && value._prop === prop ? true : undefined));

@@ -1,0 +1,222 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:space",
+    "#order": [
+      "countText",
+      "incButton"
+    ],
+    "orientation": "vertical",
+    "style": {
+      "padding": 16
+    },
+    "countState": {
+      "#is": "",
+      "#custom": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "name": "disabled",
+          "type": "toggle",
+          "default": false
+        }
+      ],
+      "@b-p": [
+        "count",
+        "disabled"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        168
+      ],
+      "count": 0,
+      "disabled": false
+    },
+    "incButton": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "@b-p": [
+        "content",
+        "disabled",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        168
+      ],
+      "content": "Increment",
+      "type": "primary",
+      "~disabled": "##.countState.disabled"
+    },
+    "addCount": {
+      "#is": "add",
+      "#mode": "onCall",
+      "@b-p": [
+        "#call",
+        "0",
+        "1",
+        "#output",
+        "#emit"
+      ],
+      "@b-xyw": [
+        252,
+        108,
+        168
+      ],
+      "1": 1,
+      "~#call": "##.incButton.onClick",
+      "~0": "##.countState.count"
+    },
+    "setCountState": {
+      "#is": "set-state",
+      "#mode": "onCall",
+      "@b-p": [
+        "#call",
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": [
+        468,
+        84,
+        180
+      ],
+      "~#call": "##.addCount.#emit",
+      "~input0": "##.countState.count",
+      "~target0": "##.addCount.#output"
+    },
+    "countText": {
+      "#is": "ui:text",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        252,
+        24,
+        204
+      ],
+      "~content": {
+        "#is": "string:join",
+        "@b-p": [
+          "0",
+          "1"
+        ],
+        "0": "Count: ",
+        "~1": "##.##.countState.count"
+      }
+    }
+  },
+  "assertInitialDom": {
+    "#is": "test:assert-dom",
+    "#mode": "onLoad",
+    "@b-p": [
+      "target",
+      "text",
+      "#emit"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      192
+    ],
+    "text": "Count: 0",
+    "~target": "##.#main.countText"
+  },
+  "clickIncrement": {
+    "#is": "test:click",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "target",
+      "action",
+      "#emit"
+    ],
+    "@b-xyw": [
+      276,
+      36,
+      192
+    ],
+    "action": "click",
+    "~#call": "##.assertInitialDom.#emit",
+    "~target": "##.#main.incButton"
+  },
+  "assertUpdatedDom": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "target",
+      "text",
+      "#emit"
+    ],
+    "@b-xyw": [
+      516,
+      36,
+      192
+    ],
+    "text": "Count: 1",
+    "~#call": "##.clickIncrement.#emit",
+    "~target": "##.#main.countText"
+  },
+  "assertStateCount": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "#sync": true,
+    "@b-p": [
+      "#call",
+      "actual0",
+      "expect0",
+      "#emit"
+    ],
+    "@b-xyw": [
+      756,
+      36,
+      180
+    ],
+    "expect0": 1,
+    "matchMode": "always-match",
+    "~#call": "##.assertUpdatedDom.#emit",
+    "~actual0": "##.#main.countState.count"
+  },
+  "disableButtonState": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "input0",
+      "target0",
+      "#emit"
+    ],
+    "@b-xyw": [
+      984,
+      36,
+      180
+    ],
+    "target0": true,
+    "~#call": "##.assertStateCount.#emit",
+    "~input0": "##.#main.countState.disabled"
+  },
+  "assertButtonDisabled": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "target",
+      "disabled"
+    ],
+    "@b-xyw": [
+      1212,
+      36,
+      192
+    ],
+    "disabled": true,
+    "~#call": "##.disableButtonState.#emit",
+    "~target": "##.#main.incButton"
+  }
+}

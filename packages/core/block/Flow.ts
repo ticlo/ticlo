@@ -721,6 +721,11 @@ export class Root extends FlowFolder {
       return null;
     }
 
+    const explicitLoader = Boolean(loader);
+    if (!loader && this._storage?.getFolderLoader) {
+      loader = this._storage.getFolderLoader(path, prop);
+    }
+
     let newGroup: FlowFolder;
     if (loader?.createFolder) {
       newGroup = loader.createFolder(path, prop);
@@ -728,7 +733,7 @@ export class Root extends FlowFolder {
       newGroup = new FlowFolder(prop._block, null, prop);
     }
     newGroup._library = prop._block._flow._library;
-    if (!loader && this._storage?.inited && this._storage.createFolder) {
+    if (!explicitLoader && this._storage?.inited && this._storage.createFolder) {
       const created = this._storage.createFolder(path);
       if (created instanceof Promise) {
         newGroup.pendingCreate = created.catch((error) => {
@@ -749,7 +754,12 @@ export class Root extends FlowFolder {
     let prop = this.queryProperty(path, true);
     if (!prop && autoCreateFolder) {
       // get the prop again
-      this.addFlowFolder(path.substring(0, path.lastIndexOf('.')), fromStorage ? {} : loader, autoCreateFolder);
+      const parentPath = path.substring(0, path.lastIndexOf('.'));
+      this.addFlowFolder(
+        parentPath,
+        fromStorage ? (this._storage?.getFolderLoader?.(parentPath, null) ?? {}) : loader,
+        autoCreateFolder
+      );
       prop = this.queryProperty(path, true);
     }
     if (!prop || prop._value instanceof Block) {

@@ -17,3 +17,133 @@ assert:
     '@options':
       match-once: Match Once
       always-match: Always Match
+      wait-match: Wait Match
+  timeout:
+    '@name': Timeout
+
+wait:
+  '@name': Wait
+  waitType:
+    '@name': Wait Type
+    '@options':
+      condition: Condition
+      delay: Delay
+      frame: Frame
+  condition:
+    '@name': Condition
+  delay:
+    '@name': Delay
+  frames:
+    '@name': Frames
+  timeout:
+    '@name': Timeout
+
+assert-dom:
+  '@name': Assert DOM
+  target:
+    '@name': Target
+  selector:
+    '@name': Selector
+  matchText:
+    '@name': Match Text
+  exists:
+    '@name': Exists
+  visible:
+    '@name': Visible
+  text:
+    '@name': Text
+  textContains:
+    '@name': Text Contains
+  value:
+    '@name': Value
+  checked:
+    '@name': Checked
+  disabled:
+    '@name': Disabled
+  hasClass:
+    '@name': Has Class
+  count:
+    '@name': Count
+  attributes:
+    '@name': Attributes
+  style:
+    '@name': Style
+  timeout:
+    '@name': Timeout
+
+click:
+  '@name': Click
+  target:
+    '@name': Target
+  selector:
+    '@name': Selector
+  matchText:
+    '@name': Match Text
+  action:
+    '@name': Action
+  force:
+    '@name': Force
+  timeout:
+    '@name': Timeout
+
+type:
+  '@name': Type
+  target:
+    '@name': Target
+  selector:
+    '@name': Selector
+  matchText:
+    '@name': Match Text
+  value:
+    '@name': Value
+  mode:
+    '@name': Mode
+  pressEnter:
+    '@name': Press Enter
+  blur:
+    '@name': Blur
+  timeout:
+    '@name': Timeout
+
+key:
+  '@name': Key
+  target:
+    '@name': Target
+  selector:
+    '@name': Selector
+  matchText:
+    '@name': Match Text
+  key:
+    '@name': Key
+  action:
+    '@name': Action
+  timeout:
+    '@name': Timeout
+
+focus:
+  '@name': Focus
+  target:
+    '@name': Target
+  selector:
+    '@name': Selector
+  matchText:
+    '@name': Match Text
+  action:
+    '@name': Action
+  timeout:
+    '@name': Timeout
+
+event:
+  '@name': Dispatch Event
+  target:
+    '@name': Target
+  selector:
+    '@name': Selector
+  matchText:
+    '@name': Match Text
+  eventType:
+    '@name': Event Type
+  init:
+    '@name': Init
+  timeout:
+    '@name': Timeout

@@ -1,0 +1,175 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:space",
+    "#order": [
+      "nameInput",
+      "previewButton"
+    ],
+    "orientation": "vertical",
+    "style": {
+      "padding": 16
+    },
+    "nameInput": {
+      "#is": "ui:input",
+      "@b-p": [
+        "placeholder",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        192
+      ],
+      "placeholder": "Enter name"
+    },
+    "previewButton": {
+      "#is": "ui:button",
+      "#addon": [
+        "#-popover"
+      ],
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        276,
+        36,
+        192
+      ],
+      "content": "Show Preview",
+      "#-popover": {
+        "#is": "ui:popover",
+        "#order": [
+          "popoverText"
+        ],
+        "placement": "bottom",
+        "title": "Preview",
+        "trigger": "click",
+        "popoverText": {
+          "#is": "ui:text",
+          "@b-p": [
+            "content"
+          ],
+          "~content": {
+            "#is": "string:join",
+            "@b-p": [
+              "0",
+              "1"
+            ],
+            "0": "Hello ",
+            "~1": "##.##.##.##.nameInput.value"
+          }
+        }
+      }
+    }
+  },
+  "typeName": {
+    "#is": "test:type",
+    "#mode": "onLoad",
+    "@b-p": [
+      "target",
+      "value",
+      "#emit"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      192
+    ],
+    "value": "Alice",
+    "~target": "##.#main.nameInput"
+  },
+  "getInputElement": {
+    "#is": "react:get-element",
+    "@b-p": [
+      "block",
+      "selector",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      180,
+      192
+    ],
+    "selector": "input",
+    "~block": "##.#main.nameInput"
+  },
+  "readInputInfo": {
+    "#is": "html:element-info",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "element",
+      "value",
+      "#emit"
+    ],
+    "@b-xyw": [
+      276,
+      108,
+      192
+    ],
+    "~#call": "##.typeName.#emit",
+    "~element": "##.getInputElement.#output"
+  },
+  "assertInputValue": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "actual0",
+      "expect0",
+      "matchMode",
+      "timeout",
+      "#emit"
+    ],
+    "@b-xyw": [
+      516,
+      108,
+      192
+    ],
+    "expect0": "Alice",
+    "matchMode": "wait-match",
+    "timeout": 2,
+    "~#call": "##.readInputInfo.#emit",
+    "~actual0": "##.readInputInfo.value"
+  },
+  "clickPreview": {
+    "#is": "test:click",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "target",
+      "action",
+      "#emit"
+    ],
+    "@b-xyw": [
+      756,
+      108,
+      192
+    ],
+    "action": "click",
+    "~#call": "##.assertInputValue.#emit",
+    "~target": "##.#main.previewButton"
+  },
+  "assertPopoverOpen": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "@b-p": [
+      "#call",
+      "target",
+      "selector",
+      "visible",
+      "textContains"
+    ],
+    "@b-xyw": [
+      996,
+      108,
+      204
+    ],
+    "selector": ".ant-popover",
+    "target": "document",
+    "textContains": "Alice",
+    "visible": true,
+    "~#call": "##.clickPreview.#emit"
+  }
+}
