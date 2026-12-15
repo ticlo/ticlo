@@ -331,7 +331,7 @@ it('authorizes and calls Google Drive when the Designer example button is clicke
       }
     );
     const page = await context.newPage();
-    await page.goto(`${origin}/designer.html?path=examples/oauth/google-drive`);
+    await page.goto(`${origin}/designer.html?path=examples/oauth/google-drive`, {waitUntil: 'commit'});
     await page.getByText('authorization-required', {exact: true}).waitFor({timeout: 20000});
     await page.getByRole('switch', {name: 'Design'}).click();
     const connect = page.getByRole('button', {name: 'Connect Google Drive'});
