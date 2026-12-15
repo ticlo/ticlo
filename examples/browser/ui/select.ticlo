@@ -135,7 +135,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Single selected: ",
               "~1": "##.##.row.singleSelect.value",
               "@b-p": [

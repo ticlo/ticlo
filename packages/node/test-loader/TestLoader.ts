@@ -38,23 +38,47 @@ export class TestLoader extends TestFileStorage {
   }
   getTask(name: string): FlowIOTask {
     const nameParts = name.split('.');
-    if (nameParts[0] !== 'tests' || !this.flowToPathMap.has(nameParts[1])) {
+    if (nameParts[0] !== 'tests' || nameParts.length < 3 || !this.flowToPathMap.has(nameParts[1])) {
       throw new Error('trying to save/load an invalid test path');
     }
-    nameParts.shift();
-    nameParts[0] = this.flowToPathMap.get(nameParts[0]);
-    const filename = nameParts.pop();
+    const pkgDir = this.flowToPathMap.get(nameParts[1])!;
+    const rest = nameParts.slice(2);
+    const flowName = rest.pop()!;
 
-    const specDir = `${nameParts.join('/')}/tests`;
-    const realPath = `${specDir}/${filename}`;
+    let splitIndex = 0;
+    for (let i = 1; i <= rest.length; ++i) {
+      const seg = rest[i - 1];
+      if (seg === 'tests' || seg.startsWith('.') || seg.startsWith('__')) {
+        break;
+      }
+      const candidate = Path.join(pkgDir, ...rest.slice(0, i));
+      if (Fs.existsSync(candidate) && Fs.statSync(candidate).isDirectory()) {
+        splitIndex = i;
+      } else {
+        break;
+      }
+    }
+
+    const specDir = Path.join(pkgDir, ...rest.slice(0, splitIndex), 'tests', ...rest.slice(splitIndex));
+    const basePath = Path.join(specDir, flowName);
 
     if (this.tasks[name]) {
       return this.tasks[name];
     } else {
       if (!Fs.existsSync(specDir)) {
-        Fs.mkdirSync(specDir);
+        Fs.mkdirSync(specDir, {recursive: true});
       }
-      const task = new FlowIOTask(this, name, `${realPath}.ticlo`);
+      let filePath = `${basePath}.ticlo`;
+      if (!Fs.existsSync(filePath) && Fs.existsSync(`${basePath}.node.ticlo`)) {
+        filePath = `${basePath}.node.ticlo`;
+      } else if (
+        flowName.endsWith('_node') &&
+        !Fs.existsSync(filePath) &&
+        Fs.existsSync(`${basePath.slice(0, -5)}.node.ticlo`)
+      ) {
+        filePath = `${basePath.slice(0, -5)}.node.ticlo`;
+      }
+      const task = new FlowIOTask(this, name, filePath);
       this.tasks[name] = task;
       return task;
     }
@@ -139,26 +163,43 @@ export class TestLoader extends TestFileStorage {
     const flowFiles: string[] = [];
     // let functionFiles: string[] = [];
 
+    const loadSpecDir = (curDir: string, curBlockPath: string) => {
+      for (const entry of Fs.readdirSync(curDir, {withFileTypes: true})) {
+        if (entry.name.startsWith('.') || entry.name.startsWith('#') || entry.name.startsWith('__')) {
+          continue;
+        }
+        const entryPath = Path.join(curDir, entry.name);
+        if (entry.isDirectory()) {
+          const subBlockPath = `${curBlockPath}.${entry.name}`;
+          root.addFlowFolder(subBlockPath, testGroupLoader);
+          loadSpecDir(entryPath, subBlockPath);
+        } else if (entry.isFile() && entry.name.endsWith('.ticlo') && !entry.name.endsWith('.browser.ticlo')) {
+          try {
+            let data = {};
+            if (!this.onDemandLoad) {
+              data = decode(Fs.readFileSync(entryPath, 'utf8'));
+            }
+            let name: string;
+            if (entry.name.endsWith('.node.ticlo')) {
+              const base = entry.name.slice(0, -'.node.ticlo'.length);
+              name = Fs.existsSync(Path.join(curDir, `${base}.ticlo`)) ? `${base}_node` : base;
+            } else {
+              name = entry.name.slice(0, -'.ticlo'.length);
+            }
+            const blockPath = `${curBlockPath}.${name}`;
+            root.addFlow(blockPath, data, this.getFlowLoader(blockPath, null));
+          } catch (e) {
+            console.log(`failed to load test:${entry.name} ${e.toString()}`);
+          }
+        }
+      }
+    };
     const loadSpec = (dir: string, parentBlockPath: string) => {
       const specDir = Path.join(dir, 'tests');
       if (Fs.existsSync(specDir)) {
         const stat = Fs.statSync(specDir);
         if (stat.isDirectory()) {
-          for (const file of Fs.readdirSync(specDir)) {
-            if (file.endsWith('.ticlo') && !file.startsWith('#')) {
-              try {
-                let data = {};
-                if (!this.onDemandLoad) {
-                  data = decode(Fs.readFileSync(Path.join(specDir, file), 'utf8'));
-                }
-                const name = file.substring(0, file.length - 6);
-                const blockPath = `${parentBlockPath}.${name}`;
-                root.addFlow(blockPath, data, this.getFlowLoader(blockPath, null));
-              } catch (e) {
-                console.log(`failed to load test:${file} ${e.toString()}`);
-              }
-            }
-          }
+          loadSpecDir(specDir, parentBlockPath);
         }
       }
     };

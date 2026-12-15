@@ -19,6 +19,7 @@ import {
 } from '@ticlo/designer';
 import {initEditor, PropertyList, FileManager} from '@ticlo/editor';
 import {TicloCurrentFlowConsumer, TicloCurrentFlowContext} from '@ticlo/editor/component/LayoutContext.ts';
+import {getDockPopupContainer} from '@ticlo/editor/component/TicloApp.tsx';
 import {EditPolicyProvider} from '@ticlo/editor/component/EditPolicyContext.tsx';
 import {BlockStagePane} from '@ticlo/editor/dock/block/BlockStagePane.tsx';
 import {createStageTab} from '@ticlo/editor/dock/block/BlockStageTabButton.tsx';
@@ -474,6 +475,7 @@ class App extends React.PureComponent<Props, State> {
                   onOpen={this.openFlow}
                 />
                 <DockLayout
+                  getPopupContainer={getDockPopupContainer}
                   defaultLayout={this.defaultDockLayout}
                   tabs={this.tabs}
                   sideColumns={sideColumns}

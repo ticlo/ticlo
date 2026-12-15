@@ -33,7 +33,7 @@ import {ClientConnection} from '@ticlo/core/connect/ClientConnection.ts';
 import './sample-blocks.ts';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
 
-import {TicloApp} from '@ticlo/editor/component/TicloApp.tsx';
+import {getDockPopupContainer, TicloApp} from '@ticlo/editor/component/TicloApp.tsx';
 import {
   TicloCurrentFlowConsumer,
   TicloLayoutContext,
@@ -364,6 +364,7 @@ class App extends React.PureComponent<Props, State> {
                   <AppHeader language={this.lng} onLanguageChange={this.switchLan} />
                 )}
                 <DockLayout
+                  getPopupContainer={getDockPopupContainer}
                   defaultLayout={this.defaultDockLayout}
                   tabs={this.tabs}
                   sideColumns={leftSideColumns}

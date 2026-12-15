@@ -32,7 +32,7 @@
     "@b-xyw": [
      36,
      60,
-     160
+     167
     ]
    },
    "#is": "",
@@ -44,7 +44,7 @@
     ],
     "@b-xyw": [
      420,
-     132,
+     156,
      143
     ],
     "nameItem": {
@@ -105,7 +105,7 @@
     "@b-xyw": [
      420,
      60,
-     160
+     167
     ],
     "~#return": "##.#main"
    },
@@ -114,8 +114,8 @@
     "@b-p": [],
     "@b-xyw": [
      204,
-     228,
-     329
+     252,
+     335
     ],
     "input": "There is no need to handle input output here\nIt's handled automatically in ui:form-list"
    }
@@ -166,6 +166,11 @@
    ],
    "profileForm": {
     "#is": "ui:form",
+    "@b-xyw": [
+     36,
+     36,
+     167
+    ],
     "#optional": [
      "submittedValues",
      "onFinish",
@@ -318,27 +323,27 @@
     "~reset": "formActions.resetBtn.onClick"
    },
    "submittedJson": {
-    "#custom": [
-     {
-      "name": "value",
-      "type": "object"
-     }
-    ],
-    "#is": "js",
+    "#is": "json:stringify",
     "@b-p": [
-     "value",
+     "input",
+     "indent",
      "#output"
     ],
     "@b-xyw": [
-     280,
-     40,
-     180
+     252,
+     36,
+     191
     ],
-    "script": "const v = this['value'];\nreturn v === undefined ? 'Click Submit to view submitted JSON.' : JSON.stringify(v, null, 2);",
-    "~value": "##.profileForm.submittedValues"
+    "indent": 2,
+    "~input": "##.profileForm.submittedValues"
    },
    "submittedReadout": {
     "#is": "ui:text",
+    "@b-xyw": [
+     492,
+     36,
+     191
+    ],
     "style": {
      "background": "rgba(0, 0, 0, 0.03)",
      "borderRadius": 6,
@@ -350,7 +355,15 @@
      "whiteSpace": "pre-wrap"
     },
     "type": "secondary",
-    "~content": "##.submittedJson.#output"
+    "~content": {
+     "#is": "default-value",
+     "@b-p": [
+      "input",
+      "default"
+     ],
+     "default": "Click Submit to view submitted JSON.",
+     "~input": "##.##.submittedJson.#output"
+    }
    },
    "title": "Profile Form"
   },
@@ -369,6 +382,11 @@
    ],
    "teamForm": {
     "#is": "ui:form",
+    "@b-xyw": [
+     36,
+     36,
+     167
+    ],
     "#optional": [
      "submittedValues",
      "onFinish"
@@ -413,27 +431,27 @@
     }
    },
    "teamSubmittedJson": {
-    "#custom": [
-     {
-      "name": "value",
-      "type": "object"
-     }
-    ],
-    "#is": "js",
+    "#is": "json:stringify",
     "@b-p": [
-     "value",
+     "input",
+     "indent",
      "#output"
     ],
     "@b-xyw": [
-     280,
-     40,
-     180
+     252,
+     36,
+     191
     ],
-    "script": "const v = this['value'];\nreturn v === undefined ? 'Click Save Team to view submitted JSON.' : JSON.stringify(v, null, 2);",
-    "~value": "##.teamForm.submittedValues"
+    "indent": 2,
+    "~input": "##.teamForm.submittedValues"
    },
    "teamSubmittedReadout": {
     "#is": "ui:text",
+    "@b-xyw": [
+     492,
+     36,
+     191
+    ],
     "style": {
      "background": "rgba(0, 0, 0, 0.03)",
      "borderRadius": 6,
@@ -445,15 +463,23 @@
      "whiteSpace": "pre-wrap"
     },
     "type": "secondary",
-    "~content": "##.teamSubmittedJson.#output"
+    "~content": {
+     "#is": "default-value",
+     "@b-p": [
+      "input",
+      "default"
+     ],
+     "default": "Click Save Team to view submitted JSON.",
+     "~input": "##.##.teamSubmittedJson.#output"
+    }
    },
    "title": "Team Members (ui:form-list)"
   }
  }
 },
 "@b-xyw": [
- 48,
- 48,
- 160
+ 36,
+ 36,
+ 167
 ]
 }

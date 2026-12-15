@@ -16,6 +16,7 @@ export class SliceFunction extends PureFunction {
 }
 
 globalFunctions.addFactory(SliceFunction, {
+  id: 'string:slice',
   name: 'slice',
   icon: 'svg:scissors',
   properties: [
@@ -45,6 +46,7 @@ export class SubstrFunction extends PureFunction {
 }
 
 globalFunctions.addFactory(SubstrFunction, {
+  id: 'string:substr',
   name: 'substr',
   icon: '13^:sub',
   properties: [

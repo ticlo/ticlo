@@ -1,0 +1,189 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "releaseCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Timeline (ui:timeline)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Chronological event lists with reverse ordering, status colors, loading items, alternate mode, and horizontal orientation."
+        }
+      },
+      "releaseCard": {
+        "#is": "ui:card",
+        "title": "Release History",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "reverseSwitch",
+            "releaseTimeline"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "reverseSwitch": {
+            "#is": "ui:switch",
+            "checked": false,
+            "checkedChildren": "Reversed",
+            "unCheckedChildren": "Chronological",
+            "style": {
+              "alignSelf": "flex-start"
+            },
+            "@b-p": [
+              "checked"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              191
+            ]
+          },
+          "releaseTimeline": {
+            "#is": "ui:timeline",
+            "~reverse": "##.reverseSwitch.checked",
+            "items": [
+              {
+                "key": "init",
+                "color": "green",
+                "title": "2026-01-01",
+                "content": "Initialize repository and core runtime"
+              },
+              {
+                "key": "beta",
+                "color": "blue",
+                "title": "2026-02-14",
+                "content": "Publish designer stage beta"
+              },
+              {
+                "key": "incident",
+                "color": "red",
+                "title": "2026-03-01",
+                "content": "Hotfix worker serialization regression"
+              },
+              {
+                "key": "deploy",
+                "title": "2026-03-15",
+                "content": "Rolling out next release candidate",
+                "loading": true
+              }
+            ],
+            "@b-p": [
+              "reverse"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              191
+            ]
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Alternate & Horizontal Variants",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "alternateTimeline",
+            "horizontalTimeline"
+          ],
+          "style": {
+            "gap": 24
+          },
+          "alternateTimeline": {
+            "#is": "ui:timeline",
+            "mode": "alternate",
+            "variant": "filled",
+            "items": [
+              {
+                "key": "a1",
+                "title": "09:00",
+                "content": "Build queue started",
+                "color": "green"
+              },
+              {
+                "key": "a2",
+                "title": "09:15",
+                "content": "Unit tests completed",
+                "color": "blue"
+              },
+              {
+                "key": "a3",
+                "title": "09:30",
+                "content": "Browser verification suite green",
+                "color": "green"
+              },
+              {
+                "key": "a4",
+                "title": "09:45",
+                "content": "Artifacts signed and published"
+              }
+            ]
+          },
+          "horizontalTimeline": {
+            "#is": "ui:timeline",
+            "orientation": "horizontal",
+            "items": [
+              {
+                "key": "h1",
+                "title": "Design",
+                "content": "Draft schema",
+                "color": "green"
+              },
+              {
+                "key": "h2",
+                "title": "Implement",
+                "content": "Wire components",
+                "color": "blue"
+              },
+              {
+                "key": "h3",
+                "title": "Verify",
+                "content": "Run full checks"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

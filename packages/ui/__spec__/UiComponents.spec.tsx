@@ -473,7 +473,7 @@ describe('ui components MVP', () => {
 
   it('keeps descriptor properties, optional, and optionalSuggestions consistent across all ui:* blocks', () => {
     const uiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(uiIds.length).toBe(78);
+    expect(uiIds.length).toBe(100);
 
     for (const id of uiIds) {
       const desc = globalFunctions.getDesc(id);

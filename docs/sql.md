@@ -137,8 +137,11 @@ Import `@ticlo/mysql` in a Node.js host to register `mysql:client`. The
 development server imports it. Set `connectionString` to a URL such as
 `mysql://app@127.0.0.1:3306/mydb`. For password authentication, use the
 [SQL authentication setup](#sql-authentication). Add `?ssl=true` to use TLS
-with certificate verification. `maxConnections` defaults to 10 and
-`connectionTimeout` defaults to 5000 ms.
+with certificate verification. For local MySQL 8.4 tests without TLS,
+`?allowPublicKeyRetrieval=true` permits `caching_sha2_password` to retrieve
+the server's RSA key without verifying it. This option is off by default and
+only accepted for `127.0.0.1` and `[::1]`. `maxConnections` defaults to 10
+and `connectionTimeout` defaults to 5000 ms.
 
 Use `?` placeholders with an array of values. Results preserve `BIGINT`,
 `DECIMAL`, and date and time values as strings and return binary columns as

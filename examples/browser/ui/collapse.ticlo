@@ -1,0 +1,245 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "basicCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Collapse (ui:collapse)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Container panels rendered from #order children and child #label (falling back to child name), supporting multi-expand, accordion, and ghost modes."
+        }
+      },
+      "basicCard": {
+        "#is": "ui:card",
+        "title": "Multi-Panel Collapse",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "detailsCollapse",
+            "openKeysText"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "detailsCollapse": {
+            "#is": "ui:collapse",
+            "#optional": [
+              "activeKey",
+              "onChange"
+            ],
+            "activeKeys": [
+              "overview"
+            ],
+            "#order": [
+              "overview",
+              "metrics",
+              "security"
+            ],
+            "overview": {
+              "#is": "react:div",
+              "#label": "Overview",
+              "content": "Cluster health is nominal across 3 active availability zones."
+            },
+            "metrics": {
+              "#is": "react:div",
+              "#label": "Performance Metrics",
+              "content": "Median throughput: 1,420 req/s; p95 latency: 18 ms."
+            },
+            "security": {
+              "#is": "react:div",
+              "#label": "Security & Audit",
+              "content": "TLS 1.3 enforced with automated weekly key rotation."
+            },
+            "@b-p": [
+              "activeKeys",
+              "activeKey",
+              "onChange"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              215
+            ]
+          },
+          "joinKeys": {
+            "#is": "string:join",
+            "[]": 1,
+            "separator": ", ",
+            "~0": "##.detailsCollapse.activeKeys",
+            "@b-p": [
+              "0",
+              "separator",
+              "#output"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              191
+            ]
+          },
+          "openKeysText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "Open panels: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.joinKeys.#output",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              540,
+              36,
+              191
+            ]
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Accordion & Ghost Variants",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "faqCollapse",
+            "faqReadoutText",
+            "ghostCollapse"
+          ],
+          "style": {
+            "gap": 14
+          },
+          "faqCollapse": {
+            "#is": "ui:collapse",
+            "#optional": [
+              "activeKey"
+            ],
+            "accordion": true,
+            "expandIconPlacement": "end",
+            "activeKeys": [
+              "faq1"
+            ],
+            "#order": [
+              "faq1",
+              "faq2"
+            ],
+            "faq1": {
+              "#is": "react:div",
+              "#label": "How are panel headers named?",
+              "content": "Set #label on any child Block; absent labels fall back to the child block name."
+            },
+            "faq2": {
+              "#is": "react:div",
+              "#label": "Are hidden panels destroyed?",
+              "content": "Child Blocks stay alive in the flow; destroyOnHidden only unmounts collapsed React DOM."
+            },
+            "@b-p": [
+              "activeKeys",
+              "accordion",
+              "activeKey"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              215
+            ]
+          },
+          "faqReadoutText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "Accordion activeKey: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.faqCollapse.activeKey",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              215
+            ]
+          },
+          "ghostCollapse": {
+            "#is": "ui:collapse",
+            "ghost": true,
+            "bordered": false,
+            "size": "small",
+            "activeKeys": [
+              "notes"
+            ],
+            "#order": [
+              "notes",
+              "links"
+            ],
+            "notes": {
+              "#is": "react:div",
+              "#label": "Release Notes",
+              "content": "Ghost borderless compact panel variant."
+            },
+            "links": {
+              "#is": "react:div",
+              "#label": "References",
+              "content": "See docs/ui.md for component container contracts."
+            },
+            "@b-xyw": [
+              36,
+              180,
+              215
+            ]
+          }
+        }
+      }
+    }
+  }
+}

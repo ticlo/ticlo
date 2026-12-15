@@ -742,7 +742,11 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
             functionId={item.functionId}
             canApply={item.canApply}
             getMenu={this.getMenu}
-            onUnloadFlow={this.props.onUnloadFlow && item.functionId === 'flow:main' ? this.unloadFlow : undefined}
+            onUnloadFlow={
+              this.props.onUnloadFlow && (item.functionId === 'flow:main' || item.functionId === 'flow:test-case')
+                ? this.unloadFlow
+                : undefined
+            }
             menuVersion={item.functionId === 'flow:main' && !this.state.canAutoLoad ? undefined : this.state.autoLoad}
             onMenuOpen={this.readAutoLoad}
             disabled={disabled}

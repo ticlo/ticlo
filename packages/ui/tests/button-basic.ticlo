@@ -1,0 +1,101 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:button",
+    "#optional": [
+      "onClick"
+    ],
+    "@b-p": [
+      "content",
+      "disabled",
+      "onClick"
+    ],
+    "@b-xyw": [
+      36,
+      156,
+      167
+    ],
+    "content": "Click Me",
+    "disabled": false,
+    "type": "primary"
+  },
+  "assertInitialButton": {
+    "#is": "test:assert-dom",
+    "#mode": "onLoad",
+    "@b-p": [
+      "target",
+      "text",
+      "disabled"
+    ],
+    "@b-xyw": [
+      444,
+      156,
+      191
+    ],
+    "disabled": false,
+    "text": "Click Me",
+    "~target": "##.#main"
+  },
+  "clickButton": {
+    "#is": "test:click",
+    "#mode": "onCall",
+    "@b-p": [
+      "target",
+      "action"
+    ],
+    "@b-xyw": "assertInitialButton",
+    "action": "click",
+    "~#call": "##.assertInitialButton.#emit",
+    "~target": "##.#main"
+  },
+  "assertClickCount": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "#sync": true,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "clickButton",
+    "expect0": 1,
+    "matchMode": "always-match",
+    "~#call": "##.clickButton.#emit",
+    "~actual0": "##.clickCounter.#output"
+  },
+  "disableButton": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertClickCount",
+    "target0": true,
+    "~#call": "##.assertClickCount.#emit",
+    "~input0": "##.#main.disabled"
+  },
+  "assertDisabledButton": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "@b-p": [
+      "target",
+      "disabled"
+    ],
+    "@b-xyw": "disableButton",
+    "disabled": true,
+    "~#call": "##.disableButton.#emit",
+    "~target": "##.#main"
+  },
+  "clickCounter": {
+    "#is": "counter",
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      143
+    ],
+    "~#call": "##.#main.onClick"
+  }
+}

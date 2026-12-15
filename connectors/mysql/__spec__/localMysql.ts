@@ -23,5 +23,5 @@ export async function localMysql84Url(): Promise<string> {
     env: {MYSQL_ROOT_PASSWORD: password, MYSQL_ROOT_HOST: '%', MYSQL_DATABASE: 'ticlo_test'},
     ready: ['mysqladmin', 'ping', '-h', '127.0.0.1'],
   });
-  return `mysql://root:${password}@${address}/ticlo_test`;
+  return `mysql://root:${password}@${address}/ticlo_test?allowPublicKeyRetrieval=true`;
 }

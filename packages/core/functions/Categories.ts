@@ -15,6 +15,20 @@ globalFunctions.addCategory({
 });
 
 globalFunctions.addCategory({
+  id: 'array',
+  name: 'array',
+  icon: '^:[ ]',
+  color: '4af',
+});
+
+globalFunctions.addCategory({
+  id: 'json',
+  name: 'json',
+  icon: '11:JSON',
+  color: '4af',
+});
+
+globalFunctions.addCategory({
   id: 'script',
   name: 'script',
   icon: '^:{ }',

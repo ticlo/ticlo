@@ -67,7 +67,7 @@ describe('browser examples (layout & ui)', () => {
     const layoutEntries = Object.entries(layoutModules);
     const uiEntries = Object.entries(uiModules);
     expect(layoutEntries.length).toBe(5);
-    expect(uiEntries.length).toBe(50);
+    expect(uiEntries.length).toBe(63);
 
     const usedIds = new Set<string>();
     for (const [path, raw] of [...layoutEntries, ...uiEntries]) {
@@ -80,7 +80,7 @@ describe('browser examples (layout & ui)', () => {
     }
 
     const registeredUiIds = globalFunctions.getAllFunctionIds().filter((id) => id.startsWith('ui:') && id !== 'ui:');
-    expect(registeredUiIds.length).toBe(78);
+    expect(registeredUiIds.length).toBe(100);
     for (const id of registeredUiIds) {
       expect(usedIds.has(id), `Missing example for ${id}`).toBe(true);
     }
@@ -642,6 +642,223 @@ describe('browser examples (layout & ui)', () => {
         await new Promise((resolve) => setTimeout(resolve, 30));
       });
       expect(teamCard.querySelectorAll('.ticl-form-list-row')).toHaveLength(2);
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 8. ui/upload local form submission + dragger mock uploadWorker
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/upload.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+
+      const cards = [...root.div.querySelectorAll<HTMLElement>('.ant-card')];
+      expect(cards).toHaveLength(3);
+      const [formUploadCard, draggerCard] = cards;
+
+      const draggerInput = draggerCard.querySelector<HTMLInputElement>('input[type="file"]')!;
+      expect(draggerInput).toBeInstanceOf(HTMLInputElement);
+      const dt = new DataTransfer();
+      dt.items.add(new File(['demo content'], 'demo.txt', {type: 'text/plain'}));
+      Object.defineProperty(draggerInput, 'files', {configurable: true, value: dt.files});
+      await act(async () => {
+        draggerInput.dispatchEvent(new Event('change', {bubbles: true}));
+      });
+      await vi.waitFor(() => {
+        expect(draggerCard.textContent).toContain('demo.txt');
+        expect(draggerCard.querySelectorAll('.ant-upload-list-item-done').length).toBeGreaterThanOrEqual(1);
+      });
+
+      const formInput = formUploadCard.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const dt2 = new DataTransfer();
+      dt2.items.add(new File(['attach'], 'report.csv', {type: 'text/csv'}));
+      Object.defineProperty(formInput, 'files', {configurable: true, value: dt2.files});
+      await act(async () => {
+        formInput.dispatchEvent(new Event('change', {bubbles: true}));
+      });
+      const submitBtn = formUploadCard.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      await act(async () => {
+        submitBtn.click();
+      });
+      await vi.waitFor(() => {
+        expect(formUploadCard.textContent).toContain('"name": "report.csv"');
+      });
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 9. ui/breadcrumb, ui/steps, ui/tabs ViewDeck & selectedIndex interactions
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/breadcrumb.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const firstCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const links = firstCard.querySelectorAll<HTMLElement>('.ant-breadcrumb-link');
+      expect(links).toHaveLength(3);
+      expect(root.div.textContent).toContain('Home Overview');
+      await act(async () => {
+        links[1].click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Workspace Projects');
+      expect(root.div.textContent).toContain('selectedIndex: 1');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/steps.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const firstCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const steps = firstCard.querySelectorAll<HTMLElement>('.ant-steps-item-wrapper');
+      expect(steps).toHaveLength(3);
+      expect(root.div.textContent).toContain('Step 1 Panel');
+      await act(async () => {
+        steps[2].click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Step 3 Panel');
+      expect(root.div.textContent).toContain('Active step index: 2');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/tabs.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const firstCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const tabBtns = firstCard.querySelectorAll<HTMLElement>('.ant-tabs-tab-btn');
+      expect(tabBtns).toHaveLength(3);
+      expect(root.div.textContent).toContain('Overview Panel');
+      await act(async () => {
+        tabBtns[1].click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Metrics Panel');
+      expect(root.div.textContent).toContain('Synced ViewDeck Banner -> Metrics (selectedIndex: 1)');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 10. ui/menu horizontal ViewDeck navigation + collapsible inline sidebar
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/menu.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const cards = root.div.querySelectorAll<HTMLElement>('.ant-card');
+      const [navCard, sidebarCard] = cards;
+      expect(navCard.textContent).toContain('Overview Panel');
+
+      const settingsItem = [...navCard.querySelectorAll<HTMLElement>('.ant-menu-item')].find((el) =>
+        el.textContent?.includes('Settings')
+      )!;
+      await act(async () => {
+        settingsItem.click();
+      });
+      flow.applyChange();
+      expect(navCard.textContent).toContain('Settings Panel');
+      expect(navCard.textContent).toContain('selectedKey: settings');
+
+      const collapseSwitch = sidebarCard.querySelector<HTMLButtonElement>('button[role="switch"]')!;
+      await act(async () => {
+        collapseSwitch.click();
+      });
+      flow.applyChange();
+      expect(sidebarCard.querySelector('.ant-menu-inline-collapsed')).toBeTruthy();
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 11. ui/collapse multi-expand & accordion panels
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/collapse.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const cards = root.div.querySelectorAll<HTMLElement>('.ant-card');
+      const [basicCard, variantsCard] = cards;
+      expect(basicCard.textContent).toContain('Open panels: overview');
+
+      const basicHeaders = basicCard.querySelectorAll<HTMLElement>('.ant-collapse-header');
+      await act(async () => {
+        basicHeaders[1].click();
+      });
+      flow.applyChange();
+      expect(basicCard.textContent).toContain('Open panels: overview, metrics');
+      expect(basicCard.textContent).toContain('1,420 req/s');
+
+      expect(variantsCard.textContent).toContain('Accordion activeKey: faq1');
+      const faqHeaders = variantsCard
+        .querySelectorAll<HTMLElement>('.ant-collapse')[0]
+        .querySelectorAll<HTMLElement>('.ant-collapse-header');
+      await act(async () => {
+        faqHeaders[1].click();
+      });
+      flow.applyChange();
+      expect(variantsCard.textContent).toContain('Accordion activeKey: faq2');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 12. ui/timeline reverse toggle
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/timeline.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      const releaseCard = root.div.querySelectorAll<HTMLElement>('.ant-card')[0];
+      const readOrder = () =>
+        [...releaseCard.querySelectorAll<HTMLElement>('.ant-timeline-item-content')].map((el) => el.textContent);
+      expect(readOrder()[0]).toContain('Initialize repository');
+
+      const reverseSwitch = releaseCard.querySelector<HTMLButtonElement>('button[role="switch"]')!;
+      await act(async () => {
+        reverseSwitch.click();
+      });
+      flow.applyChange();
+      expect(readOrder()[0]).toContain('Rolling out next release candidate');
+
+      await root.waitRender(<div />);
+      flow.destroy();
+    }
+
+    // 13. ui/layout sider collapse toggle
+    {
+      const flow = new Flow();
+      flow.load(JSON.parse(uiModules['../../../examples/browser/ui/layout.ticlo']) as DataMap);
+      Root.run();
+      await root.waitRender(<TicloPage block={flow} />);
+
+      expect(root.div.textContent).toContain('Sider collapsed: false');
+      const trigger = root.div.querySelector<HTMLElement>('.ant-layout-sider-trigger')!;
+      await act(async () => {
+        trigger.click();
+      });
+      flow.applyChange();
+      expect(root.div.textContent).toContain('Sider collapsed: true');
 
       await root.waitRender(<div />);
       flow.destroy();

@@ -25,11 +25,12 @@ root component's own sizing. Custom components attach `useTicloComp`'s
 `optionalHandlers` to their root Element. Portals used by page components should
 remain inside the stage.
 
-Closing a `DesignerStage` unloads clean ordinary storage-backed Flows (`flow:main`),
-excluding modules and dirty Flows (`@has-change`). Bulk tab closure keeps a Flow
-loaded while an open stage still uses it. Switching an empty Flow via
-"Open with Dataflow Editor" keeps the Flow loaded; when shared with
-`react:page-include`, the last closing holder decides whether a clean Flow unloads.
+Closing a `DesignerStage` unloads ordinary storage-backed Flows (`flow:main`),
+discarding unsaved changes when it is the last closing holder, while excluding
+modules. Bulk tab closure skips dirty tabs and keeps a Flow loaded while an open
+stage still uses it. Switching an empty Flow via "Open with Dataflow Editor" keeps
+the Flow loaded; when shared with `react:page-include`, the last closing holder
+decides whether the Flow unloads.
 
 `functionTreeTags` and `nodeTreeTags` independently filter descriptors by any
 matching tag. Both default to `react-comp`, `react-svg`, and `chart-series`.

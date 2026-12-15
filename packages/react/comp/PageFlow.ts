@@ -117,7 +117,7 @@ function applyClose(root: Root, ref: FlowRef, key: string, mode: 'off' | 'disabl
   const state = root.getFlowState(ref);
   if (mode === 'off') {
     if (state !== 'unloaded') {
-      void root.unloadFlow(ref).catch(voidFunction);
+      void root.unloadFlow(ref, {discardChanges: true}).catch(voidFunction);
     }
     return;
   }

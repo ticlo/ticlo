@@ -1,0 +1,142 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "spacingCard",
+        "compactCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Space (ui:space, ui:space-compact & ui:space-addon)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Consistent item spacing with optional separators and seamless compact form/button groups."
+        }
+      },
+      "spacingCard": {
+        "#is": "ui:card",
+        "title": "Spacing & Separator",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "actionsSpace",
+            "linksSpace"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "actionsSpace": {
+            "#is": "ui:space",
+            "size": "middle",
+            "wrap": true,
+            "#order": [
+              "primaryButton",
+              "defaultButton",
+              "dashedButton"
+            ],
+            "primaryButton": {
+              "#is": "ui:button",
+              "type": "primary",
+              "content": "Save"
+            },
+            "defaultButton": {
+              "#is": "ui:button",
+              "content": "Reset"
+            },
+            "dashedButton": {
+              "#is": "ui:button",
+              "type": "dashed",
+              "content": "Export"
+            }
+          },
+          "linksSpace": {
+            "#is": "ui:space",
+            "size": 8,
+            "#optional": [
+              "separator"
+            ],
+            "separator": "|",
+            "#order": [
+              "overviewLink",
+              "metricsLink",
+              "logsLink"
+            ],
+            "overviewLink": {
+              "#is": "ui:link",
+              "content": "Overview"
+            },
+            "metricsLink": {
+              "#is": "ui:link",
+              "content": "Metrics"
+            },
+            "logsLink": {
+              "#is": "ui:link",
+              "content": "Logs"
+            }
+          }
+        }
+      },
+      "compactCard": {
+        "#is": "ui:card",
+        "title": "Compact Group & Space Addon",
+        "#order": [
+          "urlGroup"
+        ],
+        "urlGroup": {
+          "#is": "ui:space-compact",
+          "block": true,
+          "#order": [
+            "protocolAddon",
+            "hostInput",
+            "submitButton"
+          ],
+          "protocolAddon": {
+            "#is": "ui:space-addon",
+            "content": "https://"
+          },
+          "hostInput": {
+            "#is": "ui:input",
+            "placeholder": "example.ticlo.dev"
+          },
+          "submitButton": {
+            "#is": "ui:button",
+            "type": "primary",
+            "content": "Connect"
+          }
+        }
+      }
+    }
+  }
+}

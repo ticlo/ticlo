@@ -11,8 +11,8 @@
       "#is": "react:vertical",
       "@b-xyw": [
         36,
-        36,
-        168
+        228,
+        167
       ],
       "#order": [
         "header",
@@ -117,9 +117,9 @@
         "onCancel"
       ],
       "@b-xyw": [
-        276,
         36,
-        204
+        36,
+        215
       ],
       "#order": [
         "paragraph1",
@@ -157,9 +157,9 @@
         "onOk"
       ],
       "@b-xyw": [
-        276,
-        324,
-        204
+        36,
+        348,
+        215
       ],
       "#order": [
         "noteText",
@@ -192,14 +192,13 @@
       "~input0": "##.page.demoCard.row.statusTag.content",
       "target0": "Basic Modal: Confirmed (OK)",
       "@b-p": [
-        "#call",
         "input0",
         "target0"
       ],
       "@b-xyw": [
-        552,
-        60,
-        240
+        300,
+        36,
+        239
       ]
     },
     "setBasicCancelState": {
@@ -208,14 +207,13 @@
       "~input0": "##.page.demoCard.row.statusTag.content",
       "target0": "Basic Modal: Cancelled",
       "@b-p": [
-        "#call",
         "input0",
         "target0"
       ],
       "@b-xyw": [
-        552,
-        204,
-        240
+        300,
+        180,
+        239
       ]
     },
     "setCenteredOkState": {
@@ -224,14 +222,13 @@
       "~input0": "##.page.demoCard.row.statusTag.content",
       "target0": "Centered Modal: Saved",
       "@b-p": [
-        "#call",
         "input0",
         "target0"
       ],
       "@b-xyw": [
-        552,
-        372,
-        240
+        300,
+        348,
+        239
       ]
     }
   }

@@ -8,7 +8,7 @@ describe('Split', function () {
     const flow = new Flow();
 
     const aBlock = flow.createBlock('a');
-    aBlock.setValue('#is', 'split');
+    aBlock.setValue('#is', 'string:split');
     expect(aBlock.getValue('#output')).not.toBeDefined();
 
     aBlock.setValue('input', 'a,b, c');

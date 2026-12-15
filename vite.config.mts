@@ -9,10 +9,12 @@ import path from 'path';
 import {buildCss, stylePackages} from './tool/package-styles.ts';
 import {buildIcons} from './tool/icon-styles.ts';
 import {copyStaticStorage, serveStaticStorage} from './tool/static-storage.ts';
+import {createDevUnitTestsMiddleware, extractBrowserUnitTests} from './tool/ticlo-tests.ts';
 import {devFrontendPort} from './app/server/dev-frontend.ts';
 
 const execAsync = util.promisify(exec);
 let checked = false; // shared across both hooks
+const repoRoot = fileURLToPath(new URL('.', import.meta.url));
 const staticStorageDir = fileURLToPath(new URL('./app/static-storage', import.meta.url));
 
 async function runNpmScript(script: string) {
@@ -70,6 +72,7 @@ function staticStorage(): Plugin {
   return {
     name: 'ticlo-static-storage',
     async configureServer({config, middlewares}) {
+      middlewares.use(`${config.base}storage`, createDevUnitTestsMiddleware(repoRoot, staticStorageDir));
       middlewares.use(`${config.base}storage`, await serveStaticStorage(staticStorageDir, true));
     },
 
@@ -83,6 +86,16 @@ function staticStorage(): Plugin {
       const output = path.join(dir, 'storage');
       await fs.promises.rm(output, {recursive: true, force: true});
       await copyStaticStorage(staticStorageDir, output);
+      await extractBrowserUnitTests(repoRoot, path.join(output, 'proj/unit-tests'));
+      const projListPath = path.join(output, 'proj/.list.json');
+      const existingProjList: string[] = fs.existsSync(projListPath)
+        ? JSON.parse(await fs.promises.readFile(projListPath, 'utf8'))
+        : [];
+      if (!existingProjList.includes('unit-tests/')) {
+        existingProjList.push('unit-tests/');
+        existingProjList.sort();
+        await fs.promises.writeFile(projListPath, JSON.stringify(existingProjList));
+      }
     },
   };
 }
@@ -112,6 +125,7 @@ export default defineConfig({
       input: {
         'dataflow': fileURLToPath(new URL('./app/dataflow.html', import.meta.url)),
         'designer-app': fileURLToPath(new URL('./app/designer.html', import.meta.url)),
+        'unit-tests': fileURLToPath(new URL('./app/unit-tests.html', import.meta.url)),
         'viewer': fileURLToPath(new URL('./app/viewer.html', import.meta.url)),
         'oauth-callback': fileURLToPath(new URL('./app/oauth-callback.html', import.meta.url)),
         'stage-test': fileURLToPath(new URL('./app/stage-test.html', import.meta.url)),

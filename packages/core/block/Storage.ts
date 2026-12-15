@@ -49,6 +49,7 @@ export interface FlowStorage {
 
   // return [applyChange,onStateChange] of a flow
   getFlowLoader(key: string, prop: BlockProperty): FlowLoader;
+  getFolderLoader?(key: string, prop: BlockProperty | null): FlowLoader;
 
   /** Resolve a file-path string to a local path (Node) or URL (browser). */
   resolveFilePath?(path: string, library?: string): string | undefined | Promise<string | undefined>;

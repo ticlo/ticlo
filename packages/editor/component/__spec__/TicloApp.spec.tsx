@@ -1,10 +1,13 @@
 import React, {StrictMode, useContext, useState} from 'react';
 import {flushSync} from 'react-dom';
 import {expectTypeOf, vi} from 'vitest';
+import {App as AntdApp, ConfigProvider} from 'antd';
+import {DockLayout, DragDropDiv} from 'rc-dock';
 import {Root} from '@ticlo/core';
 import {destroyLastLocalConnection, makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {BlockStage} from '../../block/BlockStage.tsx';
-import {TicloApp} from '../TicloApp.tsx';
+import {darkTheme, theme} from '../../style/theme.ts';
+import {getDockPopupContainer, TicloApp} from '../TicloApp.tsx';
 import {useTicloStage} from '../useTicloStage.ts';
 import {
   TicloCurrentFlowContext,
@@ -17,11 +20,54 @@ import {
 import {loadTemplate, removeLastTemplate} from '../../util/test-util.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 
-describe('TicloApp stage registry', () => {
+describe('TicloApp', () => {
   afterEach(() => {
     removeLastTemplate();
     destroyLastLocalConnection();
     Root.instance.deleteValue('TicloAppSelection');
+  });
+
+  it('updates detached windows and future drag previews without changing the drag initializer', async () => {
+    const source = React.createRef<DragDropDiv>();
+    const popup = React.createRef<HTMLDivElement>();
+    const tab = {id: 'tool', title: 'Tool', content: <div ref={popup} />};
+    const editor = (
+      <TicloApp value={{}}>
+        <DragDropDiv ref={source} directDragT onDragStartT={(state) => state.startDrag()} />
+        <DockLayout
+          getPopupContainer={getDockPopupContainer}
+          defaultLayout={{
+            dockbox: {mode: 'horizontal', children: []},
+            windowbox: {mode: 'window', children: [{x: 0, y: 0, w: 320, h: 240, tabs: [tab]}]},
+          }}
+        />
+      </TicloApp>
+    );
+    let setDark: (dark: boolean) => void;
+    function App() {
+      const [dark, update] = useState(false);
+      setDark = update;
+      return (
+        <ConfigProvider theme={dark ? darkTheme : theme}>
+          <AntdApp>{editor}</AntdApp>
+        </ConfigProvider>
+      );
+    }
+    loadTemplate(<App />);
+    await shouldHappen(() => popup.current?.isConnected);
+    const mainRoot = getDockPopupContainer(source.current.element);
+    const popupRoot = getDockPopupContainer(popup.current);
+    expect(popupRoot.ownerDocument).not.toBe(document);
+    expect(popupRoot.classList.contains(theme.cssVar.key)).toBe(true);
+    const init = source.current.onCreateDragLayer;
+    flushSync(() => setDark(true));
+    expect(mainRoot.classList.contains(darkTheme.cssVar.key)).toBe(true);
+    expect(popupRoot.classList.contains(darkTheme.cssVar.key)).toBe(true);
+    expect(popupRoot.classList.contains(theme.cssVar.key)).toBe(false);
+    expect(source.current.onCreateDragLayer).toBe(init);
+    source.current.element.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+    expect(document.querySelector('.dragging-layer').classList.contains(darkTheme.cssVar.key)).toBe(true);
+    document.dispatchEvent(new MouseEvent('mouseup'));
   });
 
   it('updates translations for language changes without refreshing them for stage snapshots', async () => {

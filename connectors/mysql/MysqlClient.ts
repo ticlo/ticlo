@@ -27,9 +27,15 @@ function connectionOptions(connectionString: string, password?: string | null) {
   }
   if (url.protocol !== 'mysql:' || !url.hostname) throw new Error('A MySQL connection URL is required');
   if (password !== undefined && url.password) throw new Error('Put the MySQL password in #secret');
-  const ssl = url.searchParams.get('ssl');
-  if (url.hash || [...url.searchParams.keys()].some((key) => key !== 'ssl') || (ssl !== null && ssl !== 'true')) {
-    throw new Error('The MySQL connection URL only supports the ssl=true option');
+  if (url.hash) throw new Error('The MySQL connection URL cannot contain a fragment');
+  for (const [key, value] of url.searchParams) {
+    if ((key !== 'ssl' && key !== 'allowPublicKeyRetrieval') || value !== 'true') {
+      throw new Error('The MySQL connection URL only supports ssl=true and allowPublicKeyRetrieval=true');
+    }
+  }
+  const allowPublicKeyRetrieval = url.searchParams.has('allowPublicKeyRetrieval');
+  if (allowPublicKeyRetrieval && url.hostname !== '127.0.0.1' && url.hostname !== '[::1]') {
+    throw new Error('MySQL public key retrieval requires a loopback IP address');
   }
   return {
     host: url.hostname.replace(/^\[(.*)\]$/, '$1'),
@@ -37,7 +43,8 @@ function connectionOptions(connectionString: string, password?: string | null) {
     user: decodeURIComponent(url.username),
     database: decodeURIComponent(url.pathname.slice(1)) || undefined,
     password: password === undefined ? decodeURIComponent(url.password) : (password ?? undefined),
-    ssl: ssl ? {rejectUnauthorized: true, verifyIdentity: true} : undefined,
+    ssl: url.searchParams.has('ssl') ? {rejectUnauthorized: true, verifyIdentity: true} : undefined,
+    allowPublicKeyRetrieval,
   };
 }
 

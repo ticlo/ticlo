@@ -1,0 +1,9 @@
+stringify:
+  '@name': 序列化 # translated from: Stringify
+  '@keywords': json,encode,serialize,序列化,编码 # translated from: json,encode,serialize
+  indent:
+    '@name': 缩进 # translated from: Indent
+
+parse:
+  '@name': 解析 # translated from: Parse
+  '@keywords': json,decode,deserialize,解析,解码,反序列化 # translated from: json,decode,deserialize

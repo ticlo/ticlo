@@ -1,0 +1,199 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "shellCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 900,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Layout (ui:layout & sections)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Full page layout shell combining Header, collapsible Sider, Content, and Footer."
+        }
+      },
+      "shellCard": {
+        "#is": "ui:card",
+        "title": "Application Shell",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "appLayout",
+            "statusText"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "appLayout": {
+            "#is": "ui:layout",
+            "style": {
+              "minHeight": 320,
+              "border": "1px solid #f0f0f0"
+            },
+            "#order": [
+              "mainSider",
+              "bodyLayout"
+            ],
+            "mainSider": {
+              "#is": "ui:layout-sider",
+              "collapsible": true,
+              "collapsed": false,
+              "width": 200,
+              "collapsedWidth": 64,
+              "theme": "dark",
+              "#optional": [
+                "onCollapse"
+              ],
+              "#order": [
+                "navMenu"
+              ],
+              "navMenu": {
+                "#is": "ui:menu",
+                "mode": "inline",
+                "theme": "dark",
+                "selectedKeys": [
+                  "overview"
+                ],
+                "items": [
+                  {
+                    "key": "overview",
+                    "label": "Overview"
+                  },
+                  {
+                    "key": "analytics",
+                    "label": "Analytics"
+                  },
+                  {
+                    "key": "settings",
+                    "label": "Settings"
+                  }
+                ]
+              },
+              "@b-p": [
+                "collapsed",
+                "collapsible",
+                "onCollapse"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                191
+              ]
+            },
+            "bodyLayout": {
+              "#is": "ui:layout",
+              "#order": [
+                "topHeader",
+                "mainContent",
+                "bottomFooter"
+              ],
+              "topHeader": {
+                "#is": "ui:layout-header",
+                "style": {
+                  "background": "#ffffff",
+                  "paddingInline": 20,
+                  "borderBottom": "1px solid #f0f0f0"
+                },
+                "#order": [
+                  "headerTitle"
+                ],
+                "headerTitle": {
+                  "#is": "ui:text",
+                  "strong": true,
+                  "content": "Workspace Header"
+                }
+              },
+              "mainContent": {
+                "#is": "ui:layout-content",
+                "style": {
+                  "padding": 20
+                },
+                "#order": [
+                  "welcomeCard"
+                ],
+                "welcomeCard": {
+                  "#is": "ui:card",
+                  "size": "small",
+                  "title": "Main Content Area",
+                  "content": "Click the sider trigger button below the menu to toggle collapsed state."
+                }
+              },
+              "bottomFooter": {
+                "#is": "ui:layout-footer",
+                "style": {
+                  "textAlign": "center",
+                  "paddingBlock": 12
+                },
+                "content": "Ticlo UI Layout Footer"
+              },
+              "@b-xyw": [
+                300,
+                36,
+                167
+              ]
+            },
+            "@b-xyw": [
+              36,
+              36,
+              191
+            ]
+          },
+          "statusText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "Sider collapsed: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.appLayout.mainSider.collapsed",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              215
+            ]
+          }
+        }
+      }
+    }
+  }
+}

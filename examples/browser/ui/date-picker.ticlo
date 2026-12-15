@@ -143,7 +143,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Selected text: ",
               "~1": "##.##.row1.basicDatePicker.textOutput",
               "@b-p": [

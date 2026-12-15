@@ -13,6 +13,8 @@
     '@name': Style
   selectedIndex:
     '@name': Selected Index
+  activeKey:
+    '@name': Active Key
 
 view-deck:
   '@name': View Deck
@@ -46,3 +48,10 @@ page-include:
 
 create-array:
   '@name': Create Array
+
+get-element:
+  '@name': Get Element
+  block:
+    '@name': Block
+  selector:
+    '@name': Selector

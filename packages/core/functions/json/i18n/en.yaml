@@ -1,0 +1,9 @@
+stringify:
+  '@name': Stringify
+  '@keywords': 'json,encode,serialize'
+  indent:
+    '@name': Indent
+
+parse:
+  '@name': Parse
+  '@keywords': 'json,decode,deserialize'

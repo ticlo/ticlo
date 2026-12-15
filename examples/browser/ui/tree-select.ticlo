@@ -113,7 +113,7 @@
               "@b-xyw": [
                 36,
                 36,
-                168
+                167
               ]
             },
             "singleTreeSelect": {
@@ -134,7 +134,7 @@
               "@b-xyw": [
                 276,
                 36,
-                192
+                191
               ]
             },
             "checkableTreeSelect": {
@@ -156,7 +156,7 @@
               "@b-xyw": [
                 276,
                 156,
-                192
+                191
               ]
             }
           },
@@ -167,8 +167,8 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
               "0": "Selected single value: ",
+              "#is": "string:join",
               "~1": "##.##.row.singleTreeSelect.value",
               "@b-p": [
                 "0",

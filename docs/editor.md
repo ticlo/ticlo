@@ -176,10 +176,15 @@ it. File scopes, revisions, backups, and Git are defined in
 
 Editor and rc-dock styles consume Ant Design CSS variables. Use the exported
 `theme` or `darkTheme` from `@ticlo/editor/style/theme.ts` with `ConfigProvider`
-and Ant Design `App`. Popups outside `App` need the same variable scope.
-Themes use `zeroRuntime`; load generated Ant Design CSS. Custom algorithm lists
-include `ticloThemeAlgorithm` last. Token defaults live in
+and Ant Design `App`. Themes use `zeroRuntime`, so load the generated Ant Design
+CSS. Custom algorithm lists include `ticloThemeAlgorithm` last. Token defaults live in
 [theme.ts](../packages/editor/style/theme.ts).
+
+Popups outside `App` need the same variable scope. [TicloApp](../packages/editor/component/TicloApp.tsx)
+keeps detached rc-dock windows in sync with the current theme and applies it to
+new drag previews. Import `getDockPopupContainer` from the same module and pass
+`getPopupContainer={getDockPopupContainer}` to `DockLayout` so menus inherit the
+theme in either window.
 
 Components provide fallback colors without Ant Design variables. React pages
 also work without designer styles. See [builds and style imports](development.md#assets-and-builds)

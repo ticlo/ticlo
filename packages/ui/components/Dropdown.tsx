@@ -3,9 +3,10 @@ import {Dropdown, type DropdownProps} from 'antd';
 import type {ItemType} from 'antd/es/menu/interface.js';
 import {defaultConfigs, globalFunctions, type PropDesc} from '@ticlo/core';
 import {useBlockProps, useControlValue} from '@ticlo/react';
-import {UiValues, renderUiNode} from '../util/UiValues.ts';
+import {UiValues} from '../util/UiValues.ts';
 import {emitUiEvent, snapshotEvent} from '../util/UiEvent.ts';
 import {addonMetaKey, cloneWithAddonProps, type UiAddonProps} from '../util/addons.tsx';
+import {normalizeMenuItems} from '../util/menuItems.ts';
 import {UiOpenFunction, mergeUiProps, uiHideProperty, uiNativePropsProperty, uiShowProperty} from '../util/props.ts';
 import {UiOptional, useUiOptional} from '../util/useUiOptional.ts';
 
@@ -51,19 +52,6 @@ const dropdownOptionalMap = {
 
 const dropdownOmitKeys = new Set(['children', 'ref']);
 
-function normalizeMenuItem(item: unknown): ItemType | undefined {
-  if (!item || typeof item !== 'object') return undefined;
-  const src = item as Record<string, unknown>;
-  const next: Record<string, unknown> = {...src};
-  if (src.label !== undefined) next.label = renderUiNode(src.label);
-  if (src.icon !== undefined) next.icon = renderUiNode(src.icon);
-  if (src.extra !== undefined) next.extra = renderUiNode(src.extra);
-  if (Array.isArray(src.children)) {
-    next.children = src.children.map(normalizeMenuItem).filter((entry): entry is ItemType => entry !== undefined);
-  }
-  return next as unknown as ItemType;
-}
-
 function normalizeTrigger(trigger: unknown): DropdownTrigger[] | undefined {
   if (typeof trigger === 'string' && dropdownTriggerSet.has(trigger)) {
     return [trigger as DropdownTrigger];
@@ -87,10 +75,7 @@ export function DropdownAddon({block, children, ref: externalRef, ...rest}: UiAd
   const {optional: opt, nativeProps} = useUiOptional(block, dropdownOptionalMap);
   const [controlOpen, setOpen, isControlled] = useControlValue(block, 'open', open);
 
-  const normalizedItems = useMemo(
-    () => (items ? items.map(normalizeMenuItem).filter((entry): entry is ItemType => entry !== undefined) : undefined),
-    [items]
-  );
+  const normalizedItems = useMemo(() => normalizeMenuItems<ItemType>(items), [items]);
 
   const normalizedTrigger = useMemo(() => normalizeTrigger(trigger), [trigger]);
 

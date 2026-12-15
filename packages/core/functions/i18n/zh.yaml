@@ -9,6 +9,10 @@
     '@name': 数学
   string:
     '@name': 字符串
+  array:
+    '@name': 数组 # translated from: Array
+  json:
+    '@name': JSON # no translate
   script:
     '@name': 脚本
   compare:
@@ -135,3 +139,50 @@ history:
       number: 数值 # translated from: Number
       boolean: 布尔值 # translated from: Boolean
       value: 任意值 # translated from: Value
+
+'index-of':
+  '@name': 查找位置 # translated from: Index Of
+  '@keywords': find,search,position,查找,搜索,索引,位置 # translated from: find,search,position
+  search:
+    '@name': 搜索 # translated from: Search
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      startsWith: 开头匹配 # translated from: Starts With
+      endsWith: 结尾匹配 # translated from: Ends With
+      contains: 包含 # translated from: Contains
+      regex: 正则 # translated from: Regex
+  start:
+    '@name': 起始位置 # translated from: Start
+
+filter:
+  '@name': 过滤 # translated from: Filter
+  '@keywords': select,match,where,过滤,筛选,匹配 # translated from: select,match,where
+  search:
+    '@name': 搜索 # translated from: Search
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      startsWith: 开头匹配 # translated from: Starts With
+      endsWith: 结尾匹配 # translated from: Ends With
+      contains: 包含 # translated from: Contains
+      regex: 正则 # translated from: Regex
+
+case:
+  '@name': 分支 # translated from: Case
+  '@keywords': switch,match,branch,分支,匹配,条件 # translated from: switch,match,branch
+  '':
+    '@name': 条件 # translated from: Cases\s
+  case:
+    '@name': 条件 # translated from: Case\s
+  then:
+    '@name': 结果 # translated from: Then\s
+  else:
+    '@name': 否则 # translated from: Else
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      startsWith: 开头匹配 # translated from: Starts With
+      endsWith: 结尾匹配 # translated from: Ends With
+      contains: 包含 # translated from: Contains
+      regex: 正则 # translated from: Regex

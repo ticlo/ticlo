@@ -11,7 +11,7 @@
       "@b-xyw": [
         36,
         36,
-        168
+        167
       ],
       "#order": [
         "header",
@@ -106,7 +106,7 @@
       "@b-xyw": [
         276,
         36,
-        192
+        191
       ],
       "extra": {
         "#is": "ui:button",
@@ -123,7 +123,7 @@
         "@b-xyw": [
           36,
           36,
-          168
+          167
         ]
       },
       "#order": [
@@ -134,7 +134,7 @@
         "@b-xyw": [
           36,
           156,
-          168
+          167
         ],
         "#order": [
           "introText",
@@ -154,8 +154,8 @@
             "content"
           ],
           "~content": {
-            "#is": "join",
             "0": "Current placement: ",
+            "#is": "string:join",
             "~1": "##.##.##.placement",
             "@b-p": [
               "0",

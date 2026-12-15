@@ -1,0 +1,292 @@
+{
+ "#functions": {
+  ":mock-upload": {
+   "type": "worker",
+   "worker": {
+    "#desc": {
+     "tags": [
+      "async"
+     ]
+    },
+    "#inputs": {
+     "#custom": [
+      {
+       "name": "file",
+       "type": "object"
+      },
+      {
+       "name": "uid",
+       "type": "string"
+      },
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "size",
+       "type": "number"
+      },
+      {
+       "name": "type",
+       "type": "string"
+      }
+     ],
+     "#is": "",
+     "@b-p": [
+      "file",
+      "uid",
+      "name",
+      "size",
+      "type"
+     ],
+     "@b-xyw": [
+      36,
+      36,
+      167
+     ]
+    },
+    "#is": "",
+    "#outputs": {
+     "#is": "",
+     "@b-p": [
+      "#return"
+     ],
+     "@b-xyw": [
+      636,
+      180,
+      167
+     ],
+     "~#return": "##.delayBlock.#output"
+    },
+    "delayBlock": {
+     "#is": "time:delay",
+     "@b-p": [
+      "input",
+      "delay",
+      "#output"
+     ],
+     "@b-xyw": [
+      444,
+      132,
+      143
+     ],
+     "delay": 0.02,
+     "~input": "##.responseObject.#output"
+    },
+    "responseObject": {
+     "#custom": [
+      {
+       "name": "uploaded",
+       "type": "toggle"
+      },
+      {
+       "name": "name",
+       "type": "string"
+      },
+      {
+       "name": "size",
+       "type": "number"
+      }
+     ],
+     "#is": "create-object",
+     "@b-p": [
+      "uploaded",
+      "name",
+      "size",
+      "#output"
+     ],
+     "@b-xyw": [
+      252,
+      60,
+      143
+     ],
+     "uploaded": true,
+     "~name": "##.#inputs.name",
+     "~size": "##.#inputs.size"
+    }
+   }
+  }
+ },
+ "#is": "",
+ "#main": {
+  "#is": "react:absolute",
+  "#order": [
+   "page"
+  ],
+  "page": {
+   "#is": "react:vertical",
+   "#order": [
+    "header",
+    "formUploadCard",
+    "draggerCard",
+    "pictureCard"
+   ],
+   "draggerCard": {
+    "#is": "ui:card",
+    "#order": [
+     "draggerUpload"
+    ],
+    "draggerUpload": {
+     "#is": "ui:upload-dragger",
+     "#optional": [
+      "onChange"
+     ],
+     "height": 160,
+     "multiple": true,
+     "uploadWorker": ":mock-upload"
+    },
+    "title": "Dragger with Per-File uploadWorker"
+   },
+   "formUploadCard": {
+    "#is": "ui:card",
+    "#order": [
+     "uploadForm",
+     "submittedReadout"
+    ],
+    "submittedJson": {
+     "#is": "json:stringify",
+     "@b-p": [
+      "input",
+      "indent",
+      "#output"
+     ],
+     "@b-xyw": [
+      252,
+      36,
+      191
+     ],
+     "indent": 2,
+     "~input": "##.uploadForm.submittedValues"
+    },
+    "submittedReadout": {
+     "#is": "ui:text",
+     "@b-xyw": [
+      492,
+      36,
+      191
+     ],
+     "style": {
+      "background": "rgba(0, 0, 0, 0.03)",
+      "borderRadius": 6,
+      "display": "block",
+      "fontFamily": "monospace",
+      "fontSize": 12,
+      "marginTop": 12,
+      "padding": 12,
+      "whiteSpace": "pre-wrap"
+     },
+     "type": "secondary",
+     "~content": {
+      "#is": "default-value",
+      "@b-p": [
+       "input",
+       "default"
+      ],
+      "default": "Select files locally and click Submit to inspect serialized form metadata.",
+      "~input": "##.##.submittedJson.#output"
+     }
+    },
+    "title": "Local Form Upload (ui:form-item + ui:upload)",
+    "uploadForm": {
+     "#is": "ui:form",
+     "@b-xyw": [
+      36,
+      36,
+      167
+     ],
+     "#optional": [
+      "submittedValues",
+      "onFinish"
+     ],
+     "#order": [
+      "attachmentsItem",
+      "submitBtn"
+     ],
+     "attachmentsItem": {
+      "#is": "ui:form-item",
+      "#order": [
+       "localUpload"
+      ],
+      "label": "Attachments",
+      "localUpload": {
+       "#is": "ui:upload",
+       "#optional": [
+        "maxSize",
+        "files"
+       ],
+       "maxSize": 1048576,
+       "multiple": true
+      },
+      "name": "attachments"
+     },
+     "layout": "vertical",
+     "submitBtn": {
+      "#is": "ui:button",
+      "#optional": [
+       "htmlType"
+      ],
+      "content": "Submit",
+      "htmlType": "submit",
+      "type": "primary"
+     }
+    }
+   },
+   "header": {
+    "#is": "react:vertical",
+    "#order": [
+     "title",
+     "description"
+    ],
+    "description": {
+     "#is": "ui:text",
+     "content": "Local/Form-bridged file selection and per-file uploadWorker pipelines built around http:fetch and http:create-form-data.",
+     "type": "secondary"
+    },
+    "style": {
+     "gap": 6
+    },
+    "title": {
+     "#is": "ui:title",
+     "content": "Upload (ui:upload, ui:upload-dragger)",
+     "level": 3,
+     "style": {
+      "margin": 0
+     }
+    }
+   },
+   "pictureCard": {
+    "#is": "ui:card",
+    "#order": [
+     "galleryUpload"
+    ],
+    "galleryUpload": {
+     "#is": "ui:upload",
+     "accept": "image/*",
+     "fileList": [
+      {
+       "name": "sample-preview.svg",
+       "status": "done",
+       "uid": "preset-1",
+       "url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%231677ff'/%3E%3C/svg%3E"
+      }
+     ],
+     "listType": "picture-card",
+     "maxCount": 3
+    },
+    "title": "Picture Card Upload"
+   },
+   "style": {
+    "gap": 16,
+    "left": 24,
+    "paddingBottom": 32,
+    "top": 24,
+    "width": 720
+   }
+  }
+ },
+ "@b-xyw": [
+  36,
+  36,
+  167
+ ]
+}

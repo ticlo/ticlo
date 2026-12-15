@@ -5,6 +5,7 @@ export {useValue} from './hooks/useValue.ts';
 export {ComponentContext} from './ComponentContext.ts';
 export type {ComponentContextValue} from './ComponentContext.ts';
 export {ElementMap} from './util/ElementMap.ts';
+export {getFlowElementMap, registerFlowElementMap, subscribeFlowElementMap} from './util/FlowElementMap.ts';
 export {getChildren, useTicloComp} from './hooks/useTicloComp.ts';
 export {useDesignHidden, useDesignHiddenStyle} from './hooks/useDesignHidden.ts';
 export {useComponentRef} from './hooks/useComponentRef.ts';
@@ -28,7 +29,15 @@ export {
 export * from './markdown/index.ts';
 export {Horizontal, Vertical, Absolute} from './layout/Layout.tsx';
 export {ViewDeck} from './layout/ViewDeck.tsx';
-export {revealChild, revealChildMetaKey, selectedIndexProperty, toSelectedIndex} from './comp/Selection.ts';
+export {
+  getActiveOrderKey,
+  resolveSelectedIndex,
+  revealChild,
+  revealChildMetaKey,
+  selectedIndexProperty,
+  toSelectedIndex,
+  type ResolveSelectedIndexOptions,
+} from './comp/Selection.ts';
 export {parseSelectOptions, selectOptionsProperty, type SelectOptionItem} from './comp/Options.ts';
 export {
   addonMetaKey,
@@ -50,6 +59,7 @@ export {
 import {globalFunctions} from '@ticlo/core';
 import './functions/ToComponent.tsx';
 import './functions/RenderDom.ts';
+import './functions/GetElement.ts';
 import './elements/HtmlAttributes.ts';
 import './elements/SvgAttributes.ts';
 import './elements/CommonElements.tsx';

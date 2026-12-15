@@ -35,6 +35,12 @@ it.each([null, ''])('rejects a URL password for Block authentication (%j)', asyn
   );
 });
 
+it('rejects unverified MySQL public key retrieval outside loopback', async () => {
+  await expect(
+    MysqlClient.open({connectionString: 'mysql://user@db.example.org/test?allowPublicKeyRetrieval=true'})
+  ).rejects.toThrow('loopback IP address');
+});
+
 describe.skipIf(!configuredUrl && !useLocalPodman)('MySQL connector', () => {
   let client: MysqlClient;
   let connectionString = configuredUrl;
@@ -184,7 +190,11 @@ it('authenticates with MySQL 8.4 caching_sha2_password only when auth is configu
     unauthenticated._load({'#is': 'mysql:client', 'connectionString': url.toString(), 'auth': null});
     unauthenticated.setValue('#secret', password);
     Root.run();
-    const service: SqlClient = await shouldHappen(() => authenticated.getValue('#output'), 5000);
+    const service: SqlClient | ErrorEvent = await shouldHappen(() => {
+      const event = authenticated.getValue('#emit');
+      return event instanceof ErrorEvent ? event : authenticated.getValue('#output');
+    }, 5000);
+    if (service instanceof ErrorEvent) throw service.detail;
     const {table} = await service.query("SELECT plugin FROM mysql.user WHERE CONCAT(User, '@', Host) = CURRENT_USER()");
     expect(table.rows).toEqual([['caching_sha2_password']]);
     const {detail} = await shouldHappen(() => {

@@ -1,0 +1,67 @@
+import {PureFunction} from '../../block/BlockFunction.ts';
+import {ErrorEvent} from '../../block/Event.ts';
+import {globalFunctions} from '../../block/FunctionModule.ts';
+import {INVALID_MATCH_MODE, MATCH_MODES, createArrayMatcher} from '../base/Match.ts';
+
+/** Pure function that filters elements of an array matching a search value and mode. */
+export class ArrayFilterFunction extends PureFunction {
+  run(): any {
+    const input = this._data.getValue('input');
+    if (!Array.isArray(input)) {
+      this._data.output(undefined);
+      return;
+    }
+
+    const search = this._data.getValue('search');
+    const mode = this._data.getValue('mode');
+
+    if (mode == null || mode === '=') {
+      const result: unknown[] = [];
+      for (let i = 0; i < input.length; ++i) {
+        const item = input[i];
+        if (item === search) {
+          result.push(item);
+        }
+      }
+      this._data.output(result);
+      return;
+    }
+
+    const matcher = createArrayMatcher(mode, search);
+    if (matcher === INVALID_MATCH_MODE) {
+      this._data.output(undefined);
+      return;
+    }
+    if (matcher instanceof ErrorEvent) {
+      this._data.output(undefined);
+      return matcher;
+    }
+    if (matcher === null) {
+      this._data.output([]);
+      return;
+    }
+
+    const result: unknown[] = [];
+    for (let i = 0; i < input.length; ++i) {
+      const item = input[i];
+      if (matcher(item)) {
+        result.push(item);
+      }
+    }
+    this._data.output(result);
+  }
+}
+
+globalFunctions.addFactory(ArrayFilterFunction, {
+  id: 'array:filter',
+  name: 'filter',
+  icon: 'antd:filter',
+  properties: [
+    {name: 'input', pinned: true, type: 'array'},
+    {name: 'search', pinned: true, type: 'any'},
+    {name: 'mode', pinned: true, type: 'select', options: MATCH_MODES, default: '='},
+    {name: '#output', pinned: true, type: 'array', readonly: true},
+  ],
+  recipient: 'input',
+  category: 'array',
+});

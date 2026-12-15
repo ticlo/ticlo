@@ -22,7 +22,7 @@
           "@b-xyw": [
             36,
             36,
-            156
+            167
           ]
         },
         "#is": "",
@@ -37,9 +37,9 @@
             "#output"
           ],
           "@b-xyw": [
-            264,
+            276,
             36,
-            216
+            215
           ]
         },
         "#main": {
@@ -50,9 +50,9 @@
           ],
           "@b-p": [],
           "@b-xyw": [
-            264,
+            276,
             180,
-            168
+            167
           ],
           "style": {
             "gap": 8,
@@ -80,7 +80,7 @@
             "@b-xyw": [
               36,
               36,
-              192
+              191
             ]
           },
           "valueText": {
@@ -95,12 +95,12 @@
             "@b-xyw": [
               300,
               36,
-              192
+              191
             ],
             "~content": {
-              "#is": "join",
-              "~0": "##.##.##.draftHub.#output",
               "1": "%",
+              "#is": "string:join",
+              "~0": "##.##.##.draftHub.#output",
               "@b-p": [
                 "0",
                 "1"
@@ -119,9 +119,9 @@
             "#return"
           ],
           "@b-xyw": [
-            552,
+            564,
             84,
-            192
+            191
           ]
         }
       }
@@ -147,39 +147,39 @@
           ],
           "@b-xyw": [
             36,
-            60,
-            156
+            324,
+            167
           ]
         },
         "#is": "",
         "addProgress": {
+          "1": 10,
           "#is": "add",
           "~0": "##.#inputs.row.progress",
-          "1": 10,
           "@b-p": [
             "0",
             "1",
             "#output"
           ],
           "@b-xyw": [
-            264,
-            60,
-            168
+            276,
+            36,
+            167
           ]
         },
         "joinCopyName": {
-          "#is": "join",
-          "~0": "##.#inputs.row.name",
           "1": " Copy",
+          "#is": "string:join",
+          "~0": "##.#inputs.row.name",
           "@b-p": [
             "0",
             "1",
             "#output"
           ],
           "@b-xyw": [
-            264,
-            240,
-            168
+            276,
+            180,
+            167
           ]
         },
         "createDuplicateRowObject": {
@@ -220,9 +220,9 @@
             "#output"
           ],
           "@b-xyw": [
-            504,
-            288,
-            180
+            516,
+            300,
+            191
           ]
         },
         "editEventBoost": {
@@ -232,7 +232,6 @@
           "~value": "##.addProgress.#output",
           "~#call": "##.#main.boostButton.onClick",
           "@b-p": [
-            "#call",
             "action",
             "column",
             "value",
@@ -241,7 +240,7 @@
           "@b-xyw": [
             756,
             36,
-            204
+            215
           ]
         },
         "#main": {
@@ -255,7 +254,7 @@
           "@b-xyw": [
             756,
             228,
-            168
+            167
           ],
           "style": {
             "gap": 6
@@ -274,7 +273,7 @@
             "@b-xyw": [
               36,
               36,
-              168
+              167
             ]
           },
           "duplicateButton": {
@@ -291,7 +290,7 @@
             "@b-xyw": [
               36,
               156,
-              168
+              167
             ]
           },
           "deleteButton": {
@@ -309,7 +308,7 @@
             "@b-xyw": [
               36,
               276,
-              168
+              167
             ]
           }
         },
@@ -319,15 +318,14 @@
           "~row": "##.createDuplicateRowObject.#output",
           "~#call": "##.#main.duplicateButton.onClick",
           "@b-p": [
-            "#call",
             "action",
             "row",
             "#output"
           ],
           "@b-xyw": [
             756,
-            360,
-            204
+            372,
+            215
           ]
         },
         "#outputs": {
@@ -350,9 +348,9 @@
             "#return"
           ],
           "@b-xyw": [
-            1032,
+            1044,
             108,
-            216
+            215
           ]
         }
       }
@@ -414,7 +412,7 @@
     "@b-xyw": [
       36,
       36,
-      264
+      263
     ]
   },
   "#main": {
@@ -422,7 +420,7 @@
     "@b-xyw": [
       372,
       36,
-      168
+      167
     ],
     "#order": [
       "page"

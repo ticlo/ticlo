@@ -1146,7 +1146,7 @@ describe('DesignerStage', () => {
     }
   });
 
-  it('unloads a clean ordinary flow on DesignerStage close and closes its Dataflow tab, while keeping modules and dirty flows loaded', async () => {
+  it('unloads clean and dirty ordinary flows on DesignerStage close and closes their Dataflow tabs, while keeping modules loaded', async () => {
     await initEditor();
     const root = new Root();
     const storage = new MemoryFlowStorage();
@@ -1176,6 +1176,7 @@ describe('DesignerStage', () => {
     const cleanDesignerId = `designer:${cleanPath}`;
     const cleanDataflowId = `blockEditor:${cleanPath}`;
     const dirtyDesignerId = `designer:${dirtyPath}`;
+    const dirtyDataflowId = `blockEditor:${dirtyPath}`;
     const modDesignerId = `designer:${modPath}`;
 
     let layout: DockLayout;
@@ -1185,12 +1186,10 @@ describe('DesignerStage', () => {
       title: <BlockStageTabButton conn={conn} id={cleanDesignerId} path={cleanPath} />,
       content: <DesignerStage root={root} conn={conn} basePath={cleanPath} stageId={cleanDesignerId} />,
     };
-    const dirtyTab = {
-      id: dirtyDesignerId,
-      group: 'main',
-      title: <BlockStageTabButton conn={conn} id={dirtyDesignerId} path={dirtyPath} />,
-      content: <DesignerStage root={root} conn={conn} basePath={dirtyPath} stageId={dirtyDesignerId} />,
-    };
+    const dirtyTab = createStageTab(
+      {id: dirtyDesignerId, path: dirtyPath, conn, onSave: vi.fn()},
+      <DesignerStage root={root} conn={conn} basePath={dirtyPath} stageId={dirtyDesignerId} />
+    );
     const modTab = {
       id: modDesignerId,
       group: 'main',
@@ -1210,7 +1209,10 @@ describe('DesignerStage', () => {
                 mode: 'horizontal',
                 children: [
                   {id: 'cleanPanel', tabs: [cleanTab, BlockStagePane.createDockTab(cleanPath, conn)]},
-                  {id: 'dirtyPanel', tabs: [dirtyTab]},
+                  {
+                    id: 'dirtyPanel',
+                    tabs: [dirtyTab, BlockStagePane.createDockTab(dirtyPath, conn, undefined, vi.fn())],
+                  },
                   {id: 'modPanel', tabs: [modTab]},
                 ],
               },
@@ -1226,10 +1228,12 @@ describe('DesignerStage', () => {
           Array.from(div.querySelectorAll('.ticl-d-page')).some((el) => el.textContent === 'Module') &&
           div.querySelectorAll('.ticl-d-stage').length === 3 &&
           layout?.find(cleanDataflowId) &&
-          layout?.find(cleanDesignerId)
+          layout?.find(cleanDesignerId) &&
+          layout?.find(dirtyDataflowId) &&
+          layout?.find(dirtyDesignerId)
       );
 
-      // Make DirtyPage dirty before closing its Designer tab.
+      // Make DirtyPage dirty before closing its Designer tab via the red close button.
       await conn.setValue(`${dirtyPath}.#main.content`, 'Edited Dirty', true);
       const dirtyFlow = root.queryValue(dirtyPath) as Flow;
       await shouldHappen(() => dirtyFlow.getValue('@has-change') === true);
@@ -1239,13 +1243,21 @@ describe('DesignerStage', () => {
       await shouldHappen(() => root.getFlowState({library: 'main', kind: 'flow', name: 'CleanPage'}) === 'unloaded');
       await shouldHappen(() => !layout.find(cleanDataflowId), 1500, 'Dataflow tab closes on flow unload');
 
-      // Close DirtyPage's Designer tab -> stays loaded with @has-change preserved.
-      layout.dockMove(layout.find(dirtyDesignerId) as any, null, 'remove');
-      await shouldHappen(() => div.querySelectorAll('.ticl-d-stage').length === 1);
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(root.getFlowState({library: 'main', kind: 'flow', name: 'DirtyPage'})).toBe('enabled');
-      expect(dirtyFlow.getValue('@has-change')).toBe(true);
-      expect(dirtyFlow.queryValue('#main.content')).toBe('Edited Dirty');
+      // Close DirtyPage's Designer tab via the red close button -> unloads, discards changes, and closes its Dataflow tab.
+      const dirtySaveBox = await shouldHappen(() =>
+        div.querySelector<HTMLElement>(`[data-node-key="${dirtyDesignerId}"] .ticl-e-stage-panel-save`)
+      );
+      const dirtyCloseBtn = dirtySaveBox.querySelector('.anticon-close').closest('button');
+      dirtyCloseBtn.dispatchEvent(
+        new PointerEvent('pointerdown', {bubbles: true, cancelable: true, pointerType: 'mouse'})
+      );
+      dirtyCloseBtn.dispatchEvent(new PointerEvent('click', {bubbles: true, cancelable: true, pointerType: 'mouse'}));
+      await shouldHappen(() => !layout.find(dirtyDesignerId), 1500, 'Dirty Designer tab closes');
+      await shouldHappen(() => root.getFlowState({library: 'main', kind: 'flow', name: 'DirtyPage'}) === 'unloaded');
+      await shouldHappen(() => !layout.find(dirtyDataflowId), 1500, 'Dirty Dataflow tab closes on flow unload');
+      const reloadedDirty = await root.loadFlow({library: 'main', kind: 'flow', name: 'DirtyPage'});
+      expect(reloadedDirty.queryValue('#main.content')).toBe('Dirty');
+      expect(reloadedDirty.getValue('@has-change')).toBeUndefined();
 
       // Close Module's Designer tab -> modules never auto-unload.
       layout.dockMove(layout.find(modDesignerId) as any, null, 'remove');

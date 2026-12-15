@@ -12,12 +12,13 @@ Other ordered children are Blocks. Forwarded `BlockOrder` values resolve entries
 from their original owner, including its content slot; the receiving container's
 own content is appended separately.
 
-`ViewDeck` (`react:view-deck`) displays the child at `selectedIndex`, using
-zero-based positions in that same resolved list. Normally only that React child
-is mounted. During an animated switch the previous child stays mounted until
-the transition finishes. Hidden Blocks, their bindings, and their dataflow remain
-active and available in the node tree. React-local state is reset on remount;
-state that must survive switching belongs in Blocks.
+`ViewDeck` (`react:view-deck`) displays the child selected by `selectedIndex`
+(either a zero-based number or an `#order` child Block name) in that same
+resolved list. Normally only that React child is mounted. During an animated
+switch the previous child stays mounted until the transition finishes. Hidden
+Blocks, their bindings, and their dataflow remain active and available in the
+node tree. React-local state is reset on remount; state that must survive
+switching belongs in Blocks.
 
 [View Deck animations](view-deck-animations.md) describes effects, direction,
 timing, and transition behavior. Animation defaults to `none`.
@@ -27,11 +28,16 @@ dimensions stretches to the deck's defined size; automatic deck dimensions can
 grow from the child's content. Explicit child dimensions are respected. Overflow
 and minimum sizes remain configurable on the child.
 
-View Deck defaults to index `0`. Numeric strings are accepted and fractions are
-truncated toward zero. Missing, invalid, non-finite, and negative indices use the
-container's default. A nonnegative index beyond the child list renders no child.
-The shared single-index conversion and property descriptor can also be used by
-other layouts; layouts permitting an empty selection can use default index `-1`.
+View Deck defaults to index `0`. Numbers truncate toward zero. Strings (including
+numeric strings such as `'1'`) are matched strictly against `#order` child Block
+names (including forwarded `BlockOrder`) without searching `content`/repeater
+children; `'content'` itself is never matched by name. Missing, invalid,
+non-finite, negative, and unmatched values use the container's default. A
+nonnegative index beyond the child list renders no child. Optional readonly
+`activeKey` (enabled via `#optional`) outputs the `#order` key of the active
+child Block (`undefined` for `content` children). The shared selection helpers
+and property descriptor can also be used by other containers; layouts permitting
+an empty selection can use default index `-1`.
 
 In design mode, selecting a hidden descendant reveals the corresponding child
 in each ancestor View Deck. When selection spans pages, the last selected Block

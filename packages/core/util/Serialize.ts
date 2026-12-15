@@ -72,6 +72,16 @@ export function encodeToUnknown(type: object) {
   arrow.registerRaw(null, type, encodeUnknown, null);
 }
 
+if (typeof Blob !== 'undefined') {
+  encodeToUnknown(Blob);
+}
+if (typeof File !== 'undefined') {
+  encodeToUnknown(File);
+}
+if (typeof FormData !== 'undefined') {
+  encodeToUnknown(FormData);
+}
+
 export function encodeRaw(obj: object) {
   return arrow.replacer('', obj, null);
 }

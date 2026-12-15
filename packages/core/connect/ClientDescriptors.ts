@@ -134,5 +134,6 @@ export const clientDescriptors: FunctionDesc[] = [
     libraryId: 'flow',
     configs: ['#disabled'],
     dynamicStyle: true,
+    commands: {start: {parameters: []}},
   },
 ];

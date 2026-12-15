@@ -1,5 +1,6 @@
 import {globalFunctions} from '@ticlo/core';
 import './functions/QuerySelector.ts';
+import './functions/ElementInfo.ts';
 import './functions/CreateStyle.ts';
 import './functions/CssClass.ts';
 import './functions/CssSheet.ts';

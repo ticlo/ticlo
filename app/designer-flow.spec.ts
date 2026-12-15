@@ -1,5 +1,6 @@
 import {createElement} from 'react';
 import {Flow, FlowFolder, MemoryFlowStorage, Root, globalFunctions, type DataMap} from '@ticlo/core';
+import {FlowTestCase} from '@ticlo/test';
 import {StorageError, type FileEntry} from '@ticlo/core/storage/FileAccess.ts';
 import {FlowEditor} from '@ticlo/core/worker/FlowEditor.ts';
 import {WorkerFunctionGen} from '@ticlo/core/worker/WorkerFunctionGen.ts';
@@ -35,6 +36,25 @@ it('routes pages and empty flows to Designer and flows with existing child block
 
     flow.createBlock('#main').setValue('#is', 'react:vertical');
     expect(usesDesignerStage(flow)).toBe(true);
+
+    const emptyTestCase = root.addFlow('emptyTestCase', undefined, {
+      createFlow: (_path, prop) => new FlowTestCase(prop._block, prop, 0),
+    });
+    expect(usesDesignerStage(emptyTestCase)).toBe(true);
+
+    const logicTestCase = root.addFlow(
+      'logicTestCase',
+      {add: {'#is': 'add', '0': 1, '1': 2}},
+      {createFlow: (_path, prop) => new FlowTestCase(prop._block, prop, 0)}
+    );
+    expect(usesDesignerStage(logicTestCase)).toBe(false);
+
+    const uiTestCase = root.addFlow(
+      'uiTestCase',
+      {'#main': {'#is': 'react:vertical'}, 'assert': {'#is': 'test:assert'}},
+      {createFlow: (_path, prop) => new FlowTestCase(prop._block, prop, 0)}
+    );
+    expect(usesDesignerStage(uiTestCase)).toBe(true);
   } finally {
     root.destroy();
   }

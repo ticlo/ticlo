@@ -35,6 +35,7 @@ export class StartWithFunction extends PureFunction {
 
 globalFunctions.addFactory(StartWithFunction, {
   ...descriptor,
+  id: 'string:start-with',
   name: 'start-with',
   icon: '15:a~',
 });
@@ -60,6 +61,7 @@ export class EndWithFunction extends PureFunction {
 
 globalFunctions.addFactory(EndWithFunction, {
   ...descriptor,
+  id: 'string:end-with',
   name: 'end-with',
   icon: '15:~a',
 });
@@ -82,6 +84,7 @@ export class ContainFunction extends PureFunction {
 
 globalFunctions.addFactory(ContainFunction, {
   ...descriptor,
+  id: 'string:contain',
   name: 'contain',
   icon: '15:.a.',
 });

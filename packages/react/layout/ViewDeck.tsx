@@ -1,8 +1,8 @@
-import React, {useContext, useRef} from 'react';
+import React, {useContext, useEffect, useRef} from 'react';
 import {Block, globalFunctions} from '@ticlo/core';
 import {metaKey} from '../comp/Component.tsx';
 import {elementAttributes, elementConfigs, elementProps} from '../comp/CommontProps.ts';
-import {revealChildMetaKey, selectedIndexProperty, toSelectedIndex} from '../comp/Selection.ts';
+import {getActiveOrderKey, resolveSelectedIndex, revealChildMetaKey, selectedIndexProperty} from '../comp/Selection.ts';
 import {optionalHtmlSuggestions} from '../elements/HtmlAttributes.ts';
 import {useBlockValue} from '../hooks/useBlockValue.ts';
 import {getChildren, useTicloComp} from '../hooks/useTicloComp.ts';
@@ -10,11 +10,25 @@ import {ComponentContext} from '../ComponentContext.ts';
 import {ViewDeckContent} from './ViewDeckContent.tsx';
 import {deckAnimations} from './ViewDeckAnimation.ts';
 
+const viewDeckIgnoredOptional = new Set(['activeKey']);
+
 export function ViewDeck({block}: {block: Block}) {
   const elementRef = useRef<HTMLDivElement>(null);
-  const {style, className, children, optionalHandlers, wrap} = useTicloComp(block, {ref: elementRef});
-  const selectedIndex = toSelectedIndex(useBlockValue(block, 'selectedIndex'), 0);
+  const {style, className, children, optionalHandlers, optionalList, orderList, wrap} = useTicloComp(block, {
+    ref: elementRef,
+    ignoreOptional: viewDeckIgnoredOptional,
+  });
+  const selectedIndex = resolveSelectedIndex(block, useBlockValue(block, 'selectedIndex'), 0, {order: orderList});
+  const activeKeyEnabled = Array.isArray(optionalList) && optionalList.includes('activeKey');
+  const activeKey = activeKeyEnabled ? getActiveOrderKey(block, children[selectedIndex], orderList) : undefined;
   const {designMode} = useContext(ComponentContext);
+
+  useEffect(() => {
+    if (activeKeyEnabled) {
+      block.updateValue('activeKey', activeKey);
+    }
+  }, [block, activeKeyEnabled, activeKey]);
+
   return wrap(
     <ViewDeckContent
       index={selectedIndex}
@@ -38,7 +52,7 @@ globalFunctions.addFactory(
     name: 'view-deck',
     icon: '14^:-D-',
     base: 'react:element',
-    optionalSuggestions: optionalHtmlSuggestions,
+    optionalSuggestions: ['activeKey', ...optionalHtmlSuggestions],
     attributes: elementAttributes,
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
@@ -50,6 +64,9 @@ globalFunctions.addFactory(
       {name: 'showEffect', type: 'string'},
       {name: 'hideEffect', type: 'string'},
     ],
+    optional: {
+      activeKey: {name: 'activeKey', type: 'string', readonly: true},
+    },
     init: {style: {width: 200, height: 200}},
   },
   'react',
@@ -59,7 +76,12 @@ globalFunctions.addFactory(
       [metaKey]: ViewDeck,
       [revealChildMetaKey](block: Block, child: Block) {
         const index = getChildren(block, block.getValue('#order'), block.getValue('content')).indexOf(child);
-        if (index >= 0) block.updateValue('selectedIndex', index);
+        if (index >= 0) {
+          block.updateValue('selectedIndex', index);
+          if (block.getOptionalProps().includes('activeKey')) {
+            block.updateValue('activeKey', getActiveOrderKey(block, child));
+          }
+        }
       },
     },
   }

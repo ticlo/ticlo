@@ -74,7 +74,7 @@
             "@b-xyw": [
               36,
               84,
-              180
+              191
             ]
           },
           "readoutText": {
@@ -84,13 +84,13 @@
               "content"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              204
+              215
             ],
             "~content": {
-              "#is": "join",
               "0": "Mode: ",
+              "#is": "string:join",
               "~1": "##.##.calendar.modeOutput",
               "@b-p": [
                 "0",

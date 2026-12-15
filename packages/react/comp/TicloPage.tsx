@@ -1,4 +1,13 @@
-import React, {cloneElement, isValidElement, useContext, useMemo, type CSSProperties, type ReactNode} from 'react';
+import React, {
+  cloneElement,
+  isValidElement,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import {Block, Flow} from '@ticlo/core';
 import {
   ComponentContext,
@@ -8,6 +17,8 @@ import {
 } from '../ComponentContext.ts';
 import {useBlockValue} from '../hooks/useBlockValue.ts';
 import {useUiAddons, wrapWithAddons} from '../util/addons.tsx';
+import {ElementMap} from '../util/ElementMap.ts';
+import {registerFlowElementMap} from '../util/FlowElementMap.ts';
 import {TicloComp, type BaseProps} from './Component.tsx';
 
 export interface TicloPageProps extends BaseProps {
@@ -25,26 +36,45 @@ function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, contex
   const parent = useContext(ComponentRenderContext);
   const flow = context ? block._flow : (parent?.flow ?? block._flow);
   const rootContext = context ?? parent?.context ?? parentContext;
-  const rawHidden = Boolean(useBlockValue(rootContext.designMode ? addonHost : undefined, '@d-hide'));
-  const hidden = Boolean(rootContext.designMode && (rawHidden || (block === parent?.main && parent?.hidden)));
-  const owner = context
-    ? undefined
-    : block === parent?.main && parent.owner
-      ? parent.owner
-      : block._flow === flow
-        ? block
-        : undefined;
+  const [fallbackElementMap] = useState(() => new ElementMap());
+  const isRuntimeFlowRoot = block instanceof Flow && !rootContext.designMode;
+  const runtimeElementMap = isRuntimeFlowRoot ? (rootContext.elementMap ?? fallbackElementMap) : undefined;
+  const effectiveRootContext = useMemo(
+    () =>
+      isRuntimeFlowRoot && runtimeElementMap && runtimeElementMap !== rootContext.elementMap
+        ? {...rootContext, elementMap: runtimeElementMap}
+        : rootContext,
+    [isRuntimeFlowRoot, runtimeElementMap, rootContext]
+  );
+
+  useLayoutEffect(() => {
+    if (isRuntimeFlowRoot && runtimeElementMap) {
+      return registerFlowElementMap(block, runtimeElementMap);
+    }
+    return undefined;
+  }, [block, isRuntimeFlowRoot, runtimeElementMap]);
+
+  const rawHidden = Boolean(useBlockValue(effectiveRootContext.designMode ? addonHost : undefined, '@d-hide'));
+  const hidden = Boolean(effectiveRootContext.designMode && (rawHidden || (block === parent?.main && parent?.hidden)));
+  const owner =
+    context || block instanceof Flow
+      ? undefined
+      : block === parent?.main && parent.owner
+        ? parent.owner
+        : block._flow === flow
+          ? block
+          : undefined;
   const delegatedAddons = addons.length ? addons : undefined;
   const value = useMemo(
     () => ({
       flow,
-      context: rootContext,
+      context: effectiveRootContext,
       main: main instanceof Block ? main : undefined,
       owner,
       addons: delegatedAddons,
       hidden,
     }),
-    [flow, rootContext, main, owner, delegatedAddons, hidden]
+    [flow, effectiveRootContext, main, owner, delegatedAddons, hidden]
   );
 
   let page = fallback;
@@ -58,9 +88,14 @@ function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, contex
       : main;
     page = addons.length ? wrapWithAddons(addons, element) : element;
   }
+  const providedContext = context
+    ? effectiveRootContext
+    : isRuntimeFlowRoot
+      ? effectiveRootContext
+      : defaultComponentContext;
   return (
     <ComponentRenderContext.Provider value={value}>
-      <ComponentContext.Provider value={context ?? defaultComponentContext}>{page}</ComponentContext.Provider>
+      <ComponentContext.Provider value={providedContext}>{page}</ComponentContext.Provider>
     </ComponentRenderContext.Provider>
   );
 }

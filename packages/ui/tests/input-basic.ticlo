@@ -1,0 +1,78 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:input",
+    "@b-p": [
+      "placeholder",
+      "value"
+    ],
+    "@b-xyw": [
+      36,
+      204,
+      167
+    ],
+    "placeholder": "Enter name"
+  },
+  "getInputElement": {
+    "#is": "react:get-element",
+    "@b-p": [
+      "block",
+      "selector",
+      "#output"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      167
+    ],
+    "selector": "input",
+    "~block": "##.#main"
+  },
+  "typeName": {
+    "#is": "test:type",
+    "#mode": "onLoad",
+    "@b-p": [
+      "target",
+      "value"
+    ],
+    "@b-xyw": [
+      468,
+      204,
+      191
+    ],
+    "value": "Alice",
+    "~target": "##.#main"
+  },
+  "readInputInfo": {
+    "#is": "html:element-info",
+    "#mode": "onChange",
+    "@b-p": [
+      "element",
+      "value"
+    ],
+    "@b-xyw": "typeName",
+    "~#call": "##.typeName.#emit",
+    "~element": "##.getInputElement.#output"
+  },
+  "assertInputValue": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "matchMode",
+      "timeout"
+    ],
+    "@b-xyw": "readInputInfo",
+    "[]": 2,
+    "expect0": "Alice",
+    "expect1": "Alice",
+    "matchMode": "wait-match",
+    "timeout": 2,
+    "~#call": "##.readInputInfo.#emit",
+    "~actual0": "##.readInputInfo.value",
+    "~actual1": "##.#main.value"
+  }
+}

@@ -66,8 +66,8 @@
             ],
             "@b-xyw": [
               36,
-              192,
-              168
+              204,
+              167
             ],
             "style": {
               "gap": 16
@@ -92,7 +92,7 @@
             "@b-xyw": [
               36,
               84,
-              180
+              191
             ],
             "#order": [
               "radioA",
@@ -122,13 +122,13 @@
               "content"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              204
+              215
             ],
             "~content": {
-              "#is": "join",
               "0": "Selected: ",
+              "#is": "string:join",
               "~1": "##.##.radioGroup.value",
               "@b-p": [
                 "0",

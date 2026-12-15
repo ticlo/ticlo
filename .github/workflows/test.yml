@@ -52,6 +52,8 @@ jobs:
       - run: pnpm run build-antd-style
       - name: Vitest Browser
         run: pnpm run test-browser-coverage
+      - name: Ticlo Browser Tests
+        run: pnpm run ticlo-test-browser-coverage
       - name: OAuth browser integration
         run: pnpm run test-oauth-browser
       - name: Coveralls Vitest Browser
@@ -62,6 +64,14 @@ jobs:
           path-to-lcov: ./coverage/browser/lcov.info
           parallel: true
           flag-name: browser
+      - name: Coveralls Ticlo Browser
+        if: github.event_name != 'pull_request'
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.github_token }}
+          path-to-lcov: ./coverage/ticlo-browser/lcov.info
+          parallel: true
+          flag-name: ticlo-browser
 
   test:
     runs-on: ubuntu-latest
@@ -117,7 +127,7 @@ jobs:
         env:
           TICLO_TEST_POSTGRES_URL: postgresql://postgres:ticlo_test@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
           TICLO_TEST_MYSQL_URL: mysql://root:ticlo_test@127.0.0.1:${{ job.services.mariadb.ports[3306] }}/ticlo_test
-          TICLO_TEST_MYSQL84_URL: mysql://root:ticlo_test@127.0.0.1:${{ job.services.mysql84.ports[3306] }}/ticlo_test
+          TICLO_TEST_MYSQL84_URL: mysql://root:ticlo_test@127.0.0.1:${{ job.services.mysql84.ports[3306] }}/ticlo_test?allowPublicKeyRetrieval=true
           TICLO_TEST_MQTT_CONTAINER_ENGINE: docker
         run: pnpm run test-coverage
       - name: Coveralls Vitest
@@ -129,13 +139,13 @@ jobs:
           parallel: true
           flag-name: strict
       - name: Test Ticlo
-        run: pnpm run ticlo-test-c8
+        run: pnpm run ticlo-test-coverage
       - name: Coveralls Ticlo
         if: github.event_name != 'pull_request'
         uses: coverallsapp/github-action@v2
         with:
           github-token: ${{ secrets.github_token }}
-          path-to-lcov: ./coverage/nyc-ticlo.lcov
+          path-to-lcov: ./coverage/ticlo-node/lcov.info
           parallel: true
           flag-name: ticlo
 

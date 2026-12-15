@@ -85,7 +85,7 @@
             "@b-xyw": [
               36,
               84,
-              180
+              191
             ]
           },
           "multiPrefixMentions": {
@@ -108,8 +108,8 @@
             },
             "@b-xyw": [
               36,
-              192,
-              180
+              204,
+              191
             ]
           },
           "readoutText": {
@@ -119,13 +119,13 @@
               "content"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              204
+              215
             ],
             "~content": {
-              "#is": "join",
               "0": "Text: ",
+              "#is": "string:join",
               "~1": "##.##.basicMentions.value",
               "@b-p": [
                 "0",

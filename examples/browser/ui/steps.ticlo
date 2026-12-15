@@ -1,0 +1,241 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "wizardCard",
+        "variantsCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Steps (ui:steps)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Step progress bar paired with react:view-deck via selectedIndex, plus vertical error and dot variants."
+        }
+      },
+      "wizardCard": {
+        "#is": "ui:card",
+        "title": "Interactive Wizard + ViewDeck",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "wizardSteps",
+            "wizardDeck",
+            "stepStatusText"
+          ],
+          "style": {
+            "gap": 16
+          },
+          "wizardSteps": {
+            "#is": "ui:steps",
+            "#optional": [
+              "onChange"
+            ],
+            "selectedIndex": 0,
+            "clickable": true,
+            "items": [
+              {
+                "key": "account",
+                "title": "Account",
+                "content": "Enter profile credentials"
+              },
+              {
+                "key": "configure",
+                "title": "Configure",
+                "content": "Select workspace defaults"
+              },
+              {
+                "key": "review",
+                "title": "Review",
+                "content": "Confirm and launch"
+              }
+            ],
+            "@b-p": [
+              "selectedIndex",
+              "clickable",
+              "onChange"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              215
+            ]
+          },
+          "wizardDeck": {
+            "#is": "react:view-deck",
+            "animation": "slide",
+            "~selectedIndex": "##.wizardSteps.selectedIndex",
+            "style": {
+              "height": 110,
+              "border": "1px solid #d9d9d9",
+              "borderRadius": 8
+            },
+            "#order": [
+              "accountPane",
+              "configurePane",
+              "reviewPane"
+            ],
+            "accountPane": {
+              "#is": "react:div",
+              "content": "Step 1 Panel: Fill in your organization name and admin contact.",
+              "style": {
+                "padding": 16,
+                "background": "#f5f5f5"
+              }
+            },
+            "configurePane": {
+              "#is": "react:div",
+              "content": "Step 2 Panel: Choose region, storage quota, and alert rules.",
+              "style": {
+                "padding": 16,
+                "background": "#e6f4ff"
+              }
+            },
+            "reviewPane": {
+              "#is": "react:div",
+              "content": "Step 3 Panel: Review summary and activate environment.",
+              "style": {
+                "padding": 16,
+                "background": "#f6ffed"
+              }
+            },
+            "@b-p": [
+              "selectedIndex",
+              "animation"
+            ],
+            "@b-xyw": [
+              324,
+              36,
+              215
+            ]
+          },
+          "stepStatusText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "Active step index: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.wizardSteps.selectedIndex",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              324,
+              156,
+              215
+            ]
+          }
+        }
+      },
+      "variantsCard": {
+        "#is": "ui:card",
+        "title": "Vertical Error & Read-Only Dot Variants",
+        "#order": [
+          "row"
+        ],
+        "row": {
+          "#is": "react:horizontal",
+          "#order": [
+            "errorSteps",
+            "dotSteps"
+          ],
+          "style": {
+            "gap": 32,
+            "alignItems": "flex-start"
+          },
+          "errorSteps": {
+            "#is": "ui:steps",
+            "orientation": "vertical",
+            "size": "small",
+            "status": "error",
+            "selectedIndex": 1,
+            "items": [
+              {
+                "key": "build",
+                "title": "Build",
+                "content": "Compiled successfully"
+              },
+              {
+                "key": "verify",
+                "title": "Verify",
+                "content": "Test suite failed"
+              },
+              {
+                "key": "deploy",
+                "title": "Deploy",
+                "content": "Pending verification"
+              }
+            ],
+            "style": {
+              "width": 260
+            }
+          },
+          "dotSteps": {
+            "#is": "ui:steps",
+            "type": "dot",
+            "clickable": false,
+            "selectedIndex": 1,
+            "items": [
+              {
+                "key": "queued",
+                "title": "Queued",
+                "content": "Job scheduled"
+              },
+              {
+                "key": "running",
+                "title": "Running",
+                "content": "Workers active"
+              },
+              {
+                "key": "done",
+                "title": "Completed",
+                "content": "Artifacts saved"
+              }
+            ],
+            "style": {
+              "flex": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

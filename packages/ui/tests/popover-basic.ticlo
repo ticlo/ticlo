@@ -1,0 +1,56 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:button",
+    "#addon": [
+      "#-popover"
+    ],
+    "@b-p": [
+      "content"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "content": "Show Preview",
+    "#-popover": {
+      "#is": "ui:popover",
+      "content": "Popover body",
+      "placement": "bottom",
+      "title": "Preview",
+      "trigger": "click"
+    }
+  },
+  "clickTrigger": {
+    "#is": "test:click",
+    "#mode": "onLoad",
+    "@b-p": [
+      "target",
+      "action"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      215
+    ],
+    "action": "click",
+    "~target": "##.#main"
+  },
+  "assertPopoverOpen": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "@b-p": [
+      "target",
+      "selector",
+      "visible",
+      "textContains"
+    ],
+    "@b-xyw": "clickTrigger",
+    "selector": ".ant-popover",
+    "target": "document",
+    "textContains": "Popover body",
+    "visible": true,
+    "~#call": "##.clickTrigger.#emit"
+  }
+}

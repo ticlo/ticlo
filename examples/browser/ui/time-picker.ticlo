@@ -105,7 +105,7 @@
               "content"
             ],
             "~content": {
-              "#is": "join",
+              "#is": "string:join",
               "0": "Selected time: ",
               "~1": "##.##.row.basicTimePicker.textOutput",
               "@b-p": [

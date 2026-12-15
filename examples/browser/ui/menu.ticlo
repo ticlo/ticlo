@@ -1,0 +1,448 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:absolute",
+    "#order": [
+      "page"
+    ],
+    "page": {
+      "#is": "react:vertical",
+      "#order": [
+        "header",
+        "navCard",
+        "sidebarCard",
+        "multiCard"
+      ],
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 860,
+        "gap": 16,
+        "paddingBottom": 32
+      },
+      "header": {
+        "#is": "react:vertical",
+        "#order": [
+          "title",
+          "descriptionText"
+        ],
+        "style": {
+          "gap": 4
+        },
+        "title": {
+          "#is": "ui:title",
+          "level": 3,
+          "content": "Menu (ui:menu)",
+          "style": {
+            "margin": 0
+          }
+        },
+        "descriptionText": {
+          "#is": "ui:text",
+          "type": "secondary",
+          "content": "Horizontal navigation synced with react:view-deck via selectedKey, collapsible dark inline sidebar, and multi-select vertical menu."
+        }
+      },
+      "navCard": {
+        "#is": "ui:card",
+        "title": "Horizontal Menu + ViewDeck",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "topMenu",
+            "pageDeck",
+            "selectedKeyText"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "topMenu": {
+            "#is": "ui:menu",
+            "#optional": [
+              "selectedKey",
+              "onClick"
+            ],
+            "mode": "horizontal",
+            "selectedKeys": [
+              "overview"
+            ],
+            "items": [
+              {
+                "key": "overview",
+                "label": "Overview"
+              },
+              {
+                "key": "analytics",
+                "label": "Analytics",
+                "children": [
+                  {
+                    "key": "traffic",
+                    "label": "Traffic"
+                  },
+                  {
+                    "key": "revenue",
+                    "label": "Revenue"
+                  }
+                ]
+              },
+              {
+                "key": "settings",
+                "label": "Settings"
+              }
+            ],
+            "@b-p": [
+              "selectedKeys",
+              "selectedKey",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              191
+            ]
+          },
+          "mapMenuIndex": {
+            "#is": "array:index-of",
+            "input": [
+              "overview",
+              "traffic",
+              "revenue",
+              "settings"
+            ],
+            "~search": "##.topMenu.selectedKey",
+            "@b-p": [
+              "input",
+              "search",
+              "#output"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              191
+            ]
+          },
+          "pageDeck": {
+            "#is": "react:view-deck",
+            "animation": "fade",
+            "~selectedIndex": "##.mapMenuIndex.#output",
+            "style": {
+              "height": 100,
+              "border": "1px solid #d9d9d9",
+              "borderRadius": 8
+            },
+            "#order": [
+              "overviewPane",
+              "trafficPane",
+              "revenuePane",
+              "settingsPane"
+            ],
+            "overviewPane": {
+              "#is": "react:div",
+              "content": "Overview Panel: Cluster health, active workers, and uptime summary.",
+              "style": {
+                "padding": 16,
+                "background": "#fafafa"
+              }
+            },
+            "trafficPane": {
+              "#is": "react:div",
+              "content": "Analytics Traffic: Request volume across regional edge gateways.",
+              "style": {
+                "padding": 16,
+                "background": "#e6f4ff"
+              }
+            },
+            "revenuePane": {
+              "#is": "react:div",
+              "content": "Analytics Revenue: Monthly recurring subscription growth.",
+              "style": {
+                "padding": 16,
+                "background": "#f6ffed"
+              }
+            },
+            "settingsPane": {
+              "#is": "react:div",
+              "content": "Settings Panel: Security policies and notification webhooks.",
+              "style": {
+                "padding": 16,
+                "background": "#fff7e6"
+              }
+            },
+            "@b-p": [
+              "selectedIndex",
+              "animation"
+            ],
+            "@b-xyw": [
+              516,
+              84,
+              191
+            ]
+          },
+          "selectedKeyText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "selectedKey: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.topMenu.selectedKey",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              516,
+              204,
+              191
+            ]
+          }
+        }
+      },
+      "sidebarCard": {
+        "#is": "ui:card",
+        "title": "Collapsible Dark Inline Sidebar",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "collapseSwitch",
+            "sidebarMenu",
+            "sidebarReadoutText"
+          ],
+          "style": {
+            "gap": 12
+          },
+          "collapseSwitch": {
+            "#is": "ui:switch",
+            "checked": false,
+            "checkedChildren": "Collapsed",
+            "unCheckedChildren": "Expanded",
+            "style": {
+              "alignSelf": "flex-start"
+            },
+            "@b-p": [
+              "checked"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              191
+            ]
+          },
+          "sidebarMenu": {
+            "#is": "ui:menu",
+            "#optional": [
+              "selectedKey",
+              "clickedKey",
+              "onOpenChange"
+            ],
+            "mode": "inline",
+            "theme": "dark",
+            "~inlineCollapsed": "##.collapseSwitch.checked",
+            "selectedKeys": [
+              "projects"
+            ],
+            "openKeys": [
+              "workspace"
+            ],
+            "style": {
+              "maxWidth": 260,
+              "borderRadius": 8
+            },
+            "items": [
+              {
+                "key": "workspace",
+                "label": "Workspace",
+                "children": [
+                  {
+                    "key": "projects",
+                    "label": "Projects"
+                  },
+                  {
+                    "key": "members",
+                    "label": "Members"
+                  }
+                ]
+              },
+              {
+                "type": "divider"
+              },
+              {
+                "key": "adminGroup",
+                "type": "group",
+                "label": "Administration",
+                "children": [
+                  {
+                    "key": "billing",
+                    "label": "Billing"
+                  },
+                  {
+                    "key": "revoke",
+                    "label": "Revoke Token",
+                    "danger": true
+                  }
+                ]
+              }
+            ],
+            "@b-p": [
+              "inlineCollapsed",
+              "selectedKey",
+              "clickedKey",
+              "onOpenChange"
+            ],
+            "@b-xyw": [
+              276,
+              36,
+              215
+            ]
+          },
+          "sidebarReadoutText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "Sidebar selectedKey: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.sidebarMenu.selectedKey",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              540,
+              36,
+              215
+            ]
+          }
+        }
+      },
+      "multiCard": {
+        "#is": "ui:card",
+        "title": "Multi-Select Vertical Filter Menu",
+        "#order": [
+          "column"
+        ],
+        "column": {
+          "#is": "react:vertical",
+          "#order": [
+            "filterMenu",
+            "multiReadoutText"
+          ],
+          "style": {
+            "gap": 10
+          },
+          "filterMenu": {
+            "#is": "ui:menu",
+            "#optional": [
+              "onSelect",
+              "onDeselect"
+            ],
+            "mode": "vertical",
+            "multiple": true,
+            "selectedKeys": [
+              "cpu",
+              "memory"
+            ],
+            "style": {
+              "width": 240,
+              "border": "1px solid #f0f0f0",
+              "borderRadius": 6
+            },
+            "items": [
+              {
+                "key": "cpu",
+                "label": "CPU Usage"
+              },
+              {
+                "key": "memory",
+                "label": "Memory"
+              },
+              {
+                "key": "network",
+                "label": "Network I/O"
+              }
+            ],
+            "@b-p": [
+              "selectedKeys",
+              "onSelect",
+              "onDeselect"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              191
+            ]
+          },
+          "joinKeys": {
+            "#is": "string:join",
+            "[]": 1,
+            "separator": ", ",
+            "~0": "##.filterMenu.selectedKeys",
+            "@b-p": [
+              "0",
+              "separator",
+              "#output"
+            ],
+            "@b-xyw": [
+              300,
+              36,
+              191
+            ]
+          },
+          "nonEmptyKeys": {
+            "#is": "if",
+            "~input": "##.joinKeys.#output",
+            "~then": "##.joinKeys.#output",
+            "else": "(none)",
+            "@b-p": [
+              "input",
+              "then",
+              "else",
+              "#output"
+            ],
+            "@b-xyw": [
+              516,
+              84,
+              191
+            ]
+          },
+          "multiReadoutText": {
+            "#is": "ui:text",
+            "type": "secondary",
+            "~content": {
+              "0": "Selected filters: ",
+              "#is": "string:join",
+              "[]": 2,
+              "~1": "##.##.nonEmptyKeys.#output",
+              "@b-p": [
+                "0",
+                "1"
+              ]
+            },
+            "@b-p": [
+              "content"
+            ],
+            "@b-xyw": [
+              756,
+              108,
+              215
+            ]
+          }
+        }
+      }
+    }
+  }
+}

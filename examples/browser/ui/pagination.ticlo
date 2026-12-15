@@ -94,7 +94,7 @@
             "@b-xyw": [
               36,
               84,
-              180
+              191
             ]
           },
           "readoutText": {
@@ -104,16 +104,16 @@
               "content"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              228
+              239
             ],
             "~content": {
-              "#is": "join",
-              "[]": 4,
               "0": "Page: ",
-              "~1": "##.##.pagination.current",
               "2": " | Page Size: ",
+              "#is": "string:join",
+              "[]": 4,
+              "~1": "##.##.pagination.current",
               "~3": "##.##.pagination.pageSizeOutput",
               "@b-p": [
                 "0",

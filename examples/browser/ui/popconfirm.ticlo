@@ -64,7 +64,7 @@
             "@b-xyw": [
               36,
               36,
-              180
+              191
             ],
             "#addon": [
               "#-popconfirm"
@@ -97,8 +97,8 @@
             ],
             "@b-xyw": [
               36,
-              192,
-              180
+              204,
+              191
             ]
           },
           "setConfirmState": {
@@ -107,14 +107,13 @@
             "~input0": "##.readoutTag.content",
             "target0": "Confirmed deletion!",
             "@b-p": [
-              "#call",
               "input0",
               "target0"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              240
+              239
             ]
           },
           "setCancelState": {
@@ -123,14 +122,13 @@
             "~input0": "##.readoutTag.content",
             "target0": "Cancelled deletion",
             "@b-p": [
-              "#call",
               "input0",
               "target0"
             ],
             "@b-xyw": [
-              288,
+              300,
               180,
-              240
+              239
             ]
           }
         }

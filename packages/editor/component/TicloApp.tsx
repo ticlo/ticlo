@@ -1,7 +1,7 @@
-import React, {useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode} from 'react';
+import React, {useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, ReactNode} from 'react';
 import {splitPathName, type ClientConn} from '@ticlo/core/editor.ts';
 import {ConfigProvider, theme} from 'antd';
-import {DragLayerContext} from 'rc-dock';
+import {DragLayerContext, WindowClassContext} from 'rc-dock';
 import {
   TicloCurrentFlowContext,
   TicloDefaultLibraryContext,
@@ -256,6 +256,10 @@ function useTicloContext(value: TicloLayoutContext) {
   return {currentFlow, wrappedLayoutContext, onKeyDown, onPaste};
 }
 
+export function getDockPopupContainer(trigger: HTMLElement) {
+  return trigger.closest<HTMLElement>('.ant-app') ?? trigger.ownerDocument.body;
+}
+
 export function TicloApp<Context extends TicloLayoutContext>({
   value,
   defaultLibrary = '#root',
@@ -267,14 +271,17 @@ export function TicloApp<Context extends TicloLayoutContext>({
   const cssVar = useContext(ConfigProvider.ConfigContext).theme?.cssVar;
   const themeClass = typeof cssVar === 'object' ? cssVar.key : 'css-var-root';
   const {token} = theme.useToken();
-  const initDragLayer = useCallback(
-    (layer: HTMLDivElement) => {
-      layer.classList.add(themeClass);
-      layer.style.fontFamily = token.fontFamily;
-      layer.style.color = 'var(--ant-color-text)';
-    },
-    [themeClass, token.fontFamily]
-  );
+  // DragDropDiv only needs the current theme when a drag starts. Keep its context stable.
+  const dragTheme = useRef<{themeClass: string; fontFamily: string}>(null);
+  useLayoutEffect(() => {
+    dragTheme.current = {themeClass, fontFamily: token.fontFamily};
+  }, [themeClass, token.fontFamily]);
+  const initDragLayer = useCallback((layer: HTMLDivElement) => {
+    const {themeClass, fontFamily} = dragTheme.current;
+    layer.classList.add(themeClass);
+    layer.style.fontFamily = fontFamily;
+    layer.style.color = 'var(--ant-color-text)';
+  }, []);
   const rootStyle: React.CSSProperties = useMemo(
     () => ({
       position: 'relative',
@@ -292,7 +299,7 @@ export function TicloApp<Context extends TicloLayoutContext>({
           <TicloLayoutContextType.Provider value={wrappedLayoutContext}>
             <div className={className} style={rootStyle} onKeyDown={onKeyDown} onPaste={onPaste}>
               <TicloDefaultLibraryContext.Provider value={defaultLibrary}>
-                {children}
+                <WindowClassContext.Provider value={`ant-app ${themeClass}`}>{children}</WindowClassContext.Provider>
               </TicloDefaultLibraryContext.Provider>
             </div>
           </TicloLayoutContextType.Provider>

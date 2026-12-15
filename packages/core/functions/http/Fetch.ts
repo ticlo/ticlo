@@ -5,8 +5,9 @@ import {globalFunctions} from '../../block/FunctionModule.ts';
 import {defaultConfigs, BlockMode} from '../../block/Descriptor.ts';
 import {httpRequest, type HttpClient} from './HttpClient.ts';
 
-export type RouteMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
-const methodList: RouteMethod[] = ['GET', 'POST', 'PUT', 'DELETE'];
+export type FetchMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+export type RouteMethod = FetchMethod;
+const methodList: FetchMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
 const responseTypeList = ['arraybuffer', 'blob', 'document', 'json', 'text'];
 
@@ -40,6 +41,9 @@ export class FetchFunction extends BaseFunction {
         client = httpClient;
       }
       const authContext = this._data.getValue('authContext');
+      const signal = this._abortController.signal;
+      let sawUploadProgress = false;
+      this._data.output(undefined, 'progress');
       return client
         .request({
           url,
@@ -50,9 +54,25 @@ export class FetchFunction extends BaseFunction {
           responseType: this._data.getValue('responseType') as ResponseType,
           withCredentials: Boolean(this._data.getValue('withCredentials')),
           ...(authContext !== undefined && {authContext}),
-          signal: this._abortController.signal,
+          signal,
+          onUploadProgress: (progressEvent) => {
+            if (signal.aborted) return;
+            const ratio =
+              progressEvent.total && progressEvent.total > 0
+                ? progressEvent.loaded / progressEvent.total
+                : typeof progressEvent.progress === 'number' && Number.isFinite(progressEvent.progress)
+                  ? progressEvent.progress
+                  : undefined;
+            if (ratio === undefined) return;
+            const percent = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+            sawUploadProgress = true;
+            this._data.output(percent, 'progress');
+          },
         })
         .then((response) => {
+          if (sawUploadProgress) {
+            this._data.output(100, 'progress');
+          }
           this._data.output(response.status, 'status');
           this._data.output({...response.headers}, 'responseHeaders');
           this._data.output(response.data);
@@ -84,6 +104,7 @@ export class FetchFunction extends BaseFunction {
   }
 
   cleanup(): void {
+    this._data.output(undefined, 'progress');
     this._data.output(undefined, 'status');
     this._data.output(undefined, 'responseHeaders');
     this._data.output(undefined);
@@ -113,6 +134,7 @@ globalFunctions.addFactory(
       {name: 'requestBody', type: 'any'},
       {name: 'withCredentials', type: 'toggle'},
       {name: 'responseType', type: 'select', options: responseTypeList},
+      {name: 'progress', type: 'number', readonly: true},
       {name: 'responseHeaders', type: 'object', readonly: true},
       {name: 'status', type: 'number', readonly: true},
       {name: '#output', type: 'any', readonly: true, pinned: true},
