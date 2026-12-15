@@ -68,7 +68,7 @@
             "@b-xyw": [
               36,
               84,
-              180
+              191
             ]
           },
           "readoutText": {
@@ -78,13 +78,13 @@
               "content"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              204
+              215
             ],
             "~content": {
-              "#is": "string:join",
               "0": "Selected interval: ",
+              "#is": "string:join",
               "~1": "##.##.segmented.value",
               "@b-p": [
                 "0",
@@ -102,8 +102,8 @@
             "value": "Designer",
             "@b-xyw": [
               36,
-              192,
-              180
+              204,
+              191
             ]
           }
         }

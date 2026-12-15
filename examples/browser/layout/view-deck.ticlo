@@ -24,7 +24,7 @@
         "@b-xyw": [
           36,
           36,
-          168
+          167
         ]
       },
       "switchButton": {
@@ -42,8 +42,8 @@
         ],
         "@b-xyw": [
           36,
-          120,
-          180
+          132,
+          167
         ]
       },
       "pageCounter": {
@@ -51,14 +51,13 @@
         "~#call": "##.switchButton.onClick",
         "modulo": 2,
         "@b-p": [
-          "#call",
           "modulo",
           "#output"
         ],
         "@b-xyw": [
-          288,
-          144,
-          180
+          252,
+          180,
+          167
         ]
       },
       "viewDeck": {
@@ -68,9 +67,9 @@
           "selectedIndex"
         ],
         "@b-xyw": [
-          540,
-          192,
-          180
+          468,
+          204,
+          167
         ],
         "#order": [
           "firstDiv",

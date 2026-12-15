@@ -24,7 +24,7 @@
         "@b-xyw": [
           36,
           36,
-          168
+          167
         ],
         "#order": [
           "title",
@@ -89,8 +89,8 @@
         ],
         "@b-xyw": [
           36,
-          120,
-          168
+          132,
+          167
         ]
       },
       "basicCard": {
@@ -98,8 +98,8 @@
         "title": "Searchable Transfer",
         "@b-xyw": [
           276,
-          120,
-          180
+          132,
+          191
         ],
         "#order": [
           "column"
@@ -132,7 +132,7 @@
             "@b-xyw": [
               36,
               36,
-              180
+              191
             ]
           },
           "joinKeys": {
@@ -146,9 +146,9 @@
               "#output"
             ],
             "@b-xyw": [
-              288,
+              300,
               60,
-              192
+              191
             ]
           },
           "readoutText": {
@@ -158,13 +158,13 @@
               "content"
             ],
             "@b-xyw": [
-              552,
+              564,
               60,
-              204
+              215
             ],
             "~content": {
-              "#is": "string:join",
               "0": "Target keys: ",
+              "#is": "string:join",
               "~1": "##.##.joinKeys.#output",
               "@b-p": [
                 "0",
@@ -179,8 +179,8 @@
         "title": "One-Way Mode",
         "@b-xyw": [
           276,
-          216,
-          180
+          228,
+          191
         ],
         "#order": [
           "transfer"

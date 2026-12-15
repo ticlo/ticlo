@@ -113,7 +113,7 @@
             "@b-xyw": [
               36,
               36,
-              210
+              215
             ]
           },
           "companionDeck": {
@@ -156,9 +156,9 @@
               "animation"
             ],
             "@b-xyw": [
-              320,
+              324,
               36,
-              210
+              215
             ]
           }
         }
@@ -187,7 +187,7 @@
             "@b-xyw": [
               36,
               156,
-              210
+              215
             ],
             "#order": [
               "general",
@@ -244,16 +244,16 @@
             "@b-xyw": [
               36,
               36,
-              210
+              215
             ]
           },
           "editStatusText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Last edit action: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Last edit action: ",
               "~1": "##.##.editableTabs.onEdit.data.action",
               "@b-p": [
                 "0",
@@ -264,9 +264,9 @@
               "content"
             ],
             "@b-xyw": [
-              320,
+              324,
               36,
-              210
+              215
             ]
           }
         }

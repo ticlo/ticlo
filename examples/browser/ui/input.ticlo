@@ -68,8 +68,8 @@
             ],
             "@b-xyw": [
               36,
-              192,
-              168
+              204,
+              167
             ],
             "style": {
               "gap": 8
@@ -126,7 +126,7 @@
             "@b-xyw": [
               36,
               84,
-              180
+              191
             ]
           },
           "readoutText": {
@@ -136,13 +136,13 @@
               "content"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              204
+              215
             ],
             "~content": {
-              "#is": "string:join",
               "0": "Current value: ",
+              "#is": "string:join",
               "~1": "##.##.affixInput.value",
               "@b-p": [
                 "0",

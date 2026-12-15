@@ -12,8 +12,8 @@
       "#is": "react:vertical",
       "@b-xyw": [
         36,
-        276,
-        168
+        36,
+        167
       ],
       "#order": [
         "header",
@@ -92,8 +92,8 @@
       ],
       "@b-xyw": [
         36,
-        36,
-        180
+        132,
+        167
       ],
       "icon": {
         "#is": "ui:icon",
@@ -111,8 +111,8 @@
       "shape": "circle",
       "@b-xyw": [
         36,
-        180,
-        180
+        228,
+        167
       ],
       "icon": {
         "#is": "ui:icon",
@@ -165,8 +165,8 @@
       "tooltip": "Back to Top",
       "@b-xyw": [
         36,
-        372,
-        168
+        324,
+        167
       ],
       "style": {
         "insetInlineEnd": 24,
@@ -179,14 +179,13 @@
       "~input0": "##.page.infoCard.column.statusTag.content",
       "target0": "Clicked Primary FloatButton",
       "@b-p": [
-        "#call",
         "input0",
         "target0"
       ],
       "@b-xyw": [
-        288,
+        276,
         36,
-        240
+        239
       ]
     },
     "setEditStatusState": {
@@ -195,14 +194,13 @@
       "~input0": "##.page.infoCard.column.statusTag.content",
       "target0": "Clicked Group Item: Edit",
       "@b-p": [
-        "#call",
         "input0",
         "target0"
       ],
       "@b-xyw": [
-        288,
+        276,
         180,
-        240
+        239
       ]
     },
     "setSaveStatusState": {
@@ -211,14 +209,13 @@
       "~input0": "##.page.infoCard.column.statusTag.content",
       "target0": "Clicked Group Item: Save",
       "@b-p": [
-        "#call",
         "input0",
         "target0"
       ],
       "@b-xyw": [
-        288,
+        276,
         324,
-        240
+        239
       ]
     }
   }

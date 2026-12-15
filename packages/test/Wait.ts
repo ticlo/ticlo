@@ -168,9 +168,11 @@ export class WaitFunction extends BaseFunction<Block> {
     return WAIT;
   }
 
-  cancel(_reason: EventType, _mode: BlockMode): boolean {
+  cancel(reason: EventType, _mode: BlockMode): boolean {
     this._clearTimers();
-    this._active = false;
+    if (reason !== EventType.VOID) {
+      this._active = false;
+    }
     this._completed = false;
     this._timedOut = false;
     return true;

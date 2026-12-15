@@ -26,7 +26,7 @@
         "@b-xyw": [
           36,
           36,
-          168
+          167
         ],
         "#order": [
           "title",
@@ -55,7 +55,7 @@
         "@b-xyw": [
           36,
           108,
-          168
+          167
         ],
         "#addon": [
           "#-theme"
@@ -137,8 +137,8 @@
         ],
         "@b-xyw": [
           36,
-          192,
-          192
+          204,
+          191
         ]
       },
       "darkCard": {
@@ -146,8 +146,8 @@
         "title": "Group 2: Shared Dark Purple Theme (cssVar.key: shared-dark-purple)",
         "@b-xyw": [
           300,
-          192,
-          180
+          204,
+          191
         ],
         "#addon": [
           "#-darkTheme"
@@ -206,8 +206,8 @@
         "title": "Group 3: Shared Dark Purple Theme (Reusing cssVar.key: shared-dark-purple)",
         "@b-xyw": [
           300,
-          288,
-          180
+          300,
+          191
         ],
         "#addon": [
           "#-darkTheme"
@@ -270,8 +270,8 @@
         "#is": "react:horizontal",
         "@b-xyw": [
           36,
-          288,
-          168
+          324,
+          167
         ],
         "#order": [
           "hintText",

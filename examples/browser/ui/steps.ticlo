@@ -90,7 +90,7 @@
             "@b-xyw": [
               36,
               36,
-              210
+              215
             ]
           },
           "wizardDeck": {
@@ -136,18 +136,18 @@
               "animation"
             ],
             "@b-xyw": [
-              320,
+              324,
               36,
-              210
+              215
             ]
           },
           "stepStatusText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Active step index: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Active step index: ",
               "~1": "##.##.wizardSteps.selectedIndex",
               "@b-p": [
                 "0",
@@ -158,9 +158,9 @@
               "content"
             ],
             "@b-xyw": [
-              320,
+              324,
               156,
-              210
+              215
             ]
           }
         }

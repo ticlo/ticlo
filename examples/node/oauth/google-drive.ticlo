@@ -51,7 +51,6 @@
       252
     ],
     "@b-p": [
-      "#call",
       "client",
       "url",
       "method",

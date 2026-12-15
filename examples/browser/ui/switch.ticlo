@@ -117,7 +117,7 @@
             "@b-xyw": [
               36,
               84,
-              168
+              167
             ]
           },
           "targetButton": {
@@ -131,8 +131,8 @@
             ],
             "@b-xyw": [
               276,
-              192,
-              168
+              204,
+              167
             ]
           },
           "labelText": {
@@ -144,11 +144,11 @@
             "@b-xyw": [
               276,
               36,
-              204
+              215
             ],
             "~content": {
-              "#is": "string:join",
               "0": "Disabled: ",
+              "#is": "string:join",
               "~1": "##.##.toggleSwitch.checked",
               "@b-p": [
                 "0",

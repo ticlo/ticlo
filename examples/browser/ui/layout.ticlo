@@ -109,7 +109,7 @@
               "@b-xyw": [
                 36,
                 36,
-                200
+                191
               ]
             },
             "bodyLayout": {
@@ -159,24 +159,24 @@
                 "content": "Ticlo UI Layout Footer"
               },
               "@b-xyw": [
-                290,
+                300,
                 36,
-                160
+                167
               ]
             },
             "@b-xyw": [
               36,
               36,
-              200
+              191
             ]
           },
           "statusText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Sider collapsed: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Sider collapsed: ",
               "~1": "##.##.appLayout.mainSider.collapsed",
               "@b-p": [
                 "0",
@@ -187,9 +187,9 @@
               "content"
             ],
             "@b-xyw": [
-              290,
+              300,
               36,
-              210
+              215
             ]
           }
         }

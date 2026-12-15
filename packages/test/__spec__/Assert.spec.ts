@@ -93,4 +93,63 @@ describe('AssertFunction', () => {
       root.destroy();
     }
   });
+
+  it('keeps wait-match active when re-called while waiting', async () => {
+    vi.useFakeTimers();
+    const root = new Root();
+    try {
+      const testCase = new FlowTestCase(root, root.getProperty('case'), 10000);
+      testCase.load({
+        '#is': '',
+        'assert0': {
+          '#is': 'test:assert',
+          '#mode': 'onCall',
+          'matchMode': 'wait-match',
+          'timeout': 0.2,
+          'actual0': 'initial',
+          'expect0': 'target',
+        },
+        'assertTimeout': {
+          '#is': 'test:assert',
+          '#mode': 'onCall',
+          'matchMode': 'wait-match',
+          'timeout': 0.1,
+          'actual0': 'initial',
+          'expect0': 'never',
+        },
+      });
+      const assertBlock = testCase.getValue('assert0') as any;
+      const assertTimeout = testCase.getValue('assertTimeout') as any;
+
+      // First #call puts both blocks into waiting state
+      assertBlock.updateValue('#call', true);
+      assertTimeout.updateValue('#call', true);
+      root.runAll();
+      expect(testCase.results.get(assertBlock)).toBe(TestState.RUNNING);
+      expect(testCase.results.get(assertTimeout)).toBe(TestState.RUNNING);
+
+      // Re-call while waiting (triggers Block._cancelFunction(EventType.VOID))
+      await vi.advanceTimersByTimeAsync(50);
+      assertBlock.updateValue('#call', {});
+      assertTimeout.updateValue('#call', {});
+      root.runAll();
+      expect(testCase.results.get(assertBlock)).toBe(TestState.RUNNING);
+      expect(testCase.results.get(assertTimeout)).toBe(TestState.RUNNING);
+
+      // Timeout block should still time out cleanly after re-call
+      await vi.advanceTimersByTimeAsync(110);
+      root.runAll();
+      expect(testCase.results.get(assertTimeout)).toBe(TestState.FAILED);
+      expect(testCase.getFailureDetails().some((d) => d.includes('assertTimeout[0]'))).toBe(true);
+
+      // Matching block should pass once actual0 matches (50ms + 110ms = 160ms < 200ms since re-call)
+      assertBlock.updateValue('actual0', 'target');
+      root.runAll();
+      expect(testCase.results.get(assertBlock)).toBe(TestState.PASSED);
+
+      testCase.destroy();
+    } finally {
+      root.destroy();
+    }
+  });
 });

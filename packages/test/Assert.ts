@@ -269,9 +269,11 @@ export class AssertFunction extends BaseFunction<Block> {
     }
   }
 
-  cancel(_reason: EventType, _mode: BlockMode): boolean {
+  cancel(reason: EventType, _mode: BlockMode): boolean {
     this._clearWaitTimer();
-    this._waitActive = false;
+    if (reason !== EventType.VOID) {
+      this._waitActive = false;
+    }
     this._waitTimedOut = false;
     return true;
   }

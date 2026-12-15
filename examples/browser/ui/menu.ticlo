@@ -101,7 +101,7 @@
             "@b-xyw": [
               36,
               36,
-              200
+              191
             ]
           },
           "mapMenuIndex": {
@@ -119,9 +119,9 @@
               "#output"
             ],
             "@b-xyw": [
-              290,
+              300,
               36,
-              180
+              191
             ]
           },
           "pageDeck": {
@@ -176,18 +176,18 @@
               "animation"
             ],
             "@b-xyw": [
-              520,
+              516,
               84,
-              200
+              191
             ]
           },
           "selectedKeyText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "selectedKey: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "selectedKey: ",
               "~1": "##.##.topMenu.selectedKey",
               "@b-p": [
                 "0",
@@ -198,9 +198,9 @@
               "content"
             ],
             "@b-xyw": [
-              520,
+              516,
               204,
-              200
+              191
             ]
           }
         }
@@ -235,7 +235,7 @@
             "@b-xyw": [
               36,
               36,
-              180
+              191
             ]
           },
           "sidebarMenu": {
@@ -300,18 +300,18 @@
               "onOpenChange"
             ],
             "@b-xyw": [
-              280,
+              276,
               36,
-              210
+              215
             ]
           },
           "sidebarReadoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Sidebar selectedKey: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Sidebar selectedKey: ",
               "~1": "##.##.sidebarMenu.selectedKey",
               "@b-p": [
                 "0",
@@ -322,9 +322,9 @@
               "content"
             ],
             "@b-xyw": [
-              550,
+              540,
               36,
-              210
+              215
             ]
           }
         }
@@ -383,7 +383,7 @@
             "@b-xyw": [
               36,
               36,
-              200
+              191
             ]
           },
           "joinKeys": {
@@ -397,9 +397,9 @@
               "#output"
             ],
             "@b-xyw": [
-              290,
+              300,
               36,
-              180
+              191
             ]
           },
           "nonEmptyKeys": {
@@ -414,18 +414,18 @@
               "#output"
             ],
             "@b-xyw": [
-              520,
+              516,
               84,
-              180
+              191
             ]
           },
           "multiReadoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Selected filters: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Selected filters: ",
               "~1": "##.##.nonEmptyKeys.#output",
               "@b-p": [
                 "0",
@@ -436,9 +436,9 @@
               "content"
             ],
             "@b-xyw": [
-              750,
+              756,
               108,
-              220
+              215
             ]
           }
         }

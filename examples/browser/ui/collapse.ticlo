@@ -94,7 +94,7 @@
             "@b-xyw": [
               36,
               36,
-              200
+              215
             ]
           },
           "joinKeys": {
@@ -108,18 +108,18 @@
               "#output"
             ],
             "@b-xyw": [
-              290,
+              300,
               36,
-              200
+              191
             ]
           },
           "openKeysText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Open panels: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Open panels: ",
               "~1": "##.##.joinKeys.#output",
               "@b-p": [
                 "0",
@@ -130,9 +130,9 @@
               "content"
             ],
             "@b-xyw": [
-              550,
+              540,
               36,
-              200
+              191
             ]
           }
         }
@@ -185,16 +185,16 @@
             "@b-xyw": [
               36,
               36,
-              200
+              215
             ]
           },
           "faqReadoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Accordion activeKey: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Accordion activeKey: ",
               "~1": "##.##.faqCollapse.activeKey",
               "@b-p": [
                 "0",
@@ -207,7 +207,7 @@
             "@b-xyw": [
               300,
               36,
-              210
+              215
             ]
           },
           "ghostCollapse": {
@@ -234,8 +234,8 @@
             },
             "@b-xyw": [
               36,
-              156,
-              200
+              180,
+              215
             ]
           }
         }

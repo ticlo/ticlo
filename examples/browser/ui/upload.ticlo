@@ -41,8 +41,8 @@
      ],
      "@b-xyw": [
       36,
-      48,
-      160
+      36,
+      167
      ]
     },
     "#is": "",
@@ -52,9 +52,9 @@
       "#return"
      ],
      "@b-xyw": [
-      560,
-      192,
-      160
+      636,
+      180,
+      167
      ],
      "~#return": "##.delayBlock.#output"
     },
@@ -66,9 +66,9 @@
       "#output"
      ],
      "@b-xyw": [
-      390,
-      144,
-      150
+      444,
+      132,
+      143
      ],
      "delay": 0.02,
      "~input": "##.responseObject.#output"
@@ -96,9 +96,9 @@
       "#output"
      ],
      "@b-xyw": [
-      220,
-      72,
-      150
+      252,
+      60,
+      143
      ],
      "uploaded": true,
      "~name": "##.#inputs.name",
@@ -151,15 +151,20 @@
       "#output"
      ],
      "@b-xyw": [
-      280,
-      40,
-      180
+      252,
+      36,
+      191
      ],
      "indent": 2,
      "~input": "##.uploadForm.submittedValues"
     },
     "submittedReadout": {
      "#is": "ui:text",
+     "@b-xyw": [
+      492,
+      36,
+      191
+     ],
      "style": {
       "background": "rgba(0, 0, 0, 0.03)",
       "borderRadius": 6,
@@ -184,6 +189,11 @@
     "title": "Local Form Upload (ui:form-item + ui:upload)",
     "uploadForm": {
      "#is": "ui:form",
+     "@b-xyw": [
+      36,
+      36,
+      167
+     ],
      "#optional": [
       "submittedValues",
       "onFinish"
@@ -275,8 +285,8 @@
   }
  },
  "@b-xyw": [
-  48,
-  48,
-  160
+  36,
+  36,
+  167
  ]
 }

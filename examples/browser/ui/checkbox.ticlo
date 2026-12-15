@@ -116,7 +116,7 @@
             "@b-xyw": [
               36,
               36,
-              180
+              191
             ]
           },
           "childrenCheckboxGroup": {
@@ -127,7 +127,7 @@
             "@b-xyw": [
               36,
               156,
-              180
+              191
             ],
             "#order": [
               "checkbox1",
@@ -162,9 +162,9 @@
               "#output"
             ],
             "@b-xyw": [
-              288,
+              300,
               36,
-              192
+              191
             ]
           },
           "readoutText": {
@@ -174,13 +174,13 @@
               "content"
             ],
             "@b-xyw": [
-              552,
+              564,
               36,
-              216
+              215
             ],
             "~content": {
-              "#is": "string:join",
               "0": "Options group selected: ",
+              "#is": "string:join",
               "~1": "##.##.joinSelected.#output",
               "@b-p": [
                 "0",

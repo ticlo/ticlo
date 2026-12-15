@@ -1,222 +1,101 @@
 {
   "#is": "",
   "#main": {
-    "#is": "ui:space",
-    "#order": [
-      "countText",
-      "incButton"
+    "#is": "ui:button",
+    "#optional": [
+      "onClick"
     ],
-    "orientation": "vertical",
-    "style": {
-      "padding": 16
-    },
-    "countState": {
-      "#is": "",
-      "#custom": [
-        {
-          "name": "count",
-          "type": "number",
-          "default": 0
-        },
-        {
-          "name": "disabled",
-          "type": "toggle",
-          "default": false
-        }
-      ],
-      "@b-p": [
-        "count",
-        "disabled"
-      ],
-      "@b-xyw": [
-        36,
-        36,
-        168
-      ],
-      "count": 0,
-      "disabled": false
-    },
-    "incButton": {
-      "#is": "ui:button",
-      "#optional": [
-        "onClick"
-      ],
-      "@b-p": [
-        "content",
-        "disabled",
-        "onClick"
-      ],
-      "@b-xyw": [
-        36,
-        156,
-        168
-      ],
-      "content": "Increment",
-      "type": "primary",
-      "~disabled": "##.countState.disabled"
-    },
-    "addCount": {
-      "#is": "add",
-      "#mode": "onCall",
-      "@b-p": [
-        "#call",
-        "0",
-        "1",
-        "#output",
-        "#emit"
-      ],
-      "@b-xyw": [
-        252,
-        108,
-        168
-      ],
-      "1": 1,
-      "~#call": "##.incButton.onClick",
-      "~0": "##.countState.count"
-    },
-    "setCountState": {
-      "#is": "set-state",
-      "#mode": "onCall",
-      "@b-p": [
-        "#call",
-        "input0",
-        "target0"
-      ],
-      "@b-xyw": [
-        468,
-        84,
-        180
-      ],
-      "~#call": "##.addCount.#emit",
-      "~input0": "##.countState.count",
-      "~target0": "##.addCount.#output"
-    },
-    "countText": {
-      "#is": "ui:text",
-      "@b-p": [
-        "content"
-      ],
-      "@b-xyw": [
-        252,
-        24,
-        204
-      ],
-      "~content": {
-        "#is": "string:join",
-        "@b-p": [
-          "0",
-          "1"
-        ],
-        "0": "Count: ",
-        "~1": "##.##.countState.count"
-      }
-    }
+    "@b-p": [
+      "content",
+      "disabled",
+      "onClick"
+    ],
+    "@b-xyw": [
+      36,
+      156,
+      167
+    ],
+    "content": "Click Me",
+    "disabled": false,
+    "type": "primary"
   },
-  "assertInitialDom": {
+  "assertInitialButton": {
     "#is": "test:assert-dom",
     "#mode": "onLoad",
     "@b-p": [
       "target",
       "text",
-      "#emit"
+      "disabled"
     ],
     "@b-xyw": [
-      36,
-      36,
-      192
+      444,
+      156,
+      191
     ],
-    "text": "Count: 0",
-    "~target": "##.#main.countText"
+    "disabled": false,
+    "text": "Click Me",
+    "~target": "##.#main"
   },
-  "clickIncrement": {
+  "clickButton": {
     "#is": "test:click",
     "#mode": "onCall",
     "@b-p": [
-      "#call",
       "target",
-      "action",
-      "#emit"
+      "action"
     ],
-    "@b-xyw": [
-      276,
-      36,
-      192
-    ],
+    "@b-xyw": "assertInitialButton",
     "action": "click",
-    "~#call": "##.assertInitialDom.#emit",
-    "~target": "##.#main.incButton"
+    "~#call": "##.assertInitialButton.#emit",
+    "~target": "##.#main"
   },
-  "assertUpdatedDom": {
-    "#is": "test:assert-dom",
-    "#mode": "onCall",
-    "@b-p": [
-      "#call",
-      "target",
-      "text",
-      "#emit"
-    ],
-    "@b-xyw": [
-      516,
-      36,
-      192
-    ],
-    "text": "Count: 1",
-    "~#call": "##.clickIncrement.#emit",
-    "~target": "##.#main.countText"
-  },
-  "assertStateCount": {
+  "assertClickCount": {
     "#is": "test:assert",
     "#mode": "onCall",
     "#sync": true,
     "@b-p": [
-      "#call",
       "actual0",
-      "expect0",
-      "#emit"
+      "expect0"
     ],
-    "@b-xyw": [
-      756,
-      36,
-      180
-    ],
+    "@b-xyw": "clickButton",
     "expect0": 1,
     "matchMode": "always-match",
-    "~#call": "##.assertUpdatedDom.#emit",
-    "~actual0": "##.#main.countState.count"
+    "~#call": "##.clickButton.#emit",
+    "~actual0": "##.clickCounter.#output"
   },
-  "disableButtonState": {
+  "disableButton": {
     "#is": "set-state",
     "#mode": "onCall",
     "@b-p": [
-      "#call",
       "input0",
-      "target0",
-      "#emit"
+      "target0"
     ],
-    "@b-xyw": [
-      984,
-      36,
-      180
-    ],
+    "@b-xyw": "assertClickCount",
     "target0": true,
-    "~#call": "##.assertStateCount.#emit",
-    "~input0": "##.#main.countState.disabled"
+    "~#call": "##.assertClickCount.#emit",
+    "~input0": "##.#main.disabled"
   },
-  "assertButtonDisabled": {
+  "assertDisabledButton": {
     "#is": "test:assert-dom",
     "#mode": "onCall",
     "@b-p": [
-      "#call",
       "target",
       "disabled"
     ],
-    "@b-xyw": [
-      1212,
-      36,
-      192
-    ],
+    "@b-xyw": "disableButton",
     "disabled": true,
-    "~#call": "##.disableButtonState.#emit",
-    "~target": "##.#main.incButton"
+    "~#call": "##.disableButton.#emit",
+    "~target": "##.#main"
+  },
+  "clickCounter": {
+    "#is": "counter",
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      143
+    ],
+    "~#call": "##.#main.onClick"
   }
 }

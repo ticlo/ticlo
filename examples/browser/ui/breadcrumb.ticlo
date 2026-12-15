@@ -87,7 +87,7 @@
             "@b-xyw": [
               36,
               36,
-              210
+              215
             ]
           },
           "pageDeck": {
@@ -133,18 +133,18 @@
               "animation"
             ],
             "@b-xyw": [
-              320,
+              324,
               36,
-              210
+              215
             ]
           },
           "statusText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "selectedIndex: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "selectedIndex: ",
               "~1": "##.##.navBreadcrumb.selectedIndex",
               "@b-p": [
                 "0",
@@ -155,9 +155,9 @@
               "content"
             ],
             "@b-xyw": [
-              320,
+              324,
               156,
-              210
+              215
             ]
           }
         }
@@ -221,16 +221,16 @@
             "@b-xyw": [
               36,
               36,
-              210
+              215
             ]
           },
           "menuReadoutText": {
             "#is": "ui:text",
             "type": "secondary",
             "~content": {
+              "0": "Last menu item: ",
               "#is": "string:join",
               "[]": 2,
-              "0": "Last menu item: ",
               "~1": "##.##.menuBreadcrumb.onMenuClick.data.key",
               "@b-p": [
                 "0",
@@ -241,9 +241,9 @@
               "content"
             ],
             "@b-xyw": [
-              320,
+              324,
               36,
-              210
+              215
             ]
           }
         }

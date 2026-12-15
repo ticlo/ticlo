@@ -2,7 +2,7 @@ import React, {
   cloneElement,
   isValidElement,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type CSSProperties,
@@ -47,7 +47,7 @@ function TicloPageView<T extends TicloPageProps = TicloPageProps>({block, contex
     [isRuntimeFlowRoot, runtimeElementMap, rootContext]
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isRuntimeFlowRoot && runtimeElementMap) {
       return registerFlowElementMap(block, runtimeElementMap);
     }
