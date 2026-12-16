@@ -4,7 +4,8 @@
     "#is": "react:vertical",
     "#order": [
       "stringKeyDeck",
-      "indexSwitchDeck"
+      "indexSwitchDeck",
+      "orderedContentDeck"
     ],
     "@b-p": [],
     "@b-xyw": [
@@ -244,6 +245,162 @@
         "~#call": "##.setIdxOob.#emit",
         "~target": "##",
         "text": ""
+      }
+    },
+    "orderedContentDeck": {
+      "#is": "react:view-deck",
+      "#order": [
+        "missing",
+        "first",
+        "second"
+      ],
+      "content": "Content",
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          191
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          180,
+          191
+        ]
+      },
+      "@b-p": [
+        "selectedIndex",
+        "content",
+        "#order"
+      ],
+      "@b-xyw": [
+        132,
+        396,
+        167
+      ],
+      "assertFirst": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "~target": "##",
+        "text": "First",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          276,
+          36,
+          215
+        ]
+      },
+      "selectContent": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "~#call": "##.assertFirst.#emit",
+        "~input0": "##.selectedIndex",
+        "target0": 2,
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertFirst"
+      },
+      "assertContent": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.selectContent.#emit",
+        "~target": "##",
+        "text": "Content",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": "selectContent"
+      },
+      "clearContent": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "~#call": "##.assertContent.#emit",
+        "~input0": "##.content",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertContent"
+      },
+      "assertEmpty": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.clearContent.#emit",
+        "~target": "##",
+        "text": "",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": "clearContent"
+      },
+      "selectSecond": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "~#call": "##.assertEmpty.#emit",
+        "~input0": "##.selectedIndex",
+        "target0": 1,
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertEmpty"
+      },
+      "assertSecond": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.selectSecond.#emit",
+        "~target": "##",
+        "text": "Second",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": "selectSecond"
+      },
+      "reverseOrder": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "~#call": "##.assertSecond.#emit",
+        "~input0": "##.#order",
+        "target0": [
+          "second",
+          "first"
+        ],
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertSecond"
+      },
+      "assertReordered": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.reverseOrder.#emit",
+        "~target": "##",
+        "text": "First",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": "reverseOrder"
       }
     }
   }

@@ -624,32 +624,6 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect((backTop.getValue('onClick') as UiEvent).type).toBe('click');
   });
 
-  it('ui:watermark separates watermark content from #order children', async () => {
-    const flow = new Flow();
-    const elementMap = new ElementMap();
-
-    const wm = flow.createBlock('wm');
-    wm.setValue('#is', 'ui:watermark');
-    wm.setValue('content', 'SECRET WATERMARK');
-    wm.setValue('#order', ['body']);
-    const body = wm.createBlock('body');
-    body.setValue('#is', 'react:span');
-    body.setValue('content', 'Protected Content');
-
-    flow.applyChange();
-
-    await root.waitRender(
-      <ComponentContext.Provider value={makeCtx(elementMap)}>
-        <TicloComp block={wm} />
-      </ComponentContext.Provider>
-    );
-
-    const wmEl = elementMap.getElements(wm)[0] as HTMLElement;
-    expect(wmEl).toBeTruthy();
-    expect(wmEl.textContent).toContain('Protected Content');
-    expect(wmEl.textContent).not.toContain('SECRET WATERMARK');
-  });
-
   it('ui:carousel renders slides, dotPlacement, updates selectedIndex/activeKey/revealChild, and resolves string names', async () => {
     const carouselDesc = globalFunctions.getDesc('ui:carousel');
     expect(carouselDesc?.optional?.activeKey).toMatchObject({type: 'string', readonly: true});

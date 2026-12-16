@@ -79,39 +79,6 @@ describe('MapFunction Thread', function () {
     flow.deleteValue('b');
   });
 
-  it('input object', async function () {
-    const flow = new Flow();
-
-    const data = {
-      v1: {v: 1},
-      v2: {v: 2},
-      v3: {v: 3},
-    };
-
-    flow.setValue('a', data);
-
-    const bBlock = flow.createBlock('b');
-
-    bBlock._load({
-      '#is': 'map',
-      'thread': 1,
-      '~input': '##.a',
-      'use': {
-        '#is': {
-          '#is': '',
-          '#outputs': {'#is': '', '~v': '##.#inputs.v'},
-        },
-      },
-    });
-
-    Root.run();
-    const output = await bBlock.waitValue('#output');
-    expect(output).toEqual(data);
-
-    // delete flow;
-    flow.deleteValue('b');
-  });
-
   it('change use', async function () {
     const flow = new Flow();
 

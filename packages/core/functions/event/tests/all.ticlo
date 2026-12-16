@@ -1,0 +1,408 @@
+{
+  "#is": "",
+  "defaultEvents": {
+    "#is": "event:all",
+    "[]": 3,
+    "@b-p": [
+      "[]",
+      "0",
+      "1",
+      "2",
+      "reset",
+      "orderMode",
+      "order",
+      "#emit"
+    ],
+    "@b-xyw": [
+      36,
+      324,
+      191
+    ]
+  },
+  "firstEvents": {
+    "#is": "event:all",
+    "[]": 3,
+    "~0": "##.defaultEvents.0",
+    "~1": "##.defaultEvents.1",
+    "~2": "##.defaultEvents.2",
+    "~reset": "##.defaultEvents.reset",
+    "orderMode": "first",
+    "@b-p": [
+      "[]",
+      "0",
+      "1",
+      "2",
+      "reset",
+      "orderMode",
+      "order",
+      "#emit"
+    ],
+    "@b-xyw": [
+      324,
+      36,
+      215
+    ]
+  },
+  "lastEvents": {
+    "#is": "event:all",
+    "[]": 3,
+    "~0": "##.defaultEvents.0",
+    "~1": "##.defaultEvents.1",
+    "~2": "##.defaultEvents.2",
+    "~reset": "##.defaultEvents.reset",
+    "orderMode": "last",
+    "@b-p": [
+      "[]",
+      "0",
+      "1",
+      "2",
+      "reset",
+      "orderMode",
+      "order",
+      "#emit"
+    ],
+    "@b-xyw": [
+      324,
+      324,
+      215
+    ]
+  },
+  "allEvents": {
+    "#is": "event:all",
+    "[]": 3,
+    "~0": "##.defaultEvents.0",
+    "~1": "##.defaultEvents.1",
+    "~2": "##.defaultEvents.2",
+    "~reset": "##.defaultEvents.reset",
+    "orderMode": "all",
+    "@b-p": [
+      "[]",
+      "0",
+      "1",
+      "2",
+      "reset",
+      "orderMode",
+      "order"
+    ],
+    "@b-xyw": [
+      324,
+      612,
+      215
+    ]
+  },
+  "completionCount": {
+    "#is": "counter",
+    "#mode": "onCall",
+    "#sync": true,
+    "~#call": "##.allEvents.#emit",
+    "@b-p": [
+      "#sync",
+      "#output"
+    ],
+    "@b-xyw": "allEvents"
+  },
+  "orderUpdates": {
+    "#is": "counter",
+    "#mode": "onCall",
+    "#sync": true,
+    "~#call": "##.allEvents.order",
+    "@b-p": [
+      "#sync",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      756,
+      191
+    ]
+  },
+  "assertInitial": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.allEvents.order",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      876,
+      36,
+      239
+    ]
+  },
+  "repeatBeforeCompletion": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertInitial.#emit",
+    "[]": 4,
+    "~input0": "##.defaultEvents.1",
+    "target0": {},
+    "~input1": "##.defaultEvents.0",
+    "target1": {},
+    "~input2": "##.defaultEvents.1",
+    "target2": {},
+    "~input3": "##.defaultEvents.2",
+    "target3": false,
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1",
+      "input2",
+      "target2",
+      "input3",
+      "target3"
+    ],
+    "@b-xyw": "assertInitial"
+  },
+  "assertProgress": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.repeatBeforeCompletion.#emit",
+    "[]": 9,
+    "~actual0": "##.defaultEvents.order",
+    "~actual1": "##.firstEvents.order",
+    "~actual2": "##.lastEvents.order",
+    "~actual3": "##.allEvents.order",
+    "expect3": [
+      1,
+      0,
+      1
+    ],
+    "~actual4": "##.defaultEvents.#emit",
+    "~actual5": "##.firstEvents.#emit",
+    "~actual6": "##.lastEvents.#emit",
+    "~actual7": "##.allEvents.#emit",
+    "~actual8": "##.orderUpdates.#output",
+    "expect8": 3,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5",
+      "actual6",
+      "expect6",
+      "actual7",
+      "expect7",
+      "actual8",
+      "expect8"
+    ],
+    "@b-xyw": "repeatBeforeCompletion"
+  },
+  "completeAndRepeat": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertProgress.#emit",
+    "[]": 4,
+    "~input0": "##.defaultEvents.2",
+    "target0": {},
+    "~input1": "##.defaultEvents.0",
+    "target1": {},
+    "~input2": "##.defaultEvents.1",
+    "target2": {},
+    "~input3": "##.defaultEvents.2",
+    "target3": {},
+    "async": true,
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1",
+      "input2",
+      "target2",
+      "input3",
+      "target3",
+      "async"
+    ],
+    "@b-xyw": "assertProgress"
+  },
+  "assertSingleCompletion": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.completeAndRepeat.#emit",
+    "[]": 10,
+    "~actual0": "##.defaultEvents.order",
+    "~actual1": "##.firstEvents.order",
+    "expect1": [
+      1,
+      0,
+      2
+    ],
+    "~actual2": "##.lastEvents.order",
+    "expect2": [
+      0,
+      1,
+      2
+    ],
+    "~actual3": "##.allEvents.order",
+    "expect3": [
+      1,
+      0,
+      1,
+      2
+    ],
+    "~actual4": "##.defaultEvents.#emit.type",
+    "expect4": "complete",
+    "~actual5": "##.firstEvents.#emit.type",
+    "expect5": "complete",
+    "~actual6": "##.lastEvents.#emit.type",
+    "expect6": "complete",
+    "~actual7": "##.allEvents.#emit.type",
+    "expect7": "complete",
+    "~actual8": "##.completionCount.#output",
+    "expect8": 1,
+    "~actual9": "##.orderUpdates.#output",
+    "expect9": 4,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5",
+      "actual6",
+      "expect6",
+      "actual7",
+      "expect7",
+      "actual8",
+      "expect8",
+      "actual9",
+      "expect9"
+    ],
+    "@b-xyw": "completeAndRepeat"
+  },
+  "resetEvents": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertSingleCompletion.#emit",
+    "~input0": "##.defaultEvents.reset",
+    "target0": {},
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertSingleCompletion"
+  },
+  "assertReset": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.resetEvents.#emit",
+    "[]": 4,
+    "~actual0": "##.defaultEvents.order",
+    "~actual1": "##.firstEvents.order",
+    "~actual2": "##.lastEvents.order",
+    "~actual3": "##.allEvents.order",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": "resetEvents"
+  },
+  "resetDuringProgress": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertReset.#emit",
+    "[]": 4,
+    "~input0": "##.defaultEvents.2",
+    "target0": {},
+    "~input1": "##.defaultEvents.reset",
+    "target1": {},
+    "~input2": "##.defaultEvents.0",
+    "target2": {},
+    "~input3": "##.defaultEvents.1",
+    "target3": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1",
+      "input2",
+      "target2",
+      "input3",
+      "target3"
+    ],
+    "@b-xyw": "assertReset"
+  },
+  "assertRestarted": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.resetDuringProgress.#emit",
+    "[]": 5,
+    "~actual0": "##.defaultEvents.order",
+    "~actual1": "##.firstEvents.order",
+    "~actual2": "##.lastEvents.order",
+    "~actual3": "##.allEvents.order",
+    "expect3": [
+      0,
+      1
+    ],
+    "~actual4": "##.completionCount.#output",
+    "expect4": 1,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": "resetDuringProgress"
+  },
+  "finishNewRound": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertRestarted.#emit",
+    "~input0": "##.defaultEvents.2",
+    "target0": {},
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertRestarted"
+  },
+  "assertCompletedAgain": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.finishNewRound.#emit",
+    "[]": 2,
+    "~actual0": "##.allEvents.order",
+    "expect0": [
+      0,
+      1,
+      2
+    ],
+    "~actual1": "##.completionCount.#output",
+    "expect1": 2,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": "finishNewRound"
+  }
+}

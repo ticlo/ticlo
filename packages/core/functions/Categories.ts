@@ -95,6 +95,13 @@ globalFunctions.addCategory({
 });
 
 globalFunctions.addCategory({
+  id: 'event',
+  name: 'event',
+  icon: 'svg:code-branch',
+  color: '1bb',
+});
+
+globalFunctions.addCategory({
   id: 'table',
   name: 'table',
   icon: 'antd:table',

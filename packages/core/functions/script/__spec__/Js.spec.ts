@@ -5,19 +5,6 @@ import {shouldReject, shouldTimeout} from '../../../util/test-util.ts';
 import '../Js.ts';
 
 describe('Js', function () {
-  it('basic', function () {
-    const flow = new Flow();
-
-    const aBlock = flow.createBlock('a');
-
-    aBlock.setValue('#is', 'js');
-    aBlock.setValue('script', 'this["out1"] = this["in1"]');
-    aBlock.setValue('in1', 321);
-    Root.run();
-
-    expect(aBlock.getValue('out1')).toBe(321);
-  });
-
   it('nested function', function () {
     const flow = new Flow();
 

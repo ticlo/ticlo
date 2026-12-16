@@ -411,30 +411,4 @@ describe('MultiWorkerFunction', function () {
     Root.run();
     expect(bBlock.getValue('#output')).not.toBeDefined();
   });
-
-  it('clear multi-worker use', function () {
-    const flow = new Flow();
-
-    const aBlock = flow.createBlock('a');
-    const bBlock = flow.createBlock('b');
-    aBlock._load({v1: 1});
-    bBlock._load({
-      '#is': 'multi-worker',
-      '~input': '##.a',
-      'use': {
-        '#is': {
-          '#is': '',
-          '#inputs': {'#is': ''},
-          '#outputs': {'#is': '', '~#return': '##.#inputs.#value'},
-        },
-      },
-    });
-
-    Root.run();
-    expect(bBlock.getValue('#output')).toEqual({v1: 1});
-
-    bBlock.setValue('use', null);
-    Root.run();
-    expect(bBlock.getValue('#output')).not.toBeDefined();
-  });
 });

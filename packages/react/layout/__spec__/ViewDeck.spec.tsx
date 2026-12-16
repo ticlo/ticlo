@@ -192,26 +192,12 @@ describe('View Deck', () => {
     expect(flow.save()).toEqual(saved);
   });
 
-  it('indexes the same content and ordered Blocks as other containers', async () => {
+  it('renders only the first available child when #order starts with a missing entry', async () => {
     const deck = createDeck();
     deck.setValue('content', 'Content');
     deck.setValue('#order', ['missing', 'first', 'second']);
     await root.waitRender(<TicloComp block={deck} />);
-    expect(root.div.textContent).toBe('First');
     expect(rendered).toEqual([deck.getValue('first')]);
-
-    deck.updateValue('selectedIndex', 2);
-    await root.waitRender();
-    expect(root.div.textContent).toBe('Content');
-    deck.setValue('content', undefined);
-    await root.waitRender();
-    expect(root.div.textContent).toBe('');
-    deck.updateValue('selectedIndex', 1);
-    await root.waitRender();
-    expect(root.div.textContent).toBe('Second');
-    deck.setValue('#order', ['second', 'first']);
-    await root.waitRender();
-    expect(root.div.textContent).toBe('First');
   });
 
   it('renders and watches children forwarded through a worker, including unmounted worker dataflow', async () => {

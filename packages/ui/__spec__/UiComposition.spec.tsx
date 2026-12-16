@@ -735,42 +735,25 @@ describe('ui container composition and designer usability', () => {
     expect(logOnlyEl.style.position).toBe('absolute');
   });
 
-  it('syncs unbound ui:checkbox checked value when toggled via UI click and re-edited externally', async () => {
+  it('saves an external checkbox edit equal to the current runtime value', async () => {
     const flow = new Flow();
-    const elementMap = new ElementMap();
     const cb = flow.createBlock('cb');
     cb.setValue('#is', 'ui:checkbox');
-    cb.setValue('content', 'Agree');
     cb.setValue('checked', true);
 
-    await root.waitRender(
-      <ComponentContext.Provider
-        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
-      >
-        <TicloComp block={cb} />
-      </ComponentContext.Provider>
-    );
-
-    const cbEl = elementMap.getElements(cb)[0] as HTMLElement;
-    const cbInput = cbEl.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    expect(cbInput.checked).toBe(true);
-    expect(cb.getValue('checked')).toBe(true);
-
+    await root.waitRender(<TicloComp block={cb} />);
+    const cbInput = root.div.querySelector('input[type="checkbox"]') as HTMLInputElement;
     await act(async () => {
       cbInput.click();
     });
-    expect(cbInput.checked).toBe(false);
     expect(cb.getValue('checked')).toBe(false);
+    expect(flow.save().cb).toMatchObject({checked: true});
 
     cb.setValue('checked', false);
     await root.waitRender();
     expect(cbInput.checked).toBe(false);
-    expect(cb.getValue('checked')).toBe(false);
-
-    cb.setValue('checked', true);
-    await root.waitRender();
-    expect(cbInput.checked).toBe(true);
-    expect(cb.getValue('checked')).toBe(true);
+    expect(flow.save().cb).toMatchObject({checked: false});
+    flow.destroy();
   });
 
   it('applies ui:tooltip and ui:theme addons attached to custom worker components', async () => {

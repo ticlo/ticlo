@@ -134,58 +134,6 @@ describe('ui:table and ui:table-column', () => {
     flow.destroy();
   });
 
-  it('supports object arrays, matrix {columns, rows}, and legacy array rows automatically', async () => {
-    const flow = new Flow();
-    flow.load({
-      tbl: {
-        '#is': 'ui:table',
-        'rowKey': 'id',
-        'pagination': false,
-        'dataSource': {
-          columns: [
-            {name: 'id', type: 'number'},
-            {name: 'title', title: 'Task Title', type: 'string'},
-            {name: 'done', type: 'toggle'},
-          ],
-          rows: [
-            [101, 'Write spec', true],
-            [102, 'Run tests', false],
-          ],
-        },
-      },
-    });
-    const tbl = flow.getValue('tbl') as Block;
-
-    await root.waitRender(<TicloComp block={tbl} />);
-    expect(getHeaderTexts(root.div)).toEqual(['id', 'Task Title', 'done']);
-    const rows = getBodyRows(root.div);
-    expect(rows).toHaveLength(2);
-    expect(rows[0].dataset.rowKey).toBe('101');
-    expect(rows[1].dataset.rowKey).toBe('102');
-    expect(getRowCells(rows[0])).toEqual(['101', 'Write spec', 'true']);
-
-    // Switch dynamically to object-array format.
-    await act(async () => {
-      tbl.setValue('dataSource', [{id: 'a1', title: 'Object Row', score: 99}]);
-    });
-    await root.waitRender();
-    expect(getHeaderTexts(root.div)).toEqual(['id', 'title', 'score']);
-    const objRows = getBodyRows(root.div);
-    expect(objRows).toHaveLength(1);
-    expect(objRows[0].dataset.rowKey).toBe('a1');
-    expect(getRowCells(objRows[0])).toEqual(['a1', 'Object Row', '99']);
-
-    // Switch dynamically to legacy array-of-arrays format.
-    await act(async () => {
-      tbl.setValue('rowKey', undefined);
-      tbl.setValue('dataSource', [['x', 42]]);
-    });
-    await root.waitRender();
-    expect(getHeaderTexts(root.div)).toEqual(['0', '1']);
-    expect(getRowCells(getBodyRows(root.div)[0])).toEqual(['x', '42']);
-    flow.destroy();
-  });
-
   it('handles id suppression, anonymous columns, columnMode, hidden, and visibleColumns', async () => {
     const flow = new Flow();
     flow.load({

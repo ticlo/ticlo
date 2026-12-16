@@ -21,6 +21,8 @@
     '@name': 重复
   data:
     '@name': 数据
+  event:
+    '@name': 事件 # translated from: Event
   table:
     '@name': 表格 # translated from: Table
   file:

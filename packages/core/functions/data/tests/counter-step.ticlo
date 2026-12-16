@@ -1,0 +1,170 @@
+{
+  "#is": "",
+  "counter": {
+    "#is": "counter",
+    "step": 5,
+    "@b-p": [
+      "step",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertInitial": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.counter.#output",
+    "expect0": 0,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      60,
+      215
+    ]
+  },
+  "countPositive": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertInitial.#emit",
+    "~input0": "##.counter.#call",
+    "target0": {},
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertInitial"
+  },
+  "assertPositive": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.countPositive.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 5,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "countPositive"
+  },
+  "countZero": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertPositive.#emit",
+    "[]": 2,
+    "~input0": "##.counter.step",
+    "target0": 0,
+    "~input1": "##.counter.#call",
+    "target1": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertPositive"
+  },
+  "assertZero": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.countZero.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 5,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "countZero"
+  },
+  "countNegative": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertZero.#emit",
+    "[]": 2,
+    "~input0": "##.counter.step",
+    "target0": -2,
+    "~input1": "##.counter.#call",
+    "target1": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertZero"
+  },
+  "assertNegative": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.countNegative.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 3,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "countNegative"
+  },
+  "countFraction": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertNegative.#emit",
+    "[]": 2,
+    "~input0": "##.counter.step",
+    "target0": 0.5,
+    "~input1": "##.counter.#call",
+    "target1": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertNegative"
+  },
+  "assertFraction": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.countFraction.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 3.5,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "countFraction"
+  },
+  "countDefault": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertFraction.#emit",
+    "[]": 2,
+    "~input0": "##.counter.step",
+    "~input1": "##.counter.#call",
+    "target1": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertFraction"
+  },
+  "assertDefault": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.countDefault.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 4.5,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "countDefault"
+  }
+}

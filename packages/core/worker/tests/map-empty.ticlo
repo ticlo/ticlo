@@ -1,0 +1,77 @@
+{
+  "#is": "",
+  "mapEmptyObject": {
+    "#is": "map",
+    "input": {},
+    "use": {
+      "#is": {
+        "#is": ""
+      }
+    },
+    "@b-p": [
+      "input",
+      "use",
+      "#output",
+      "#wait"
+    ],
+    "@b-xyw": [
+      132,
+      36,
+      215
+    ]
+  },
+  "assertEmptyObject": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.mapEmptyObject.#emit",
+    "[]": 2,
+    "~actual0": "##.mapEmptyObject.#output",
+    "expect0": {},
+    "~actual1": "##.mapEmptyObject.#wait",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": "mapEmptyObject"
+  },
+  "mapEmptyArray": {
+    "#is": "map",
+    "input": [],
+    "thread": 1,
+    "use": {
+      "#is": {
+        "#is": ""
+      }
+    },
+    "@b-p": [
+      "input",
+      "thread",
+      "use",
+      "#output",
+      "#wait"
+    ],
+    "@b-xyw": [
+      420,
+      36,
+      215
+    ]
+  },
+  "assertEmptyArray": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.mapEmptyArray.#emit",
+    "[]": 2,
+    "~actual0": "##.mapEmptyArray.#output",
+    "expect0": [],
+    "~actual1": "##.mapEmptyArray.#wait",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": "mapEmptyArray"
+  }
+}

@@ -103,10 +103,11 @@ export class MapFunction extends MapImpl {
       this._pendingKeys = new ArryIterator(Object.keys(this._input));
       this._output = {};
     }
-    if (this._assignWorker() && this._waitingWorker === 0) {
-      this._data.output(this._output);
-      this._input = undefined;
+    if (!this._assignWorker() || this._waitingWorker > 0) {
+      return WAIT;
     }
+    this._data.output(this._output);
+    this._input = undefined;
   }
 
   run(): any {
@@ -161,9 +162,7 @@ export class MapFunction extends MapImpl {
     }
     this._pendingInput = undefined;
 
-    this._startWithNewInput();
-
-    return WAIT;
+    return this._startWithNewInput();
   }
 
   _onWorkerReady(output: WorkerOutput, timeout: boolean) {

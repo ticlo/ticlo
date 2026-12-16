@@ -1,0 +1,185 @@
+{
+  "#is": "",
+  "mapItems": {
+    "#is": "map",
+    "input": {
+      "v1": {
+        "a": 1,
+        "b": 2
+      },
+      "v2": {
+        "a": 3,
+        "b": 4
+      }
+    },
+    "use": {
+      "#is": {
+        "#is": "",
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#inputs.a",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            516,
+            36,
+            167
+          ]
+        }
+      }
+    },
+    "@b-p": [
+      "input",
+      "use",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      215
+    ]
+  },
+  "assertDirect": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.mapItems.#output",
+    "expect0": {
+      "v1": 1,
+      "v2": 3
+    },
+    "matchMode": "wait-match",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "matchMode"
+    ],
+    "@b-xyw": [
+      276,
+      84,
+      215
+    ]
+  },
+  "useValue": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertDirect.#emit",
+    "~input0": "##.mapItems.use",
+    "target0": {
+      "#is": {
+        "#is": "",
+        "#inputs": {
+          "#is": "",
+          "@b-p": [
+            "#value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            191
+          ]
+        },
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#inputs.#value.b",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            516,
+            36,
+            167
+          ]
+        }
+      }
+    },
+    "@b-p": [
+      "input0",
+      "target0",
+      "async"
+    ],
+    "@b-xyw": "assertDirect",
+    "async": true
+  },
+  "assertValue": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.useValue.#emit",
+    "~actual0": "##.mapItems.#output",
+    "expect0": {
+      "v1": 2,
+      "v2": 4
+    },
+    "matchMode": "wait-match",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "matchMode"
+    ],
+    "@b-xyw": "useValue"
+  },
+  "useCustom": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertValue.#emit",
+    "~input0": "##.mapItems.use",
+    "target0": {
+      "#is": {
+        "#is": "",
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "a",
+              "type": "number"
+            }
+          ],
+          "@b-p": [
+            "a"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            191
+          ]
+        },
+        "#outputs": {
+          "#is": "",
+          "~#return": "##.#inputs.a",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            516,
+            36,
+            167
+          ]
+        }
+      }
+    },
+    "@b-p": [
+      "input0",
+      "target0",
+      "async"
+    ],
+    "@b-xyw": "assertValue",
+    "async": true
+  },
+  "assertCustom": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.useCustom.#emit",
+    "~actual0": "##.mapItems.#output",
+    "expect0": {
+      "v1": 1,
+      "v2": 3
+    },
+    "matchMode": "wait-match",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "matchMode"
+    ],
+    "@b-xyw": "useCustom"
+  }
+}

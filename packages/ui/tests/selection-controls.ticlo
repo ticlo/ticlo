@@ -78,6 +78,18 @@
           191
         ]
       },
+      "assertInitialValue": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "~#call": "##.assertInit.#emit",
+        "~actual0": "##.checked",
+        "expect0": true,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "assertInit"
+      },
       "toggle": {
         "#is": "test:click",
         "@b-p": [
@@ -87,8 +99,8 @@
         "~target": "##",
         "selector": "input[type=\"checkbox\"]",
         "#mode": "onCall",
-        "~#call": "##.assertInit.#emit",
-        "@b-xyw": "assertInit"
+        "~#call": "##.assertInitialValue.#emit",
+        "@b-xyw": "assertInitialValue"
       },
       "assertChecked": {
         "#is": "test:assert",
@@ -101,6 +113,54 @@
         "#mode": "onCall",
         "~#call": "##.toggle.#emit",
         "@b-xyw": "toggle"
+      },
+      "assertUnchecked": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.assertChecked.#emit",
+        "~target": "##",
+        "checked": false,
+        "@b-p": [
+          "target",
+          "checked"
+        ],
+        "@b-xyw": "assertChecked"
+      },
+      "restoreChecked": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "~#call": "##.assertUnchecked.#emit",
+        "~input0": "##.checked",
+        "target0": true,
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertUnchecked"
+      },
+      "assertRestored": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.restoreChecked.#emit",
+        "~target": "##",
+        "checked": true,
+        "@b-p": [
+          "target",
+          "checked"
+        ],
+        "@b-xyw": "restoreChecked"
+      },
+      "assertRestoredValue": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "~#call": "##.assertRestored.#emit",
+        "~actual0": "##.checked",
+        "expect0": true,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "assertRestored"
       }
     },
     "checkboxGroup": {

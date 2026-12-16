@@ -106,6 +106,7 @@
   },
   "assertStringify": {
     "#is": "test:assert",
+    "#mode": "onLoad",
     "matchMode": "always-match",
     "[]": 6,
     "~actual0": "##.stringifyCompact.#output",
@@ -192,10 +193,25 @@
       167
     ]
   },
+  "parseInvalid": {
+    "#is": "json:parse",
+    "input": "{invalid}",
+    "@b-p": [
+      "input",
+      "#emit",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      612,
+      167
+    ]
+  },
   "assertParse": {
     "#is": "test:assert",
+    "#mode": "onLoad",
     "matchMode": "always-match",
-    "[]": 4,
+    "[]": 6,
     "~actual0": "##.parseObject.#output",
     "expect0": {
       "a": 1,
@@ -209,6 +225,9 @@
     "~actual2": "##.parseNullJson.#output",
     "expect2": null,
     "~actual3": "##.parseNonString.#output",
+    "~actual4": "##.parseInvalid.#emit.type",
+    "expect4": "invalidJson",
+    "~actual5": "##.parseInvalid.#output",
     "@b-p": [
       "actual0",
       "expect0",
@@ -217,7 +236,11 @@
       "actual2",
       "expect2",
       "actual3",
-      "expect3"
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
     ],
     "@b-xyw": [
       900,

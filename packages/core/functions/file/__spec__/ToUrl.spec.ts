@@ -14,64 +14,6 @@ describe('file:toUrl', () => {
     ]);
   });
 
-  it('converts url and external paths, replaces host, and wraps css url()', () => {
-    const flow = new Flow();
-    try {
-      const block = flow.createBlock('toUrl');
-      block.setValue('#is', 'file:toUrl');
-
-      block.setValue('path', 'https://old.example.com/images/pic.png?v=1#top');
-      Root.run();
-      expect(block.getValue('#output')).toBe('https://old.example.com/images/pic.png?v=1#top');
-
-      block.setValue('host', 'cdn.example.com:8443');
-      Root.run();
-      expect(block.getValue('#output')).toBe('https://cdn.example.com:8443/images/pic.png?v=1#top');
-
-      block.setValue('host', 'http://localhost:8010/');
-      Root.run();
-      expect(block.getValue('#output')).toBe('http://localhost:8010/images/pic.png?v=1#top');
-
-      block.setValue('css', true);
-      Root.run();
-      expect(block.getValue('#output')).toBe("url('http://localhost:8010/images/pic.png?v=1#top')");
-
-      block.setValue('host', undefined);
-      block.setValue('path', "/assets/it's.png");
-      Root.run();
-      expect(block.getValue('#output')).toBe("url('/assets/it\\'s.png')");
-
-      block.setValue('host', 'https://cdn.example.com');
-      Root.run();
-      expect(block.getValue('#output')).toBe("url('https://cdn.example.com/assets/it\\'s.png')");
-
-      block.setValue('path', './img/logo.png');
-      block.setValue('css', false);
-      Root.run();
-      expect(block.getValue('#output')).toBe('https://cdn.example.com/img/logo.png');
-
-      block.setValue('path', 'data:image/png;base64,AAA');
-      Root.run();
-      expect(block.getValue('#output')).toBe('data:image/png;base64,AAA');
-
-      block.setValue('host', undefined);
-      Root.run();
-      expect(block.getValue('#output')).toBe('data:image/png;base64,AAA');
-
-      block.setValue('css', true);
-      Root.run();
-      expect(block.getValue('#output')).toBe("url('data:image/png;base64,AAA')");
-
-      // Project paths without a resolving storage output undefined (even with css enabled).
-      block.setValue('css', true);
-      block.setValue('path', '+/local.png');
-      Root.run();
-      expect(block.getValue('#output')).toBeUndefined();
-    } finally {
-      flow.destroy();
-    }
-  });
-
   it('resolves sync and async storage URLs and ignores stale async resolutions', async () => {
     let resolveDelayed!: (value: string | undefined) => void;
     class TestUrlStorage extends MemoryFlowStorage {
@@ -121,6 +63,10 @@ describe('file:toUrl', () => {
       root._run();
       resolveDelayed('blob:https://app.test/123');
       await shouldHappen(() => block.getValue('#output') === "url('blob:https://app.test/123')");
+
+      block.setValue('path', '+/local.png');
+      root._run();
+      expect(block.getValue('#output')).toBeUndefined();
     } finally {
       root.destroy();
     }

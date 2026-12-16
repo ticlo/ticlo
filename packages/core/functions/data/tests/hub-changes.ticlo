@@ -1,0 +1,112 @@
+{
+  "#is": "",
+  "eventHub": {
+    "0": "a",
+    "1": "b",
+    "#is": "hub",
+    "default": "def",
+    "@b-p": [
+      "default",
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertDefault": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "def",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      108,
+      215
+    ]
+  },
+  "changeFirst": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertDefault.#emit",
+    "~input0": "##.eventHub.0",
+    "target0": "a1",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertDefault"
+  },
+  "assertFirst": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeFirst.#emit",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "a1",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "changeFirst"
+  },
+  "changeBoth": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertFirst.#emit",
+    "[]": 2,
+    "~input0": "##.eventHub.0",
+    "target0": "a2",
+    "~input1": "##.eventHub.1",
+    "target1": "b2",
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertFirst"
+  },
+  "assertLast": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeBoth.#emit",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "b2",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "changeBoth"
+  },
+  "changeDefault": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertLast.#emit",
+    "~input0": "##.eventHub.default",
+    "target0": "def2",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertLast"
+  },
+  "assertNewDefault": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeDefault.#emit",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "def2",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "changeDefault"
+  }
+}

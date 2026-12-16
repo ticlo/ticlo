@@ -17,6 +17,8 @@
     '@name': Repeat
   data:
     '@name': Data
+  event:
+    '@name': Event
   table:
     '@name': Table
   sql:

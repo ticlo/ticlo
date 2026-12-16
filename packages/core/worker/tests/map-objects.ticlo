@@ -1,0 +1,149 @@
+{
+  "#is": "",
+  "sourceData": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "items",
+        "type": "object"
+      }
+    ],
+    "items": {
+      "v1": {
+        "v": 1
+      },
+      "v2": {
+        "v": 2
+      },
+      "v3": {
+        "v": 3
+      }
+    },
+    "@b-p": [
+      "items"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "mapObject": {
+    "#is": "map",
+    "use": {
+      "#is": {
+        "#is": "",
+        "#outputs": {
+          "#is": "",
+          "~v": "##.#inputs.v",
+          "@b-p": [
+            "v"
+          ],
+          "@b-xyw": [
+            516,
+            36,
+            167
+          ]
+        }
+      }
+    },
+    "@b-p": [
+      "input",
+      "use",
+      "#output"
+    ],
+    "@b-xyw": [
+      276,
+      36,
+      191
+    ],
+    "~input": "##.sourceData.items"
+  },
+  "assertObject": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.mapObject.#output",
+    "expect0": {
+      "v1": {
+        "v": 1
+      },
+      "v2": {
+        "v": 2
+      },
+      "v3": {
+        "v": 3
+      }
+    },
+    "matchMode": "wait-match",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "matchMode"
+    ],
+    "@b-xyw": [
+      516,
+      84,
+      215
+    ]
+  },
+  "mapThread": {
+    "#is": "map",
+    "thread": 1,
+    "use": {
+      "#is": {
+        "#is": "",
+        "#outputs": {
+          "#is": "",
+          "~v": "##.#inputs.v",
+          "@b-p": [
+            "v"
+          ],
+          "@b-xyw": [
+            516,
+            36,
+            167
+          ]
+        }
+      }
+    },
+    "@b-p": [
+      "input",
+      "thread",
+      "use",
+      "#output"
+    ],
+    "@b-xyw": [
+      276,
+      228,
+      191
+    ],
+    "~input": "##.sourceData.items"
+  },
+  "assertThread": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.mapThread.#output",
+    "expect0": {
+      "v1": {
+        "v": 1
+      },
+      "v2": {
+        "v": 2
+      },
+      "v3": {
+        "v": 3
+      }
+    },
+    "matchMode": "wait-match",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "matchMode"
+    ],
+    "@b-xyw": [
+      516,
+      300,
+      215
+    ]
+  }
+}

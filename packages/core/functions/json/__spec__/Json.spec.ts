@@ -19,15 +19,13 @@ describe('Json', function () {
     flow.destroy();
   });
 
-  it('rejects invalid JSON syntax on parse with ErrorEvent', function () {
+  it('emits an ErrorEvent instance for invalid JSON syntax', function () {
     const flow = new Flow();
     const aBlock = flow.createBlock('a');
     aBlock._load({'#is': 'json:parse', 'input': '{invalid}'});
 
     Root.run();
-    expect(aBlock.getValue('#output')).toBeUndefined();
     expect(aBlock.getValue('#emit')).toBeInstanceOf(ErrorEvent);
-    expect((aBlock.getValue('#emit') as ErrorEvent).type).toBe('invalidJson');
 
     flow.destroy();
   });

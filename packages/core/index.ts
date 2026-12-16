@@ -67,6 +67,7 @@ export * from './functions/data/CreateArray.ts';
 export * from './functions/data/CreateObject.ts';
 export {CounterFunction} from './functions/data/Counter.ts';
 export {HubFunction} from './functions/data/Hub.ts';
+export {EventAllFunction} from './functions/event/All.ts';
 export {ManagedTableFunction} from './functions/table/ManagedTable.ts';
 export {TableEditEventFunction} from './functions/table/EditEvent.ts';
 export type {

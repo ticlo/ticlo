@@ -1,36 +1,14 @@
 import {expect} from 'vitest';
-import {Flow, Root} from '../Flow.ts';
-import {Event} from '../Event.ts';
-import {TestFunctionRunner} from './TestFunction.ts';
+import {Root} from '../Flow.ts';
+import {Event, EventType} from '../Event.ts';
 
 describe('Event', function () {
-  it('Event Uid Change in Root', function () {
-    const uid = Event.uid;
-    expect(uid).toBe(Event.uid);
+  it('expires ordinary events when Root advances the loop id', function () {
+    const event = new Event('click');
+    expect(event.loopId).toBe(Event.uid);
+    expect(Event.check(event)).toBe(EventType.TRIGGER);
     Root.run();
-    expect(uid).not.toBe(Event.uid);
-  });
-
-  it('event life cycle', function () {
-    TestFunctionRunner.clearLog();
-
-    const flow = new Flow();
-
-    const block = flow.createBlock('obj');
-    block.setValue('#-log', 'obj');
-    block.setValue('#is', 'test-runner');
-
-    const event = new Event('');
-    block.setValue('#call', event);
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    block.setValue('#call', new Event(''));
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    block.setValue('#call', event);
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual([]);
+    expect(event.loopId).not.toBe(Event.uid);
+    expect(Event.check(event)).toBe(EventType.VOID);
   });
 });

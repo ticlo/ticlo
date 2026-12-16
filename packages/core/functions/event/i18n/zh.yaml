@@ -1,0 +1,13 @@
+all:
+  '@name': 等待全部事件 # translated from: Wait for All Events
+  reset:
+    '@name': 重置 # translated from: Reset
+  orderMode:
+    '@name': 记录顺序 # translated from: Record Order
+    '@options':
+      none: 不记录 # translated from: None
+      first: 首次触发 # translated from: First Occurrence
+      last: 最后一次触发 # translated from: Last Occurrence
+      all: 每次触发 # translated from: All Occurrences
+  order:
+    '@name': 触发顺序 # translated from: Trigger Order

@@ -1,6 +1,5 @@
 import {expect} from 'vitest';
-import {TestAsyncFunctionLog, TestAsyncFunctionPromise, TestFunctionRunner} from './TestFunction.ts';
-import {Block} from '../Block.ts';
+import {TestFunctionRunner} from './TestFunction.ts';
 import {Flow, Root} from '../Flow.ts';
 
 describe('BlockMode', function () {
@@ -10,36 +9,6 @@ describe('BlockMode', function () {
 
   afterEach(() => {
     TestFunctionRunner.clearLog();
-  });
-
-  it('basic block mode', function () {
-    const flow = new Flow();
-
-    const block = flow.createBlock('obj');
-    block.setValue('#mode', 'onCall');
-    block.setValue('#-log', 'obj');
-    block.setValue('#is', 'test-runner');
-    block.setValue('input', {});
-
-    Root.run();
-    expect(TestFunctionRunner.logs).toEqual([]);
-
-    block.setValue('#call', {});
-
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    block.setValue('#mode', 'onChange');
-    Root.run();
-    expect(TestFunctionRunner.logs).toEqual([]);
-
-    block.setValue('#mode', 'onLoad');
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    block.setValue('input', {});
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
   });
 
   it('block mode on load', function () {

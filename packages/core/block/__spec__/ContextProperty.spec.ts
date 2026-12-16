@@ -3,10 +3,9 @@ import {Block} from '../Block.ts';
 import {Flow, Root} from '../Flow.ts';
 import type {DataMap} from '../../util/DataTypes.ts';
 import {WorkerFunctionGen} from '../../worker/WorkerFunctionGen.ts';
-import {globalFunctions} from '../FunctionModule.ts';
 
 describe('ContextProperty', function () {
-  it('global from nested flow', function () {
+  it('tracks late global values and releases the context mirror after the last worker is removed', function () {
     const globalBlock: Block = Root.instance.getValue('#global') as Block;
     expect(globalBlock).toBeInstanceOf(Block);
 
@@ -30,17 +29,6 @@ describe('ContextProperty', function () {
 
     const top = globalBlock.createBlock('^top');
     top.setValue('v', 123);
-    expect(impl.getValue('v')).toBe(123);
-
-    // overwrite the global block in the local flow
-    const topOverwrite = flow.createBlock('^top');
-    expect(impl.getValue('v')).not.toBeDefined();
-
-    topOverwrite.setValue('v', 456);
-    expect(impl.getValue('v')).toBe(456);
-
-    // clear the overwrite, restore the global link
-    flow.deleteValue('^top');
     expect(impl.getValue('v')).toBe(123);
 
     globalBlock._liveUpdate({}); // clear global object

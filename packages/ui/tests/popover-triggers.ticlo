@@ -1,0 +1,189 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "showButton",
+      "hideButton",
+      "hostButton"
+    ],
+    "showButton": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "content": "Show Pop",
+      "@b-pself": true,
+      "@b-p": [
+        "content",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ]
+    },
+    "hideButton": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "content": "Hide Pop",
+      "@b-pself": true,
+      "@b-p": [
+        "content",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        204,
+        167
+      ]
+    },
+    "hostButton": {
+      "#is": "ui:button",
+      "content": "Host Target",
+      "#addon": [
+        "#-popover"
+      ],
+      "@b-pself": true,
+      "#-popover": {
+        "#is": "ui:popover",
+        "title": "Popover Title",
+        "content": "Popover Trigger Content",
+        "trigger": "click",
+        "~show": "##.##.showButton.onClick",
+        "~hide": "##.##.hideButton.onClick",
+        "@b-p": [
+          "show",
+          "hide",
+          "open",
+          "trigger",
+          "content",
+          "title"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          191
+        ]
+      },
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        276,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ],
+    "assertClosed": {
+      "#is": "test:assert-dom",
+      "#mode": "onLoad",
+      "target": "document",
+      "selector": ".ant-popover",
+      "matchText": "Popover Trigger Content",
+      "exists": false,
+      "@b-p": [
+        "target",
+        "selector",
+        "matchText",
+        "exists"
+      ],
+      "@b-xyw": [
+        540,
+        36,
+        239
+      ]
+    },
+    "clickShow": {
+      "#is": "test:click",
+      "#mode": "onCall",
+      "~#call": "##.assertClosed.#emit",
+      "~target": "##.showButton",
+      "@b-p": [
+        "target"
+      ],
+      "@b-xyw": "assertClosed"
+    },
+    "assertPopup": {
+      "#is": "test:assert-dom",
+      "#mode": "onCall",
+      "~#call": "##.clickShow.#emit",
+      "target": "document",
+      "selector": ".ant-popover",
+      "matchText": "Popover Trigger Content",
+      "@b-p": [
+        "target",
+        "selector",
+        "matchText",
+        "visible"
+      ],
+      "@b-xyw": "clickShow",
+      "visible": true
+    },
+    "assertShown": {
+      "#is": "test:assert",
+      "#mode": "onCall",
+      "~#call": "##.assertPopup.#emit",
+      "~actual0": "##.hostButton.#-popover.open",
+      "expect0": true,
+      "@b-p": [
+        "actual0",
+        "expect0"
+      ],
+      "@b-xyw": "assertPopup"
+    },
+    "clickHide": {
+      "#is": "test:click",
+      "#mode": "onCall",
+      "~#call": "##.assertShown.#emit",
+      "~target": "##.hideButton",
+      "@b-p": [
+        "target"
+      ],
+      "@b-xyw": "assertShown"
+    },
+    "assertHidden": {
+      "#is": "test:assert",
+      "#mode": "onCall",
+      "~#call": "##.clickHide.#emit",
+      "~actual0": "##.hostButton.#-popover.open",
+      "expect0": false,
+      "@b-p": [
+        "actual0",
+        "expect0"
+      ],
+      "@b-xyw": "clickHide"
+    },
+    "clickHost": {
+      "#is": "test:click",
+      "#mode": "onCall",
+      "~#call": "##.assertHidden.#emit",
+      "~target": "##.hostButton",
+      "@b-p": [
+        "target"
+      ],
+      "@b-xyw": "assertHidden"
+    },
+    "assertReopened": {
+      "#is": "test:assert",
+      "#mode": "onCall",
+      "~#call": "##.clickHost.#emit",
+      "~actual0": "##.hostButton.#-popover.open",
+      "expect0": true,
+      "@b-p": [
+        "actual0",
+        "expect0"
+      ],
+      "@b-xyw": "clickHost"
+    }
+  }
+}
