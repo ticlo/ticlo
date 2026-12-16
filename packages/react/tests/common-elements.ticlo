@@ -23,7 +23,7 @@
         36,
         167
       ],
-      "src": "image.png",
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='red' width='10' height='10'/%3E%3C/svg%3E",
       "assertImg": {
         "#is": "test:assert-dom",
         "#mode": "onLoad",
@@ -38,7 +38,7 @@
         ],
         "~target": "##",
         "attributes": {
-          "src": "image.png"
+          "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='red' width='10' height='10'/%3E%3C/svg%3E"
         }
       }
     },
