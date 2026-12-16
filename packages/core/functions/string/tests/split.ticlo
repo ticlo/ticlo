@@ -78,16 +78,7 @@
     "#is": "test:assert",
     "matchMode": "always-match",
     "[]": 5,
-    "~actual0": {
-      "#is": "equal",
-      "@b-hide": true,
-      "@b-p": [
-        "0",
-        "1"
-      ],
-      "~0": "##.##.unset.#output"
-    },
-    "expect0": true,
+    "~actual0": "##.unset.#output",
     "~actual1": "##.defaultSep.#output",
     "expect1": [
       "a",

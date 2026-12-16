@@ -1,0 +1,259 @@
+{
+  "#is": "",
+  "smartGt": {
+    "#is": "array:index-of",
+    "input": [
+      true,
+      null,
+      "\bNaN",
+      "a2",
+      "a10"
+    ],
+    "search": "a9",
+    "mode": ">",
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "negStrings": {
+    "#is": "array:index-of",
+    "input": [
+      "-10",
+      "-2"
+    ],
+    "search": "-5",
+    "mode": "<",
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      228,
+      167
+    ]
+  },
+  "numConvert": {
+    "#is": "array:index-of",
+    "input": [
+      true,
+      "\bNaN",
+      2,
+      10
+    ],
+    "search": "5",
+    "mode": ">",
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      420,
+      167
+    ]
+  },
+  "numStart": {
+    "#is": "array:index-of",
+    "input": [
+      10,
+      "10"
+    ],
+    "search": "10",
+    "mode": ">=",
+    "start": 1,
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "start",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      612,
+      167
+    ]
+  },
+  "assertSmartString": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.smartGt.#output",
+    "expect0": 4,
+    "~actual1": "##.negStrings.#output",
+    "expect1": 0,
+    "~actual2": "##.numConvert.#output",
+    "expect2": 3,
+    "~actual3": "##.numStart.#output",
+    "expect3": 1,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "startsWith": {
+    "#is": "array:index-of",
+    "input": [
+      true,
+      null,
+      "\bNaN",
+      1234,
+      "hello-12",
+      "world-34"
+    ],
+    "search": "12",
+    "mode": "startsWith",
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "containsStart": {
+    "#is": "array:index-of",
+    "input": [
+      1234,
+      "hello-12",
+      "world-34"
+    ],
+    "search": "12",
+    "mode": "contains",
+    "start": 1,
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "start",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      228,
+      167
+    ]
+  },
+  "endsWith": {
+    "#is": "array:index-of",
+    "input": [
+      1234,
+      "hello-12",
+      "world-34"
+    ],
+    "search": "34",
+    "mode": "endsWith",
+    "start": 1,
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "start",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      444,
+      167
+    ]
+  },
+  "regexStr": {
+    "#is": "array:index-of",
+    "input": [
+      "\bNaN",
+      "NaN",
+      "world-34"
+    ],
+    "search": "^world-\\d+$",
+    "mode": "regex",
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      660,
+      167
+    ]
+  },
+  "invalidMode": {
+    "#is": "array:index-of",
+    "input": [
+      "a"
+    ],
+    "search": "a",
+    "mode": "unknown",
+    "@b-p": [
+      "input",
+      "search",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      852,
+      167
+    ]
+  },
+  "assertStringRegex": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.startsWith.#output",
+    "expect0": 3,
+    "~actual1": "##.containsStart.#output",
+    "expect1": 1,
+    "~actual2": "##.endsWith.#output",
+    "expect2": 2,
+    "~actual3": "##.regexStr.#output",
+    "expect3": 2,
+    "~actual4": "##.invalidMode.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

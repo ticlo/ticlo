@@ -124,6 +124,7 @@ export class BrowserTestController {
 
   async runCase(testCase: FlowTestCase): Promise<TestResult | null> {
     const seq = ++this._runSeq;
+    const wasEnabled = !testCase._disabled;
     this._switching = true;
     try {
       this._stopRunner();
@@ -132,9 +133,14 @@ export class BrowserTestController {
       }
       testCase.stop();
       testCase.resetRuntimeState();
-      this._activeCase = testCase;
-      this._activePath = testCase.getFullPath();
-      this._runKey++;
+      if (wasEnabled) {
+        this._activeCase = null;
+        this._activePath = null;
+      } else {
+        this._activeCase = testCase;
+        this._activePath = testCase.getFullPath();
+        this._runKey++;
+      }
       this._running = true;
       this._status = 'running';
       this._progress = {passed: 0, failed: 0, total: 1};
@@ -145,7 +151,27 @@ export class BrowserTestController {
     }
 
     await waitForReactFlush();
-    if (seq !== this._runSeq || this._activeCase !== testCase || testCase.isDestroyed()) {
+    if (seq !== this._runSeq || testCase.isDestroyed()) {
+      return null;
+    }
+
+    if (wasEnabled) {
+      this._switching = true;
+      try {
+        testCase.resetRuntimeState();
+        this._activeCase = testCase;
+        this._activePath = testCase.getFullPath();
+        this._runKey++;
+        this._emit();
+      } finally {
+        this._switching = false;
+      }
+
+      await waitForReactFlush();
+      if (seq !== this._runSeq || this._activeCase !== testCase || testCase.isDestroyed()) {
+        return null;
+      }
+    } else if (this._activeCase !== testCase) {
       return null;
     }
 

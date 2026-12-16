@@ -600,7 +600,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
           let recorded = 0;
           for (let i = 0; i < compares.length; ++i) {
             const {expect, actual} = compares[i];
-            if (actual !== undefined && !deepEqual(actual, expect)) {
+            if (!deepEqual(actual, expect)) {
               list.push({
                 blockPath: `${relPath}[${i}]`,
                 message: `${relPath}[${i}]: expected ${formatTestValue(expect)}, actual ${formatTestValue(actual)}`,
@@ -638,7 +638,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
           }[];
           const missing: number[] = [];
           for (let i = 0; i < compares.length; ++i) {
-            if (compares[i].actual === undefined) {
+            if (compares[i].actual === undefined && compares[i].expect !== undefined) {
               missing.push(i);
             }
           }

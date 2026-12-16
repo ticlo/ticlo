@@ -194,4 +194,52 @@ describe('BrowserTestController exclusivity', () => {
     expect(stateCase.queryValue('host.flag')).toBe('init');
     expect(stateCase.queryValue('host.extra')).toBeUndefined();
   });
+
+  it('disables an already-enabled flow and resets dirty runtime state before mounting and running in runCase', async () => {
+    const controller = new BrowserTestController();
+    const {addCase} = setupTestGroup(controller);
+
+    const tc = addCase('enabledCase', {
+      '#is': '',
+      'host': {'#is': '', 'flag': 'init'},
+      'assertInit': {'#is': 'test:assert', '#mode': 'onLoad', '~actual0': '##.host.flag', 'expect0': 'init'},
+      'mutate': {
+        '#is': 'set-state',
+        '#mode': 'onCall',
+        '~#call': '##.assertInit.#emit',
+        '~input0': '##.host.flag',
+        'target0': 'dirty',
+      },
+      'assertDirty': {
+        '#is': 'test:assert',
+        '#mode': 'onCall',
+        '~#call': '##.mutate.#emit',
+        '~actual0': '##.host.flag',
+        'expect0': 'dirty',
+      },
+    });
+
+    // Enable the flow first (simulating manual enable or active previous run) and dirty runtime state
+    tc.updateValue('#disabled', undefined);
+    expect(tc._disabled).toBe(false);
+    tc.queryProperty('host.flag')!.updateValue('dirty');
+
+    const observed: Array<{activeCase: FlowTestCase | null; disabled: boolean; flag: unknown}> = [];
+    const unsub = controller.subscribe(() => {
+      observed.push({
+        activeCase: controller.getSnapshot().activeCase,
+        disabled: tc._disabled,
+        flag: tc.queryValue('host.flag'),
+      });
+    });
+
+    const result = await controller.runCase(tc);
+    unsub();
+
+    expect(result?.passed).toBe(true);
+    // First emission unmounted (activeCase = null) while tc was disabled and reset
+    expect(observed[0]).toEqual({activeCase: null, disabled: true, flag: 'init'});
+    // Second emission re-mounted tc with clean initial state before running
+    expect(observed[1]).toEqual({activeCase: tc, disabled: true, flag: 'init'});
+  });
 });

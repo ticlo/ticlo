@@ -1,168 +1,132 @@
 {
   "#is": "",
-  "replaceText": {
-    "#is": "",
-    "basic": {
-      "#is": "string:replace",
-      "input": "a-b-a",
-      "search": "a",
-      "replacement": "x",
-      "@b-p": [
-        "input",
-        "search",
-        "replacement",
-        "#output"
-      ],
-      "@b-xyw": [
-        60,
-        36,
-        167
-      ]
-    },
-    "invalidSearch": {
-      "#is": "string:replace",
-      "input": "a-b-a",
-      "search": 1,
-      "replacement": "x",
-      "@b-p": [
-        "input",
-        "search",
-        "replacement",
-        "#output"
-      ],
-      "@b-xyw": [
-        60,
-        228,
-        167
-      ]
-    },
-    "assert": {
-      "#is": "test:assert",
-      "matchMode": "always-match",
-      "[]": 2,
-      "~actual0": "##.basic.#output",
-      "expect0": "x-b-x",
-      "~actual1": {
-        "#is": "equal",
-        "@b-hide": true,
-        "@b-p": [
-          "0",
-          "1"
-        ],
-        "~0": "##.##.invalidSearch.#output"
-      },
-      "expect1": true,
-      "@b-p": [
-        "actual0",
-        "expect0",
-        "actual1",
-        "expect1"
-      ],
-      "@b-xyw": [
-        348,
-        36,
-        191
-      ]
-    },
-    "@b-p": [],
+  "replaceBasic": {
+    "#is": "string:replace",
+    "input": "a-b-a",
+    "search": "a",
+    "replacement": "x",
+    "@b-p": [
+      "input",
+      "search",
+      "replacement",
+      "#output"
+    ],
     "@b-xyw": [
-      36,
+      60,
       36,
       167
     ]
   },
-  "replaceRegex": {
-    "#is": "",
-    "globalDefault": {
-      "#is": "string:replace-regex",
-      "input": "a1 b22 c333",
-      "pattern": "\\d+",
-      "replacement": "#",
-      "@b-p": [
-        "input",
-        "pattern",
-        "replacement",
-        "#output"
-      ],
-      "@b-xyw": [
-        60,
-        36,
-        167
-      ]
-    },
-    "firstOnly": {
-      "#is": "string:replace-regex",
-      "input": "a1 b22 c333",
-      "pattern": "\\d+",
-      "flags": "",
-      "replacement": "#",
-      "@b-p": [
-        "input",
-        "pattern",
-        "flags",
-        "replacement",
-        "#output"
-      ],
-      "@b-xyw": [
-        60,
-        228,
-        167
-      ]
-    },
-    "invalidPattern": {
-      "#is": "string:replace-regex",
-      "input": "a1",
-      "pattern": "[",
-      "replacement": "#",
-      "@b-p": [
-        "input",
-        "pattern",
-        "replacement",
-        "#output"
-      ],
-      "@b-xyw": [
-        60,
-        444,
-        167
-      ]
-    },
-    "assert": {
-      "#is": "test:assert",
-      "matchMode": "always-match",
-      "[]": 3,
-      "~actual0": "##.globalDefault.#output",
-      "expect0": "a# b# c#",
-      "~actual1": "##.firstOnly.#output",
-      "expect1": "a# b22 c333",
-      "~actual2": {
-        "#is": "equal",
-        "@b-hide": true,
-        "@b-p": [
-          "0",
-          "1"
-        ],
-        "~0": "##.##.invalidPattern.#output"
-      },
-      "expect2": true,
-      "@b-p": [
-        "actual0",
-        "expect0",
-        "actual1",
-        "expect1",
-        "actual2",
-        "expect2"
-      ],
-      "@b-xyw": [
-        348,
-        36,
-        191
-      ]
-    },
-    "@b-p": [],
+  "replaceInvalidSearch": {
+    "#is": "string:replace",
+    "input": "a-b-a",
+    "search": 1,
+    "replacement": "x",
+    "@b-p": [
+      "input",
+      "search",
+      "replacement",
+      "#output"
+    ],
     "@b-xyw": [
-      252,
+      60,
+      228,
+      167
+    ]
+  },
+  "assertReplace": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 2,
+    "~actual0": "##.replaceBasic.#output",
+    "expect0": "x-b-x",
+    "~actual1": "##.replaceInvalidSearch.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "regexGlobalDefault": {
+    "#is": "string:replace-regex",
+    "input": "a1 b22 c333",
+    "pattern": "\\d+",
+    "replacement": "#",
+    "@b-p": [
+      "input",
+      "pattern",
+      "replacement",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
       36,
       167
+    ]
+  },
+  "regexFirstOnly": {
+    "#is": "string:replace-regex",
+    "input": "a1 b22 c333",
+    "pattern": "\\d+",
+    "flags": "",
+    "replacement": "#",
+    "@b-p": [
+      "input",
+      "pattern",
+      "flags",
+      "replacement",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      228,
+      167
+    ]
+  },
+  "regexInvalidPattern": {
+    "#is": "string:replace-regex",
+    "input": "a1",
+    "pattern": "[",
+    "replacement": "#",
+    "@b-p": [
+      "input",
+      "pattern",
+      "replacement",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      444,
+      167
+    ]
+  },
+  "assertReplaceRegex": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.regexGlobalDefault.#output",
+    "expect0": "a# b# c#",
+    "~actual1": "##.regexFirstOnly.#output",
+    "expect1": "a# b22 c333",
+    "~actual2": "##.regexInvalidPattern.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
     ]
   }
 }

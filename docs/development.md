@@ -42,16 +42,16 @@ and constant lifetime contract.
 See [OAuth for HTTP clients](oauth.md) for OAuth host configuration and local
 provider tests.
 
-| Change                                               | Focused check                                              |
-| ---------------------------------------------------- | ---------------------------------------------------------- |
-| Core, Node, file server, remote storage, app helpers | `pnpm test <file-or-directory>`                            |
-| React, UI, designer, editor, HTML, charts            | `pnpm test-browser <file-or-directory>`                    |
-| Node `.ticlo` flow tests                             | `pnpm ticlo-test` or `pnpm ticlo-test-coverage`            |
+| Change                                               | Focused check                                                   |
+| ---------------------------------------------------- | --------------------------------------------------------------- |
+| Core, Node, file server, remote storage, app helpers | `pnpm test <file-or-directory>`                                 |
+| React, UI, designer, editor, HTML, charts            | `pnpm test-browser <file-or-directory>`                         |
+| Node `.ticlo` flow tests                             | `pnpm ticlo-test` or `pnpm ticlo-test-coverage`                 |
 | Browser `.ticlo` flow tests                          | `pnpm ticlo-test-browser` or `pnpm ticlo-test-browser-coverage` |
-| Connector                                            | Its `*.node.test.ts` or `*.browser.test.tsx` tests         |
-| TypeScript                                           | `pnpm exec tsgo --noEmit`                                  |
-| Formatting                                           | `pnpm exec oxfmt --check <changed-files>`                  |
-| Lint                                                 | `pnpm oxlint`                                              |
+| Connector                                            | Its `*.node.test.ts` or `*.browser.test.tsx` tests              |
+| TypeScript                                           | `pnpm exec tsgo --noEmit`                                       |
+| Formatting                                           | `pnpm exec oxfmt --check <changed-files>`                       |
+| Lint                                                 | `pnpm oxlint`                                                   |
 
 `pnpm test` runs the full Node suite. `pnpm test-browser` runs the browser suite,
 including core tests in Chromium. Use the browser suite for DOM behavior and
@@ -81,7 +81,7 @@ pnpm ticlo-test-browser packages/ui/tests/button-basic.ticlo
 For interactive debugging and authoring:
 
 - **Node tests**: run `pnpm ticlo-test-server <filter>` (pass `--port <port>` if port `8010` is already in use) to keep the test server running and inspect or create flows in the editor UI.
-- **Browser tests**: run `pnpm dev` and open `http://localhost:5476/unit-tests.html` to edit, create, and run `+unit-tests` flows with the floating Test Viewer pane.
+- **Browser tests**: run `pnpm dev` and open `http://localhost:5476/unit-tests.html` to edit, create, and run `+unit-tests` flows with the Test Runner pane.
 
 For performance changes, compare the same workload before and after the change.
 Check work counts or scaling as well as timings; timings alone vary by machine.

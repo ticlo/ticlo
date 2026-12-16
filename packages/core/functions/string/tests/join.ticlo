@@ -107,16 +107,7 @@
     "[]": 6,
     "~actual0": "##.numStr.#output",
     "expect0": "2a",
-    "~actual1": {
-      "#is": "equal",
-      "@b-hide": true,
-      "@b-p": [
-        "0",
-        "1"
-      ],
-      "~0": "##.##.nullInput.#output"
-    },
-    "expect1": true,
+    "~actual1": "##.nullInput.#output",
     "~actual2": "##.arrayFlat.#output",
     "expect2": "bca",
     "~actual3": "##.withSeparator.#output",

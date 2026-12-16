@@ -238,10 +238,6 @@ export class AssertFunction extends BaseFunction<Block> {
 
     for (let i = 0; i < compares.length; ++i) {
       const {expect, actual} = compares[i];
-      if (actual === undefined) {
-        // ignore when input is undefined
-        return NO_EMIT;
-      }
       if (!deepEqual(actual, expect)) {
         matched = false;
         this._data.output(actual, `${FAULT}${i}`);

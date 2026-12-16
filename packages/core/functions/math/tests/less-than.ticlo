@@ -103,16 +103,7 @@
     "expect3": false,
     "~actual4": "##.mixedType.#output",
     "expect4": false,
-    "~actual5": {
-      "#is": "equal",
-      "@b-hide": true,
-      "@b-p": [
-        "0",
-        "1"
-      ],
-      "~0": "##.##.missingOne.#output"
-    },
-    "expect5": true,
+    "~actual5": "##.missingOne.#output",
     "@b-p": [
       "actual0",
       "expect0",
