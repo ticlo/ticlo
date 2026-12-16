@@ -123,4 +123,75 @@ describe('BrowserTestController exclusivity', () => {
     expect(snap.failures[0].displayPath).toBe('caseB');
     expect(snap.failures[0].failures[0].blockPath).toBe('assert1[0]');
   });
+
+  it('passes consecutive runGroup and runCase executions when flows use scheduler, select-worker, and set-state', async () => {
+    const controller = new BrowserTestController();
+    const {group, addCase} = setupTestGroup(controller);
+
+    const schedCase = addCase('schedCase', {
+      '#is': '',
+      'sched': {'#is': 'scheduler', 'default': 'hello'},
+      'assert': {'#is': 'test:assert', '~actual0': '##.sched.#output', 'expect0': 'hello'},
+    });
+    const workerCase = addCase('workerCase', {
+      '#is': '',
+      'sel': {'#is': 'select-worker', 'name': 'w2'},
+      'w1': {'#is': 'worker', '~#call': '##.sel.#emit'},
+      'w2': {'#is': 'worker', '~#call': '##.w1.#emit'},
+      'assert': {
+        '#is': 'test:assert',
+        '[]': 2,
+        '~actual0': '##.w1.#state',
+        'expect0': 'disable',
+        '~actual1': '##.w2.#state',
+        'expect1': 'on',
+      },
+    });
+    const stateCase = addCase('stateCase', {
+      '#is': '',
+      'host': {'#is': '', 'flag': 'init'},
+      'assertInit': {'#is': 'test:assert', '#mode': 'onLoad', '~actual0': '##.host.flag', 'expect0': 'init'},
+      'mutate': {
+        '#is': 'set-state',
+        '#mode': 'onCall',
+        '[]': 2,
+        '~#call': '##.assertInit.#emit',
+        '~input0': '##.host.flag',
+        'target0': 'dirty',
+        '~input1': '##.host.extra',
+        'target1': 'dirty-extra',
+      },
+      'assertDirty': {
+        '#is': 'test:assert',
+        '#mode': 'onCall',
+        '[]': 2,
+        '~#call': '##.mutate.#emit',
+        '~actual0': '##.host.flag',
+        'expect0': 'dirty',
+        '~actual1': '##.host.extra',
+        'expect1': 'dirty-extra',
+      },
+    });
+    void schedCase;
+    void workerCase;
+
+    // Run 1
+    await new Promise<void>((resolve) => controller.runGroup(group, resolve));
+    expect(controller.getSnapshot().status).toBe('passed');
+    expect(controller.getSnapshot().progress).toEqual({passed: 3, failed: 0, total: 3});
+
+    // Run 2 on the same FlowTestCase instances
+    await new Promise<void>((resolve) => controller.runGroup(group, resolve));
+    expect(controller.getSnapshot().status).toBe('passed');
+    expect(controller.getSnapshot().progress).toEqual({passed: 3, failed: 0, total: 3});
+
+    // Consecutive runCase on the same case
+    const r1 = await controller.runCase(stateCase);
+    const r2 = await controller.runCase(stateCase);
+    expect(r1?.passed).toBe(true);
+    expect(r2?.passed).toBe(true);
+    stateCase.resetRuntimeState();
+    expect(stateCase.queryValue('host.flag')).toBe('init');
+    expect(stateCase.queryValue('host.extra')).toBeUndefined();
+  });
 });

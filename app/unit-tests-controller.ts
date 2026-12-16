@@ -130,6 +130,8 @@ export class BrowserTestController {
       if (this._activeCase && this._activeCase !== testCase) {
         this._disableCase(this._activeCase);
       }
+      testCase.stop();
+      testCase.resetRuntimeState();
       this._activeCase = testCase;
       this._activePath = testCase.getFullPath();
       this._runKey++;
@@ -223,6 +225,7 @@ export class BrowserTestController {
             if (this._activeCase && this._activeCase !== tc) {
               this._disableCase(this._activeCase);
             }
+            tc.resetRuntimeState();
             this._activeCase = tc;
             this._activePath = tc.getFullPath();
             this._runKey++;

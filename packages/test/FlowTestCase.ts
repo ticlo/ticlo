@@ -12,7 +12,7 @@ import {
   Flow,
   getInputsArray,
 } from '@ticlo/core';
-import {ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
+import {BlockConstConfig, ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
 import {FlowConfigGenerators} from '@ticlo/core/block/FlowConfigs.ts';
 import {BlockConfig} from '@ticlo/core/block/BlockProperty.ts';
 import {FlowState} from '@ticlo/core/block/Flow.ts';
@@ -109,6 +109,82 @@ export class FlowTestCase extends Flow implements TestsRunner {
   private _runResolver?: (result: TestResult) => void;
   private _stopped = false;
   private _styledBlocks = new Set<Block>();
+  private _dirty = false;
+  private _savedSnapshot = new Map<BlockProperty, unknown>();
+  private _mutatedSaved = new Map<BlockProperty, {before: unknown; after: unknown}>();
+
+  private _captureSavedSnapshot(container: Block) {
+    for (const [name, prop] of container._props) {
+      if (container === this && (name === '#disabled' || name === '#functions')) {
+        continue;
+      }
+      if (name === '#secret' || name === '@b-test') {
+        continue;
+      }
+      if (prop instanceof BlockConstConfig) {
+        continue;
+      }
+      const val = prop._value;
+      if (val instanceof Block && val._prop === prop) {
+        if (prop._saved === val && !(val instanceof Flow)) {
+          this._captureSavedSnapshot(val);
+        }
+        continue;
+      }
+      if (!prop.isBound()) {
+        this._savedSnapshot.set(prop, prop._saved);
+      }
+    }
+  }
+
+  private _finalizeSavedSnapshot() {
+    if (this._savedSnapshot.size === 0) {
+      return;
+    }
+    for (const [prop, before] of this._savedSnapshot) {
+      if (!prop.isDestroyed() && !Object.is(prop._saved, before)) {
+        this._mutatedSaved.set(prop, {before, after: prop._saved});
+      }
+    }
+    this._savedSnapshot.clear();
+  }
+
+  private _resetBlockRuntimeState(container: Block) {
+    for (const [name, prop] of container._props) {
+      if (container === this && (name === '#disabled' || name === '#functions')) {
+        continue;
+      }
+      if (name === '#secret' || name === '@b-test') {
+        continue;
+      }
+      if (prop instanceof BlockConstConfig) {
+        continue;
+      }
+      const val = prop._value;
+      if (val instanceof Block && val._prop === prop && prop._saved === val) {
+        if (!(val instanceof Flow)) {
+          this._resetBlockRuntimeState(val);
+        }
+        continue;
+      }
+      prop.revertUpdate();
+    }
+  }
+
+  resetRuntimeState() {
+    this._finalizeSavedSnapshot();
+    this.updateValue('#disabled', true);
+    if (this._mutatedSaved.size > 0) {
+      for (const [prop, {before, after}] of this._mutatedSaved) {
+        if (!prop.isDestroyed() && Object.is(prop._saved, after)) {
+          prop.setValue(before);
+        }
+      }
+      this._mutatedSaved.clear();
+    }
+    this._resetBlockRuntimeState(this);
+    this._dirty = false;
+  }
 
   private _clearTestStatus() {
     for (const block of this._styledBlocks) {
@@ -263,6 +339,9 @@ export class FlowTestCase extends Flow implements TestsRunner {
   start(onPassed?: (testcase: FlowTestCase) => void, onFailed?: (testcase: FlowTestCase) => void) {
     // Set #disabled to true first to clear all the cache.
     this.updateValue('#disabled', true);
+    if (this._dirty || this._mutatedSaved.size > 0 || this._savedSnapshot.size > 0) {
+      this.resetRuntimeState();
+    }
     this.onPassed = onPassed;
     this.onFailed = onFailed;
     this.clearTimeout();
@@ -282,6 +361,9 @@ export class FlowTestCase extends Flow implements TestsRunner {
       this._timeout = setTimeout(this.onTimeout, this.timeoutMs);
     }
     this._syncTestStatus(false);
+    this._savedSnapshot.clear();
+    this._captureSavedSnapshot(this);
+    this._dirty = true;
     // Clear #disabled to restart the test.
     this.updateValue('#disabled', undefined);
     if (this.results.size === 0 && !this._pending) {
@@ -326,6 +408,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
       this._pending = null;
     }
     this.clearTimeout();
+    this._finalizeSavedSnapshot();
     this.updateValue('#disabled', true);
     if (this._runResolver) {
       const resolver = this._runResolver;
@@ -348,6 +431,9 @@ export class FlowTestCase extends Flow implements TestsRunner {
     applyChange?: (flow: Flow) => DataMap,
     onStateChange?: (flow: Flow, state: FlowState) => void
   ): boolean {
+    this._dirty = false;
+    this._savedSnapshot.clear();
+    this._mutatedSaved.clear();
     this.results.clear();
     this.failures.clear();
     this.externalFailures = [];
@@ -446,6 +532,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
       }
     }
     this.clearTimeout();
+    this._finalizeSavedSnapshot();
     this._syncTestStatus(true);
 
     if (hasFailure || this._timeouted) {
@@ -477,6 +564,8 @@ export class FlowTestCase extends Flow implements TestsRunner {
       this._pending = null;
     }
     this.clearTimeout();
+    this._savedSnapshot.clear();
+    this._mutatedSaved.clear();
     if (this._runResolver) {
       const resolver = this._runResolver;
       this._runResolver = undefined;

@@ -75,4 +75,18 @@ describe('Property Save Load', function () {
     expect(prop._subscribers).toBeNull();
     flow.destroy();
   });
+
+  it('clears an unsaved unbound property back to undefined on revertUpdate', function () {
+    const flow = new Flow();
+    const block = flow.createBlock('target');
+    const prop = block.getProperty('runtimeOnly');
+
+    prop.updateValue('temp');
+    expect(prop.getValue()).toBe('temp');
+
+    prop.revertUpdate();
+    expect(prop.getValue()).toBeUndefined();
+    expect(prop._saved).toBeUndefined();
+    flow.destroy();
+  });
 });

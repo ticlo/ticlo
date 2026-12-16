@@ -103,6 +103,7 @@ export abstract class AutoUpdateFunction<T extends FunctionData = FunctionData> 
 
   cleanup() {
     this.cancelSchedule();
+    this._data.output(undefined);
     super.cleanup();
   }
   destroy() {
