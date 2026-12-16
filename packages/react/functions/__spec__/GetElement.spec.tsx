@@ -4,51 +4,9 @@ import {Flow, Root, shouldHappen} from '@ticlo/core';
 import {ComponentContext, ElementMap, TicloPage} from '../../index.ts';
 import '../../elements/CommonElements.tsx';
 import '../GetElement.ts';
-import {creatReactRoot, type ReactRoot} from './render.ts';
+import {creatReactRoot} from './render.ts';
 
 describe('react:get-element', () => {
-  let root: ReactRoot;
-
-  beforeEach(() => {
-    root = creatReactRoot();
-    document.body.append(root.div);
-  });
-
-  afterEach(() => {
-    root.remove();
-  });
-
-  it('resolves and reactively updates DOM Element for a component block in TicloPage', async () => {
-    const flow = new Flow();
-    flow.load({
-      '#is': '',
-      '#main': {
-        '#is': 'react:div',
-        '#order': ['btn'],
-        'btn': {'#is': 'react:button', 'content': 'Click'},
-      },
-      'getter': {
-        '#is': 'react:get-element',
-        '~block': '##.#main.btn',
-      },
-    });
-    Root.run();
-    const getter = flow.getValue('getter') as any;
-    expect(getter.getValue('#output')).toBeUndefined();
-
-    await root.waitRender(<TicloPage block={flow} />);
-    await shouldHappen(() => getter.getValue('#output') instanceof HTMLButtonElement);
-    expect((getter.getValue('#output') as HTMLButtonElement).textContent).toBe('Click');
-
-    // Selector support on ancestor block
-    getter.setValue('block', flow.getValue('#main'));
-    getter.setValue('selector', 'button');
-    Root.run();
-    expect(getter.getValue('#output')).toBeInstanceOf(HTMLButtonElement);
-
-    flow.destroy();
-  });
-
   it('prefers non-designMode ElementMap over designMode ElementMap', async () => {
     const flow = new Flow();
     flow.load({

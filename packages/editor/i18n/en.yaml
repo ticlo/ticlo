@@ -59,9 +59,6 @@
 '#shared': '#shared'
 '#temp': '#temp'
 '#edit': '#edit'
-'-running-#': ' ( Running {{- detail, optional}} )'
-'-passed-#': ' ( Passed {{- detail, optional}} )'
-'-failed-#': ' ( Failed {{- detail, optional}} )'
 
 # CalendarEventEditor.tsx & OptionalPropertyList.tsx
 'Optional': 'Optional'

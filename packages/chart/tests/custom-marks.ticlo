@@ -1,0 +1,649 @@
+{
+  "#functions": {
+    ":chartMark": {
+      "type": "worker",
+      "worker": {
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#custom": [
+            {
+              "name": "label",
+              "type": "string"
+            },
+            {
+              "name": "width",
+              "type": "number"
+            }
+          ],
+          "#is": "",
+          "@b-p": [
+            "label"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            167
+          ]
+        },
+        "#is": "",
+        "#main": {
+          "#is": "react:div",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            252,
+            36,
+            167
+          ],
+          "~content": "##.#inputs.label"
+        },
+        "#outputs": {
+          "#is": "",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            468,
+            36,
+            167
+          ],
+          "~#return": "##.#main"
+        }
+      }
+    }
+  },
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "columnMarkChart",
+      "lineAreaChart",
+      "bubbleToPieChart",
+      "objectDataFallbackChart",
+      "pluginsDisabledFallbackChart"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "bubbleToPieChart": {
+      "#is": "chart:chart",
+      "#order": [
+        "series"
+      ],
+      "@b-p": [
+        "type"
+      ],
+      "@b-xyw": [
+        468,
+        36,
+        167
+      ],
+      "assertBubbleMark": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count",
+          "style"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "count": 1,
+        "selector": ".ticl-chart-mark",
+        "style": {
+          "height": "20px",
+          "width": "20px"
+        },
+        "~target": "##"
+      },
+      "assertPieNative": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": "switchTypeToPie",
+        "count": 0,
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.switchTypeToPie.#emit",
+        "~target": "##"
+      },
+      "series": {
+        "#is": "chart:series",
+        "@b-p": [
+          "data",
+          "renderer"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "data": [
+          {
+            "id": "a",
+            "label": "A",
+            "r": 10,
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "renderer": ":chartMark"
+      },
+      "style": {
+        "height": 200,
+        "width": 320
+      },
+      "switchTypeToPie": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0",
+          "input1",
+          "target1"
+        ],
+        "@b-xyw": "assertBubbleMark",
+        "[]": 2,
+        "target0": "pie",
+        "target1": [
+          {
+            "id": "a",
+            "label": "A",
+            "value": 3
+          }
+        ],
+        "~#call": "##.assertBubbleMark.#emit",
+        "~input0": "##.type",
+        "~input1": "##.series.data"
+      },
+      "type": "bubble"
+    },
+    "columnMarkChart": {
+      "#is": "chart:chart",
+      "#order": [
+        "series"
+      ],
+      "@b-p": [
+        "type"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "assertInitialNoMarks": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": "assertNativeCanvas",
+        "count": 0,
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.assertNativeCanvas.#emit",
+        "~target": "##"
+      },
+      "assertMarksRendered": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText",
+          "attributes"
+        ],
+        "@b-xyw": "setRenderer",
+        "attributes": {
+          "data-interactive": "true"
+        },
+        "matchText": "Jan",
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.setRenderer.#emit",
+        "~target": "##"
+      },
+      "assertNativeCanvas": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "exists": true,
+        "selector": "canvas",
+        "~target": "##"
+      },
+      "assertNonInteractive": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText",
+          "attributes"
+        ],
+        "@b-xyw": "disableInteractive",
+        "attributes": {
+          "data-interactive": null
+        },
+        "matchText": "Jan",
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.disableInteractive.#emit",
+        "~target": "##"
+      },
+      "assertReorderedMarks": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": "reorderData",
+        "count": 2,
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.reorderData.#emit",
+        "~target": "##"
+      },
+      "assertTooltipVisible": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "style"
+        ],
+        "@b-xyw": "hoverJan",
+        "selector": ".ticl-chart-tooltip",
+        "style": {
+          "display": "block"
+        },
+        "~#call": "##.hoverJan.#emit",
+        "~target": "##"
+      },
+      "disableInteractive": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertTooltipVisible",
+        "target0": false,
+        "~#call": "##.assertTooltipVisible.#emit",
+        "~input0": "##.series.interactive"
+      },
+      "hoverJan": {
+        "#is": "test:event",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText",
+          "eventType"
+        ],
+        "@b-xyw": "assertMarksRendered",
+        "eventType": "pointermove",
+        "matchText": "Jan",
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.assertMarksRendered.#emit",
+        "~target": "##"
+      },
+      "reorderData": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertNonInteractive",
+        "target0": [
+          {
+            "id": "feb",
+            "label": "Feb",
+            "value": 30
+          },
+          {
+            "id": "jan",
+            "label": "Jan",
+            "value": 15
+          }
+        ],
+        "~#call": "##.assertNonInteractive.#emit",
+        "~input0": "##.series.data"
+      },
+      "series": {
+        "#is": "chart:series",
+        "@b-p": [
+          "data",
+          "renderer",
+          "interactive"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "data": [
+          {
+            "id": "jan",
+            "label": "Jan",
+            "value": 10
+          },
+          {
+            "id": "feb",
+            "label": "Feb",
+            "value": 20
+          }
+        ]
+      },
+      "setRenderer": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertInitialNoMarks",
+        "target0": ":chartMark",
+        "~#call": "##.assertInitialNoMarks.#emit",
+        "~input0": "##.series.renderer"
+      },
+      "style": {
+        "height": 200,
+        "width": 320
+      },
+      "type": "column"
+    },
+    "lineAreaChart": {
+      "#is": "chart:chart",
+      "#order": [
+        "filledSeries",
+        "nativeLine"
+      ],
+      "@b-p": [
+        "type"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        167
+      ],
+      "assertLineMarks": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count",
+          "style"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "count": 2,
+        "selector": ".ticl-chart-mark",
+        "style": {
+          "height": "12px",
+          "width": "12px"
+        },
+        "~target": "##"
+      },
+      "filledSeries": {
+        "#is": "chart:series",
+        "@b-p": [
+          "fill",
+          "renderer",
+          "data"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "data": [
+          {
+            "id": "a",
+            "label": "A",
+            "value": 10
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "value": 20
+          }
+        ],
+        "fill": "origin",
+        "renderer": ":chartMark"
+      },
+      "nativeLine": {
+        "#is": "chart:series",
+        "@b-p": [
+          "data"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          167
+        ],
+        "data": [
+          {
+            "id": "a",
+            "label": "A",
+            "value": 5
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "value": 15
+          }
+        ]
+      },
+      "style": {
+        "height": 200,
+        "width": 320
+      },
+      "type": "line"
+    },
+    "objectDataFallbackChart": {
+      "#is": "chart:chart",
+      "#order": [
+        "series"
+      ],
+      "@b-p": [
+        "type"
+      ],
+      "@b-xyw": [
+        36,
+        228,
+        167
+      ],
+      "assertFallbackCanvas": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "exists": true,
+        "selector": "canvas",
+        "~target": "##"
+      },
+      "assertNoObjectMarks": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": "assertFallbackCanvas",
+        "count": 0,
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.assertFallbackCanvas.#emit",
+        "~target": "##"
+      },
+      "series": {
+        "#is": "chart:series",
+        "@b-p": [
+          "dataset",
+          "renderer"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "dataset": {
+          "data": {
+            "A": 5,
+            "B": 8
+          }
+        },
+        "renderer": ":chartMark"
+      },
+      "style": {
+        "height": 200,
+        "width": 320
+      },
+      "type": "column"
+    },
+    "pluginsDisabledFallbackChart": {
+      "#is": "chart:chart",
+      "#order": [
+        "series"
+      ],
+      "@b-p": [
+        "options"
+      ],
+      "@b-xyw": [
+        252,
+        228,
+        167
+      ],
+      "assertMarksCleared": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": "disablePlugins",
+        "count": 0,
+        "selector": ".ticl-chart-mark",
+        "~#call": "##.disablePlugins.#emit",
+        "~target": "##"
+      },
+      "assertMarksFirst": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "count": 2,
+        "selector": ".ticl-chart-mark",
+        "~target": "##"
+      },
+      "data": {
+        "datasets": [
+          {
+            "borderColor": "blue",
+            "data": [
+              10,
+              20
+            ],
+            "id": "base",
+            "label": "Raw Line",
+            "type": "line"
+          }
+        ],
+        "labels": [
+          "A",
+          "B"
+        ]
+      },
+      "disablePlugins": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertMarksFirst",
+        "target0": {
+          "plugins": false
+        },
+        "~#call": "##.assertMarksFirst.#emit",
+        "~input0": "##.options"
+      },
+      "series": {
+        "#is": "chart:series",
+        "@b-p": [
+          "dataset",
+          "renderer"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "dataset": {
+          "backgroundColor": "green",
+          "data": [
+            5,
+            8
+          ],
+          "label": "Raw Bar",
+          "type": "bar"
+        },
+        "renderer": ":chartMark"
+      },
+      "style": {
+        "height": 200,
+        "width": 320
+      }
+    },
+    "style": {
+      "gap": 16,
+      "padding": 12
+    }
+  }
+}

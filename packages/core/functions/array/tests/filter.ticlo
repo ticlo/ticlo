@@ -1,0 +1,571 @@
+{
+  "#is": "",
+  "equality": {
+    "#is": "",
+    "basicEq": {
+      "#is": "array:filter",
+      "input": [
+        "a",
+        "b",
+        "a",
+        "c"
+      ],
+      "search": "a",
+      "@b-p": [
+        "input",
+        "search",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "strictType": {
+      "#is": "array:filter",
+      "input": [
+        1,
+        "1",
+        "1"
+      ],
+      "search": "1",
+      "mode": "=",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        204,
+        167
+      ]
+    },
+    "emptyArr": {
+      "#is": "array:filter",
+      "input": [],
+      "search": "a",
+      "@b-p": [
+        "input",
+        "search",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        396,
+        167
+      ]
+    },
+    "nonArr": {
+      "#is": "array:filter",
+      "input": "not-an-array",
+      "search": "a",
+      "@b-p": [
+        "input",
+        "search",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        564,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 4,
+      "~actual0": "##.basicEq.#output",
+      "expect0": [
+        "a",
+        "a"
+      ],
+      "~actual1": "##.strictType.#output",
+      "expect1": [
+        "1",
+        "1"
+      ],
+      "~actual2": "##.emptyArr.#output",
+      "expect2": [],
+      "~actual3": {
+        "#is": "equal",
+        "@b-hide": true,
+        "@b-p": [
+          "0",
+          "1"
+        ],
+        "~0": "##.##.nonArr.#output"
+      },
+      "expect3": true,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2",
+        "actual3",
+        "expect3"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ]
+  },
+  "numeric": {
+    "#is": "",
+    "notEqual": {
+      "#is": "array:filter",
+      "input": [
+        "a",
+        "b",
+        "a",
+        "c"
+      ],
+      "search": "a",
+      "mode": "!=",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "gt": {
+      "#is": "array:filter",
+      "input": [
+        true,
+        "",
+        null,
+        "\bNaN",
+        1,
+        5,
+        10
+      ],
+      "search": 5,
+      "mode": ">",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        228,
+        167
+      ]
+    },
+    "lte": {
+      "#is": "array:filter",
+      "input": [
+        true,
+        "\bNaN",
+        1,
+        5,
+        10
+      ],
+      "search": 5,
+      "mode": "<=",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        420,
+        167
+      ]
+    },
+    "nanSearch": {
+      "#is": "array:filter",
+      "input": [
+        1,
+        5
+      ],
+      "search": "\bNaN",
+      "mode": "<=",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        612,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 4,
+      "~actual0": "##.notEqual.#output",
+      "expect0": [
+        "b",
+        "c"
+      ],
+      "~actual1": "##.gt.#output",
+      "expect1": [
+        10
+      ],
+      "~actual2": "##.lte.#output",
+      "expect2": [
+        1,
+        5
+      ],
+      "~actual3": "##.nanSearch.#output",
+      "expect3": [],
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2",
+        "actual3",
+        "expect3"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      252,
+      36,
+      167
+    ]
+  },
+  "smartString": {
+    "#is": "",
+    "smartGte": {
+      "#is": "array:filter",
+      "input": [
+        true,
+        null,
+        {},
+        [],
+        "\bNaN",
+        "a2",
+        "a9",
+        "a10",
+        2,
+        10
+      ],
+      "search": "a9",
+      "mode": ">=",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "numConvertGt": {
+      "#is": "array:filter",
+      "input": [
+        "a2",
+        "a9",
+        2,
+        10
+      ],
+      "search": "5",
+      "mode": ">",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        228,
+        167
+      ]
+    },
+    "negStrings": {
+      "#is": "array:filter",
+      "input": [
+        "-10",
+        "-5",
+        "-2"
+      ],
+      "search": "-5",
+      "mode": "<=",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        420,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 3,
+      "~actual0": "##.smartGte.#output",
+      "expect0": [
+        "a9",
+        "a10"
+      ],
+      "~actual1": "##.numConvertGt.#output",
+      "expect1": [
+        "a2",
+        "a9",
+        10
+      ],
+      "~actual2": "##.negStrings.#output",
+      "expect2": [
+        "-10",
+        "-5"
+      ],
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      468,
+      36,
+      167
+    ]
+  },
+  "stringRegex": {
+    "#is": "",
+    "startsWith": {
+      "#is": "array:filter",
+      "input": [
+        true,
+        null,
+        "\bNaN",
+        123,
+        129,
+        "12a",
+        "x12"
+      ],
+      "search": "12",
+      "mode": "startsWith",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "endsWith": {
+      "#is": "array:filter",
+      "input": [
+        123,
+        "12a",
+        "x12",
+        "a12b"
+      ],
+      "search": "12",
+      "mode": "endsWith",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        228,
+        167
+      ]
+    },
+    "contains": {
+      "#is": "array:filter",
+      "input": [
+        123,
+        "12a",
+        "x12",
+        "a12b"
+      ],
+      "search": "12",
+      "mode": "contains",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        420,
+        167
+      ]
+    },
+    "nonStrSearch": {
+      "#is": "array:filter",
+      "input": [
+        "12"
+      ],
+      "search": 12,
+      "mode": "contains",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        612,
+        167
+      ]
+    },
+    "regexStr": {
+      "#is": "array:filter",
+      "input": [
+        "\bNaN",
+        "NaN",
+        "item-1",
+        "item-2",
+        "other"
+      ],
+      "search": "^item-\\d+$",
+      "mode": "regex",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        804,
+        167
+      ]
+    },
+    "invalidMode": {
+      "#is": "array:filter",
+      "input": [
+        "a"
+      ],
+      "search": "a",
+      "mode": "unknown",
+      "@b-p": [
+        "input",
+        "search",
+        "mode",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        996,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 6,
+      "~actual0": "##.startsWith.#output",
+      "expect0": [
+        123,
+        129,
+        "12a"
+      ],
+      "~actual1": "##.endsWith.#output",
+      "expect1": [
+        "x12"
+      ],
+      "~actual2": "##.contains.#output",
+      "expect2": [
+        123,
+        "12a",
+        "x12",
+        "a12b"
+      ],
+      "~actual3": "##.nonStrSearch.#output",
+      "expect3": [],
+      "~actual4": "##.regexStr.#output",
+      "expect4": [
+        "item-1",
+        "item-2"
+      ],
+      "~actual5": {
+        "#is": "equal",
+        "@b-hide": true,
+        "@b-p": [
+          "0",
+          "1"
+        ],
+        "~0": "##.##.invalidMode.#output"
+      },
+      "expect5": true,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2",
+        "actual3",
+        "expect3",
+        "actual4",
+        "expect4",
+        "actual5",
+        "expect5"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      180,
+      167
+    ]
+  }
+}

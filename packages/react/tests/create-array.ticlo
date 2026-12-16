@@ -1,0 +1,92 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:div",
+    "#order": [
+      "items"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "items": {
+      "0": {
+        "#is": "react:span",
+        "content": "One"
+      },
+      "1": {
+        "#is": "react:span",
+        "content": "Two"
+      },
+      "2": "Three",
+      "#is": "react:create-array",
+      "[]": 2,
+      "@b-p": [
+        "0",
+        "1",
+        "2",
+        "#output"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ]
+    },
+    "assertSpanCount": {
+      "#is": "test:assert-dom",
+      "#mode": "onLoad",
+      "@b-p": [
+        "target",
+        "selector",
+        "count"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        191
+      ],
+      "~target": "##",
+      "selector": ":scope > span",
+      "count": 2
+    },
+    "assertInitial": {
+      "#is": "test:assert-dom",
+      "#mode": "onCall",
+      "@b-p": [
+        "target",
+        "text"
+      ],
+      "@b-xyw": "assertSpanCount",
+      "~#call": "##.assertSpanCount.#emit",
+      "~target": "##",
+      "text": "OneTwo"
+    },
+    "growArray": {
+      "#is": "set-state",
+      "#mode": "onCall",
+      "@b-p": [
+        "input0",
+        "target0"
+      ],
+      "@b-xyw": "assertInitial",
+      "~#call": "##.assertInitial.#emit",
+      "~input0": "##.items.[]",
+      "target0": 3
+    },
+    "assertGrown": {
+      "#is": "test:assert-dom",
+      "#mode": "onCall",
+      "@b-p": [
+        "target",
+        "text"
+      ],
+      "@b-xyw": "growArray",
+      "~#call": "##.growArray.#emit",
+      "~target": "##",
+      "text": "OneTwoThree"
+    }
+  }
+}

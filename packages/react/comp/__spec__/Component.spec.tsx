@@ -142,25 +142,6 @@ describe('TicloComp', function () {
     flow.destroy();
   });
 
-  it('renders the #output result of react:to-component through a content binding', async function () {
-    const flow = new Flow();
-    const component = flow.createBlock('component');
-    component.setValue('#is', 'react:span');
-    component.setValue('content', 'Converted');
-    const block = flow.createBlock('convert');
-    block.setValue('#is', 'react:to-component');
-    block.setValue('input', component);
-    const container = flow.createBlock('container');
-    container.setValue('#is', 'react:div');
-    container.setBinding('content', '##.convert.#output');
-    Root.run();
-
-    expect(React.isValidElement(block.getValue('#output'))).toBe(true);
-    await root.waitRender(<TicloComp block={container} />);
-    expect(root.div.textContent).toBe('Converted');
-    flow.destroy();
-  });
-
   it('renders components registered in global function metadata', async function () {
     const flow = new Flow();
     const block = flow.createBlock('a');
@@ -170,23 +151,6 @@ describe('TicloComp', function () {
     await root.waitRender(<TicloComp block={block} />);
     expect(root.div.children[0]).toBeInstanceOf(HTMLSpanElement);
     expect(root.div.textContent).toBe('global');
-  });
-
-  it('maps optional attributes, refs, and events to their React semantics', async function () {
-    const flow = new Flow();
-    const block = flow.createBlock('element');
-    block.setValue('#is', 'react:div');
-    block.setValue('#optional', ['id', 'ref', 'onClick']);
-    block.setValue('id', 'optional-id');
-
-    await root.waitRender(<TicloComp block={block} />);
-
-    const element = root.div.firstElementChild as HTMLDivElement;
-    expect(element.id).toBe('optional-id');
-    expect(block.getValue('ref')).toBe(element);
-    element.click();
-    expect(block.getValue('onClick')).toBeInstanceOf(TicloEvent);
-    flow.destroy();
   });
 
   it('remounts block-specific hooks when the rendered block changes', async function () {

@@ -342,6 +342,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
         key={item.key}
         style={style}
         selected={selectedKeys.includes(item.key)}
+        inTestCase={this.inTestCase}
         onClick={this.onItemClick}
         renderItemPrefix={this.props.renderItemPrefix}
         openActions={this.props.openActions}
@@ -455,6 +456,10 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
     void this.refreshStoredFlows();
   }
 
+  private get inTestCase(): boolean {
+    return this.ancestorItems.some((item) => item.functionId === 'flow:test-case');
+  }
+
   buildAncestors() {
     const {conn, ancestorPaths} = this.props;
     if (!ancestorPaths?.length) return;
@@ -464,6 +469,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
       node.level = 0;
       node.opened = 'disabled';
       node.connection = conn;
+      node.onListChange = this.forceUpdateLambda;
       node.subscribe();
       this.ancestorItems.push(node);
       const dot = path.lastIndexOf('.');
@@ -526,6 +532,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
         />
       );
     }
+    const inTestCase = this.inTestCase;
     return (
       <div className="ticl-e-node-tree-wrap" style={this.props.style}>
         <div className="ticl-e-node-tree-ancestors">
@@ -536,6 +543,7 @@ export class NodeTree extends LazyUpdateComponent<Props, any> {
               style={ancestorRowStyle}
               selected={false}
               isAncestor
+              inTestCase={inTestCase}
               onClick={voidFunction}
               renderItemPrefix={this.props.renderItemPrefix}
               openActions={this.props.openActions}

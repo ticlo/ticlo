@@ -1,0 +1,297 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "styledMd",
+      "richMd",
+      "dynamicMd",
+      "safeHtmlMd",
+      "sanitizedMd"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "style": {
+      "gap": 12
+    },
+    "styledMd": {
+      "#is": "react:markdown",
+      "@b-p": [
+        "source"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "source": "# Title\n\nRead `code`.\n\n> Quoted text\n\n| A | B |\n| - | - |\n| 1 | 2 |",
+      "assertH1Style": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "style"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "h1",
+        "style": {
+          "fontSize": "28px"
+        }
+      },
+      "assertQuoteStyle": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "style"
+        ],
+        "@b-xyw": "assertH1Style",
+        "~#call": "##.assertH1Style.#emit",
+        "~target": "##",
+        "selector": "blockquote",
+        "style": {
+          "borderLeftWidth": "4px"
+        }
+      }
+    },
+    "richMd": {
+      "#is": "react:markdown",
+      "@b-p": [
+        "source"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        167
+      ],
+      "source": "# [Ticlo][site]\n\nRead **[the docs][site]** and `inline code`.\n\n> ## Nested\n>\n> ```ts\n> const x = 1;\n> ```\n\n3. ## Nested\n\n   ```js\n   const y = 2;\n   ```\n\n- [x] Done\n\n[site]: https://ticlo.org \"Ticlo\"",
+      "assertLinks": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "a[href=\"https://ticlo.org\"]",
+        "count": 2
+      },
+      "assertCheckbox": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "checked",
+          "disabled"
+        ],
+        "@b-xyw": "assertLinks",
+        "~#call": "##.assertLinks.#emit",
+        "~target": "##",
+        "selector": "input[type=\"checkbox\"]",
+        "checked": true,
+        "disabled": true
+      },
+      "assertOlStart": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "attributes"
+        ],
+        "@b-xyw": "assertCheckbox",
+        "~#call": "##.assertCheckbox.#emit",
+        "~target": "##",
+        "selector": "ol",
+        "attributes": {
+          "start": "3"
+        }
+      }
+    },
+    "dynamicMd": {
+      "#is": "react:markdown",
+      "class": "documentation",
+      "source": "# English",
+      "@b-p": [
+        "class",
+        "source"
+      ],
+      "@b-xyw": [
+        36,
+        180,
+        167
+      ],
+      "assertEnglish": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "h1",
+        "text": "English"
+      },
+      "setChinese": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertEnglish",
+        "~#call": "##.assertEnglish.#emit",
+        "~input0": "##.source",
+        "target0": "# 中文"
+      },
+      "assertChinese": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "text"
+        ],
+        "@b-xyw": "setChinese",
+        "~#call": "##.setChinese.#emit",
+        "~target": "##",
+        "selector": "h1",
+        "text": "中文"
+      },
+      "clearSource": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertChinese",
+        "~#call": "##.assertChinese.#emit",
+        "~input0": "##.source",
+        "target0": null
+      },
+      "assertCleared": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": "clearSource",
+        "~#call": "##.clearSource.#emit",
+        "~target": "##",
+        "text": ""
+      }
+    },
+    "safeHtmlMd": {
+      "#is": "react:markdown",
+      "@b-p": [
+        "source"
+      ],
+      "@b-xyw": [
+        252,
+        180,
+        167
+      ],
+      "source": "# <span style=\"color:red\">Heading</span>\n\nText with <strong>HTML</strong> and `<em>inline code</em>`.\n\n<details><summary>More</summary><p>Details</p></details>\n\n```html\n<em>fenced code</em>\n```",
+      "assertHtml": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "h1 span",
+        "text": "Heading"
+      },
+      "assertLiteralCode": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "@b-xyw": "assertHtml",
+        "~#call": "##.assertHtml.#emit",
+        "~target": "##",
+        "selector": "em",
+        "exists": false
+      }
+    },
+    "sanitizedMd": {
+      "#is": "react:markdown",
+      "@b-p": [
+        "source"
+      ],
+      "@b-xyw": [
+        36,
+        324,
+        167
+      ],
+      "source": "# <img alt=\"Heading\" src=\"javascript:alert(1)\" onerror=\"alert(1)\">\n\n<script>alert(1)</script>\n\n<iframe src=\"https://example.com\"></iframe>\n\n<span onclick=\"alert(1)\">Safe text</span>\n\n<a href=\"javascript:alert(1)\">HTML link</a>\n\n[unsafe](javascript:alert%281%29)\n\n[safe](https://example.com)",
+      "assertNoUnsafe": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "script, iframe, [onerror], [onclick], img[src]",
+        "exists": false
+      },
+      "assertSafeLink": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": "assertNoUnsafe",
+        "~#call": "##.assertNoUnsafe.#emit",
+        "~target": "##",
+        "selector": "a[href=\"https://example.com\"]",
+        "count": 1
+      }
+    }
+  }
+}

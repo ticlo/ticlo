@@ -1,5 +1,4 @@
 import {BaseFunction, Block, BlockIO, BlockMode, Event, EventType, globalFunctions, NO_EMIT, WAIT} from '@ticlo/core';
-import {updateObjectValue} from '@ticlo/core/property-api/ObjectValue.ts';
 import {FlowTestCase} from './FlowTestCase.ts';
 import {getRelativeBlockPath, TestFailure, TestState} from './Interface.ts';
 
@@ -77,7 +76,6 @@ export class WaitFunction extends BaseFunction<Block> {
       this._completed = false;
       this._timedOut = false;
       this._changeState(TestState.RUNNING);
-      this._data.deleteValue('@b-style');
       this._data._queueFunction();
       return false;
     }
@@ -107,7 +105,6 @@ export class WaitFunction extends BaseFunction<Block> {
       this._clearTimers();
       this._active = false;
       this._changeState(TestState.PASSED);
-      updateObjectValue(this._data, '@b-style', {color: '4b2'});
       this._data.output(true);
       return undefined;
     }
@@ -124,7 +121,6 @@ export class WaitFunction extends BaseFunction<Block> {
         message: `${relPath}: condition not satisfied (timed out after ${timeoutSec}s)`,
       };
       this._changeState(TestState.FAILED, failure);
-      updateObjectValue(this._data, '@b-style', {color: 'f44'});
       this._data.output(false);
       return NO_EMIT;
     }
@@ -158,7 +154,6 @@ export class WaitFunction extends BaseFunction<Block> {
       this._clearTimers();
       this._active = false;
       this._changeState(TestState.PASSED);
-      updateObjectValue(this._data, '@b-style', {color: '4b2'});
       this._data.output(true);
       return undefined;
     }
@@ -183,12 +178,12 @@ export class WaitFunction extends BaseFunction<Block> {
     this._active = false;
     this._completed = false;
     this._timedOut = false;
-    this._data.deleteValue('@b-style');
     this._changeState(TestState.REMOVED);
   }
 
   destroy(): void {
     this._clearTimers();
+    this._changeState(TestState.REMOVED);
     super.destroy();
   }
 }
@@ -207,7 +202,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );

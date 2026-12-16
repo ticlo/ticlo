@@ -1,112 +1,315 @@
 {
-"#is": "",
-"add": {
- "#is": "add",
- "0": 11,
- "1": 23,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  76,
-  97,
-  143
- ]
-},
-"assert": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0"
- ],
- "@b-xyw": [
-  264,
-  103,
-  143
- ],
- "expect0": 34,
- "matchMode": "always-match",
- "~actual0": "##.add.#output"
-},
-"assert1": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0",
-  "actual1",
-  "expect1"
- ],
- "@b-xyw": [
-  262,
-  525,
-  143
- ],
- "[]": 2,
- "expect0": 2,
- "expect1": "\bNaN",
- "matchMode": "always-match",
- "~actual0": "##.divide1.#output",
- "~actual1": "##.divide.#output"
-},
-"assert3": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0"
- ],
- "@b-xyw": [
-  256,
-  281,
-  143
- ],
- "expect0": 28,
- "~actual0": "##.subtract.#output"
-},
-"divide": {
- "#is": "divide",
- "0": 0,
- "1": 0,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  60,
-  646,
-  143
- ]
-},
-"divide1": {
- "#is": "divide",
- "0": 6,
- "1": 3,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  60,
-  498,
-  143
- ]
-},
-"subtract": {
- "#is": "subtract",
- "0": 35,
- "1": 7,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  68,
-  276,
-  143
- ]
-}
+  "#is": "",
+  "add": {
+    "#is": "",
+    "basic": {
+      "0": 11,
+      "1": 23,
+      "#is": "add",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "decimal": {
+      "0": 2.5,
+      "1": 3.5,
+      "#is": "add",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        204,
+        167
+      ]
+    },
+    "array": {
+      "#is": "add",
+      "[]": [
+        1,
+        2
+      ],
+      "@b-p": [
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        372,
+        167
+      ]
+    },
+    "multi3": {
+      "0": 2,
+      "1": 3,
+      "2": 4,
+      "#is": "add",
+      "[]": 3,
+      "@b-p": [
+        "0",
+        "1",
+        "2",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        492,
+        167
+      ]
+    },
+    "multi4": {
+      "0": 2,
+      "1": 3,
+      "2": 4,
+      "3": 5,
+      "#is": "add",
+      "[]": 4,
+      "@b-p": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        684,
+        167
+      ]
+    },
+    "len0": {
+      "#is": "add",
+      "[]": 0,
+      "@b-p": [
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        900,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 6,
+      "~actual0": "##.basic.#output",
+      "expect0": 34,
+      "~actual1": "##.decimal.#output",
+      "expect1": 6,
+      "~actual2": "##.array.#output",
+      "expect2": 3,
+      "~actual3": "##.multi3.#output",
+      "expect3": 9,
+      "~actual4": "##.multi4.#output",
+      "expect4": 14,
+      "~actual5": "##.len0.#output",
+      "expect5": 0,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2",
+        "actual3",
+        "expect3",
+        "actual4",
+        "expect4",
+        "actual5",
+        "expect5"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ]
+  },
+  "subtract": {
+    "#is": "",
+    "basic": {
+      "0": 35,
+      "1": 7,
+      "#is": "subtract",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "nullOperand": {
+      "0": 7,
+      "1": null,
+      "#is": "subtract",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        204,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 2,
+      "~actual0": "##.basic.#output",
+      "expect0": 28,
+      "~actual1": {
+        "#is": "equal",
+        "@b-hide": true,
+        "@b-p": [
+          "0",
+          "1"
+        ],
+        "~0": "##.##.nullOperand.#output"
+      },
+      "expect1": true,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      252,
+      36,
+      167
+    ]
+  },
+  "divide": {
+    "#is": "",
+    "int": {
+      "0": 6,
+      "1": 3,
+      "#is": "divide",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        36,
+        167
+      ]
+    },
+    "float": {
+      "0": 7,
+      "1": 2,
+      "#is": "divide",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        204,
+        167
+      ]
+    },
+    "zeroByZero": {
+      "0": 0,
+      "1": 0,
+      "#is": "divide",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        372,
+        167
+      ]
+    },
+    "nullOperand": {
+      "0": 7,
+      "1": null,
+      "#is": "divide",
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        60,
+        540,
+        167
+      ]
+    },
+    "assert": {
+      "#is": "test:assert",
+      "matchMode": "always-match",
+      "[]": 4,
+      "~actual0": "##.int.#output",
+      "expect0": 2,
+      "~actual1": "##.float.#output",
+      "expect1": 3.5,
+      "~actual2": "##.zeroByZero.#output",
+      "expect2": "\bNaN",
+      "~actual3": {
+        "#is": "equal",
+        "@b-hide": true,
+        "@b-p": [
+          "0",
+          "1"
+        ],
+        "~0": "##.##.nullOperand.#output"
+      },
+      "expect3": true,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2",
+        "actual3",
+        "expect3"
+      ],
+      "@b-xyw": [
+        348,
+        36,
+        191
+      ]
+    },
+    "@b-p": [],
+    "@b-xyw": [
+      468,
+      36,
+      167
+    ]
+  }
 }

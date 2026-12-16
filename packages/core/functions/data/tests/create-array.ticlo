@@ -1,0 +1,111 @@
+{
+  "#is": "",
+  "defaultOneItem": {
+    "0": "a",
+    "#is": "create-array",
+    "@b-p": [
+      "0",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "custom3": {
+    "0": "x",
+    "1": 2,
+    "2": true,
+    "#is": "create-array",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      180,
+      167
+    ]
+  },
+  "shrink2": {
+    "0": "x",
+    "1": 2,
+    "2": true,
+    "#is": "create-array",
+    "[]": 2,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      372,
+      167
+    ]
+  },
+  "arrayPassThrough": {
+    "0": "ignored",
+    "#is": "create-array",
+    "[]": [
+      10,
+      20,
+      30
+    ],
+    "@b-p": [
+      "0",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      564,
+      167
+    ]
+  },
+  "assert": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.defaultOneItem.#output",
+    "expect0": [
+      "a"
+    ],
+    "~actual1": "##.custom3.#output",
+    "expect1": [
+      "x",
+      2,
+      true
+    ],
+    "~actual2": "##.shrink2.#output",
+    "expect2": [
+      "x",
+      2
+    ],
+    "~actual3": "##.arrayPassThrough.#output",
+    "expect3": [
+      10,
+      20,
+      30
+    ],
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  }
+}

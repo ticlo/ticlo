@@ -1,48 +1,82 @@
 {
-"#is": "",
-"assert": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0",
-  "actual1",
-  "expect1"
- ],
- "@b-xyw": [
-  348,
-  93,
-  143
- ],
- "[]": 2,
- "expect0": true,
- "expect1": false,
- "matchMode": "always-match",
- "~actual0": "##.not.#output",
- "~actual1": "##.not1.#output"
-},
-"not": {
- "#is": "not",
- "@b-p": [
-  "input",
-  "#output"
- ],
- "@b-xyw": [
-  60,
-  84,
-  143
- ]
-},
-"not1": {
- "#is": "not",
- "@b-p": [
-  "input",
-  "#output"
- ],
- "@b-xyw": [
-  60,
-  224,
-  143
- ],
- "input": true
-}
+  "#is": "",
+  "unset": {
+    "#is": "not",
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "trueInput": {
+    "#is": "not",
+    "input": true,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      180,
+      167
+    ]
+  },
+  "strInput": {
+    "#is": "not",
+    "input": "a",
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      324,
+      167
+    ]
+  },
+  "nullInput": {
+    "#is": "not",
+    "input": null,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      468,
+      167
+    ]
+  },
+  "assert": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.unset.#output",
+    "expect0": true,
+    "~actual1": "##.trueInput.#output",
+    "expect1": false,
+    "~actual2": "##.strInput.#output",
+    "expect2": false,
+    "~actual3": "##.nullInput.#output",
+    "expect3": true,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  }
 }

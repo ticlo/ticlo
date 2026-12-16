@@ -1,5 +1,4 @@
 import {BaseFunction, Block, BlockIO, BlockMode, Event, EventType, globalFunctions, NO_EMIT, WAIT} from '@ticlo/core';
-import {updateObjectValue} from '@ticlo/core/property-api/ObjectValue.ts';
 import {subscribeFlowElementMap} from '@ticlo/react';
 import {FlowTestCase, formatTestValue} from '../FlowTestCase.ts';
 import {getRelativeBlockPath, registerTestFunctionId, TestFailure, TestState} from '../Interface.ts';
@@ -299,7 +298,6 @@ export class AssertDomFunction extends BaseFunction<Block> {
       this._timer = setTimeout(() => {
         this._timer = null;
         this._timedOut = true;
-        this._active = false;
         this._data?._queueFunction();
       }, timeoutSec * 1000);
     }
@@ -349,7 +347,6 @@ export class AssertDomFunction extends BaseFunction<Block> {
       this._timedOut = false;
       this._lastOutcome = undefined;
       this._changeState(TestState.RUNNING);
-      this._data.deleteValue('@b-style');
       this._data._queueFunction();
       return false;
     }
@@ -365,7 +362,7 @@ export class AssertDomFunction extends BaseFunction<Block> {
   }
 
   run(): unknown {
-    if (!this._active) {
+    if (!this._active && !this._timedOut) {
       if (this._data._runOnChange) {
         this._active = true;
       } else {
@@ -380,7 +377,6 @@ export class AssertDomFunction extends BaseFunction<Block> {
       this._clearWatchers();
       this._active = false;
       this._changeState(TestState.PASSED);
-      updateObjectValue(this._data, '@b-style', {color: '4b2'});
       this._data.output(true);
       return undefined;
     }
@@ -399,7 +395,6 @@ export class AssertDomFunction extends BaseFunction<Block> {
         actual: this._lastOutcome?.actual,
       };
       this._changeState(TestState.FAILED, failure);
-      updateObjectValue(this._data, '@b-style', {color: 'f44'});
       this._data.output(false);
       return NO_EMIT;
     }
@@ -423,12 +418,12 @@ export class AssertDomFunction extends BaseFunction<Block> {
     this._active = false;
     this._timedOut = false;
     this._lastOutcome = undefined;
-    this._data.deleteValue('@b-style');
     this._changeState(TestState.REMOVED);
   }
 
   destroy(): void {
     this._clearWatchers();
+    this._changeState(TestState.REMOVED);
     super.destroy();
   }
 }
@@ -459,7 +454,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_BROWSER_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );

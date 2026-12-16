@@ -18,7 +18,6 @@ globalFunctions.addFactory(
       {name: 'always', type: 'toggle'},
       {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
-    dynamicStyle: true,
   },
   'test'
 );

@@ -1,0 +1,264 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:table",
+    "#optional": [
+      "pageSize",
+      "sorterOutput",
+      "page",
+      "selectedRowKeys",
+      "selectedRows",
+      "rowAsObject",
+      "onChange",
+      "onSelectChange",
+      "onRowClick"
+    ],
+    "#order": [
+      "idCol",
+      "nameCol",
+      "scoreCol"
+    ],
+    "@b-p": [
+      "rowKey",
+      "columnMode",
+      "selectionType",
+      "pageSize",
+      "sorterOutput",
+      "page",
+      "selectedRowKeys"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "rowKey": "id",
+    "columnMode": "replace",
+    "selectionType": "checkbox",
+    "pageSize": 2,
+    "dataSource": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "score",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        [
+          "r1",
+          "Charlie",
+          10
+        ],
+        [
+          "r2",
+          "Alice",
+          30
+        ],
+        [
+          "r3",
+          "Bob",
+          20
+        ]
+      ]
+    },
+    "idCol": {
+      "#is": "ui:table-column",
+      "id": "id",
+      "column": "id",
+      "title": "ID",
+      "@b-p": [
+        "id",
+        "column",
+        "title"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        143
+      ]
+    },
+    "nameCol": {
+      "#is": "ui:table-column",
+      "id": "name",
+      "column": "name",
+      "title": "Name",
+      "sorter": "string",
+      "@b-p": [
+        "id",
+        "column",
+        "title",
+        "sorter"
+      ],
+      "@b-xyw": [
+        36,
+        132,
+        143
+      ]
+    },
+    "scoreCol": {
+      "#is": "ui:table-column",
+      "id": "score",
+      "column": "score",
+      "title": "Score",
+      "sorter": "number",
+      "@b-p": [
+        "id",
+        "column",
+        "title",
+        "sorter"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        143
+      ]
+    },
+    "assertPage1Rows": {
+      "#is": "test:assert-dom",
+      "@b-p": [
+        "target",
+        "selector",
+        "count"
+      ],
+      "~target": "##",
+      "selector": "tbody tr.ant-table-row",
+      "count": 2,
+      "#mode": "onLoad",
+      "@b-xyw": [
+        252,
+        36,
+        191
+      ]
+    },
+    "sortByScore": {
+      "#is": "test:click",
+      "@b-p": [
+        "target",
+        "selector",
+        "matchText"
+      ],
+      "~target": "##",
+      "selector": "thead th.ant-table-column-has-sorters",
+      "matchText": "Score",
+      "#mode": "onCall",
+      "~#call": "##.assertPage1Rows.#emit",
+      "@b-xyw": "assertPage1Rows"
+    },
+    "assertSorted": {
+      "#is": "test:assert",
+      "[]": 2,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1"
+      ],
+      "~actual0": "##.sorterOutput",
+      "expect0": {
+        "columnKey": "score",
+        "field": 2,
+        "order": "ascend"
+      },
+      "~actual1": "##.onChange.data.action",
+      "expect1": "sort",
+      "#mode": "onCall",
+      "~#call": "##.sortByScore.#emit",
+      "@b-xyw": "sortByScore"
+    },
+    "goPage2": {
+      "#is": "test:click",
+      "@b-p": [
+        "target",
+        "selector"
+      ],
+      "~target": "##",
+      "selector": ".ant-pagination-item-2 a",
+      "#mode": "onCall",
+      "~#call": "##.assertSorted.#emit",
+      "@b-xyw": "assertSorted"
+    },
+    "assertPage2Alice": {
+      "#is": "test:assert-dom",
+      "@b-p": [
+        "target",
+        "selector",
+        "textContains"
+      ],
+      "~target": "##",
+      "selector": "tbody tr.ant-table-row",
+      "textContains": "Alice",
+      "#mode": "onCall",
+      "~#call": "##.goPage2.#emit",
+      "@b-xyw": "goPage2"
+    },
+    "selectRow2": {
+      "#is": "test:click",
+      "@b-p": [
+        "target",
+        "selector"
+      ],
+      "~target": "##",
+      "selector": "tbody tr.ant-table-row input[type=\"checkbox\"]",
+      "#mode": "onCall",
+      "~#call": "##.assertPage2Alice.#emit",
+      "@b-xyw": "assertPage2Alice"
+    },
+    "assertSelection": {
+      "#is": "test:assert",
+      "[]": 2,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1"
+      ],
+      "~actual0": "##.selectedRowKeys",
+      "expect0": [
+        "r2"
+      ],
+      "~actual1": "##.selectedRows",
+      "expect1": [
+        [
+          "r2",
+          "Alice",
+          30
+        ]
+      ],
+      "#mode": "onCall",
+      "~#call": "##.selectRow2.#emit",
+      "@b-xyw": "selectRow2"
+    },
+    "clickRow2": {
+      "#is": "test:click",
+      "@b-p": [
+        "target",
+        "selector"
+      ],
+      "~target": "##",
+      "selector": "tbody tr.ant-table-row",
+      "#mode": "onCall",
+      "~#call": "##.assertSelection.#emit",
+      "@b-xyw": "assertSelection"
+    },
+    "assertRowClick": {
+      "#is": "test:assert",
+      "@b-p": [
+        "actual0",
+        "expect0"
+      ],
+      "~actual0": "##.onRowClick.data.rowKey",
+      "expect0": "r2",
+      "#mode": "onCall",
+      "~#call": "##.clickRow2.#emit",
+      "@b-xyw": "clickRow2"
+    }
+  }
+}

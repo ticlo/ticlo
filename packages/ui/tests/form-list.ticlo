@@ -1,0 +1,303 @@
+{
+  "#is": "",
+  "#functions": {
+    ":member-row": {
+      "type": "worker",
+      "worker": {
+        "#is": "",
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "index",
+              "type": "number"
+            },
+            {
+              "name": "key",
+              "type": "number"
+            },
+            {
+              "name": "count",
+              "type": "number"
+            }
+          ],
+          "@b-p": [
+            "index",
+            "key",
+            "count"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "#main": {
+          "#is": "react:horizontal",
+          "#order": [
+            "nameItem",
+            "removeRowBtn"
+          ],
+          "@b-p": [],
+          "@b-xyw": [
+            36,
+            36,
+            167
+          ],
+          "nameItem": {
+            "#is": "ui:form-item",
+            "#order": [
+              "inp"
+            ],
+            "@b-p": [
+              "name"
+            ],
+            "@b-xyw": [
+              36,
+              36,
+              143
+            ],
+            "name": "name",
+            "inp": {
+              "#is": "ui:input",
+              "@b-p": [
+                "value"
+              ],
+              "@b-xyw": [
+                36,
+                36,
+                143
+              ]
+            }
+          },
+          "removeRowBtn": {
+            "#is": "ui:button",
+            "#optional": [
+              "onClick"
+            ],
+            "@b-p": [
+              "content",
+              "onClick"
+            ],
+            "@b-xyw": [
+              36,
+              132,
+              143
+            ],
+            "content": "Del"
+          }
+        },
+        "#outputs": {
+          "#is": "",
+          "@b-p": [
+            "#return",
+            "onRemove"
+          ],
+          "@b-xyw": [
+            252,
+            36,
+            167
+          ],
+          "~#return": "##.#main",
+          "~onRemove": "##.#main.removeRowBtn.onClick"
+        }
+      }
+    }
+  },
+  "#main": {
+    "#is": "ui:form",
+    "#optional": [
+      "values",
+      "submittedValues",
+      "onFinish"
+    ],
+    "#order": [
+      "membersList",
+      "submitBtn"
+    ],
+    "@b-p": [
+      "values",
+      "submittedValues"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "membersList": {
+      "#is": "ui:form-list",
+      "#optional": [
+        "newItemDefaults",
+        "allowReorder",
+        "minCount",
+        "maxCount",
+        "count"
+      ],
+      "@b-p": [
+        "name",
+        "itemWorker",
+        "allowReorder",
+        "minCount",
+        "maxCount",
+        "count"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "name": "members",
+      "itemWorker": ":member-row",
+      "initialValue": [
+        {
+          "name": "Alice"
+        },
+        {
+          "name": "Bob"
+        }
+      ],
+      "newItemDefaults": {
+        "name": "NewMember"
+      },
+      "allowReorder": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "assertInitCount": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.count",
+        "expect0": 2,
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "moveSecondUp": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ticl-form-list-row:nth-of-type(2) .ticl-form-list-move-up",
+        "#mode": "onCall",
+        "~#call": "##.assertInitCount.#emit",
+        "@b-xyw": "assertInitCount"
+      },
+      "assertBobFirst": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##",
+        "selector": ".ticl-form-list-row:nth-of-type(1) input",
+        "value": "Bob",
+        "#mode": "onCall",
+        "~#call": "##.moveSecondUp.#emit",
+        "@b-xyw": "moveSecondUp"
+      },
+      "deleteFirstRow": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ticl-form-list-row:nth-of-type(1) button",
+        "matchText": "Del",
+        "#mode": "onCall",
+        "~#call": "##.assertBobFirst.#emit",
+        "@b-xyw": "assertBobFirst"
+      },
+      "assertOneLeft": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.count",
+        "expect0": 1,
+        "~actual1": "##.##.values.members",
+        "expect1": [
+          {
+            "name": "Alice"
+          }
+        ],
+        "#mode": "onCall",
+        "~#call": "##.deleteFirstRow.#emit",
+        "@b-xyw": "deleteFirstRow"
+      },
+      "addNewMember": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ticl-form-list-add",
+        "#mode": "onCall",
+        "~#call": "##.assertOneLeft.#emit",
+        "@b-xyw": "assertOneLeft"
+      },
+      "assertAdded": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.count",
+        "expect0": 2,
+        "#mode": "onCall",
+        "~#call": "##.addNewMember.#emit",
+        "@b-xyw": "addNewMember"
+      },
+      "assertAddedInput": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##",
+        "selector": ".ticl-form-list-row:nth-of-type(2) input",
+        "value": "NewMember",
+        "#mode": "onCall",
+        "~#call": "##.assertAdded.#emit",
+        "@b-xyw": "assertAdded"
+      }
+    },
+    "submitBtn": {
+      "#is": "ui:button",
+      "#optional": [
+        "htmlType"
+      ],
+      "@b-p": [
+        "htmlType",
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        228,
+        143
+      ],
+      "htmlType": "submit",
+      "content": "Save"
+    }
+  }
+}

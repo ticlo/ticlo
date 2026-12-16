@@ -1,0 +1,420 @@
+{
+  "#is": "",
+  "sliderSrc": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "v",
+        "type": "number"
+      }
+    ],
+    "@b-p": [
+      "v"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      143
+    ],
+    "v": 40
+  },
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "selectControl",
+      "stringNumber",
+      "spinnerNumber",
+      "clearNumber",
+      "slider",
+      "rate"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "selectControl": {
+      "#is": "ui:select",
+      "#optional": [
+        "onChange",
+        "suffix"
+      ],
+      "@b-p": [
+        "options",
+        "suffix",
+        "value",
+        "onChange"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "options": [
+        {
+          "value": "a",
+          "label": "Alpha"
+        },
+        {
+          "value": "b",
+          "label": "Beta"
+        }
+      ],
+      "suffix": "USD",
+      "assertSuffix": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "text"
+        ],
+        "~target": "##",
+        "selector": ".ant-select-suffix",
+        "text": "USD",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "openSelect": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "action"
+        ],
+        "~target": "##",
+        "action": "mousedown",
+        "#mode": "onCall",
+        "~#call": "##.assertSuffix.#emit",
+        "@b-xyw": "assertSuffix"
+      },
+      "pickBeta": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-select-item-option",
+        "matchText": "Beta",
+        "#mode": "onCall",
+        "~#call": "##.openSelect.#emit",
+        "@b-xyw": "openSelect"
+      },
+      "assertSelected": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": "b",
+        "~actual1": "##.onChange.type",
+        "expect1": "change",
+        "#mode": "onCall",
+        "~#call": "##.pickBeta.#emit",
+        "@b-xyw": "pickBeta"
+      }
+    },
+    "stringNumber": {
+      "#is": "ui:input-number",
+      "#optional": [
+        "stringMode"
+      ],
+      "@b-p": [
+        "stringMode",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "stringMode": true,
+      "value": "9007199254740993.123",
+      "typePrecise": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "~target": "##",
+        "value": "9007199254740993.456",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertPrecise": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": "9007199254740993.456",
+        "#mode": "onCall",
+        "~#call": "##.typePrecise.#emit",
+        "@b-xyw": "typePrecise"
+      }
+    },
+    "spinnerNumber": {
+      "#is": "ui:input-number",
+      "#optional": [
+        "onStep"
+      ],
+      "@b-p": [
+        "mode",
+        "value",
+        "step",
+        "onStep"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        167
+      ],
+      "mode": "spinner",
+      "value": 5,
+      "step": 2,
+      "assertSpinnerClass": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "~target": "##",
+        "hasClass": "ant-input-number-mode-spinner",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "downUp": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "action"
+        ],
+        "~target": "##",
+        "selector": ".ant-input-number-action-up",
+        "action": "mousedown",
+        "#mode": "onCall",
+        "~#call": "##.assertSpinnerClass.#emit",
+        "@b-xyw": "assertSpinnerClass"
+      },
+      "releaseUp": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "action"
+        ],
+        "~target": "##",
+        "selector": ".ant-input-number-action-up",
+        "action": "mouseup",
+        "#mode": "onCall",
+        "~#call": "##.downUp.#emit",
+        "@b-xyw": "downUp"
+      },
+      "assertStepped": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": 7,
+        "~actual1": "##.onStep.data.stepType",
+        "expect1": "up",
+        "#mode": "onCall",
+        "~#call": "##.releaseUp.#emit",
+        "@b-xyw": "releaseUp"
+      }
+    },
+    "clearNumber": {
+      "#is": "ui:input-number",
+      "#optional": [
+        "onClear",
+        "suffix"
+      ],
+      "@b-p": [
+        "allowClear",
+        "suffix",
+        "value",
+        "onClear"
+      ],
+      "@b-xyw": [
+        36,
+        396,
+        167
+      ],
+      "allowClear": true,
+      "suffix": "kg",
+      "value": 0,
+      "assertZeroAndSuffix": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "textContains"
+        ],
+        "~target": "##",
+        "selector": ".ant-input-number-suffix",
+        "textContains": "kg",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "clickClear": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-input-number-clear-icon",
+        "#mode": "onCall",
+        "~#call": "##.assertZeroAndSuffix.#emit",
+        "@b-xyw": "assertZeroAndSuffix"
+      },
+      "assertClearedNull": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": null,
+        "~actual1": "##.onClear.type",
+        "expect1": "clear",
+        "#mode": "onCall",
+        "~#call": "##.clickClear.#emit",
+        "@b-xyw": "clickClear"
+      }
+    },
+    "slider": {
+      "#is": "ui:slider",
+      "@b-p": [
+        "min",
+        "max",
+        "value"
+      ],
+      "@b-xyw": [
+        132,
+        516,
+        167
+      ],
+      "min": 0,
+      "max": 100,
+      "~value": "#flow.sliderSrc.v",
+      "assertInitSlider": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "attributes"
+        ],
+        "~target": "##",
+        "selector": "[role=\"slider\"]",
+        "attributes": {
+          "aria-valuenow": "40"
+        },
+        "#mode": "onLoad",
+        "@b-xyw": [
+          348,
+          36,
+          191
+        ]
+      },
+      "updateSlider": {
+        "#is": "set-state",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "~input0": "#flow.sliderSrc.v",
+        "target0": 75,
+        "#mode": "onCall",
+        "~#call": "##.assertInitSlider.#emit",
+        "@b-xyw": "assertInitSlider"
+      },
+      "assertUpdatedSlider": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "attributes"
+        ],
+        "~target": "##",
+        "selector": "[role=\"slider\"]",
+        "attributes": {
+          "aria-valuenow": "75"
+        },
+        "#mode": "onCall",
+        "~#call": "##.updateSlider.#emit",
+        "@b-xyw": "updateSlider"
+      }
+    },
+    "rate": {
+      "#is": "ui:rate",
+      "@b-p": [
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        636,
+        167
+      ],
+      "value": 2,
+      "clickFourthStar": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-rate-star:nth-child(4) [role=\"radio\"]",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertRate": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": 4,
+        "#mode": "onCall",
+        "~#call": "##.clickFourthStar.#emit",
+        "@b-xyw": "clickFourthStar"
+      }
+    }
+  }
+}

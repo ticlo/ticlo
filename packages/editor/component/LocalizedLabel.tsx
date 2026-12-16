@@ -85,13 +85,12 @@ export const LocalizedPropCommand = ({
 };
 
 const specialNodeNamePrefix = /^#\w+\b/;
-const specialNodeNamePostfix = /-\w+-#$/;
 
 export const LocalizedNodeName = ({name, options}: {name: string; options?: any}) => {
   useContext(TicloI18NContext);
   function localizeNodeName(match: string) {
     return translateEditor(match, options);
   }
-  name = name.replace(specialNodeNamePrefix, localizeNodeName).replace(specialNodeNamePostfix, localizeNodeName);
+  name = name.replace(specialNodeNamePrefix, localizeNodeName);
   return <span>{name}</span>;
 };

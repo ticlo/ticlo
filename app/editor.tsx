@@ -46,7 +46,7 @@ import {initialUrlParams} from './url-state.ts';
 import {requestCallbacks} from '@ticlo/editor/util/RequestCallbacks.ts';
 import {flowRefFromPath} from '@ticlo/core/block/FlowRuntime.ts';
 import {flowStoragePath} from '@ticlo/core/util/FlowStoragePath.ts';
-import {libraryPath, libraryPrefix} from '@ticlo/core/util/LibraryMetadata.ts';
+import {libraryPrefix} from '@ticlo/core/util/LibraryMetadata.ts';
 import {type FileAccess, type FileEntry, StorageError} from '@ticlo/core/storage/FileAccess.ts';
 import {fileFlowPath} from './flow-path.ts';
 import {editorHostUrls} from './editor-host.ts';
@@ -120,21 +120,6 @@ class App extends React.PureComponent<Props, State> {
   componentWillUnmount() {
     this.props.conn.completedRequests().unlisten(this.onFlowRequestCompleted);
   }
-  componentDidUpdate(previous: Props) {
-    if (previous.project !== this.props.project) {
-      const navigation = this.tabs.Navigation;
-      this.layout?.updateTab(
-        'Navigation',
-        {
-          ...navigation,
-          content: React.cloneElement(navigation.content as React.ReactElement<{expandPaths: string[]}>, {
-            expandPaths: [libraryPath(this.props.project)],
-          }),
-        },
-        false
-      );
-    }
-  }
   defaultDockLayout: LayoutBase;
   tabs: TabDefinitions;
   constructor(props: Props) {
@@ -156,7 +141,6 @@ class App extends React.PureComponent<Props, State> {
             onSelect={this.onSelect}
             showMenu={true}
             showStoredFlows
-            expandPaths={[libraryPath(props.project)]}
           />
         ),
       },

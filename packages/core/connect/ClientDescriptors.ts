@@ -120,7 +120,6 @@ export const clientDescriptors: FunctionDesc[] = [
     src: 'hidden',
     libraryId: 'flow',
     configs: ['#disabled'],
-    dynamicStyle: true,
     commands: {start: {parameters: []}},
   },
   {
@@ -133,7 +132,6 @@ export const clientDescriptors: FunctionDesc[] = [
     src: 'hidden',
     libraryId: 'flow',
     configs: ['#disabled'],
-    dynamicStyle: true,
     commands: {start: {parameters: []}},
   },
 ];

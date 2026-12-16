@@ -1,0 +1,151 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:div",
+    "#order": [
+      "btn"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "btn": {
+      "#is": "react:button",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "content": "Click"
+    },
+    "unmounted": {
+      "#is": "react:span",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "content": "Hidden"
+    },
+    "getBtn": {
+      "#is": "react:get-element",
+      "@b-p": [
+        "block",
+        "#output"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        167
+      ],
+      "~block": "##.btn"
+    },
+    "getViaSelector": {
+      "#is": "react:get-element",
+      "@b-p": [
+        "block",
+        "selector",
+        "#output"
+      ],
+      "@b-xyw": [
+        252,
+        180,
+        167
+      ],
+      "~block": "##",
+      "selector": "button"
+    },
+    "getUnmounted": {
+      "#is": "react:get-element",
+      "@b-p": [
+        "block",
+        "#output"
+      ],
+      "@b-xyw": [
+        252,
+        324,
+        167
+      ],
+      "~block": "##.unmounted"
+    },
+    "btnInfo": {
+      "#is": "html:element-info",
+      "@b-p": [
+        "element",
+        "exists",
+        "tag",
+        "text"
+      ],
+      "@b-xyw": [
+        468,
+        36,
+        167
+      ],
+      "~element": "##.getBtn.#output"
+    },
+    "selectorInfo": {
+      "#is": "html:element-info",
+      "@b-p": [
+        "element",
+        "tag"
+      ],
+      "@b-xyw": [
+        468,
+        180,
+        167
+      ],
+      "~element": "##.getViaSelector.#output"
+    },
+    "unmountedInfo": {
+      "#is": "html:element-info",
+      "@b-p": [
+        "element",
+        "exists"
+      ],
+      "@b-xyw": [
+        468,
+        324,
+        167
+      ],
+      "~element": "##.getUnmounted.#output"
+    },
+    "assertElements": {
+      "#is": "test:assert",
+      "#mode": "onLoad",
+      "matchMode": "wait-match",
+      "timeout": 2,
+      "[]": 4,
+      "@b-p": [
+        "actual0",
+        "expect0",
+        "actual1",
+        "expect1",
+        "actual2",
+        "expect2",
+        "actual3",
+        "expect3"
+      ],
+      "@b-xyw": [
+        684,
+        36,
+        191
+      ],
+      "~actual0": "##.btnInfo.tag",
+      "expect0": "button",
+      "~actual1": "##.btnInfo.text",
+      "expect1": "Click",
+      "~actual2": "##.selectorInfo.tag",
+      "expect2": "button",
+      "~actual3": "##.unmountedInfo.exists",
+      "expect3": false
+    }
+  }
+}

@@ -37,7 +37,6 @@ import {DockLayout, type LayoutBase, type TabDefinitions, type TabData} from 'rc
 import {sideColumns, stageGroup, toolGroup, createLayoutActions, stageReadonly} from './AppLayout.ts';
 import {antdLocales, initAppI18n} from './AppI18n.tsx';
 import {AppHeader, AppTheme, appHeaderHeight} from './AppHeader.tsx';
-import {FileMenuHeader} from './FileMenu.tsx';
 import {createRoot} from 'react-dom/client';
 import i18next from 'i18next';
 import '@ticlo/react';
@@ -53,8 +52,6 @@ import {StageConnectionContext, connectStageTab} from './StageConnection.tsx';
 import {EditorWindows} from './EditorWindows.ts';
 import {fileFlowPath, pageFlowPath} from './flow-path.ts';
 import {reloadDiscardedFileFlow, resetProjectFlows, unloadDeletedFileFlows} from './file-flow-lifecycle.ts';
-import {useLibrarySelection} from './useLibrarySelection.ts';
-import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectDialog.tsx';
 import {createModuleAutoLoad} from './module-auto-load.ts';
 import {initialUrlParams} from './url-state.ts';
 import {usesDesignerStage} from './designer-flow.ts';
@@ -63,7 +60,6 @@ import {BrowserTestController, formatDisplayPath} from './unit-tests-controller.
 import {createUnitTestStorage} from './unit-tests-storage.ts';
 
 const UNIT_TESTS_LIBRARY = 'unit-tests';
-const FileVersionContext = React.createContext(0);
 const strictMode = initialUrlParams().has('strictMode');
 
 function UnitTestProperties({conn}: {conn: ClientConnection}) {
@@ -96,7 +92,6 @@ function UnitTestFiles({
   onFileDiscarded: (path: string) => Promise<void>;
   onProjectReset: () => Promise<void>;
 }) {
-  const version = useContext(FileVersionContext);
   const open = async (entry: FileEntry) => {
     const target = fileFlowPath(project, entry.path);
     if (!target) throw new Error('This file is not a loadable flow.');
@@ -105,7 +100,6 @@ function UnitTestFiles({
   };
   return (
     <FileManager
-      key={version}
       storage={storage}
       project={project}
       onOpen={open}
@@ -222,30 +216,14 @@ function UnitTestsHeader({
   openEditor,
   showTestViewer,
   root,
-  conn,
   controller,
-  files,
-  host,
-  onFilesChange,
-  onLibraryChange,
-  onLibraryUnload,
-  onSetDefaultLibrary,
-  onOpen,
 }: {
   language: string;
   onLanguageChange: (language: string) => void;
   openEditor: (path?: string) => void;
   showTestViewer: () => void;
   root: Root;
-  conn: ClientConnection;
   controller: BrowserTestController;
-  files?: {storage: ProjectFiles; project: string};
-  host?: string;
-  onFilesChange: () => void;
-  onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
-  onLibraryUnload: (name: string) => Promise<void>;
-  onSetDefaultLibrary: (name: string) => Promise<void>;
-  onOpen: (path: string) => void;
 }) {
   const layout = useContext(DesignerLayoutContextType);
   const {currentPath} = useContext(TicloCurrentFlowContext);
@@ -329,26 +307,6 @@ function UnitTestsHeader({
     </Space>
   );
 
-  if (files) {
-    return (
-      <FileMenuHeader
-        language={language}
-        onLanguageChange={onLanguageChange}
-        root={root}
-        conn={conn}
-        files={files}
-        host={host}
-        onChange={onFilesChange}
-        onLibraryChange={onLibraryChange}
-        onLibraryUnload={onLibraryUnload}
-        onSetDefaultLibrary={onSetDefaultLibrary}
-        onOpen={onOpen}
-        viewItems={viewItems}
-      >
-        {content}
-      </FileMenuHeader>
-    );
-  }
   return (
     <AppHeader language={language} onLanguageChange={onLanguageChange} viewItems={viewItems}>
       {content}
@@ -368,18 +326,14 @@ interface Props {
   initialFlow?: string;
   files?: {storage: ProjectFiles; project: string};
   host: string;
-  onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
-  onLibraryUnload: (name: string) => Promise<void>;
-  onSetDefaultLibrary: (name: string) => Promise<void>;
 }
 
 interface State {
   modal?: React.ReactElement;
-  fileVersion: number;
 }
 
 class UnitTestsApp extends React.PureComponent<Props, State> {
-  state: State = {fileVersion: 0};
+  state: State = {};
   moduleAutoLoad = createModuleAutoLoad(this.props.root);
   get conn() {
     return this.props.conn;
@@ -476,7 +430,8 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
             children: [
               {
                 size: 400,
-                tabs: [...(props.files ? [{id: 'Files'}] : []), {id: 'Navigation'}],
+                activeId: 'Navigation',
+                tabs: [{id: 'Navigation'}, ...(props.files ? [{id: 'Files'}] : [])],
               },
               {
                 size: 300,
@@ -537,7 +492,6 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
   forceUpdateImmediate = () => {
     this.props.conn.callImmediate(this.forceUpdateLambda);
   };
-  onFilesChange = () => this.setState(({fileVersion}) => ({fileVersion: fileVersion + 1}));
   onFilesDeleted = (paths: string[]) => unloadDeletedFileFlows(this.props.root, this.props.files.project, paths);
   onFileDiscarded = (path: string) => reloadDiscardedFileFlow(this.props.root, this.props.files.project, path);
   onProjectReset = () => resetProjectFlows(this.props.root, this.props.files.storage, this.props.files.project);
@@ -673,36 +627,26 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
       <AntdApp style={{height: '100%', backgroundColor: 'var(--ant-color-bg-layout)'}}>
         <StageConnectionContext.Provider value={conn}>
           <EditPolicyProvider conn={conn}>
-            <FileVersionContext.Provider value={this.state.fileVersion}>
-              <DesignerApp value={this.ticloContext} defaultLibrary={this.props.files?.project}>
-                <UnitTestsHeader
-                  language={this.lng}
-                  onLanguageChange={this.switchLan}
-                  openEditor={this.openEditor}
-                  showTestViewer={this.showTestViewer}
-                  root={this.props.root}
-                  conn={conn}
-                  controller={this.props.controller}
-                  files={this.props.files}
-                  host={this.props.host}
-                  onFilesChange={this.onFilesChange}
-                  onLibraryChange={this.props.onLibraryChange}
-                  onLibraryUnload={this.props.onLibraryUnload}
-                  onSetDefaultLibrary={this.props.onSetDefaultLibrary}
-                  onOpen={this.openFlow}
-                />
-                <DockLayout
-                  getPopupContainer={getDockPopupContainer}
-                  defaultLayout={this.defaultDockLayout}
-                  tabs={this.tabs}
-                  sideColumns={sideColumns}
-                  ref={this.getLayout}
-                  groups={layoutGroups}
-                  style={{position: 'absolute', left: 0, top: appHeaderHeight + 4, right: 0, bottom: 4}}
-                />
-                {modal}
-              </DesignerApp>
-            </FileVersionContext.Provider>
+            <DesignerApp value={this.ticloContext} defaultLibrary={this.props.files?.project}>
+              <UnitTestsHeader
+                language={this.lng}
+                onLanguageChange={this.switchLan}
+                openEditor={this.openEditor}
+                showTestViewer={this.showTestViewer}
+                root={this.props.root}
+                controller={this.props.controller}
+              />
+              <DockLayout
+                getPopupContainer={getDockPopupContainer}
+                defaultLayout={this.defaultDockLayout}
+                tabs={this.tabs}
+                sideColumns={sideColumns}
+                ref={this.getLayout}
+                groups={layoutGroups}
+                style={{position: 'absolute', left: 0, top: appHeaderHeight + 4, right: 0, bottom: 4}}
+              />
+              {modal}
+            </DesignerApp>
           </EditPolicyProvider>
         </StageConnectionContext.Provider>
       </AntdApp>
@@ -712,38 +656,6 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
       <AppTheme locale={this.lngConfig}>{strictMode ? <StrictMode>{appContent}</StrictMode> : appContent}</AppTheme>
     );
   }
-}
-
-function UnitTestsWorkspace({
-  root,
-  conn,
-  controller,
-  initialFlow,
-  files,
-  host,
-}: {
-  root: Root;
-  conn: ClientConnection;
-  controller: BrowserTestController;
-  initialFlow?: string;
-  files: {storage: ProjectFiles; project: string};
-  host: string;
-}) {
-  const selection = useLibrarySelection(conn, files.project, initialFlow);
-  return (
-    <UnitTestsApp
-      key={selection.project}
-      root={root}
-      conn={conn}
-      controller={controller}
-      initialFlow={selection.initialFlow}
-      files={{...files, project: selection.project}}
-      host={host}
-      onLibraryChange={selection.selectLibrary}
-      onLibraryUnload={selection.unloadLibrary}
-      onSetDefaultLibrary={selection.setDefaultLibrary}
-    />
-  );
 }
 
 (async () => {
@@ -781,7 +693,7 @@ function UnitTestsWorkspace({
     false
   );
   createRoot(document.getElementById('app')).render(
-    <UnitTestsWorkspace
+    <UnitTestsApp
       root={root}
       conn={client}
       controller={controller}

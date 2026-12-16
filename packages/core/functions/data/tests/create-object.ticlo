@@ -1,0 +1,142 @@
+{
+  "#is": "",
+  "basicCustom": {
+    "#is": "create-object",
+    "v": 12,
+    "#custom": [
+      {
+        "name": "v",
+        "type": "number"
+      },
+      {
+        "name": "u",
+        "type": "string"
+      }
+    ],
+    "@b-p": [
+      "v",
+      "u",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "withExtend": {
+    "#is": "create-object",
+    "#extend": {
+      "v": 0,
+      "t": 1
+    },
+    "v": 13,
+    "u": 14,
+    "#custom": [
+      {
+        "name": "v",
+        "type": "number"
+      }
+    ],
+    "@b-p": [
+      "v",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      204,
+      167
+    ]
+  },
+  "groupProps": {
+    "#is": "create-object",
+    "v[]": 3,
+    "v0": 1,
+    "v1": 2,
+    "v2": 5,
+    "a0": 3,
+    "b0": 4,
+    "#custom": [
+      {
+        "name": "v",
+        "type": "group",
+        "defaultLen": 2,
+        "properties": [
+          {
+            "name": "v",
+            "type": "number"
+          }
+        ]
+      },
+      {
+        "name": "g",
+        "type": "group",
+        "defaultLen": 1,
+        "properties": [
+          {
+            "name": "a",
+            "type": "number"
+          },
+          {
+            "name": "b",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "@b-p": [
+      "v0",
+      "v1",
+      "v2",
+      "a0",
+      "b0",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      348,
+      167
+    ]
+  },
+  "assert": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.basicCustom.#output",
+    "expect0": {
+      "v": 12
+    },
+    "~actual1": "##.withExtend.#output",
+    "expect1": {
+      "v": 13,
+      "t": 1
+    },
+    "~actual2": "##.groupProps.#output",
+    "expect2": {
+      "v": [
+        1,
+        2,
+        5
+      ],
+      "g": [
+        {
+          "a": 3,
+          "b": 4
+        }
+      ]
+    },
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  }
+}

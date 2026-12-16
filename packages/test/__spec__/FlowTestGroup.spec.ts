@@ -12,7 +12,7 @@ describe('FlowTestGroup', () => {
 
     group.run();
 
-    expect(group.getValue('#label')).toContain('running');
+    expect(group.getValue('@b-test')).toEqual({state: 'running', passed: 0, total: 1});
     expect(parent.updateTestState).toHaveBeenLastCalledWith(group, TestState.RUNNING);
     group.destroy();
     root.destroy();

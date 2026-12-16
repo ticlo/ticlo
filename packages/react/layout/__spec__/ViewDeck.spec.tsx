@@ -214,31 +214,6 @@ describe('View Deck', () => {
     expect(root.div.textContent).toBe('First');
   });
 
-  it.each(['div', 'horizontal', 'vertical', 'absolute', 'view-deck'])(
-    '%s expands and updates content arrays between ordered children',
-    async (name) => {
-      const block = createDeck();
-      block.setValue('#is', `react:${name}`);
-      block.setValue('#order', ['first', 'content', 'second']);
-      const a = flow.createBlock('repeated-a');
-      const b = flow.createBlock('repeated-b');
-      a._load({'#is': probeId, 'label': 'A'});
-      b._load({'#is': probeId, 'label': 'B'});
-      block.updateValue('content', [a, b]);
-      block.setValue('selectedIndex', 2);
-      await root.waitRender(<TicloComp block={block} />);
-      expect(root.div.textContent).toBe(name === 'view-deck' ? 'B' : 'FirstABSecond');
-
-      block.updateValue('content', [b, a]);
-      await root.waitRender();
-      expect(root.div.textContent).toBe(name === 'view-deck' ? 'A' : 'FirstBASecond');
-
-      block.setValue('#order', ['first', 'second']);
-      await root.waitRender();
-      expect(root.div.textContent).toBe(name === 'view-deck' ? 'B' : 'FirstSecondBA');
-    }
-  );
-
   it('renders and watches children forwarded through a worker, including unmounted worker dataflow', async () => {
     WorkerFunctionGen.registerType(
       {
@@ -309,32 +284,6 @@ describe('View Deck', () => {
     expect(main.getValue('activeKey')).toBe('first');
   });
 
-  it('resolves string selectedIndex strictly in #order without searching content/repeater children', async () => {
-    const deck = createDeck();
-    const numericChild = deck.createBlock('1');
-    numericChild.setValue('#is', probeId);
-    numericChild.setValue('label', 'NumericName');
-    const repeated = flow.createBlock('repeated-only');
-    repeated._load({'#is': probeId, 'label': 'RepeatedOnly'});
-    deck.setValue('content', [repeated]);
-    deck.setValue('#order', ['first', 'content', 'second', '1']);
-    deck.setValue('selectedIndex', '1');
-
-    await root.waitRender(<TicloComp block={deck} />);
-    expect(root.div.textContent).toBe('NumericName');
-
-    deck.updateValue('selectedIndex', 'second');
-    await root.waitRender();
-    expect(root.div.textContent).toBe('Second');
-
-    // Repeater/content child names and 'content' itself must not match; falls back to default index 0.
-    for (const key of ['repeated-only', 'content', 'missing']) {
-      deck.updateValue('selectedIndex', key);
-      await root.waitRender();
-      expect(root.div.textContent).toBe('First');
-    }
-  });
-
   it('exposes optional readonly activeKey without leaking onto DOM or triggering extra renders', async () => {
     const viewDeckDesc = globalFunctions.getDesc('react:view-deck');
     expect(viewDeckDesc?.base).toBe('react:element');
@@ -383,18 +332,6 @@ describe('View Deck', () => {
     expect(root.div.textContent).toBe('Repeated');
     expect(deck.getValue('activeKey')).toBeUndefined();
   });
-
-  it.each(['div', 'horizontal', 'vertical', 'absolute'])(
-    '%s still renders every child with a selectedIndex',
-    async (name) => {
-      const block = createDeck();
-      block.setValue('#is', `react:${name}`);
-      block.setValue('selectedIndex', 1);
-      await root.waitRender(<TicloComp block={block} />);
-      expect(root.div.textContent).toBe('FirstSecond');
-      expect(mounted.size).toBe(2);
-    }
-  );
 
   it('retains just the two transitioning React pages and preserves the incoming instance on completion', async () => {
     const deck = animateDeck();

@@ -474,6 +474,19 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     },
   });
 
+  inTestCase = false;
+  flowTypeListener = new ValueSubscriber({
+    onUpdate: (response: ValueUpdate) => {
+      const next = response.cache.value === 'flow:test-case';
+      if (next !== this.inTestCase) {
+        this.inTestCase = next;
+        for (const block of this._blocks.values()) {
+          block.onTestContextChanged();
+        }
+      }
+    },
+  });
+
   protected constructor(props: Props) {
     super(props);
     const {basePath} = props;
@@ -488,6 +501,7 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     conn.watch(this.watchingPath, this.watchListener);
     this.staticListener.subscribe(conn, this._staticPath);
     this.scopeListener.subscribe(conn, `${this.props.basePath}.#module`, true);
+    this.flowTypeListener.subscribe(conn, this.props.basePath ? `${this.props.basePath}.#flow.#is` : '#is', true);
   }
 
   watchingPath: string;
@@ -506,6 +520,7 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
       this.props.conn.watch(basePath, this.watchListener);
       this.staticListener.subscribe(this.props.conn, this._staticPath);
       this.scopeListener.subscribe(this.props.conn, `${basePath}.#module`, true);
+      this.flowTypeListener.subscribe(this.props.conn, basePath ? `${basePath}.#flow.#is` : '#is', true);
       this.onBlockDescScopeChanged();
     }
     return super.render();
@@ -546,6 +561,7 @@ export abstract class BlockStageBase<Props extends StagePropsBase, State>
     const {conn, basePath} = this.props;
     this.staticListener.unsubscribe();
     this.scopeListener.unsubscribe();
+    this.flowTypeListener.unsubscribe();
     conn.unwatch(basePath, this.watchListener);
     conn.unwatch(this._staticPath, this.staticWatchListener);
     super.componentWillUnmount();

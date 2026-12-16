@@ -126,6 +126,33 @@
   text-decoration: underline;
 }
 
+.ticl-e-tree-test-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  font-size: 12px;
+  line-height: 1;
+  flex-shrink: 0;
+
+  &.ticl-e-test-passed {
+    color: #52c41a;
+  }
+
+  &.ticl-e-test-failed {
+    color: $error-color;
+  }
+
+  &.ticl-e-test-running {
+    color: $orange-6;
+  }
+}
+
+.ticl-e-test-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 .ticl-e-tree-node .ticl-e-iconbtn {
   color: $text-color-light;
   opacity: 0;

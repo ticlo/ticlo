@@ -1,4 +1,4 @@
-import type {Block, Flow} from '@ticlo/core';
+import {deepEqual, type Block, type BlockTestStatus, type Flow} from '@ticlo/core';
 
 export enum TestState {
   REMOVED = -2,
@@ -54,6 +54,18 @@ export const TEST_FUNCTION_IDS = new Set<string>([
 
 export function registerTestFunctionId(id: string) {
   TEST_FUNCTION_IDS.add(id);
+}
+
+export function setBlockTestStatus(block: Block, status: BlockTestStatus | null) {
+  if (!block || block._destroyed) return;
+  if (status == null) {
+    block.deleteValue('@b-test');
+    return;
+  }
+  const prop = block.getProperty('@b-test');
+  if (!deepEqual(prop._value, status)) {
+    prop.updateValue(status);
+  }
 }
 
 export function getRelativeBlockPath(flow: Flow, block: Block): string {

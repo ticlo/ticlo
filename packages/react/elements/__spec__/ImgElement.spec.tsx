@@ -15,19 +15,6 @@ describe('react img element', function () {
     root.remove();
   });
 
-  it('renders as a void element without children', async function () {
-    const flow = new Flow();
-    const block = flow.createBlock('image');
-    block.setValue('#is', 'react:img');
-    block.setValue('src', 'image.png');
-
-    await root.waitRender(<TicloComp block={block} />);
-
-    const image = root.div.firstElementChild as HTMLImageElement;
-    expect(image).toBeInstanceOf(HTMLImageElement);
-    expect(image.getAttribute('src')).toBe('image.png');
-  });
-
   it('exposes file-path descriptor and resolves sync and async storage URLs for img and input', async function () {
     expect(globalFunctions.getDesc('react:img').properties?.find((p) => p.name === 'src')?.type).toBe('file-path');
     expect(globalFunctions.getDesc('react:input').optional?.src?.type).toBe('file-path');

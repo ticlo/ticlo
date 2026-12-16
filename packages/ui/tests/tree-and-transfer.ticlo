@@ -1,0 +1,341 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "tree",
+      "directoryTree",
+      "treeSelect",
+      "transfer"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "tree": {
+      "#is": "ui:tree",
+      "#optional": [
+        "checkStrictly",
+        "checkedKeysOutput",
+        "onSelect",
+        "onCheck"
+      ],
+      "@b-p": [
+        "treeData",
+        "checkable",
+        "checkStrictly",
+        "expandedKeys",
+        "selectedKeys",
+        "checkedKeysOutput"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "treeData": [
+        {
+          "key": "p1",
+          "value": "p1",
+          "title": "Parent",
+          "children": [
+            {
+              "key": "c1",
+              "value": "c1",
+              "title": "Child 1"
+            },
+            {
+              "key": "c2",
+              "value": "c2",
+              "title": "Child 2"
+            }
+          ]
+        }
+      ],
+      "checkable": true,
+      "checkStrictly": true,
+      "expandedKeys": [
+        "p1"
+      ],
+      "selectChild1": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ant-tree-node-content-wrapper",
+        "matchText": "Child 1",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertSelected": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.selectedKeys",
+        "expect0": [
+          "c1"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.selectChild1.#emit",
+        "@b-xyw": "selectChild1"
+      },
+      "checkChild1": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-tree-treenode:nth-child(2) .ant-tree-checkbox",
+        "#mode": "onCall",
+        "~#call": "##.assertSelected.#emit",
+        "@b-xyw": "assertSelected"
+      },
+      "assertChecked": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.checkedKeysOutput",
+        "expect0": {
+          "checked": [
+            "c1"
+          ],
+          "halfChecked": []
+        },
+        "#mode": "onCall",
+        "~#call": "##.checkChild1.#emit",
+        "@b-xyw": "checkChild1"
+      }
+    },
+    "directoryTree": {
+      "#is": "ui:directory-tree",
+      "@b-p": [
+        "treeData",
+        "selectedKeys"
+      ],
+      "@b-xyw": [
+        36,
+        204,
+        167
+      ],
+      "treeData": [
+        {
+          "key": "d1",
+          "title": "Dir 1"
+        }
+      ],
+      "selectDir": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ant-tree-node-content-wrapper",
+        "matchText": "Dir 1",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertDirSelected": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.selectedKeys",
+        "expect0": [
+          "d1"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.selectDir.#emit",
+        "@b-xyw": "selectDir"
+      }
+    },
+    "treeSelect": {
+      "#is": "ui:tree-select",
+      "#optional": [
+        "open",
+        "labelOutput",
+        "onChange"
+      ],
+      "@b-p": [
+        "treeData",
+        "treeDefaultExpandAll",
+        "open",
+        "value",
+        "labelOutput"
+      ],
+      "@b-xyw": [
+        36,
+        348,
+        167
+      ],
+      "treeData": [
+        {
+          "key": "p1",
+          "value": "p1",
+          "title": "Parent",
+          "children": [
+            {
+              "key": "c1",
+              "value": "c1",
+              "title": "Child 1"
+            },
+            {
+              "key": "c2",
+              "value": "c2",
+              "title": "Child 2"
+            }
+          ]
+        }
+      ],
+      "treeDefaultExpandAll": true,
+      "open": true,
+      "pickChild2": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-select-tree-node-content-wrapper",
+        "matchText": "Child 2",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertTreeSelect": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": "c2",
+        "~actual1": "##.labelOutput",
+        "expect1": [
+          "Child 2"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.pickChild2.#emit",
+        "@b-xyw": "pickChild2"
+      }
+    },
+    "transfer": {
+      "#is": "ui:transfer",
+      "#optional": [
+        "selectedKeysOutput",
+        "onChange"
+      ],
+      "@b-p": [
+        "dataSource",
+        "targetKeys",
+        "selectedKeysOutput",
+        "onChange"
+      ],
+      "@b-xyw": [
+        36,
+        516,
+        167
+      ],
+      "dataSource": [
+        {
+          "key": "a",
+          "title": "Alpha"
+        },
+        {
+          "key": "b",
+          "title": "Beta"
+        }
+      ],
+      "targetKeys": [],
+      "pickAlpha": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ant-transfer-list-content-item",
+        "matchText": "Alpha",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertSelectedKey": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.selectedKeysOutput",
+        "expect0": [
+          "a"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.pickAlpha.#emit",
+        "@b-xyw": "pickAlpha"
+      },
+      "moveRight": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-transfer-actions button",
+        "#mode": "onCall",
+        "~#call": "##.assertSelectedKey.#emit",
+        "@b-xyw": "assertSelectedKey"
+      },
+      "assertMoved": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.targetKeys",
+        "expect0": [
+          "a"
+        ],
+        "~actual1": "##.onChange.data.direction",
+        "expect1": "right",
+        "#mode": "onCall",
+        "~#call": "##.moveRight.#emit",
+        "@b-xyw": "moveRight"
+      }
+    }
+  }
+}

@@ -147,58 +147,6 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(pop.getValue('open')).toBe(true);
   });
 
-  it('ui:popconfirm emits onConfirm and onCancel and updates open', async () => {
-    const flow = new Flow();
-    const btn = flow.createBlock('btn');
-    btn.setValue('#is', 'ui:button');
-    btn.setValue('content', 'Delete');
-
-    const pc = btn.createBlock('#-pc');
-    pc.setValue('#is', 'ui:popconfirm');
-    pc.setValue('#optional', ['onConfirm', 'onCancel']);
-    pc.setValue('title', 'Delete item?');
-    pc.setValue('okText', 'YesDelete');
-    pc.setValue('cancelText', 'NoCancel');
-    btn.setValue('#addon', ['#-pc']);
-    flow.applyChange();
-
-    await root.waitRender(<TicloComp block={btn} />);
-
-    const btnEl = root.div.querySelector('button') as HTMLButtonElement;
-    await act(async () => {
-      btnEl.click();
-    });
-    flow.applyChange();
-
-    expect(document.body.textContent).toContain('Delete item?');
-    expect(pc.getValue('open')).toBe(true);
-
-    const cancelBtn = [...document.body.querySelectorAll('button')].find((el) =>
-      el.textContent?.includes('NoCancel')
-    ) as HTMLButtonElement;
-    await act(async () => {
-      cancelBtn.click();
-    });
-    flow.applyChange();
-
-    expect((pc.getValue('onCancel') as UiEvent).type).toBe('cancel');
-
-    // Reopen and confirm
-    await act(async () => {
-      btnEl.click();
-    });
-    flow.applyChange();
-    const okBtn = [...document.body.querySelectorAll('button')].find((el) =>
-      el.textContent?.includes('YesDelete')
-    ) as HTMLButtonElement;
-    await act(async () => {
-      okBtn.click();
-    });
-    flow.applyChange();
-
-    expect((pc.getValue('onConfirm') as UiEvent).type).toBe('confirm');
-  });
-
   it('ui:dropdown renders menu items, emits sanitized onMenuClick & clickedKey, and composes ref/props with outer tooltip', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();

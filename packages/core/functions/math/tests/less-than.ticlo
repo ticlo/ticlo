@@ -1,109 +1,136 @@
 {
-"#is": "",
-"assert": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0",
-  "actual1",
-  "expect1",
-  "actual2",
-  "expect2"
- ],
- "@b-xyw": [
-  324,
-  84,
-  143
- ],
- "[]": 3,
- "expect0": false,
- "expect1": false,
- "expect2": true,
- "matchMode": "always-match",
- "~actual0": "##.less-than.#output",
- "~actual1": "##.less-than1.#output",
- "~actual2": "##.less-than2.#output"
-},
-"assertUndefined": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0"
- ],
- "@b-xyw": [
-  324,
-  612,
-  167
- ],
- "expect0": true,
- "matchMode": "always-match",
- "~actual0": {
-  "#is": "equal",
-  "@b-hide": true,
-  "@b-p": [
-   "0",
-   "1"
-  ],
-  "~0": "##.##.less-than3.#output"
- }
-},
-"less-than": {
- "#is": "less-than",
- "0": 2,
- "1": 1,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  84,
-  84,
-  143
- ]
-},
-"less-than1": {
- "#is": "less-than",
- "0": 1,
- "1": 1,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  84,
-  228,
-  143
- ]
-},
-"less-than2": {
- "#is": "less-than",
- "0": 1,
- "1": 2,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  84,
-  372,
-  143
- ]
-},
-"less-than3": {
- "#is": "less-than",
- "0": 1,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  84,
-  564,
-  143
- ]
-}
+  "#is": "",
+  "gt": {
+    "0": 2,
+    "1": 1,
+    "#is": "less-than",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "eq": {
+    "0": 1,
+    "1": 1,
+    "#is": "less-than",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      204,
+      167
+    ]
+  },
+  "lt": {
+    "0": 1,
+    "1": 2,
+    "#is": "less-than",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      372,
+      167
+    ]
+  },
+  "strCmp": {
+    "0": "b",
+    "1": "a",
+    "#is": "less-than",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      540,
+      167
+    ]
+  },
+  "mixedType": {
+    "0": 2,
+    "1": "a",
+    "#is": "less-than",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      708,
+      167
+    ]
+  },
+  "missingOne": {
+    "0": 1,
+    "#is": "less-than",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      876,
+      167
+    ]
+  },
+  "assert": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 6,
+    "~actual0": "##.gt.#output",
+    "expect0": false,
+    "~actual1": "##.eq.#output",
+    "expect1": false,
+    "~actual2": "##.lt.#output",
+    "expect2": true,
+    "~actual3": "##.strCmp.#output",
+    "expect3": false,
+    "~actual4": "##.mixedType.#output",
+    "expect4": false,
+    "~actual5": {
+      "#is": "equal",
+      "@b-hide": true,
+      "@b-p": [
+        "0",
+        "1"
+      ],
+      "~0": "##.##.missingOne.#output"
+    },
+    "expect5": true,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  }
 }

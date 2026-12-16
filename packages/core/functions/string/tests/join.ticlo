@@ -1,0 +1,148 @@
+{
+  "#is": "",
+  "numStr": {
+    "0": 2,
+    "1": "a",
+    "#is": "string:join",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "nullInput": {
+    "0": null,
+    "1": "a",
+    "#is": "string:join",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      204,
+      167
+    ]
+  },
+  "arrayFlat": {
+    "0": [
+      "b",
+      "c"
+    ],
+    "1": "a",
+    "#is": "string:join",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      372,
+      167
+    ]
+  },
+  "withSeparator": {
+    "0": [
+      "b",
+      "c"
+    ],
+    "1": "a",
+    "#is": "string:join",
+    "separator": ",",
+    "@b-p": [
+      "0",
+      "1",
+      "separator",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      540,
+      167
+    ]
+  },
+  "len1": {
+    "0": [
+      "b",
+      "c"
+    ],
+    "#is": "string:join",
+    "[]": 1,
+    "separator": ",",
+    "@b-p": [
+      "0",
+      "separator",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      732,
+      167
+    ]
+  },
+  "len0": {
+    "#is": "string:join",
+    "[]": 0,
+    "separator": ",",
+    "@b-p": [
+      "separator",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      900,
+      167
+    ]
+  },
+  "assert": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 6,
+    "~actual0": "##.numStr.#output",
+    "expect0": "2a",
+    "~actual1": {
+      "#is": "equal",
+      "@b-hide": true,
+      "@b-p": [
+        "0",
+        "1"
+      ],
+      "~0": "##.##.nullInput.#output"
+    },
+    "expect1": true,
+    "~actual2": "##.arrayFlat.#output",
+    "expect2": "bca",
+    "~actual3": "##.withSeparator.#output",
+    "expect3": "b,c,a",
+    "~actual4": "##.len1.#output",
+    "expect4": "b,c",
+    "~actual5": "##.len0.#output",
+    "expect5": "",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  }
+}

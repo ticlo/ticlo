@@ -223,48 +223,6 @@ describe('ui components MVP', () => {
     expect(htmlInput.selectionEnd).toBe(2);
   });
 
-  it('handles ui:switch unbound vs bound checked and emits false output + UiEvent', async () => {
-    const flow = new Flow();
-    const src = flow.createBlock('src');
-    src.setValue('on', true);
-    const sw = flow.createBlock('sw');
-    sw.setValue('#is', 'ui:switch');
-    sw.setValue('#optional', ['onChange']);
-    sw.setValue('checked', true);
-
-    await root.waitRender(<TicloComp block={sw} />);
-    const switchEl = root.div.querySelector('button[role="switch"]') as HTMLButtonElement;
-    expect(switchEl).toBeInstanceOf(HTMLButtonElement);
-    expect(switchEl.getAttribute('aria-checked')).toBe('true');
-    expect(sw.getValue('checked')).toBe(true);
-
-    // Unbound switch toggles locally without altering stored checked value.
-    await act(async () => {
-      switchEl.click();
-    });
-    expect(sw.getValue('checked')).toBe(false);
-    expect(flow.save().sw).toMatchObject({checked: true});
-    expect(switchEl.getAttribute('aria-checked')).toBe('false');
-    const changeEvent = sw.getValue('onChange') as UiEvent;
-    expect(changeEvent).toBeInstanceOf(UiEvent);
-    expect(changeEvent.data.checked).toBe(false);
-    expect(encodeDisplay(changeEvent)).toContain('"checked":false');
-
-    // Binding checked switches to strictly controlled mode.
-    sw.setBinding('checked', '##.src.on');
-    await root.waitRender();
-    expect(switchEl.getAttribute('aria-checked')).toBe('true');
-    await act(async () => {
-      switchEl.click();
-    });
-    expect(sw.getValue('checked')).toBe(true);
-    expect((sw.getValue('onChange') as UiEvent).data.checked).toBe(false);
-    expect(switchEl.getAttribute('aria-checked')).toBe('true');
-    src.setValue('on', false);
-    await root.waitRender();
-    expect(switchEl.getAttribute('aria-checked')).toBe('false');
-  });
-
   it('handles ui:select options, outer ElementMap ref, and DTO-safe option projection', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
@@ -311,7 +269,7 @@ describe('ui components MVP', () => {
     expect(() => encode(event)).not.toThrow();
   });
 
-  it('parses comma-separated string options and exposes fixed columns on ui:select descriptor', async () => {
+  it('parses comma-separated string options and exposes fixed columns on ui:select descriptor', () => {
     const {desc} = getRegistered('ui:select');
     const optionsProp = desc?.properties?.find((prop) => prop.name === 'options') as PropDesc | undefined;
     expect(optionsProp?.type).toBe('any');
@@ -319,25 +277,6 @@ describe('ui components MVP', () => {
     expect(optionsProp?.placeholder).toContain('Comma-separated');
     expect(optionsProp?.rowType).toBe('object');
     expect(optionsProp?.columns?.map((column) => column.key)).toEqual(['value', 'label', 'disabled']);
-
-    const flow = new Flow();
-    const sel = flow.createBlock('sel');
-    sel.setValue('#is', 'ui:select');
-    sel.setValue('options', 'Apple, Banana, , Cherry');
-
-    await root.waitRender(<TicloComp block={sel} />);
-    const selectRoot = root.div.querySelector('.ant-select') as HTMLElement;
-    await act(async () => {
-      selectRoot.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-    });
-    await vi.waitFor(() => expect(document.querySelectorAll('.ant-select-item-option').length).toBe(3));
-    const items = Array.from(document.querySelectorAll<HTMLElement>('.ant-select-item-option'));
-    expect(items.map((item) => item.textContent)).toEqual(['Apple', 'Banana', 'Cherry']);
-
-    await act(async () => {
-      items[2].click();
-    });
-    expect(sel.getValue('value')).toBe('Cherry');
   });
 
   it('renders ui:tag and emits onClose UiEvent', async () => {

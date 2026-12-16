@@ -1,0 +1,245 @@
+{
+  "#is": "",
+  "#functions": {
+    ":cell-badge": {
+      "type": "worker",
+      "worker": {
+        "#is": "",
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "value",
+              "type": "any"
+            },
+            {
+              "name": "row",
+              "type": "any"
+            }
+          ],
+          "@b-p": [
+            "value",
+            "row"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "joined": {
+          "#is": "string:join",
+          "@b-p": [
+            "separator",
+            "0",
+            "1"
+          ],
+          "@b-xyw": [
+            228,
+            36,
+            143
+          ],
+          "separator": ":",
+          "~0": "##.#inputs.value",
+          "~1": "##.#inputs.row.name"
+        },
+        "#main": {
+          "#is": "react:span",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            420,
+            36,
+            143
+          ],
+          "class": "cell-worker",
+          "~content": "##.joined.#output"
+        },
+        "#outputs": {
+          "#is": "",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            612,
+            36,
+            143
+          ],
+          "~#return": "##.#main"
+        }
+      }
+    },
+    ":expand-row": {
+      "type": "worker",
+      "worker": {
+        "#is": "",
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "row",
+              "type": "any"
+            }
+          ],
+          "@b-p": [
+            "row"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "#main": {
+          "#is": "react:div",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            228,
+            36,
+            143
+          ],
+          "class": "exp-body",
+          "~content": "##.#inputs.row.name"
+        },
+        "#outputs": {
+          "#is": "",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            420,
+            36,
+            143
+          ],
+          "~#return": "##.#main"
+        }
+      }
+    }
+  },
+  "#main": {
+    "#is": "ui:table",
+    "#optional": [
+      "rowAsObject",
+      "expandedRowWorker"
+    ],
+    "#order": [
+      "badgeCol"
+    ],
+    "@b-p": [
+      "rowKey",
+      "columnMode",
+      "rowAsObject",
+      "expandedRowWorker"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "rowKey": "id",
+    "columnMode": "replace",
+    "rowAsObject": true,
+    "expandedRowWorker": ":expand-row",
+    "dataSource": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "rows": [
+        [
+          "r1",
+          "Alice"
+        ],
+        [
+          "r2",
+          "Bob"
+        ]
+      ]
+    },
+    "badgeCol": {
+      "#is": "ui:table-column",
+      "#optional": [
+        "worker"
+      ],
+      "@b-p": [
+        "id",
+        "column",
+        "title",
+        "renderType",
+        "worker"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        143
+      ],
+      "id": "name",
+      "column": "name",
+      "title": "Name",
+      "renderType": "worker",
+      "worker": ":cell-badge"
+    },
+    "assertCellWorker": {
+      "#is": "test:assert-dom",
+      "@b-p": [
+        "target",
+        "selector",
+        "text"
+      ],
+      "~target": "##",
+      "selector": ".cell-worker",
+      "text": "Alice:Alice",
+      "#mode": "onLoad",
+      "@b-xyw": [
+        252,
+        36,
+        191
+      ]
+    },
+    "expandFirstRow": {
+      "#is": "test:click",
+      "@b-p": [
+        "target",
+        "selector"
+      ],
+      "~target": "##",
+      "selector": ".ant-table-row-expand-icon",
+      "#mode": "onCall",
+      "~#call": "##.assertCellWorker.#emit",
+      "@b-xyw": "assertCellWorker"
+    },
+    "assertExpandedBody": {
+      "#is": "test:assert-dom",
+      "@b-p": [
+        "target",
+        "selector",
+        "text"
+      ],
+      "~target": "##",
+      "selector": ".exp-body",
+      "text": "Alice",
+      "#mode": "onCall",
+      "~#call": "##.expandFirstRow.#emit",
+      "@b-xyw": "expandFirstRow"
+    }
+  }
+}

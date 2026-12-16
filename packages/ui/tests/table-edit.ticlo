@@ -1,0 +1,364 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "cellGroup",
+      "rowGroup"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "cellGroup": {
+      "#is": "react:div",
+      "#order": [
+        "tbl"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "mt": {
+        "#is": "table:managed",
+        "@b-p": [
+          "data",
+          "update"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          167
+        ],
+        "data": [
+          {
+            "key": "1",
+            "name": "Alice",
+            "age": 32
+          },
+          {
+            "key": "2",
+            "name": "Bob",
+            "age": 28
+          }
+        ],
+        "~update": "##.tbl.onEdit"
+      },
+      "tbl": {
+        "#is": "ui:table",
+        "#optional": [
+          "editMode",
+          "onEdit"
+        ],
+        "#order": [
+          "keyCol",
+          "nameCol",
+          "ageCol"
+        ],
+        "@b-p": [
+          "pagination",
+          "editMode",
+          "columnMode",
+          "dataSource",
+          "onEdit"
+        ],
+        "@b-xyw": [
+          132,
+          132,
+          167
+        ],
+        "pagination": false,
+        "editMode": "cell",
+        "columnMode": "replace",
+        "~dataSource": "##.mt.data",
+        "keyCol": {
+          "#is": "ui:table-column",
+          "id": "key",
+          "column": "key",
+          "title": "Key",
+          "@b-p": [
+            "id",
+            "column",
+            "title"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "nameCol": {
+          "#is": "ui:table-column",
+          "id": "name",
+          "column": "name",
+          "title": "Name",
+          "@b-p": [
+            "id",
+            "column",
+            "title"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        },
+        "ageCol": {
+          "#is": "ui:table-column",
+          "id": "age",
+          "column": "age",
+          "title": "Age",
+          "renderType": "number",
+          "@b-p": [
+            "id",
+            "column",
+            "title"
+          ],
+          "@b-xyw": [
+            36,
+            228,
+            143
+          ]
+        }
+      },
+      "startCellEdit": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.tbl",
+        "selector": ".ticl-table-editable-cell",
+        "matchText": "Alice",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          468,
+          36,
+          191
+        ]
+      },
+      "commitCellEdit": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "selector",
+          "value",
+          "pressEnter"
+        ],
+        "~target": "##.tbl",
+        "selector": "tbody tr:nth-of-type(1) input",
+        "value": "Alicia",
+        "pressEnter": true,
+        "#mode": "onCall",
+        "~#call": "##.startCellEdit.#emit",
+        "@b-xyw": "startCellEdit"
+      },
+      "assertManagedUpdated": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.mt.data.0.name",
+        "expect0": "Alicia",
+        "~actual1": "##.tbl.onEdit.type",
+        "expect1": "updateCell",
+        "#mode": "onCall",
+        "~#call": "##.commitCellEdit.#emit",
+        "@b-xyw": "commitCellEdit"
+      }
+    },
+    "rowGroup": {
+      "#is": "react:div",
+      "#order": [
+        "tbl"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        252,
+        167
+      ],
+      "mt": {
+        "#is": "table:managed",
+        "@b-p": [
+          "data",
+          "update"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          167
+        ],
+        "data": [
+          {
+            "key": "1",
+            "name": "Alice",
+            "age": 32
+          },
+          {
+            "key": "2",
+            "name": "Bob",
+            "age": 28
+          }
+        ],
+        "~update": "##.tbl.onEdit"
+      },
+      "tbl": {
+        "#is": "ui:table",
+        "#optional": [
+          "editMode",
+          "allowAdd",
+          "allowDelete",
+          "newRowDefaults",
+          "onEdit"
+        ],
+        "#order": [
+          "keyCol",
+          "nameCol",
+          "ageCol"
+        ],
+        "@b-p": [
+          "editMode",
+          "allowAdd",
+          "allowDelete",
+          "dataSource",
+          "onEdit"
+        ],
+        "@b-xyw": [
+          132,
+          132,
+          167
+        ],
+        "pagination": false,
+        "editMode": "row",
+        "allowAdd": true,
+        "allowDelete": true,
+        "newRowDefaults": {
+          "name": "New User",
+          "age": 20
+        },
+        "~dataSource": "##.mt.data",
+        "keyCol": {
+          "#is": "ui:table-column",
+          "id": "key",
+          "column": "key",
+          "title": "Key",
+          "@b-p": [
+            "id",
+            "column",
+            "title"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "nameCol": {
+          "#is": "ui:table-column",
+          "id": "name",
+          "column": "name",
+          "title": "Name",
+          "@b-p": [
+            "id",
+            "column",
+            "title"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        },
+        "ageCol": {
+          "#is": "ui:table-column",
+          "id": "age",
+          "column": "age",
+          "title": "Age",
+          "renderType": "number",
+          "@b-p": [
+            "id",
+            "column",
+            "title"
+          ],
+          "@b-xyw": [
+            36,
+            228,
+            143
+          ]
+        }
+      },
+      "clickAddRow": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.tbl",
+        "selector": "button",
+        "matchText": "+ Add Row",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          468,
+          36,
+          191
+        ]
+      },
+      "assertThreeRows": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "~target": "##.tbl",
+        "selector": "tbody tr.ant-table-row",
+        "count": 3,
+        "#mode": "onCall",
+        "~#call": "##.clickAddRow.#emit",
+        "@b-xyw": "clickAddRow"
+      },
+      "deleteRow2": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.tbl",
+        "selector": "tbody tr:nth-of-type(2) button",
+        "matchText": "Delete",
+        "#mode": "onCall",
+        "~#call": "##.assertThreeRows.#emit",
+        "@b-xyw": "assertThreeRows"
+      },
+      "assertTwoRowsLeft": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.mt.data.1.name",
+        "expect0": "New User",
+        "~actual1": "##.tbl.onEdit.type",
+        "expect1": "deleteRow",
+        "#mode": "onCall",
+        "~#call": "##.deleteRow2.#emit",
+        "@b-xyw": "deleteRow2"
+      }
+    }
+  }
+}
