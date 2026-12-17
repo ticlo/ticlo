@@ -9,7 +9,7 @@ describe('Hub', () => {
     const flow = new Flow();
     const hub = flow.createBlock('hub');
     hub._load({
-      '#is': 'hub',
+      '#is': 'event:hub',
       'default': 'init-val',
       '0': 'first-input',
       '1': 'second-input',
@@ -29,7 +29,7 @@ describe('Hub', () => {
     const flow = new Flow();
     const hub = flow.createBlock('hub');
     hub._load({
-      '#is': 'hub',
+      '#is': 'event:hub',
       '#sync': true,
       'default': 'def',
       '0': 'a',
@@ -61,7 +61,7 @@ describe('Hub', () => {
     const tableFlow = new Flow();
     tableFlow.load({
       hub: {
-        '#is': 'hub',
+        '#is': 'event:hub',
         '#sync': true,
       },
       mt: {
@@ -92,7 +92,7 @@ describe('Hub', () => {
     const flow = new Flow();
     flow.load({
       hub: {
-        '#is': 'hub',
+        '#is': 'event:hub',
         '#mode': 'onCall',
         '#sync': true,
         'default': 'def',
@@ -100,7 +100,7 @@ describe('Hub', () => {
         '1': 'y',
       },
       onLoadHub: {
-        '#is': 'hub',
+        '#is': 'event:hub',
         '#sync': true,
         'default': 'def-reset',
         '0': 'v0',

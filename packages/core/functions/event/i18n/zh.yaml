@@ -1,4 +1,9 @@
-all:
+hub:
+  '@name': 汇总 # translated from: Hub
+  default:
+    '@name': 默认值 # translated from: Default
+
+wait-all:
   '@name': 等待全部事件 # translated from: Wait for All Events
   reset:
     '@name': 重置 # translated from: Reset

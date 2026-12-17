@@ -1,0 +1,132 @@
+{
+  "#is": "",
+  "firstState": {
+    "#is": "",
+    "#custom": [
+      {"name": "loadValue", "type": "number"},
+      {"name": "changeValue", "type": "number"}
+    ],
+    "loadValue": 1,
+    "changeValue": 1,
+    "@b-pself": true,
+    "@b-p": ["loadValue", "changeValue"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "secondState": {
+    "#is": "",
+    "#custom": [
+      {"name": "loadValue", "type": "number"},
+      {"name": "changeValue", "type": "number"}
+    ],
+    "loadValue": 4,
+    "changeValue": 4,
+    "@b-pself": true,
+    "@b-p": ["loadValue", "changeValue"],
+    "@b-xyw": [36, 228, 167]
+  },
+  "writeData": {
+    "#is": "",
+    "#custom": [
+      {"name": "destination", "type": "any"},
+      {"name": "nextValue", "type": "number"}
+    ],
+    "~destination": "##.firstState",
+    "nextValue": 2,
+    "@b-p": ["destination", "nextValue"],
+    "@b-xyw": [252, 84, 167]
+  },
+  "setOnLoad": {
+    "#is": "set-state",
+    "#mode": "onLoad",
+    "~input0": "##.writeData.destination.loadValue",
+    "~target0": "##.writeData.nextValue",
+    "@b-p": ["input0", "target0", "#mode"],
+    "@b-xyw": [468, 84, 191]
+  },
+  "setOnChange": {
+    "#is": "set-state",
+    "#mode": "onChange",
+    "~input0": "##.writeData.destination.changeValue",
+    "~target0": "##.writeData.nextValue",
+    "@b-p": ["input0", "target0", "#mode"],
+    "@b-xyw": [468, 252, 191]
+  },
+  "assertInitial": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "[]": 2,
+    "~actual0": "##.setOnLoad.input0",
+    "expect0": 2,
+    "~actual1": "##.setOnChange.input0",
+    "expect1": 1,
+    "@b-p": ["actual0", "expect0", "actual1", "expect1"],
+    "@b-xyw": [708, 84, 215]
+  },
+  "editValues": {
+    "#is": "set-state",
+    "~#call": "##.assertInitial.#emit",
+    "[]": 2,
+    "~input0": "##.firstState.loadValue",
+    "target0": 3,
+    "~input1": "##.firstState.changeValue",
+    "target1": 3,
+    "@b-p": ["input0", "target0", "input1", "target1"],
+    "@b-xyw": "assertInitial"
+  },
+  "assertEditsPreserved": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.editValues.#emit",
+    "[]": 2,
+    "~actual0": "##.setOnLoad.input0",
+    "expect0": 3,
+    "~actual1": "##.setOnChange.input0",
+    "expect1": 3,
+    "@b-p": ["actual0", "expect0", "actual1", "expect1"],
+    "@b-xyw": "editValues"
+  },
+  "switchDestination": {
+    "#is": "set-state",
+    "~#call": "##.assertEditsPreserved.#emit",
+    "~input0": "##.writeData.destination",
+    "~target0": "##.secondState",
+    "@b-p": ["input0", "target0"],
+    "@b-xyw": "assertEditsPreserved"
+  },
+  "assertDestinationUnchanged": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.switchDestination.#emit",
+    "[]": 2,
+    "~actual0": "##.setOnLoad.input0",
+    "expect0": 4,
+    "~actual1": "##.setOnChange.input0",
+    "expect1": 4,
+    "@b-p": ["actual0", "expect0", "actual1", "expect1"],
+    "@b-xyw": "switchDestination"
+  },
+  "changeTarget": {
+    "#is": "set-state",
+    "~#call": "##.assertDestinationUnchanged.#emit",
+    "~input0": "##.writeData.nextValue",
+    "target0": 5,
+    "@b-p": ["input0", "target0"],
+    "@b-xyw": "assertDestinationUnchanged"
+  },
+  "assertOnlySecondStateUpdated": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeTarget.#emit",
+    "[]": 4,
+    "~actual0": "##.firstState.loadValue",
+    "expect0": 3,
+    "~actual1": "##.firstState.changeValue",
+    "expect1": 3,
+    "~actual2": "##.secondState.loadValue",
+    "expect2": 5,
+    "~actual3": "##.secondState.changeValue",
+    "expect3": 5,
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": "changeTarget"
+  }
+}

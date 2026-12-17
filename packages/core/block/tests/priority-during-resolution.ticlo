@@ -69,7 +69,7 @@
     ]
   },
   "allEvents": {
-    "#is": "event:all",
+    "#is": "event:wait-all",
     "[]": 3,
     "~0": "##.urgentSum.#emit",
     "~1": "##.startSum.#emit",

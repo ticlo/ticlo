@@ -66,8 +66,8 @@ export {consoleLogProvider, type FlowLogRecord, type LogProvider} from './functi
 export * from './functions/data/CreateArray.ts';
 export * from './functions/data/CreateObject.ts';
 export {CounterFunction} from './functions/data/Counter.ts';
-export {HubFunction} from './functions/data/Hub.ts';
-export {EventAllFunction} from './functions/event/All.ts';
+export {HubFunction} from './functions/event/Hub.ts';
+export {EventWaitAllFunction} from './functions/event/WaitAll.ts';
 export {ManagedTableFunction} from './functions/table/ManagedTable.ts';
 export {TableEditEventFunction} from './functions/table/EditEvent.ts';
 export type {
@@ -148,7 +148,6 @@ import './functions/history/History.ts';
 import './functions/script/Js.ts';
 import './functions/data/Counter.ts';
 import './functions/data/State.ts';
-import './functions/data/Hub.ts';
 import './functions/table/index.ts';
 import './functions/array/index.ts';
 import './functions/json/index.ts';

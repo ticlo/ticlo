@@ -1,7 +1,7 @@
 {
 "#is": "",
 "allEvents": {
- "#is": "event:all",
+ "#is": "event:wait-all",
  "@b-p": [
   "[]",
   "0",

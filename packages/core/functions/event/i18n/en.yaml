@@ -1,4 +1,9 @@
-all:
+hub:
+  '@name': Hub
+  default:
+    '@name': Default
+
+wait-all:
   '@name': Wait for All Events
   reset:
     '@name': Reset

@@ -1,7 +1,7 @@
 {
   "#is": "",
   "defaultEvents": {
-    "#is": "event:all",
+    "#is": "event:wait-all",
     "[]": 3,
     "@b-p": [
       "[]",
@@ -20,7 +20,7 @@
     ]
   },
   "firstEvents": {
-    "#is": "event:all",
+    "#is": "event:wait-all",
     "[]": 3,
     "~0": "##.defaultEvents.0",
     "~1": "##.defaultEvents.1",
@@ -44,7 +44,7 @@
     ]
   },
   "lastEvents": {
-    "#is": "event:all",
+    "#is": "event:wait-all",
     "[]": 3,
     "~0": "##.defaultEvents.0",
     "~1": "##.defaultEvents.1",
@@ -68,7 +68,7 @@
     ]
   },
   "allEvents": {
-    "#is": "event:all",
+    "#is": "event:wait-all",
     "[]": 3,
     "~0": "##.defaultEvents.0",
     "~1": "##.defaultEvents.1",

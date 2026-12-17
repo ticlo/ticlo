@@ -3,7 +3,7 @@
   "eventHub": {
     "0": "a",
     "1": "b",
-    "#is": "hub",
+    "#is": "event:hub",
     "default": "def",
     "@b-p": [
       "default",

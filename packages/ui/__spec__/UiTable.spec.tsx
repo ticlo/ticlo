@@ -970,7 +970,7 @@ describe('ui:table and ui:table-column', () => {
   it('forwards worker #outputs (onCommit, onDelete, onEdit with table:edit-event, and expandedRowWorker) into table:managed', async () => {
     const flow = new Flow();
     try {
-      // 1. Cell worker with internal ui:input + hub + ui:button -> #outputs.value + #outputs.onCommit
+      // 1. Cell worker with internal ui:input + event:hub + ui:button -> #outputs.value + #outputs.onCommit
       WorkerFunctionGen.registerType(
         {
           '#is': '',
@@ -983,7 +983,7 @@ describe('ui:table and ui:table-column', () => {
             ],
           },
           'draftHub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~default': '##.#inputs.value',
             '~0': '##.#main.inp.onChange.data.value',
@@ -1039,7 +1039,7 @@ describe('ui:table and ui:table-column', () => {
             '~#call': '##.#main.fillBtn.onClick',
           },
           'hub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~0': '##.dupEvent.#output',
             '~1': '##.setEvent.#output',
@@ -1094,13 +1094,13 @@ describe('ui:table and ui:table-column', () => {
           '#is': '',
           '#inputs': {'#is': '', '#custom': [{name: 'row', type: 'any'}]},
           'nameHub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~default': '##.#inputs.row.name',
             '~0': '##.#main.nameInput.onChange.data.value',
           },
           'scoreHub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~default': '##.#inputs.row.score',
             '~0': '##.#main.scoreInput.onChange.data.value',

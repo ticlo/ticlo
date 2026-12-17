@@ -7,11 +7,6 @@
   target:
     '@name': 目标
 
-hub:
-  '@name': 汇总 # translated from: Hub
-  default:
-    '@name': 默认值 # translated from: Default
-
 counter:
   '@name': 计数器 # translated from: Counter
   '@keywords': count,increment,计数,递增

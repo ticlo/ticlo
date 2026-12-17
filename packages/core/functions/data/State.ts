@@ -1,11 +1,19 @@
-import {BaseFunction, StatefulFunction} from '../../block/BlockFunction.ts';
+import {BaseFunction} from '../../block/BlockFunction.ts';
+import type {BlockIO} from '../../block/BlockProperty.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
 import {type Block} from '../../block/Block.ts';
 import {isDataMap, isPrimitiveType} from '../../util/DataTypes.ts';
 import {Resolver} from '../../block/Resolver.ts';
 import {getInputsArray, getInputsLength} from '../../block/FunctonData.ts';
 
+const stateInput = /^input\d+$/;
+
 export class StateFunction extends BaseFunction<Block> {
+  inputChanged(input: BlockIO): boolean {
+    // inputN bindings locate the properties that writeState updates.
+    return !input.isBound() || !stateInput.test(input._name);
+  }
+
   writeState() {
     if (!this._data) {
       // _data is null when function is destroyed

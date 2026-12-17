@@ -5,7 +5,7 @@ import {Event, EventType, NO_EMIT} from '../../block/Event.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
 import {getInputsLength} from '../../block/FunctonData.ts';
 
-export class EventAllFunction extends BaseFunction<Block> {
+export class EventWaitAllFunction extends BaseFunction<Block> {
   private readonly _seen = new Set<number>();
   private _order?: number[];
   private _complete = false;
@@ -65,9 +65,9 @@ export class EventAllFunction extends BaseFunction<Block> {
   }
 }
 
-globalFunctions.addFactory(EventAllFunction, {
-  id: 'event:all',
-  name: 'all',
+globalFunctions.addFactory(EventWaitAllFunction, {
+  id: 'event:wait-all',
+  name: 'wait-all',
   category: 'event',
   icon: 'svg:code-branch',
   color: '1bb',

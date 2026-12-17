@@ -7,11 +7,6 @@
   target:
     '@name': 'Target '
 
-hub:
-  '@name': Hub
-  default:
-    '@name': Default
-
 counter:
   '@name': Counter
   '@keywords': 'count,increment'

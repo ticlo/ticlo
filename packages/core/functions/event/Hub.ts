@@ -47,7 +47,9 @@ export class HubFunction extends BaseFunction<Block> {
 }
 
 globalFunctions.addFactory(HubFunction, {
+  id: 'event:hub',
   name: 'hub',
+  category: 'event',
   icon: 'svg:code-branch',
   mode: 'onLoad',
   properties: [
@@ -61,6 +63,5 @@ globalFunctions.addFactory(HubFunction, {
     {name: '#output', pinned: true, type: 'any', readonly: true},
   ],
   recipient: '0',
-  category: 'data',
   color: '1bb',
 });
