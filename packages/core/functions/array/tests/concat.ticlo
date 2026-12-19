@@ -1,0 +1,45 @@
+{
+  "#is": "",
+  "concatThree": {
+    "#is": "array:concat",
+    "[]": 3,
+    "0": [1, 2],
+    "1": "skip",
+    "2": [3, 4],
+    "@b-p": ["0", "1", "2", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "concatBoundList": {
+    "#is": "",
+    "#custom": [{"name": "lists", "type": "array"}],
+    "lists": [["a"], ["b", "c"]],
+    "@b-p": ["lists"],
+    "@b-xyw": [36, 228, 167]
+  },
+  "concatFromArray": {
+    "#is": "array:concat",
+    "~[]": "##.concatBoundList.lists",
+    "@b-p": ["[]", "#output"],
+    "@b-xyw": [276, 228, 167]
+  },
+  "concatInvalid": {
+    "#is": "array:concat",
+    "[]": 2,
+    "0": "bad",
+    "1": null,
+    "@b-p": ["0", "1", "#output"],
+    "@b-xyw": [36, 396, 167]
+  },
+  "assertConcat": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.concatThree.#output",
+    "expect0": [1, 2, 3, 4],
+    "~actual1": "##.concatFromArray.#output",
+    "expect1": ["a", "b", "c"],
+    "~actual2": "##.concatInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [516, 36, 191]
+  }
+}

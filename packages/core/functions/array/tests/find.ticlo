@@ -1,0 +1,136 @@
+{
+  "#is": "",
+  "findEq": {
+    "#is": "array:find",
+    "input": ["a", "b", "c", "b"],
+    "search": "b",
+    "@b-p": ["input", "search", "#output", "index", "found"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "findNegStart": {
+    "#is": "array:find",
+    "input": ["a", "b", "c", "b"],
+    "search": "b",
+    "start": -2,
+    "@b-p": ["input", "search", "start", "#output", "index", "found"],
+    "@b-xyw": [36, 252, 167]
+  },
+  "findGt": {
+    "#is": "array:find",
+    "input": [1, 5, 10, 20],
+    "search": 8,
+    "mode": ">",
+    "@b-p": ["input", "search", "mode", "#output", "index", "found"],
+    "@b-xyw": [36, 492, 167]
+  },
+  "findStartsWith": {
+    "#is": "array:find",
+    "input": ["foo", "bar", "baz"],
+    "search": "ba",
+    "mode": "startsWith",
+    "@b-p": ["input", "search", "mode", "#output", "index"],
+    "@b-xyw": [36, 732, 167]
+  },
+  "findIn": {
+    "#is": "array:find",
+    "input": ["x", "y", "z"],
+    "search": ["z", "y"],
+    "mode": "in",
+    "@b-p": ["input", "search", "mode", "#output", "index"],
+    "@b-xyw": [36, 948, 167]
+  },
+  "findIsEmpty": {
+    "#is": "array:find",
+    "input": ["a", 0, "", "b"],
+    "mode": "isEmpty",
+    "@b-p": ["input", "mode", "#output", "index", "found"],
+    "@b-xyw": [564, 36, 167]
+  },
+  "findIsNotEmpty": {
+    "#is": "array:find",
+    "input": ["", null, "\bNaN", "hit"],
+    "mode": "isNotEmpty",
+    "@b-p": ["input", "mode", "#output", "index", "found"],
+    "@b-xyw": [564, 252, 167]
+  },
+  "findMiss": {
+    "#is": "array:find",
+    "input": [1, 2, 3],
+    "search": 99,
+    "@b-p": ["input", "search", "#output", "index", "found"],
+    "@b-xyw": [564, 468, 167]
+  },
+  "findInvalidMode": {
+    "#is": "array:find",
+    "input": [1, 2],
+    "search": 1,
+    "mode": "bad",
+    "@b-p": ["input", "search", "mode", "#output", "index", "found"],
+    "@b-xyw": [564, 684, 167]
+  },
+  "findInvalidInput": {
+    "#is": "array:find",
+    "input": "bad",
+    "search": "a",
+    "@b-p": ["input", "search", "#output", "index", "found"],
+    "@b-xyw": [564, 924, 167]
+  },
+  "assertFind1": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 9,
+    "~actual0": "##.findEq.#output",
+    "expect0": "b",
+    "~actual1": "##.findEq.index",
+    "expect1": 1,
+    "~actual2": "##.findEq.found",
+    "expect2": true,
+    "~actual3": "##.findNegStart.index",
+    "expect3": 3,
+    "~actual4": "##.findGt.#output",
+    "expect4": 10,
+    "~actual5": "##.findGt.index",
+    "expect5": 2,
+    "~actual6": "##.findStartsWith.#output",
+    "expect6": "bar",
+    "~actual7": "##.findIn.#output",
+    "expect7": "y",
+    "~actual8": "##.findIn.index",
+    "expect8": 1,
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6", "actual7", "expect7", "actual8", "expect8"
+    ],
+    "@b-xyw": [300, 36, 191]
+  },
+  "assertFind2": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 11,
+    "~actual0": "##.findIsEmpty.#output",
+    "expect0": "",
+    "~actual1": "##.findIsEmpty.index",
+    "expect1": 2,
+    "~actual2": "##.findIsNotEmpty.#output",
+    "expect2": "hit",
+    "~actual3": "##.findIsNotEmpty.index",
+    "expect3": 3,
+    "~actual4": "##.findMiss.#output",
+    "~actual5": "##.findMiss.index",
+    "expect5": -1,
+    "~actual6": "##.findMiss.found",
+    "expect6": false,
+    "~actual7": "##.findInvalidMode.#output",
+    "~actual8": "##.findInvalidMode.found",
+    "~actual9": "##.findInvalidInput.#output",
+    "~actual10": "##.findInvalidInput.index",
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6", "actual7", "expect7", "actual8", "expect8",
+      "actual9", "expect9", "actual10", "expect10"
+    ],
+    "@b-xyw": [828, 36, 191]
+  }
+}

@@ -195,3 +195,35 @@ case:
       contains: Contains
       regex: Regex
       in: In
+
+concat:
+  '@name': Concat
+  '@keywords': 'merge,append,combine,arrays'
+  '':
+    '@name': 'Array '
+
+find:
+  '@name': Find
+  '@keywords': 'search,lookup,first,match'
+  search:
+    '@name': Search
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
+  start:
+    '@name': Start
+  index:
+    '@name': Index
+  found:
+    '@name': Found
+
+slice:
+  total:
+    '@name': Total

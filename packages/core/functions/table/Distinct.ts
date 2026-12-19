@@ -1,6 +1,7 @@
 import {PureFunction} from '../../block/BlockFunction.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
-import {type TableKey, isPlainRecord, openValidTable, parseColumnNames} from '../../util/Table.ts';
+import {type TableKey, openValidTable, parseColumnNames} from '../../util/Table.ts';
+import {canonicalObjectKey} from '../base/CompareValue.ts';
 
 const DISTINCT_KEEP_MODES = ['first', 'last'] as const;
 
@@ -8,50 +9,6 @@ interface TrieNode {
   primitives?: Map<unknown, TrieNode>;
   objects?: Map<string, TrieNode>;
   done?: boolean;
-}
-
-function canonicalObjectKey(value: unknown, visiting: WeakSet<object>): string {
-  if (value === null) return 'n';
-  const type = typeof value;
-  if (type === 'undefined') return 'u';
-  if (type === 'boolean') return value ? 'b1' : 'b0';
-  if (type === 'number') {
-    if (Number.isNaN(value)) return 'dNaN';
-    if (Object.is(value, -0)) return 'd0';
-    return `d${value}`;
-  }
-  if (type === 'bigint') return `i${value}`;
-  if (type === 'string') return `s${JSON.stringify(value)}`;
-  if (type === 'object') {
-    const obj = value as object;
-    if (visiting.has(obj)) return 'c';
-    visiting.add(obj);
-    try {
-      if (obj instanceof Date) {
-        return `D${obj.getTime()}`;
-      }
-      if (Array.isArray(obj)) {
-        const parts = new Array<string>(obj.length);
-        for (let i = 0; i < obj.length; ++i) {
-          parts[i] = canonicalObjectKey(obj[i], visiting);
-        }
-        return `a[${parts.join(',')}]`;
-      }
-      if (isPlainRecord(obj)) {
-        const keys = Object.keys(obj).sort();
-        const parts = new Array<string>(keys.length);
-        for (let i = 0; i < keys.length; ++i) {
-          const k = keys[i];
-          parts[i] = `${JSON.stringify(k)}:${canonicalObjectKey(Reflect.get(obj, k), visiting)}`;
-        }
-        return `o{${parts.join(',')}}`;
-      }
-      return `x${String(obj)}`;
-    } finally {
-      visiting.delete(obj);
-    }
-  }
-  return `x${String(value)}`;
 }
 
 function stepTrie(node: TrieNode, value: unknown): TrieNode {

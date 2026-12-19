@@ -1,0 +1,171 @@
+{
+  "#is": "",
+  "sample": {
+    "#is": "",
+    "#custom": [
+      {"name": "nums", "type": "array"},
+      {"name": "tags", "type": "array"}
+    ],
+    "nums": [30, 10, null, 20, 20],
+    "tags": ["a", "b", "a", "c", "b"],
+    "@b-p": ["nums", "tags"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "aggSum": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "sum",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 36, 167]
+  },
+  "aggAvg": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "average",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 180, 167]
+  },
+  "aggMin": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "min",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 324, 167]
+  },
+  "aggMax": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "max",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 468, 167]
+  },
+  "aggCount": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "count",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 612, 167]
+  },
+  "aggCountUnique": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.tags",
+    "method": "countUnique",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 756, 167]
+  },
+  "aggMedian": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "median",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [276, 900, 167]
+  },
+  "assertGroup1": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 7,
+    "~actual0": "##.aggSum.#output",
+    "expect0": 80,
+    "~actual1": "##.aggAvg.#output",
+    "expect1": 20,
+    "~actual2": "##.aggMin.#output",
+    "expect2": 10,
+    "~actual3": "##.aggMax.#output",
+    "expect3": 30,
+    "~actual4": "##.aggCount.#output",
+    "expect4": 4,
+    "~actual5": "##.aggCountUnique.#output",
+    "expect5": 3,
+    "~actual6": "##.aggMedian.#output",
+    "expect6": 20,
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6"
+    ],
+    "@b-xyw": [516, 36, 191]
+  },
+  "aggFirst": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "first",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 36, 167]
+  },
+  "aggLast": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "last",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 180, 167]
+  },
+  "aggMode": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "mode",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 324, 167]
+  },
+  "aggVariance": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.nums",
+    "method": "variance",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 468, 167]
+  },
+  "aggStdDev": {
+    "#is": "array:aggregate",
+    "input": [2, 4, 4, 4, 5, 5, 7, 9],
+    "method": "stdDev",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 612, 167]
+  },
+  "aggConcat": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.tags",
+    "method": "concat",
+    "separator": "|",
+    "@b-p": ["input", "method", "separator", "#output"],
+    "@b-xyw": [780, 756, 167]
+  },
+  "aggConcatUnique": {
+    "#is": "array:aggregate",
+    "~input": "##.sample.tags",
+    "method": "concatUnique",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 924, 167]
+  },
+  "aggInvalid": {
+    "#is": "array:aggregate",
+    "input": "bad",
+    "method": "sum",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [780, 1068, 167]
+  },
+  "assertGroup2": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 8,
+    "~actual0": "##.aggFirst.#output",
+    "expect0": 30,
+    "~actual1": "##.aggLast.#output",
+    "expect1": 20,
+    "~actual2": "##.aggMode.#output",
+    "expect2": 20,
+    "~actual3": "##.aggVariance.#output",
+    "expect3": 50,
+    "~actual4": "##.aggStdDev.#output",
+    "expect4": 2,
+    "~actual5": "##.aggConcat.#output",
+    "expect5": "a|b|a|c|b",
+    "~actual6": "##.aggConcatUnique.#output",
+    "expect6": "a,b,c",
+    "~actual7": "##.aggInvalid.#output",
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6", "actual7", "expect7"
+    ],
+    "@b-xyw": [1020, 36, 191]
+  }
+}

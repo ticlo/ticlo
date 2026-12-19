@@ -195,3 +195,35 @@ case:
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
       in: 在列表中 # translated from: In
+
+concat:
+  '@name': 合并数组 # translated from: Concat
+  '@keywords': 'merge,append,combine,arrays,合并,连接' # translated from: merge,append,combine-4yOAjfH4
+  '':
+    '@name': '数组 ' # translated from: Array\s
+
+find:
+  '@name': 查找元素 # translated from: Find
+  '@keywords': 'search,lookup,first,match,查找,匹配' # translated from: search,lookup,first,match
+  search:
+    '@name': 搜索 # translated from: Search
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      startsWith: 开头匹配 # translated from: Starts With
+      endsWith: 结尾匹配 # translated from: Ends With
+      contains: 包含 # translated from: Contains
+      regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
+  start:
+    '@name': 起始位置 # translated from: Start
+  index:
+    '@name': 索引 # translated from: Index
+  found:
+    '@name': 是否找到 # translated from: Found
+
+slice:
+  total:
+    '@name': 总数 # translated from: Total
