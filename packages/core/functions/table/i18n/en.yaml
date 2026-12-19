@@ -46,3 +46,149 @@ managed:
     '@name': Index
   data:
     '@name': Data
+
+convert:
+  '@name': Convert
+  '@keywords': 'format,matrix,object,schema'
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  columns:
+    '@name': Columns
+
+info:
+  '@name': Info
+  '@keywords': 'schema,columns,count,metadata'
+  rowCount:
+    '@name': Row Count
+  columnCount:
+    '@name': Column Count
+  columns:
+    '@name': Columns
+  format:
+    '@name': Format
+  schema:
+    '@name': Schema
+
+filter:
+  logic:
+    '@name': Logic
+    '@options':
+      and: AND
+      or: OR
+  negate:
+    '@name': Negate
+  '':
+    '@name': 'Rules '
+  column:
+    '@name': 'Column '
+  value:
+    '@name': 'Value '
+
+sort:
+  '@name': Sort
+  '@keywords': 'order,asc,desc'
+  '':
+    '@name': 'Sort '
+  column:
+    '@name': 'Column '
+  order:
+    '@name': 'Order '
+    '@options':
+      asc: Ascending
+      desc: Descending
+  mode:
+    '@name': 'Mode '
+    '@options':
+      auto: Auto
+      number: Number
+      string: String
+      natural: Natural
+
+'select-columns':
+  '@name': Select Columns
+  '@keywords': 'pick,drop,exclude,columns'
+  columns:
+    '@name': Columns
+  mode:
+    '@name': Mode
+    '@options':
+      include: Include
+      exclude: Exclude
+
+'rename-columns':
+  '@name': Rename Columns
+  '@keywords': 'map,alias,columns'
+  retainColumns:
+    '@name': Retain Columns
+  '':
+    '@name': 'Mapping '
+  from:
+    '@name': 'From '
+  to:
+    '@name': 'To '
+
+slice:
+  start:
+    '@name': Start
+  limit:
+    '@name': Limit
+  page:
+    '@name': Page
+  pageSize:
+    '@name': Page Size
+  totalRows:
+    '@name': Total Rows
+  totalPages:
+    '@name': Total Pages
+
+lookup:
+  '@name': Lookup
+  '@keywords': 'find,search,row,cell'
+  column:
+    '@name': Column
+  value:
+    '@name': Value
+  returnColumn:
+    '@name': Return Column
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
+  index:
+    '@name': Index
+  row:
+    '@name': Row
+  rowIndex:
+    '@name': Row Index
+  found:
+    '@name': Found
+
+'column-values':
+  '@name': Column Values
+  '@keywords': 'extract,pluck,array,column'
+  column:
+    '@name': Column
+  unique:
+    '@name': Unique
+  skipEmpty:
+    '@name': Skip Empty
+
+distinct:
+  '@name': Distinct
+  '@keywords': 'unique,dedupe,deduplicate'
+  columns:
+    '@name': Columns
+  keep:
+    '@name': Keep
+    '@options':
+      first: First
+      last: Last

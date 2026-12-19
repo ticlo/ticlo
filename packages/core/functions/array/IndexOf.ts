@@ -1,7 +1,7 @@
 import {PureFunction} from '../../block/BlockFunction.ts';
 import {ErrorEvent} from '../../block/Event.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
-import {INVALID_MATCH_MODE, MATCH_MODES, createArrayMatcher} from '../base/Match.ts';
+import {ELEMENT_MATCH_MODES, INVALID_MATCH_MODE, createArrayMatcher} from '../base/Match.ts';
 
 /** Pure function that finds the first index of a matching element within an array input. */
 export class ArrayIndexOfFunction extends PureFunction {
@@ -61,7 +61,7 @@ globalFunctions.addFactory(ArrayIndexOfFunction, {
   properties: [
     {name: 'input', pinned: true, type: 'array'},
     {name: 'search', pinned: true, type: 'any'},
-    {name: 'mode', type: 'select', options: MATCH_MODES, default: '='},
+    {name: 'mode', type: 'select', options: ELEMENT_MATCH_MODES, default: '='},
     {name: 'start', type: 'number', default: 0, step: 1},
     {name: '#output', pinned: true, type: 'number', readonly: true},
   ],

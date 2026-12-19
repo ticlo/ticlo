@@ -1,7 +1,7 @@
 import {PureFunction} from '../../block/BlockFunction.ts';
 import {ErrorEvent} from '../../block/Event.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
-import {INVALID_MATCH_MODE, MATCH_MODES, createArrayMatcher} from '../base/Match.ts';
+import {ELEMENT_MATCH_MODES, INVALID_MATCH_MODE, createArrayMatcher} from '../base/Match.ts';
 
 /** Pure function that filters elements of an array matching a search value and mode. */
 export class ArrayFilterFunction extends PureFunction {
@@ -59,7 +59,7 @@ globalFunctions.addFactory(ArrayFilterFunction, {
   properties: [
     {name: 'input', pinned: true, type: 'array'},
     {name: 'search', pinned: true, type: 'any'},
-    {name: 'mode', pinned: true, type: 'select', options: MATCH_MODES, default: '='},
+    {name: 'mode', pinned: true, type: 'select', options: ELEMENT_MATCH_MODES, default: '='},
     {name: '#output', pinned: true, type: 'array', readonly: true},
   ],
   recipient: 'input',

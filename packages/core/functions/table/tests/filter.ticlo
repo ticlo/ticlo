@@ -1,0 +1,195 @@
+{
+  "#is": "",
+  "matrixGt": {
+    "#is": "table:filter",
+    "input": {
+      "columns": [
+        {"name": "name", "type": "string"},
+        {"name": "age", "type": "number"},
+        {"name": "role", "type": "string"}
+      ],
+      "rows": [
+        ["Alice", 30, "dev"],
+        ["Bob", 22, "ops"],
+        ["Cara", 35, "dev"]
+      ]
+    },
+    "column0": "age",
+    "mode0": ">",
+    "value0": 25,
+    "@b-p": ["input", "column0", "mode0", "value0", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objAndFilter": {
+    "#is": "table:filter",
+    "input": [
+      {"name": "Alice", "age": 30, "role": "dev"},
+      {"name": "Bob", "age": 22, "role": "ops"},
+      {"name": "Cara", "age": 35, "role": "dev"}
+    ],
+    "logic": "and",
+    "[]": 2,
+    "column0": "role",
+    "mode0": "=",
+    "value0": "dev",
+    "column1": "age",
+    "mode1": ">=",
+    "value1": 35,
+    "@b-p": ["input", "logic", "column0", "mode0", "value0", "column1", "mode1", "value1", "#output"],
+    "@b-xyw": [36, 252, 191]
+  },
+  "objOrNegate": {
+    "#is": "table:filter",
+    "input": [
+      {"name": "Alice", "tag": "alpha"},
+      {"name": "Bob", "tag": "beta"},
+      {"name": "Cara", "tag": "gamma"}
+    ],
+    "logic": "or",
+    "negate": true,
+    "[]": 2,
+    "column0": "tag",
+    "mode0": "contains",
+    "value0": "lp",
+    "column1": "tag",
+    "mode1": "regex",
+    "value1": "^g",
+    "@b-p": ["input", "logic", "negate", "column0", "mode0", "value0", "column1", "mode1", "value1", "#output"],
+    "@b-xyw": [36, 564, 191]
+  },
+  "assertCore": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.matrixGt.#output",
+    "expect0": {
+      "columns": [
+        {"name": "name", "type": "string"},
+        {"name": "age", "type": "number"},
+        {"name": "role", "type": "string"}
+      ],
+      "rows": [
+        ["Alice", 30, "dev"],
+        ["Cara", 35, "dev"]
+      ]
+    },
+    "~actual1": "##.objAndFilter.#output",
+    "expect1": [{"name": "Cara", "age": 35, "role": "dev"}],
+    "~actual2": "##.objOrNegate.#output",
+    "expect2": [{"name": "Bob", "tag": "beta"}],
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [300, 36, 191]
+  },
+  "inFilter": {
+    "#is": "table:filter",
+    "input": [
+      {"id": 1},
+      {"id": 2},
+      {"id": 3}
+    ],
+    "column0": "id",
+    "mode0": "in",
+    "value0": [1, 3],
+    "@b-p": ["input", "column0", "mode0", "value0", "#output"],
+    "@b-xyw": [564, 36, 191]
+  },
+  "inNonArray": {
+    "#is": "table:filter",
+    "input": [
+      {"id": 1},
+      {"id": 2}
+    ],
+    "column0": "id",
+    "mode0": "in",
+    "value0": 1,
+    "@b-p": ["input", "column0", "mode0", "value0", "#output"],
+    "@b-xyw": [564, 1212, 191]
+  },
+  "emptyCheck": {
+    "#is": "table:filter",
+    "input": [
+      {"id": 1, "val": ""},
+      {"id": 2, "val": null},
+      {"id": 3, "val": "\bNaN"},
+      {"id": 4, "val": "ok"}
+    ],
+    "column0": "val",
+    "mode0": "isEmpty",
+    "@b-p": ["input", "column0", "mode0", "#output"],
+    "@b-xyw": [564, 252, 191]
+  },
+  "notEmptyCheck": {
+    "#is": "table:filter",
+    "input": [
+      {"id": 1, "val": ""},
+      {"id": 2, "val": null},
+      {"id": 3, "val": "ok"}
+    ],
+    "column0": "val",
+    "mode0": "isNotEmpty",
+    "@b-p": ["input", "column0", "mode0", "#output"],
+    "@b-xyw": [564, 444, 191]
+  },
+  "passthroughNoCol": {
+    "#is": "table:filter",
+    "input": [{"id": 1}],
+    "column0": "",
+    "@b-p": ["input", "column0", "#output"],
+    "@b-xyw": [564, 636, 191]
+  },
+  "invalidMode": {
+    "#is": "table:filter",
+    "input": [{"id": 1}],
+    "column0": "id",
+    "mode0": "unknown",
+    "value0": 1,
+    "@b-p": ["input", "column0", "mode0", "value0", "#output"],
+    "@b-xyw": [564, 804, 191]
+  },
+  "invalidInput": {
+    "#is": "table:filter",
+    "input": "invalid",
+    "column0": "id",
+    "value0": 1,
+    "@b-p": ["input", "column0", "value0", "#output"],
+    "@b-xyw": [564, 1020, 191]
+  },
+  "assertModes": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 7,
+    "~actual0": "##.inFilter.#output",
+    "expect0": [{"id": 1}, {"id": 3}],
+    "~actual1": "##.emptyCheck.#output",
+    "expect1": [
+      {"id": 1, "val": ""},
+      {"id": 2, "val": null},
+      {"id": 3, "val": "\bNaN"}
+    ],
+    "~actual2": "##.notEmptyCheck.#output",
+    "expect2": [{"id": 3, "val": "ok"}],
+    "~actual3": "##.passthroughNoCol.#output",
+    "expect3": [{"id": 1}],
+    "~actual4": "##.invalidMode.#output",
+    "~actual5": "##.invalidInput.#output",
+    "~actual6": "##.inNonArray.#output",
+    "expect6": [],
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5",
+      "actual6",
+      "expect6"
+    ],
+    "@b-xyw": [828, 36, 191]
+  }
+}

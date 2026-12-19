@@ -70,6 +70,16 @@ export {HubFunction} from './functions/event/Hub.ts';
 export {EventWaitAllFunction} from './functions/event/WaitAll.ts';
 export {ManagedTableFunction} from './functions/table/ManagedTable.ts';
 export {TableEditEventFunction} from './functions/table/EditEvent.ts';
+export {TableConvertFunction} from './functions/table/Convert.ts';
+export {TableInfoFunction} from './functions/table/Info.ts';
+export {TableFilterFunction} from './functions/table/Filter.ts';
+export {TableSortFunction} from './functions/table/Sort.ts';
+export {TableSelectColumnsFunction} from './functions/table/SelectColumns.ts';
+export {TableRenameColumnsFunction} from './functions/table/RenameColumns.ts';
+export {TableSliceFunction} from './functions/table/Slice.ts';
+export {TableLookupFunction} from './functions/table/Lookup.ts';
+export {TableColumnValuesFunction} from './functions/table/ColumnValues.ts';
+export {TableDistinctFunction} from './functions/table/Distinct.ts';
 export type {
   SqlClient,
   SqlColumn,

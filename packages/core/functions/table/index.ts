@@ -1,2 +1,12 @@
 import './ManagedTable.ts';
 import './EditEvent.ts';
+import './Convert.ts';
+import './Info.ts';
+import './Filter.ts';
+import './Sort.ts';
+import './SelectColumns.ts';
+import './RenameColumns.ts';
+import './Slice.ts';
+import './Lookup.ts';
+import './ColumnValues.ts';
+import './Distinct.ts';

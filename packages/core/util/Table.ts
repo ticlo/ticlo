@@ -70,6 +70,10 @@ export interface TableAdapter {
 
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
 
+export function isUnsafeKey(key: string): boolean {
+  return unsafeKeys.has(key);
+}
+
 export function isPlainRecord(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
   if (typeof (value as {$$typeof?: unknown}).$$typeof === 'symbol') return false;
@@ -79,6 +83,40 @@ export function isPlainRecord(value: unknown): value is Record<string, unknown> 
 
 function isMatrixTableRaw(value: unknown): value is {columns: unknown[]; rows: unknown[]} {
   return isPlainRecord(value) && Array.isArray(value.columns) && Array.isArray(value.rows);
+}
+
+export function isTableValue(value: unknown): boolean {
+  return isMatrixTableRaw(value) || Array.isArray(value);
+}
+
+export function openValidTable(raw: unknown): TableAdapter | null {
+  return isTableValue(raw) ? openTable(raw) : null;
+}
+
+export function parseColumnNames(raw: unknown): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item === 'string' && item !== '' && !unsafeKeys.has(item) && !seen.has(item)) {
+        seen.add(item);
+        result.push(item);
+      }
+    }
+  } else if (typeof raw === 'string') {
+    for (const part of raw.split(',')) {
+      const name = part.trim();
+      if (name !== '' && !unsafeKeys.has(name) && !seen.has(name)) {
+        seen.add(name);
+        result.push(name);
+      }
+    }
+  }
+  return result;
+}
+
+export function isEmptyCellValue(value: unknown): boolean {
+  return value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 }
 
 function collectSampleIndices(length: number): number[] {

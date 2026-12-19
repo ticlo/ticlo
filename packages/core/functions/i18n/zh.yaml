@@ -154,6 +154,9 @@ history:
       endsWith: 结尾匹配 # translated from: Ends With
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
   start:
     '@name': 起始位置 # translated from: Start
 
@@ -169,6 +172,9 @@ filter:
       endsWith: 结尾匹配 # translated from: Ends With
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
 
 case:
   '@name': 分支 # translated from: Case
@@ -188,3 +194,4 @@ case:
       endsWith: 结尾匹配 # translated from: Ends With
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In

@@ -1,0 +1,117 @@
+{
+  "#is": "",
+  "matrixInfo": {
+    "#is": "table:info",
+    "input": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string", "title": "Name"}
+      ],
+      "rows": [
+        [1, "Alice"],
+        [2, "Bob"]
+      ]
+    },
+    "@b-p": ["input", "rowCount", "columnCount", "columns", "format", "schema"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objectInfo": {
+    "#is": "table:info",
+    "input": [
+      {"a": 1, "b": 2},
+      {"a": 3, "b": 4, "c": 5}
+    ],
+    "@b-p": ["input", "rowCount", "columnCount", "columns", "format"],
+    "@b-xyw": [36, 276, 191]
+  },
+  "legacyArrayInfo": {
+    "#is": "table:info",
+    "input": [
+      [1, 2],
+      [3, 4, 5]
+    ],
+    "@b-p": ["input", "rowCount", "columnCount", "columns", "format"],
+    "@b-xyw": [36, 492, 191]
+  },
+  "emptyInfo": {
+    "#is": "table:info",
+    "input": [],
+    "@b-p": ["input", "rowCount", "columnCount", "columns", "format"],
+    "@b-xyw": [36, 708, 191]
+  },
+  "invalidInfo": {
+    "#is": "table:info",
+    "input": 42,
+    "@b-p": ["input", "rowCount", "columnCount", "columns", "format", "schema"],
+    "@b-xyw": [36, 924, 191]
+  },
+  "assertMatrix": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.matrixInfo.rowCount",
+    "expect0": 2,
+    "~actual1": "##.matrixInfo.columnCount",
+    "expect1": 2,
+    "~actual2": "##.matrixInfo.columns",
+    "expect2": ["id", "name"],
+    "~actual3": "##.matrixInfo.format",
+    "expect3": "matrix",
+    "~actual4": "##.matrixInfo.schema",
+    "expect4": [
+      {"name": "id", "type": "number"},
+      {"name": "name", "type": "string", "title": "Name"}
+    ],
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": [300, 36, 191]
+  },
+  "assertOtherFormats": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 8,
+    "~actual0": "##.objectInfo.rowCount",
+    "expect0": 2,
+    "~actual1": "##.objectInfo.columns",
+    "expect1": ["a", "b", "c"],
+    "~actual2": "##.objectInfo.format",
+    "expect2": "object",
+    "~actual3": "##.legacyArrayInfo.columns",
+    "expect3": ["0", "1", "2"],
+    "~actual4": "##.legacyArrayInfo.format",
+    "expect4": "array",
+    "~actual5": "##.emptyInfo.rowCount",
+    "expect5": 0,
+    "~actual6": "##.invalidInfo.rowCount",
+    "~actual7": "##.invalidInfo.schema",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5",
+      "actual6",
+      "expect6",
+      "actual7",
+      "expect7"
+    ],
+    "@b-xyw": [300, 348, 191]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "#is": "",
+  "objToMatrixDefault": {
+    "#is": "table:convert",
+    "input": [
+      {"id": 1, "name": "Alice"},
+      {"id": 2, "name": "Bob"}
+    ],
+    "@b-p": ["input", "format", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "matrixToObj": {
+    "#is": "table:convert",
+    "input": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string"}
+      ],
+      "rows": [
+        [1, "Alice"],
+        [2, "Bob"]
+      ]
+    },
+    "format": "object",
+    "@b-p": ["input", "format", "#output"],
+    "@b-xyw": [36, 204, 191]
+  },
+  "singleRecordMatrix": {
+    "#is": "table:convert",
+    "input": {"id": 9, "name": "Solo"},
+    "@b-p": ["input", "format", "#output"],
+    "@b-xyw": [36, 372, 191]
+  },
+  "singleRecordObj": {
+    "#is": "table:convert",
+    "input": {"id": 9, "name": "Solo"},
+    "format": "object",
+    "@b-p": ["input", "format", "#output"],
+    "@b-xyw": [36, 540, 191]
+  },
+  "assertBasic": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.objToMatrixDefault.#output",
+    "expect0": {
+      "columns": [
+        {"name": "id", "type": "any"},
+        {"name": "name", "type": "any"}
+      ],
+      "rows": [
+        [1, "Alice"],
+        [2, "Bob"]
+      ]
+    },
+    "~actual1": "##.matrixToObj.#output",
+    "expect1": [
+      {"id": 1, "name": "Alice"},
+      {"id": 2, "name": "Bob"}
+    ],
+    "~actual2": "##.singleRecordMatrix.#output",
+    "expect2": {
+      "columns": [
+        {"name": "id", "type": "any"},
+        {"name": "name", "type": "any"}
+      ],
+      "rows": [[9, "Solo"]]
+    },
+    "~actual3": "##.singleRecordObj.#output",
+    "expect3": [{"id": 9, "name": "Solo"}],
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [300, 36, 191]
+  },
+  "schemaNormalize": {
+    "#is": "table:convert",
+    "input": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "extra", "type": "string"}
+      ],
+      "rows": [[1, "x"]]
+    },
+    "format": "matrix",
+    "columns": ["id", {"name": "score", "type": "number", "title": "Score"}],
+    "@b-p": ["input", "format", "columns", "#output"],
+    "@b-xyw": [564, 36, 191]
+  },
+  "legacyArrayToMatrix": {
+    "#is": "table:convert",
+    "input": [
+      [10, 20],
+      [30, 40]
+    ],
+    "format": "matrix",
+    "@b-p": ["input", "format", "#output"],
+    "@b-xyw": [564, 228, 191]
+  },
+  "invalidInput": {
+    "#is": "table:convert",
+    "input": "not-a-table",
+    "@b-p": ["input", "format", "#output"],
+    "@b-xyw": [564, 396, 191]
+  },
+  "assertAdvanced": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.schemaNormalize.#output",
+    "expect0": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "score", "type": "number", "title": "Score"}
+      ],
+      "rows": [[1, "\b"]]
+    },
+    "~actual1": "##.legacyArrayToMatrix.#output",
+    "expect1": {
+      "columns": [
+        {"name": "0", "type": "any"},
+        {"name": "1", "type": "any"}
+      ],
+      "rows": [
+        [10, 20],
+        [30, 40]
+      ]
+    },
+    "~actual2": "##.invalidInput.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [828, 36, 191]
+  }
+}

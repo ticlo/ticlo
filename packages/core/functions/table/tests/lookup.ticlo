@@ -1,0 +1,188 @@
+{
+  "#is": "",
+  "matrixLookupRow": {
+    "#is": "table:lookup",
+    "input": {
+      "columns": [
+        {"name": "id", "type": "string"},
+        {"name": "name", "type": "string"},
+        {"name": "score", "type": "number"}
+      ],
+      "rows": [
+        ["u1", "Alice", 80],
+        ["u2", "Bob", 95]
+      ]
+    },
+    "column": "id",
+    "value": "u2",
+    "@b-p": ["input", "column", "value", "#output", "row", "rowIndex", "found"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objReturnCol": {
+    "#is": "table:lookup",
+    "input": [
+      {"id": "u1", "name": "Alice", "score": 80},
+      {"id": "u2", "name": "Bob", "score": 95}
+    ],
+    "column": "name",
+    "value": "Bo",
+    "mode": "startsWith",
+    "returnColumn": "score",
+    "@b-p": ["input", "column", "value", "mode", "returnColumn", "#output", "rowIndex", "found"],
+    "@b-xyw": [36, 300, 191]
+  },
+  "lookupByNegIndex": {
+    "#is": "table:lookup",
+    "input": [
+      {"id": "a", "v": 1},
+      {"id": "b", "v": 2}
+    ],
+    "index": -1,
+    "returnColumn": "id",
+    "@b-p": ["input", "index", "returnColumn", "#output", "rowIndex", "found"],
+    "@b-xyw": [36, 588, 191]
+  },
+  "notFound": {
+    "#is": "table:lookup",
+    "input": [{"id": "a"}],
+    "column": "id",
+    "value": "zzz",
+    "@b-p": ["input", "column", "value", "#output", "row", "rowIndex", "found"],
+    "@b-xyw": [36, 828, 191]
+  },
+  "invalidInput": {
+    "#is": "table:lookup",
+    "input": null,
+    "column": "id",
+    "value": "a",
+    "@b-p": ["input", "column", "value", "#output", "row", "rowIndex", "found"],
+    "@b-xyw": [36, 1092, 191]
+  },
+  "lookupIn": {
+    "#is": "table:lookup",
+    "input": [
+      {"id": "u1", "name": "Alice"},
+      {"id": "u2", "name": "Bob"},
+      {"id": "u3", "name": "Cara"}
+    ],
+    "column": "id",
+    "value": ["u2", "u3"],
+    "mode": "in",
+    "returnColumn": "name",
+    "@b-p": ["input", "column", "value", "mode", "returnColumn", "#output", "rowIndex", "found"],
+    "@b-xyw": [564, 36, 191]
+  },
+  "lookupIsEmpty": {
+    "#is": "table:lookup",
+    "input": [
+      {"id": "u1", "note": "ok"},
+      {"id": "u2", "note": ""},
+      {"id": "u3", "note": "later"}
+    ],
+    "column": "note",
+    "mode": "isEmpty",
+    "returnColumn": "id",
+    "@b-p": ["input", "column", "mode", "returnColumn", "#output", "rowIndex", "found"],
+    "@b-xyw": [564, 324, 191]
+  },
+  "lookupIsNotEmpty": {
+    "#is": "table:lookup",
+    "input": [
+      {"id": "u1", "note": null},
+      {"id": "u2", "note": "\bNaN"},
+      {"id": "u3", "note": "first"}
+    ],
+    "column": "note",
+    "mode": "isNotEmpty",
+    "returnColumn": "id",
+    "@b-p": ["input", "column", "mode", "returnColumn", "#output", "rowIndex", "found"],
+    "@b-xyw": [564, 588, 191]
+  },
+  "assertLookup": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 14,
+    "~actual0": "##.matrixLookupRow.#output",
+    "expect0": {"id": "u2", "name": "Bob", "score": 95},
+    "~actual1": "##.matrixLookupRow.rowIndex",
+    "expect1": 1,
+    "~actual2": "##.matrixLookupRow.found",
+    "expect2": true,
+    "~actual3": "##.objReturnCol.#output",
+    "expect3": 95,
+    "~actual4": "##.objReturnCol.found",
+    "expect4": true,
+    "~actual5": "##.lookupByNegIndex.#output",
+    "expect5": "b",
+    "~actual6": "##.lookupByNegIndex.rowIndex",
+    "expect6": 1,
+    "~actual7": "##.notFound.#output",
+    "~actual8": "##.notFound.row",
+    "~actual9": "##.notFound.rowIndex",
+    "expect9": -1,
+    "~actual10": "##.notFound.found",
+    "expect10": false,
+    "~actual11": "##.invalidInput.#output",
+    "~actual12": "##.invalidInput.rowIndex",
+    "~actual13": "##.invalidInput.found",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5",
+      "actual6",
+      "expect6",
+      "actual7",
+      "expect7",
+      "actual8",
+      "expect8",
+      "actual9",
+      "expect9",
+      "actual10",
+      "expect10",
+      "actual11",
+      "expect11",
+      "actual12",
+      "expect12",
+      "actual13",
+      "expect13"
+    ],
+    "@b-xyw": [300, 36, 191]
+  },
+  "assertLookupModes": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.lookupIn.#output",
+    "expect0": "Bob",
+    "~actual1": "##.lookupIn.rowIndex",
+    "expect1": 1,
+    "~actual2": "##.lookupIsEmpty.#output",
+    "expect2": "u2",
+    "~actual3": "##.lookupIsNotEmpty.#output",
+    "expect3": "u3",
+    "~actual4": "##.lookupIsNotEmpty.rowIndex",
+    "expect4": 2,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": [828, 36, 191]
+  }
+}

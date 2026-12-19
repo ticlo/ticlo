@@ -154,6 +154,9 @@ history:
       endsWith: Ends With
       contains: Contains
       regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
   start:
     '@name': Start
 
@@ -169,6 +172,9 @@ filter:
       endsWith: Ends With
       contains: Contains
       regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
 
 case:
   '@name': Case
@@ -188,3 +194,4 @@ case:
       endsWith: Ends With
       contains: Contains
       regex: Regex
+      in: In
