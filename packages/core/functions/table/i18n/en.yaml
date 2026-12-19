@@ -192,3 +192,314 @@ distinct:
     '@options':
       first: First
       last: Last
+
+aggregate:
+  '@name': Aggregate
+  '@keywords': 'sum,average,min,max,stats'
+  column:
+    '@name': Column
+  method:
+    '@name': Method
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+  separator:
+    '@name': Separator
+
+'group-by':
+  '@name': Group By
+  '@keywords': 'group,aggregate,summary'
+  groupBy:
+    '@name': Group By
+  '':
+    '@name': 'Aggregate '
+  column:
+    '@name': 'Column '
+  method:
+    '@name': 'Method '
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+  as:
+    '@name': 'As '
+  includeEmpty:
+    '@name': Include Empty
+  nestedData:
+    '@name': Nested Data
+  separator:
+    '@name': Separator
+
+join:
+  input1:
+    '@name': Table 1
+  input2:
+    '@name': Table 2
+  column1:
+    '@name': Column 1
+  column2:
+    '@name': Column 2
+  type:
+    '@name': Join Type
+    '@options':
+      left: Left
+      right: Right
+      inner: Inner
+      full: Full
+      exclude: Exclude
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      matrix: Matrix
+      object: Object Array
+  suffix:
+    '@name': Suffix
+
+union:
+  '@name': Union
+  '@keywords': 'concat,append,merge,stack'
+  '':
+    '@name': 'Table '
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      matrix: Matrix
+      object: Object Array
+  sourceColumn:
+    '@name': Source Column
+
+transpose:
+  '@name': Transpose
+  '@keywords': 'flip,rotate,swap rows'
+  headerColumn:
+    '@name': Header Column
+  includeHeaders:
+    '@name': Include Headers
+  headerName:
+    '@name': Header Name
+  headerPrefix:
+    '@name': Header Prefix
+  ignoreColumns:
+    '@name': Ignore Columns
+
+pivot:
+  '@name': Pivot
+  '@keywords': 'crosstab,wide,spread'
+  rowKey:
+    '@name': Row Key
+  pivotColumn:
+    '@name': Pivot Column
+  valueColumn:
+    '@name': Value Column
+  method:
+    '@name': Method
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+  fillValue:
+    '@name': Fill Value
+  separator:
+    '@name': Separator
+
+unpivot:
+  '@name': Unpivot
+  '@keywords': 'melt,long,gather,fold'
+  idColumns:
+    '@name': ID Columns
+  valueColumns:
+    '@name': Value Columns
+  keyColumn:
+    '@name': Key Column
+  valueColumn:
+    '@name': Value Column
+  skipEmpty:
+    '@name': Skip Empty
+
+rollup:
+  '@name': Rollup
+  '@keywords': 'timeseries,bucket,resample'
+  dateColumn:
+    '@name': Date Column
+  interval:
+    '@name': Interval
+  defaultMethod:
+    '@name': Default Method
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+  '':
+    '@name': 'Column '
+  column:
+    '@name': 'Column '
+  method:
+    '@name': 'Method '
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+  as:
+    '@name': 'As '
+  timezone:
+    '@name': Timezone
+  outputDateFormat:
+    '@name': Output Date Format
+    '@options':
+      auto: Auto
+      iso: ISO String
+      timestamp: Timestamp
+      dateTime: DateTime
+  fillGaps:
+    '@name': Fill Gaps
+  nestedData:
+    '@name': Nested Data
+  separator:
+    '@name': Separator
+
+'fill-missing':
+  '@name': Fill Missing
+  '@keywords': 'impute,interpolate,pad'
+  columns:
+    '@name': Columns
+  method:
+    '@name': Method
+    '@options':
+      constant: Constant
+      forward: Forward
+      backward: Backward
+      linear: Linear
+  value:
+    '@name': Value
+
+window:
+  '@name': Window
+  '@keywords': 'delta,cumsum,moving,rank'
+  column:
+    '@name': Column
+  method:
+    '@name': Method
+    '@options':
+      delta: Delta
+      cumsum: Cumulative Sum
+      movingAvg: Moving Average
+      movingSum: Moving Sum
+      percentOfTotal: Percent of Total
+      rank: Rank
+      rowNumber: Row Number
+  outColumn:
+    '@name': Output Column
+  windowSize:
+    '@name': Window Size
+  partitionBy:
+    '@name': Partition By
+
+'parse-csv':
+  '@name': Parse CSV
+  '@keywords': 'csv,import,parse,table'
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  withHeader:
+    '@name': With Header
+  delimiter:
+    '@name': Delimiter
+  autoType:
+    '@name': Auto Type
+
+'to-csv':
+  '@name': To CSV
+  '@keywords': 'csv,export,stringify,write'
+  withHeader:
+    '@name': With Header
+  delimiter:
+    '@name': Delimiter
+
+recorder:
+  '@name': Recorder
+  '@keywords': 'record,buffer,stream,history'
+  enabled:
+    '@name': Enabled
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  maxRows:
+    '@name': Max Rows
+  timeWindow:
+    '@name': Time Window (s)
+  '':
+    '@name': 'Series '
+  name:
+    '@name': 'Name '
+  value:
+    '@name': 'Value '
+  ignoreEmpty:
+    '@name': Ignore Empty
+  timestampColumn:
+    '@name': Timestamp Column
+  reset:
+    '@name': Reset
+  time:
+    '@name': Time

@@ -1,0 +1,103 @@
+{
+  "#is": "",
+  "matrixConstant": {
+    "#is": "table:fill-missing",
+    "input": {
+      "columns": [
+        {"name": "v", "type": "number"}
+      ],
+      "rows": [[1], [null], [""], [4]]
+    },
+    "columns": "v",
+    "method": "constant",
+    "value": 0,
+    "@b-p": ["input", "columns", "method", "value", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objForward": {
+    "#is": "table:fill-missing",
+    "input": [
+      {"v": null},
+      {"v": 10},
+      {"v": null},
+      {"v": "\bNaN"},
+      {"v": 20}
+    ],
+    "method": "forward",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [36, 252, 191]
+  },
+  "objBackward": {
+    "#is": "table:fill-missing",
+    "input": [
+      {"v": null},
+      {"v": 10},
+      {"v": null},
+      {"v": 20},
+      {"v": null}
+    ],
+    "method": "backward",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [36, 444, 191]
+  },
+  "objLinear": {
+    "#is": "table:fill-missing",
+    "input": [
+      {"v": null},
+      {"v": 10},
+      {"v": null},
+      {"v": null},
+      {"v": 40},
+      {"v": null}
+    ],
+    "columns": ["v"],
+    "method": "linear",
+    "@b-p": ["input", "columns", "method", "#output"],
+    "@b-xyw": [36, 636, 191]
+  },
+  "invalidInput": {
+    "#is": "table:fill-missing",
+    "input": "bad",
+    "method": "forward",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [36, 828, 191]
+  },
+  "assertFill": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.matrixConstant.#output",
+    "expect0": {
+      "columns": [{"name": "v", "type": "number"}],
+      "rows": [[1], [0], [0], [4]]
+    },
+    "~actual1": "##.objForward.#output",
+    "expect1": [
+      {"v": null},
+      {"v": 10},
+      {"v": 10},
+      {"v": 10},
+      {"v": 20}
+    ],
+    "~actual2": "##.objBackward.#output",
+    "expect2": [
+      {"v": 10},
+      {"v": 10},
+      {"v": 20},
+      {"v": 20},
+      {"v": null}
+    ],
+    "~actual3": "##.objLinear.#output",
+    "expect3": [
+      {"v": null},
+      {"v": 10},
+      {"v": 20},
+      {"v": 30},
+      {"v": 40},
+      {"v": null}
+    ],
+    "~actual4": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3", "actual4", "expect4"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "#is": "",
+  "matrixUnion": {
+    "#is": "table:union",
+    "[]": 2,
+    "0": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "a", "type": "string"}
+      ],
+      "rows": [[1, "x"]]
+    },
+    "1": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "b", "type": "string"}
+      ],
+      "rows": [[2, "y"]]
+    },
+    "sourceColumn": "src",
+    "@b-p": ["0", "1", "sourceColumn", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objUnion": {
+    "#is": "table:union",
+    "[]": 2,
+    "0": [{"id": 1, "a": "x"}],
+    "1": [{"id": 2, "b": "y"}],
+    "sourceColumn": "src",
+    "@b-p": ["0", "1", "sourceColumn", "#output"],
+    "@b-xyw": [36, 228, 191]
+  },
+  "unionForceMatrix": {
+    "#is": "table:union",
+    "[]": 2,
+    "0": [{"id": 1}],
+    "1": [{"id": 2}],
+    "format": "matrix",
+    "@b-p": ["0", "1", "format", "#output"],
+    "@b-xyw": [36, 420, 191]
+  },
+  "unionInvalid": {
+    "#is": "table:union",
+    "[]": 2,
+    "0": "bad",
+    "1": null,
+    "@b-p": ["0", "1", "#output"],
+    "@b-xyw": [36, 612, 191]
+  },
+  "assertUnion": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.matrixUnion.#output",
+    "expect0": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "a", "type": "string"},
+        {"name": "b", "type": "string"},
+        {"name": "src", "type": "number"}
+      ],
+      "rows": [
+        [1, "x", "\b", 0],
+        [2, "\b", "y", 1]
+      ]
+    },
+    "~actual1": "##.objUnion.#output",
+    "expect1": [
+      {"id": 1, "a": "x", "src": 0},
+      {"id": 2, "b": "y", "src": 1}
+    ],
+    "~actual2": "##.unionForceMatrix.#output",
+    "expect2": {
+      "columns": [{"name": "id", "type": "any"}],
+      "rows": [[1], [2]]
+    },
+    "~actual3": "##.unionInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

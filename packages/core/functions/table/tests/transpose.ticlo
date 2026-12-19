@@ -1,0 +1,64 @@
+{
+  "#is": "",
+  "matrixTranspose": {
+    "#is": "table:transpose",
+    "input": {
+      "columns": [
+        {"name": "metric", "type": "string"},
+        {"name": "a", "type": "number"},
+        {"name": "b", "type": "number"}
+      ],
+      "rows": [
+        ["q1", 10, 20],
+        ["q2", 30, 40]
+      ]
+    },
+    "headerColumn": "metric",
+    "headerName": "field",
+    "@b-p": ["input", "headerColumn", "headerName", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objTransposeNoHdr": {
+    "#is": "table:transpose",
+    "input": [
+      {"a": 1, "b": 2, "ignore": 9},
+      {"a": 3, "b": 4, "ignore": 9}
+    ],
+    "includeHeaders": false,
+    "headerPrefix": "r",
+    "ignoreColumns": "ignore",
+    "@b-p": ["input", "includeHeaders", "headerPrefix", "ignoreColumns", "#output"],
+    "@b-xyw": [36, 228, 191]
+  },
+  "invalidInput": {
+    "#is": "table:transpose",
+    "input": "bad",
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 444, 191]
+  },
+  "assertTranspose": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.matrixTranspose.#output",
+    "expect0": {
+      "columns": [
+        {"name": "field", "type": "string"},
+        {"name": "q1", "type": "any"},
+        {"name": "q2", "type": "any"}
+      ],
+      "rows": [
+        ["a", 10, 30],
+        ["b", 20, 40]
+      ]
+    },
+    "~actual1": "##.objTransposeNoHdr.#output",
+    "expect1": [
+      {"r0": 1, "r1": 3},
+      {"r0": 2, "r1": 4}
+    ],
+    "~actual2": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

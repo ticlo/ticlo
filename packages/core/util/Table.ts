@@ -119,6 +119,33 @@ export function isEmptyCellValue(value: unknown): boolean {
   return value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 }
 
+/**
+ * Materialize column descriptors and matrix rows into `'matrix'`, `'object'`, or legacy `'array'` format.
+ */
+export function buildTableFromMatrix(columns: MatrixColumnDesc[], rows: unknown[][], format: TableFormat): unknown {
+  if (format === 'matrix') {
+    return {columns, rows};
+  }
+  if (format === 'array') {
+    return rows;
+  }
+  const colLen = columns.length;
+  const colNames = columns.map((col) => col.name);
+  const safe = colNames.map((name) => name !== '' && !unsafeKeys.has(name));
+  const out = new Array<Record<string, unknown>>(rows.length);
+  for (let i = 0; i < rows.length; ++i) {
+    const srcRow = rows[i];
+    const obj: Record<string, unknown> = {};
+    for (let j = 0; j < colLen; ++j) {
+      if (safe[j] && srcRow[j] !== undefined) {
+        obj[colNames[j]] = srcRow[j];
+      }
+    }
+    out[i] = obj;
+  }
+  return out;
+}
+
 function collectSampleIndices(length: number): number[] {
   const indices: number[] = [];
   if (length <= 256) {

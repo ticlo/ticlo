@@ -192,3 +192,314 @@ distinct:
     '@options':
       first: 第一条 # translated from: First
       last: 最后一条 # translated from: Last
+
+aggregate:
+  '@name': 聚合 # translated from: Aggregate
+  '@keywords': 'sum,average,min,max,stats,聚合,统计' # translated from: sum,average,min,max,stats
+  column:
+    '@name': 列名 # translated from: Column
+  method:
+    '@name': 方法 # translated from: Method
+    '@options':
+      first: 第一个 # translated from: First
+      last: 最后一个 # translated from: Last
+      sum: 求和 # translated from: Sum
+      average: 平均值 # translated from: Average
+      min: 最小值 # translated from: Min
+      max: 最大值 # translated from: Max
+      count: 计数 # translated from: Count
+      countUnique: 去重计数 # translated from: Count Unique
+      median: 中位数 # translated from: Median
+      mode: 众数 # translated from: Mode
+      variance: 方差 # translated from: Variance
+      stdDev: 标准差 # translated from: Std Dev
+      concat: 拼接 # translated from: Concat
+      concatUnique: 去重拼接 # translated from: Concat Unique
+  separator:
+    '@name': 分隔符 # translated from: Separator
+
+'group-by':
+  '@name': 分组聚合 # translated from: Group By
+  '@keywords': 'group,aggregate,summary,分组,聚合' # translated from: group,aggregate,summary
+  groupBy:
+    '@name': 分组列 # translated from: Group By
+  '':
+    '@name': '聚合 ' # translated from: Aggregate\s
+  column:
+    '@name': '列 ' # translated from: Column\s
+  method:
+    '@name': '方法 ' # translated from: Method\s
+    '@options':
+      first: 第一个 # translated from: First
+      last: 最后一个 # translated from: Last
+      sum: 求和 # translated from: Sum
+      average: 平均值 # translated from: Average
+      min: 最小值 # translated from: Min
+      max: 最大值 # translated from: Max
+      count: 计数 # translated from: Count
+      countUnique: 去重计数 # translated from: Count Unique
+      median: 中位数 # translated from: Median
+      mode: 众数 # translated from: Mode
+      variance: 方差 # translated from: Variance
+      stdDev: 标准差 # translated from: Std Dev
+      concat: 拼接 # translated from: Concat
+      concatUnique: 去重拼接 # translated from: Concat Unique
+  as:
+    '@name': '输出名 ' # translated from: As\s
+  includeEmpty:
+    '@name': 包含空键 # translated from: Include Empty
+  nestedData:
+    '@name': 嵌套明细 # translated from: Nested Data
+  separator:
+    '@name': 分隔符 # translated from: Separator
+
+join:
+  input1:
+    '@name': 表 1 # translated from: Table 1
+  input2:
+    '@name': 表 2 # translated from: Table 2
+  column1:
+    '@name': 列 1 # translated from: Column 1
+  column2:
+    '@name': 列 2 # translated from: Column 2
+  type:
+    '@name': 连接类型 # translated from: Join Type
+    '@options':
+      left: 左连接 # translated from: Left
+      right: 右连接 # translated from: Right
+      inner: 内连接 # translated from: Inner
+      full: 全连接 # translated from: Full
+      exclude: 排除 # translated from: Exclude
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      auto: 自动 # translated from: Auto
+      matrix: 矩阵 # translated from: Matrix
+      object: 对象数组 # translated from: Object Array
+  suffix:
+    '@name': 重名后缀 # translated from: Suffix
+
+union:
+  '@name': 合并表 # translated from: Union
+  '@keywords': 'concat,append,merge,stack,合并,追加' # translated from: concat,append,merge,stack
+  '':
+    '@name': '表 ' # translated from: Table\s
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      auto: 自动 # translated from: Auto
+      matrix: 矩阵 # translated from: Matrix
+      object: 对象数组 # translated from: Object Array
+  sourceColumn:
+    '@name': 来源列 # translated from: Source Column
+
+transpose:
+  '@name': 转置 # translated from: Transpose
+  '@keywords': 'flip,rotate,swap rows,转置,行列互换' # translated from: flip,rotate,swap rows
+  headerColumn:
+    '@name': 表头列 # translated from: Header Column
+  includeHeaders:
+    '@name': 包含原列名 # translated from: Include Headers
+  headerName:
+    '@name': 列名字段 # translated from: Header Name
+  headerPrefix:
+    '@name': 列名前缀 # translated from: Header Prefix
+  ignoreColumns:
+    '@name': 忽略列 # translated from: Ignore Columns
+
+pivot:
+  '@name': 透视 # translated from: Pivot
+  '@keywords': 'crosstab,wide,spread,透视,宽表' # translated from: crosstab,wide,spread
+  rowKey:
+    '@name': 行键 # translated from: Row Key
+  pivotColumn:
+    '@name': 透视列 # translated from: Pivot Column
+  valueColumn:
+    '@name': 值列 # translated from: Value Column
+  method:
+    '@name': 方法 # translated from: Method
+    '@options':
+      first: 第一个 # translated from: First
+      last: 最后一个 # translated from: Last
+      sum: 求和 # translated from: Sum
+      average: 平均值 # translated from: Average
+      min: 最小值 # translated from: Min
+      max: 最大值 # translated from: Max
+      count: 计数 # translated from: Count
+      countUnique: 去重计数 # translated from: Count Unique
+      median: 中位数 # translated from: Median
+      mode: 众数 # translated from: Mode
+      variance: 方差 # translated from: Variance
+      stdDev: 标准差 # translated from: Std Dev
+      concat: 拼接 # translated from: Concat
+      concatUnique: 去重拼接 # translated from: Concat Unique
+  fillValue:
+    '@name': 空值填充 # translated from: Fill Value
+  separator:
+    '@name': 分隔符 # translated from: Separator
+
+unpivot:
+  '@name': 逆透视 # translated from: Unpivot
+  '@keywords': 'melt,long,gather,fold,逆透视,长表' # translated from: melt,long,gather,fold
+  idColumns:
+    '@name': 标识列 # translated from: ID Columns
+  valueColumns:
+    '@name': 值列 # translated from: Value Columns
+  keyColumn:
+    '@name': 键列名 # translated from: Key Column
+  valueColumn:
+    '@name': 值列名 # translated from: Value Column
+  skipEmpty:
+    '@name': 跳过空值 # translated from: Skip Empty
+
+rollup:
+  '@name': 时间聚合 # translated from: Rollup
+  '@keywords': 'timeseries,bucket,resample,时序,汇总' # translated from: timeseries,bucket,re-rCo2uO/f
+  dateColumn:
+    '@name': 时间列 # translated from: Date Column
+  interval:
+    '@name': 时间间隔 # translated from: Interval
+  defaultMethod:
+    '@name': 默认方法 # translated from: Default Method
+    '@options':
+      first: 第一个 # translated from: First
+      last: 最后一个 # translated from: Last
+      sum: 求和 # translated from: Sum
+      average: 平均值 # translated from: Average
+      min: 最小值 # translated from: Min
+      max: 最大值 # translated from: Max
+      count: 计数 # translated from: Count
+      countUnique: 去重计数 # translated from: Count Unique
+      median: 中位数 # translated from: Median
+      mode: 众数 # translated from: Mode
+      variance: 方差 # translated from: Variance
+      stdDev: 标准差 # translated from: Std Dev
+      concat: 拼接 # translated from: Concat
+      concatUnique: 去重拼接 # translated from: Concat Unique
+  '':
+    '@name': '列规则 ' # translated from: Column\s
+  column:
+    '@name': '列 ' # translated from: Column\s
+  method:
+    '@name': '方法 ' # translated from: Method\s
+    '@options':
+      first: 第一个 # translated from: First
+      last: 最后一个 # translated from: Last
+      sum: 求和 # translated from: Sum
+      average: 平均值 # translated from: Average
+      min: 最小值 # translated from: Min
+      max: 最大值 # translated from: Max
+      count: 计数 # translated from: Count
+      countUnique: 去重计数 # translated from: Count Unique
+      median: 中位数 # translated from: Median
+      mode: 众数 # translated from: Mode
+      variance: 方差 # translated from: Variance
+      stdDev: 标准差 # translated from: Std Dev
+      concat: 拼接 # translated from: Concat
+      concatUnique: 去重拼接 # translated from: Concat Unique
+  as:
+    '@name': '输出名 ' # translated from: As\s
+  timezone:
+    '@name': 时区 # translated from: Timezone
+  outputDateFormat:
+    '@name': 输出时间格式 # translated from: Output Date Format
+    '@options':
+      auto: 自动 # translated from: Auto
+      iso: ISO 字符串 # translated from: ISO String
+      timestamp: 时间戳 # translated from: Timestamp
+      dateTime: DateTime # translated from: DateTime
+  fillGaps:
+    '@name': 补全空桶 # translated from: Fill Gaps
+  nestedData:
+    '@name': 嵌套明细 # translated from: Nested Data
+  separator:
+    '@name': 分隔符 # translated from: Separator
+
+'fill-missing':
+  '@name': 缺失值填充 # translated from: Fill Missing
+  '@keywords': 'impute,interpolate,pad,填充,插值' # translated from: impute,interpolate,pad
+  columns:
+    '@name': 列名 # translated from: Columns
+  method:
+    '@name': 方法 # translated from: Method
+    '@options':
+      constant: 固定值 # translated from: Constant
+      forward: 前向填充 # translated from: Forward
+      backward: 后向填充 # translated from: Backward
+      linear: 线性插值 # translated from: Linear
+  value:
+    '@name': 填充值 # translated from: Value
+
+window:
+  '@name': 窗口计算 # translated from: Window
+  '@keywords': 'delta,cumsum,moving,rank,窗口,差值,累计,排名' # translated from: delta,cumsum,moving,rank
+  column:
+    '@name': 列名 # translated from: Column
+  method:
+    '@name': 方法 # translated from: Method
+    '@options':
+      delta: 差值 # translated from: Delta
+      cumsum: 累计和 # translated from: Cumulative Sum
+      movingAvg: 滑动平均 # translated from: Moving Average
+      movingSum: 滑动求和 # translated from: Moving Sum
+      percentOfTotal: 占比百分比 # translated from: Percent of Total
+      rank: 排名 # translated from: Rank
+      rowNumber: 行号 # translated from: Row Number
+  outColumn:
+    '@name': 输出列 # translated from: Output Column
+  windowSize:
+    '@name': 窗口大小 # translated from: Window Size
+  partitionBy:
+    '@name': 分区列 # translated from: Partition By
+
+'parse-csv':
+  '@name': 解析 CSV # translated from: Parse CSV
+  '@keywords': 'csv,import,parse,table,解析,导入' # translated from: csv,import,parse,table
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      matrix: 矩阵 # translated from: Matrix
+      object: 对象数组 # translated from: Object Array
+  withHeader:
+    '@name': 包含表头 # translated from: With Header
+  delimiter:
+    '@name': 分隔符 # translated from: Delimiter
+  autoType:
+    '@name': 自动类型转换 # translated from: Auto Type
+
+'to-csv':
+  '@name': 导出 CSV # translated from: To CSV
+  '@keywords': 'csv,export,stringify,write,导出' # translated from: csv,export,stringify-aFSshVTO
+  withHeader:
+    '@name': 包含表头 # translated from: With Header
+  delimiter:
+    '@name': 分隔符 # translated from: Delimiter
+
+recorder:
+  '@name': 实时记录器 # translated from: Recorder
+  '@keywords': 'record,buffer,stream,history,记录,缓存' # translated from: record,buffer,stream-0gpdp+IR
+  enabled:
+    '@name': 启用 # translated from: Enabled
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      matrix: 矩阵 # translated from: Matrix
+      object: 对象数组 # translated from: Object Array
+  maxRows:
+    '@name': 最大行数 # translated from: Max Rows
+  timeWindow:
+    '@name': 时间窗口(秒) # translated from: Time Window (s)
+  '':
+    '@name': '序列 ' # translated from: Series\s
+  name:
+    '@name': '列名 ' # translated from: Name\s
+  value:
+    '@name': '值 ' # translated from: Value\s
+  ignoreEmpty:
+    '@name': 忽略空值 # translated from: Ignore Empty
+  timestampColumn:
+    '@name': 时间列名 # translated from: Timestamp Column
+  reset:
+    '@name': 重置 # translated from: Reset
+  time:
+    '@name': 时间戳 # translated from: Time

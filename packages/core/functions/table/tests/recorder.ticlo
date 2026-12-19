@@ -1,0 +1,175 @@
+{
+  "#is": "",
+  "recorder": {
+    "#is": "table:recorder",
+    "enabled": true,
+    "maxRows": 2,
+    "timeWindow": 0,
+    "time": 1000,
+    "name0": "temp",
+    "value0": 20,
+    "@b-p": ["enabled", "format", "maxRows", "timeWindow", "time", "name0", "value0", "reset", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "assertInitial": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.recorder.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "any"}
+      ],
+      "rows": [[1000, 20]]
+    },
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": [300, 36, 191]
+  },
+  "step2SetState": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertInitial.#emit",
+    "[]": 2,
+    "~input0": "##.recorder.time",
+    "target0": 2000,
+    "~input1": "##.recorder.value0",
+    "target1": 25,
+    "@b-p": ["input0", "target0", "input1", "target1"],
+    "@b-xyw": "assertInitial"
+  },
+  "step2Assert": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.step2SetState.#emit",
+    "~actual0": "##.recorder.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "any"}
+      ],
+      "rows": [
+        [1000, 20],
+        [2000, 25]
+      ]
+    },
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": "step2SetState"
+  },
+  "step3Evict": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.step2Assert.#emit",
+    "[]": 2,
+    "~input0": "##.recorder.time",
+    "target0": 5000,
+    "~input1": "##.recorder.value0",
+    "target1": 30,
+    "@b-p": ["input0", "target0", "input1", "target1"],
+    "@b-xyw": "step2Assert"
+  },
+  "step3Assert": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.step3Evict.#emit",
+    "~actual0": "##.recorder.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "any"}
+      ],
+      "rows": [
+        [2000, 25],
+        [5000, 30]
+      ]
+    },
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": "step3Evict"
+  },
+  "step4TimeWindow": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.step3Assert.#emit",
+    "~input0": "##.recorder.timeWindow",
+    "target0": 2,
+    "@b-p": ["input0", "target0"],
+    "@b-xyw": "step3Assert"
+  },
+  "step4Assert": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.step4TimeWindow.#emit",
+    "~actual0": "##.recorder.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "any"}
+      ],
+      "rows": [[5000, 30]]
+    },
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": "step4TimeWindow"
+  },
+  "step5Pause": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.step4Assert.#emit",
+    "[]": 2,
+    "~input0": "##.recorder.enabled",
+    "target0": false,
+    "~input1": "##.recorder.value0",
+    "target1": 99,
+    "@b-p": ["input0", "target0", "input1", "target1"],
+    "@b-xyw": "step4Assert"
+  },
+  "step5Assert": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.step5Pause.#emit",
+    "~actual0": "##.recorder.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "any"}
+      ],
+      "rows": [[5000, 30]]
+    },
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": "step5Pause"
+  },
+  "step6FormatObj": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.step5Assert.#emit",
+    "~input0": "##.recorder.format",
+    "target0": "object",
+    "@b-p": ["input0", "target0"],
+    "@b-xyw": "step5Assert"
+  },
+  "step6Assert": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.step6FormatObj.#emit",
+    "~actual0": "##.recorder.#output",
+    "expect0": [{"ts": 5000, "temp": 30}],
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": "step6FormatObj"
+  },
+  "step7Reset": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.step6Assert.#emit",
+    "~input0": "##.recorder.reset",
+    "target0": true,
+    "@b-p": ["input0", "target0"],
+    "@b-xyw": "step6Assert"
+  },
+  "step7Assert": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.step7Reset.#emit",
+    "~actual0": "##.recorder.#output",
+    "expect0": [],
+    "@b-p": ["actual0", "expect0"],
+    "@b-xyw": "step7Reset"
+  }
+}

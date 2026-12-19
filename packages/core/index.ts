@@ -80,6 +80,19 @@ export {TableSliceFunction} from './functions/table/Slice.ts';
 export {TableLookupFunction} from './functions/table/Lookup.ts';
 export {TableColumnValuesFunction} from './functions/table/ColumnValues.ts';
 export {TableDistinctFunction} from './functions/table/Distinct.ts';
+export {TableAggregateFunction} from './functions/table/Aggregate.ts';
+export {TableGroupByFunction} from './functions/table/GroupBy.ts';
+export {TableJoinFunction} from './functions/table/Join.ts';
+export {TableUnionFunction} from './functions/table/Union.ts';
+export {TableTransposeFunction} from './functions/table/Transpose.ts';
+export {TablePivotFunction} from './functions/table/Pivot.ts';
+export {TableUnpivotFunction} from './functions/table/Unpivot.ts';
+export {TableRollupFunction} from './functions/table/Rollup.ts';
+export {TableFillMissingFunction} from './functions/table/FillMissing.ts';
+export {TableWindowFunction} from './functions/table/Window.ts';
+export {TableParseCsvFunction} from './functions/table/ParseCsv.ts';
+export {TableToCsvFunction} from './functions/table/ToCsv.ts';
+export {TableRecorderFunction} from './functions/table/Recorder.ts';
 export type {
   SqlClient,
   SqlColumn,

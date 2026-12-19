@@ -1,0 +1,111 @@
+{
+  "#is": "",
+  "matrixHourlyFillGaps": {
+    "#is": "table:rollup",
+    "input": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "number"}
+      ],
+      "rows": [
+        [1767225600000, 10],
+        [1767226500000, 20],
+        [1767232800000, 30],
+        [1767234600000, 50]
+      ]
+    },
+    "dateColumn": "ts",
+    "interval": "1h",
+    "defaultMethod": "average",
+    "timezone": "UTC",
+    "fillGaps": true,
+    "@b-p": ["input", "dateColumn", "interval", "defaultMethod", "timezone", "fillGaps", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objRulesNested": {
+    "#is": "table:rollup",
+    "input": [
+      {"ts": "2026-01-01T00:10:00.000Z", "val": 10},
+      {"ts": "2026-01-01T00:40:00.000Z", "val": 20},
+      {"ts": "2026-01-01T01:05:00.000Z", "val": 5}
+    ],
+    "dateColumn": "ts",
+    "interval": "1h",
+    "timezone": "UTC",
+    "nestedData": true,
+    "[]": 2,
+    "column0": "val",
+    "method0": "sum",
+    "as0": "sumVal",
+    "column1": "val",
+    "method1": "count",
+    "as1": "cnt",
+    "@b-p": ["input", "dateColumn", "interval", "timezone", "nestedData", "column0", "method0", "as0", "column1", "method1", "as1", "#output"],
+    "@b-xyw": [36, 276, 191]
+  },
+  "objDaily": {
+    "#is": "table:rollup",
+    "input": [
+      {"ts": "2026-01-01T05:00:00.000Z", "v": 2},
+      {"ts": "2026-01-01T18:00:00.000Z", "v": 6},
+      {"ts": "2026-01-02T03:00:00.000Z", "v": 10}
+    ],
+    "dateColumn": "ts",
+    "interval": "1d",
+    "defaultMethod": "average",
+    "timezone": "UTC",
+    "@b-p": ["input", "dateColumn", "interval", "defaultMethod", "timezone", "#output"],
+    "@b-xyw": [36, 612, 191]
+  },
+  "invalidInput": {
+    "#is": "table:rollup",
+    "input": "bad",
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 828, 191]
+  },
+  "assertRollup": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.matrixHourlyFillGaps.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "number"},
+        {"name": "temp", "type": "number"}
+      ],
+      "rows": [
+        [1767225600000, 15],
+        [1767229200000, "\b"],
+        [1767232800000, 40]
+      ]
+    },
+    "~actual1": "##.objRulesNested.#output",
+    "expect1": [
+      {
+        "ts": "2026-01-01T00:00:00.000Z",
+        "sumVal": 30,
+        "cnt": 2,
+        "nestedData": [
+          {"ts": "2026-01-01T00:10:00.000Z", "val": 10},
+          {"ts": "2026-01-01T00:40:00.000Z", "val": 20}
+        ]
+      },
+      {
+        "ts": "2026-01-01T01:00:00.000Z",
+        "sumVal": 5,
+        "cnt": 1,
+        "nestedData": [
+          {"ts": "2026-01-01T01:05:00.000Z", "val": 5}
+        ]
+      }
+    ],
+    "~actual2": "##.objDaily.#output",
+    "expect2": [
+      {"ts": "2026-01-01T00:00:00.000Z", "v": 4},
+      {"ts": "2026-01-02T00:00:00.000Z", "v": 10}
+    ],
+    "~actual3": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [300, 36, 191]
+  }
+}
