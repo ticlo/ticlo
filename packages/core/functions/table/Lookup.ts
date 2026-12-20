@@ -99,7 +99,7 @@ globalFunctions.addFactory(TableLookupFunction, {
   id: 'table:lookup',
   name: 'lookup',
   category: 'table',
-  icon: 'antd:search',
+  icon: 'svg:magnifying-glass',
   priority: 1,
   recipient: 'input',
   properties: [

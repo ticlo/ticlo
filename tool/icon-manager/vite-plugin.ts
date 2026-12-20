@@ -5,7 +5,8 @@ import {fileURLToPath} from 'node:url';
 import type {Plugin} from 'vite';
 import {buildIcons} from '../icon-styles.ts';
 import {saveIconUpdates, scanAssets, scanIconCatalog} from './source-icons.ts';
-import {type SaveIconUpdate} from './types.ts';
+import {saveUploadedSvg} from './svg-upload.ts';
+import {type SaveIconUpdate, type UploadSvgResponse} from './types.ts';
 
 const iconManagerDir = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -88,6 +89,23 @@ export function iconManagerPlugin(): Plugin {
           return;
         }
 
+        if (method === 'GET' && pathname === '/__icon-manager/icons.css') {
+          try {
+            const cssPath = path.join(repoRoot, 'css/icons.css');
+            if (!fs.existsSync(cssPath)) {
+              buildIcons();
+            }
+            const css = fs.readFileSync(cssPath, 'utf8');
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'text/css; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(css);
+          } catch (error) {
+            sendJson(res, 500, {error: error instanceof Error ? error.message : String(error)});
+          }
+          return;
+        }
+
         if (method === 'GET' && pathname === '/__icon-manager/api/catalog') {
           try {
             const catalog = scanIconCatalog(repoRoot);
@@ -114,6 +132,30 @@ export function iconManagerPlugin(): Plugin {
             sendJson(res, 200, result);
           } catch (error) {
             sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+          }
+          return;
+        }
+
+        if (method === 'POST' && pathname === '/__icon-manager/api/upload-svg') {
+          try {
+            const body = await readJsonBody(req);
+            const saved = saveUploadedSvg(repoRoot, body);
+            buildIcons();
+            const catalog = scanIconCatalog(repoRoot);
+            const response: UploadSvgResponse = {
+              name: saved.name,
+              file: saved.file,
+              svg: saved.svg,
+              rebuiltAt: Date.now(),
+              catalog,
+            };
+            sendJson(res, 200, response);
+          } catch (error) {
+            const statusCode =
+              typeof error === 'object' && error !== null && 'statusCode' in error && error.statusCode === 409
+                ? 409
+                : 400;
+            sendJson(res, statusCode, {error: error instanceof Error ? error.message : String(error)});
           }
           return;
         }

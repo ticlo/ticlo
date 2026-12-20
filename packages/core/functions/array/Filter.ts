@@ -58,7 +58,7 @@ export class ArrayFilterFunction extends PureFunction {
 globalFunctions.addFactory(ArrayFilterFunction, {
   id: 'array:filter',
   name: 'filter',
-  icon: 'antd:filter',
+  icon: 'svg:filter',
   properties: [
     {name: 'input', pinned: true, type: 'array'},
     {name: 'search', pinned: true, type: 'any'},

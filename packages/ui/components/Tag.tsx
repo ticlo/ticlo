@@ -161,7 +161,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'checkable-tag',
-    icon: 'antd:tag',
+    icon: 'svg:tag',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

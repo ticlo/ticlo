@@ -6,6 +6,7 @@ import {
   ConfigProvider,
   Input,
   InputNumber,
+  Modal,
   Segmented,
   Select,
   Slider,
@@ -14,11 +15,19 @@ import {
   Tag,
   message,
 } from 'antd';
-import {parseIcon, type IconBackground, type IconText} from '@ticlo/editor/icon/IconDefinition.ts';
+import {parseIcon, svgBackground, type IconBackground, type IconText} from '@ticlo/editor/icon/IconDefinition.ts';
 import {TIcon} from '@ticlo/editor/icon/Icon.tsx';
 import {darkTheme, theme} from '@ticlo/editor/style/theme.ts';
 import {formatIcon, validateIconString} from './icon-format.ts';
-import {type IconAssets, type IconCatalogResponse, type IconEntry, type SaveIconsResponse} from './types.ts';
+import {detectSvgSource, getSvgSourceComment, normalizeUploadedSvg, validateSvgName} from './svg-normalize.ts';
+import {
+  type IconAssets,
+  type IconCatalogResponse,
+  type IconEntry,
+  type SaveIconsResponse,
+  type SvgIconSource,
+  type UploadSvgResponse,
+} from './types.ts';
 
 type FilterMode = 'all' | 'functions' | 'categories' | 'issues' | 'modified';
 type GroupMode = 'category' | 'package' | 'flat';
@@ -46,16 +55,35 @@ function FolderGlyph({color}: {color: string}) {
   );
 }
 
-function reloadIconsStylesheet() {
-  const links = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
-  const stamp = String(Date.now());
-  for (const link of links) {
-    if (link.href.includes('icons.css')) {
-      const url = new URL(link.href);
-      url.searchParams.set('t', stamp);
-      link.href = url.toString();
-    }
+function reloadIconsStylesheet(stamp = Date.now()): Promise<void> {
+  const link =
+    (document.getElementById('im-icons-css') as HTMLLinkElement | null) ??
+    Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).find((el) =>
+      el.href.includes('icons.css')
+    ) ??
+    null;
+  if (!link) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      link.removeEventListener('load', finish);
+      link.removeEventListener('error', finish);
+      resolve();
+    };
+    link.addEventListener('load', finish);
+    link.addEventListener('error', finish);
+    const url = new URL(link.href);
+    url.searchParams.set('t', String(stamp));
+    link.href = url.toString();
+  });
+}
+
+function getMissingSvgName(icon: string, svgIcons: string[]): string {
+  if (!icon) return '';
+  const parsed = parseIcon(icon);
+  if (parsed.background?.type === 'svg' && !svgIcons.includes(parsed.background.value)) {
+    return parsed.background.value;
   }
+  return '';
 }
 
 export function IconManagerApp() {
@@ -76,6 +104,17 @@ export function IconManagerApp() {
   const [showHidden, setShowHidden] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [assetSearch, setAssetSearch] = useState('');
+
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadName, setUploadName] = useState('');
+  const [uploadSource, setUploadSource] = useState<SvgIconSource | undefined>(undefined);
+  const [uploadSourceDetected, setUploadSourceDetected] = useState(false);
+  const [uploadSvg, setUploadSvg] = useState('');
+  const [uploadOverwrite, setUploadOverwrite] = useState(false);
+  const [uploadAuto, setUploadAuto] = useState(true);
+  const [uploadApplySelected, setUploadApplySelected] = useState(true);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     document.body.style.colorScheme = darkMode ? 'dark' : 'light';
@@ -270,7 +309,8 @@ export function IconManagerApp() {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `HTTP ${res.status}`);
       }
-      reloadIconsStylesheet();
+      const data = await res.json().catch(() => ({}));
+      await reloadIconsStylesheet(typeof data?.rebuiltAt === 'number' ? data.rebuiltAt : Date.now());
       await fetchCatalog();
       messageApi.success('Rebuilt icons.css and reloaded catalog');
     } catch (err) {
@@ -279,6 +319,153 @@ export function IconManagerApp() {
       setReloading(false);
     }
   }, [fetchCatalog, messageApi]);
+
+  const openUploadModal = useCallback(() => {
+    const missing = selectedEntry ? getMissingSvgName(selectedOwnIcon, assets.svgIcons) : '';
+    setUploadName(missing);
+    setUploadSource(undefined);
+    setUploadSourceDetected(false);
+    setUploadSvg('');
+    setUploadOverwrite(false);
+    setUploadError(null);
+    setUploadApplySelected(Boolean(selectedEntry?.editable));
+    setUploadOpen(true);
+  }, [assets.svgIcons, selectedEntry, selectedOwnIcon]);
+
+  const submitSvgUpload = useCallback(
+    async (params: {
+      name: string;
+      svg: string;
+      source: SvgIconSource;
+      overwrite: boolean;
+      applyToSelected: boolean;
+    }) => {
+      const name = params.name.trim();
+      const nameErr = validateSvgName(name);
+      if (nameErr) {
+        setUploadError(nameErr);
+        return;
+      }
+      setUploading(true);
+      setUploadError(null);
+      try {
+        const res = await fetch('/__icon-manager/api/upload-svg', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            name,
+            svg: params.svg,
+            source: params.source,
+            overwrite: params.overwrite,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body.error || `HTTP ${res.status}`);
+        }
+        const data = body as UploadSvgResponse;
+        await reloadIconsStylesheet(data.rebuiltAt);
+        setEntries(data.catalog.entries);
+        setAssets(data.catalog.assets);
+        if (params.applyToSelected && selectedEntry?.editable) {
+          setDraftIcon(selectedEntry.entryId, formatIcon({type: 'svg', value: data.name}, parsedSelected.texts));
+        }
+        setUploadOpen(false);
+        messageApi.success(`Uploaded ${data.file}`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setUploadError(msg);
+        messageApi.error(msg);
+      } finally {
+        setUploading(false);
+      }
+    },
+    [messageApi, parsedSelected.texts, selectedEntry, setDraftIcon]
+  );
+
+  const uploadPreview = useMemo(() => {
+    if (!uploadSvg.trim()) return {svg: '', error: null as string | null};
+    const effectiveSource: SvgIconSource = uploadSource ?? detectSvgSource(uploadSvg) ?? 'fontawesome';
+    try {
+      return {svg: normalizeUploadedSvg(uploadSvg, effectiveSource), error: null as string | null};
+    } catch (err) {
+      return {svg: '', error: err instanceof Error ? err.message : String(err)};
+    }
+  }, [uploadSource, uploadSvg]);
+
+  const uploadNameTrimmed = uploadName.trim();
+  const uploadExists = Boolean(uploadNameTrimmed && assets.svgIcons.includes(uploadNameTrimmed));
+  const uploadNameError = uploadNameTrimmed ? validateSvgName(uploadNameTrimmed) : null;
+
+  const handleUploadSubmit = useCallback(() => {
+    const err = validateSvgName(uploadNameTrimmed);
+    if (err) {
+      setUploadError(err);
+      return;
+    }
+    if (!uploadSource) {
+      setUploadError('Please select the SVG source (Font Awesome or Remix Icon).');
+      return;
+    }
+    if (!uploadSvg.trim()) {
+      setUploadError('Please paste raw <svg>...</svg> markup.');
+      return;
+    }
+    if (uploadExists && !uploadOverwrite) {
+      setUploadError(`SVG icon "${uploadNameTrimmed}.svg" already exists. Enable overwrite to replace it.`);
+      return;
+    }
+    void submitSvgUpload({
+      name: uploadNameTrimmed,
+      svg: uploadSvg,
+      source: uploadSource,
+      overwrite: uploadOverwrite,
+      applyToSelected: uploadApplySelected,
+    });
+  }, [submitSvgUpload, uploadApplySelected, uploadExists, uploadNameTrimmed, uploadOverwrite, uploadSource, uploadSvg]);
+
+  const handleSvgPaste = useCallback(
+    (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      const pasted = e.clipboardData.getData('text');
+      if (!pasted) return;
+      setUploadError(null);
+      const detected = detectSvgSource(pasted);
+      const effectiveSource = uploadSource ?? detected ?? undefined;
+      if (!uploadSource && detected) {
+        setUploadSource(detected);
+        setUploadSourceDetected(true);
+      }
+      if (!uploadAuto || !effectiveSource || validateSvgName(uploadNameTrimmed)) {
+        return;
+      }
+      if (assets.svgIcons.includes(uploadNameTrimmed) && !uploadOverwrite) {
+        return;
+      }
+      try {
+        normalizeUploadedSvg(pasted, effectiveSource);
+      } catch {
+        return;
+      }
+      e.preventDefault();
+      setUploadSvg(pasted);
+      void submitSvgUpload({
+        name: uploadNameTrimmed,
+        svg: pasted,
+        source: effectiveSource,
+        overwrite: uploadOverwrite,
+        applyToSelected: uploadApplySelected,
+      });
+    },
+    [
+      assets.svgIcons,
+      submitSvgUpload,
+      uploadApplySelected,
+      uploadAuto,
+      uploadNameTrimmed,
+      uploadOverwrite,
+      uploadSource,
+    ]
+  );
 
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -443,6 +630,9 @@ export function IconManagerApp() {
             </Button>
             <Button size="small" loading={reloading} onClick={() => void handleReload()}>
               Rebuild Icons
+            </Button>
+            <Button size="small" onClick={openUploadModal}>
+              + Upload SVG
             </Button>
             <Button size="small" onClick={() => setDarkMode((d) => !d)}>
               {darkMode ? 'Light' : 'Dark'}
@@ -669,13 +859,18 @@ export function IconManagerApp() {
                   </div>
                   {bgType === 'svg' ? (
                     <>
-                      <Input
-                        size="small"
-                        allowClear
-                        placeholder={`Filter ${assets.svgIcons.length} SVG assets…`}
-                        value={assetSearch}
-                        onChange={(e) => setAssetSearch(e.target.value)}
-                      />
+                      <div style={{display: 'flex', gap: 6}}>
+                        <Input
+                          size="small"
+                          allowClear
+                          placeholder={`Filter ${assets.svgIcons.length} SVG assets…`}
+                          value={assetSearch}
+                          onChange={(e) => setAssetSearch(e.target.value)}
+                        />
+                        <Button size="small" onClick={openUploadModal}>
+                          + Paste / Upload SVG
+                        </Button>
+                      </div>
                       <div className="im-asset-grid">
                         {filteredSvgAssets.map((name) => {
                           const active = parsedSelected.background?.value === name;
@@ -863,6 +1058,143 @@ export function IconManagerApp() {
             )}
           </aside>
         </div>
+
+        <Modal
+          title="Upload / Paste SVG Icon"
+          open={uploadOpen}
+          width={560}
+          okText="Upload SVG"
+          confirmLoading={uploading}
+          onOk={handleUploadSubmit}
+          onCancel={() => {
+            if (!uploading) setUploadOpen(false);
+          }}
+        >
+          <div className="im-upload-form">
+            <div className="im-upload-field">
+              <div className="im-upload-label">
+                <span>Icon Name</span>
+                {uploadNameTrimmed ? (
+                  <span style={{fontWeight: 400, opacity: 0.7}}>icons/functions/{uploadNameTrimmed}.svg</span>
+                ) : null}
+              </div>
+              <Input
+                placeholder="e.g. upload, database, arrow-right"
+                value={uploadName}
+                onChange={(e) => {
+                  setUploadName(e.target.value);
+                  setUploadError(null);
+                }}
+                onPressEnter={handleUploadSubmit}
+                status={uploadNameError ? 'error' : undefined}
+              />
+              {uploadNameError ? <div style={{color: '#ff4d4f', fontSize: 12}}>{uploadNameError}</div> : null}
+              {uploadExists ? (
+                <Alert
+                  type="warning"
+                  showIcon
+                  title={`"${uploadNameTrimmed}.svg" already exists. Enable overwrite below to replace it.`}
+                />
+              ) : null}
+            </div>
+
+            <div className="im-upload-field">
+              <div className="im-upload-label">
+                <span>Source (License)</span>
+                {uploadSourceDetected ? <Tag color="blue">detected</Tag> : null}
+              </div>
+              <Select<SvgIconSource>
+                placeholder="Select SVG source…"
+                value={uploadSource}
+                onChange={(val) => {
+                  setUploadSource(val);
+                  setUploadSourceDetected(false);
+                  setUploadError(null);
+                }}
+                options={[
+                  {label: 'Font Awesome (CC BY 4.0)', value: 'fontawesome'},
+                  {label: 'Remix Icon (Apache 2.0)', value: 'remixicon'},
+                ]}
+              />
+            </div>
+
+            <div className="im-upload-field">
+              <div className="im-upload-label">
+                <span>Raw SVG</span>
+              </div>
+              <Input.TextArea
+                rows={5}
+                value={uploadSvg}
+                onPaste={handleSvgPaste}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setUploadSvg(next);
+                  setUploadError(null);
+                  if (!uploadSource) {
+                    const detected = detectSvgSource(next);
+                    if (detected) {
+                      setUploadSource(detected);
+                      setUploadSourceDetected(true);
+                    }
+                  }
+                }}
+                placeholder="Paste raw <svg>...</svg> here — auto-uploads once name and source are set"
+                style={{fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace', fontSize: 12}}
+              />
+            </div>
+
+            {uploadPreview.error ? <Alert type="error" showIcon title={uploadPreview.error} /> : null}
+            {uploadError ? <Alert type="error" showIcon title={uploadError} /> : null}
+
+            {uploadPreview.svg ? (
+              <div className="im-upload-preview">
+                <div
+                  className="im-upload-preview-svg"
+                  style={{
+                    width: 24,
+                    height: 24,
+                    backgroundColor: `#${selectedEntry?.resolvedColor ?? '4af'}`,
+                    backgroundImage: svgBackground(uploadPreview.svg.replaceAll('currentColor', 'white')),
+                  }}
+                />
+                <div
+                  className="im-upload-preview-svg"
+                  style={{
+                    width: 48,
+                    height: 48,
+                    backgroundColor: `#${selectedEntry?.resolvedColor ?? '4af'}`,
+                    backgroundImage: svgBackground(uploadPreview.svg.replaceAll('currentColor', 'white')),
+                  }}
+                />
+                <div className="im-upload-license">
+                  {uploadSource
+                    ? getSvgSourceComment(uploadSource)
+                    : 'Select Font Awesome or Remix Icon to embed the appropriate license comment.'}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="im-upload-options">
+              <Checkbox checked={uploadAuto} onChange={(e) => setUploadAuto(e.target.checked)}>
+                Auto-upload on paste
+              </Checkbox>
+              <Checkbox
+                checked={uploadApplySelected}
+                disabled={!selectedEntry?.editable}
+                onChange={(e) => setUploadApplySelected(e.target.checked)}
+              >
+                {selectedEntry
+                  ? `Apply svg:${uploadNameTrimmed || '<name>'} to ${selectedEntry.id}`
+                  : 'Apply to selected entry'}
+              </Checkbox>
+              {uploadExists ? (
+                <Checkbox checked={uploadOverwrite} onChange={(e) => setUploadOverwrite(e.target.checked)}>
+                  Overwrite existing {uploadNameTrimmed}.svg
+                </Checkbox>
+              ) : null}
+            </div>
+          </div>
+        </Modal>
       </div>
     </ConfigProvider>
   );

@@ -1,6 +1,5 @@
 import '/css/antd.css';
 import '@ticlo/editor/style/index.css';
-import '/css/icons.css';
 import './icon-manager.scss';
 
 import React from 'react';

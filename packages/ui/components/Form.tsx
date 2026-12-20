@@ -393,7 +393,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'form',
-    icon: 'antd:form',
+    icon: 'svg:rectangle-list',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -566,7 +566,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'form-item',
-    icon: 'antd:edit',
+    icon: 'svg:pen-to-square',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

@@ -41,7 +41,7 @@ globalFunctions.addFactory(SelectKeysFunction, {
   id: 'data:select-keys',
   name: 'select-keys',
   category: 'data',
-  icon: 'antd:select',
+  icon: 'svg:list-check',
   priority: 1,
   recipient: 'input',
   properties: [

@@ -222,7 +222,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'tree-select',
-    icon: 'antd:apartment',
+    icon: 'svg:sitemap',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

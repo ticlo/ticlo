@@ -104,7 +104,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'card',
-    icon: 'antd:idcard',
+    icon: 'svg:id-card',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -136,7 +136,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'card-meta',
-    icon: 'antd:idcard',
+    icon: 'svg:id-card',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

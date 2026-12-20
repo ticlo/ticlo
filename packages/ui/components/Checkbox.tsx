@@ -147,7 +147,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'checkbox',
-    icon: 'antd:check-square',
+    icon: 'svg:square-check',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -178,7 +178,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'checkbox-group',
-    icon: 'antd:check-square',
+    icon: 'svg:square-check',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

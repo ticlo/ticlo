@@ -164,7 +164,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'auto-complete',
-    icon: 'antd:search',
+    icon: 'svg:magnifying-glass',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

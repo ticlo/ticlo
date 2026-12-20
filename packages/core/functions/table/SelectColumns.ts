@@ -100,7 +100,7 @@ globalFunctions.addFactory(TableSelectColumnsFunction, {
   id: 'table:select-columns',
   name: 'select-columns',
   category: 'table',
-  icon: 'antd:select',
+  icon: 'svg:list-check',
   priority: 1,
   recipient: 'input',
   properties: [

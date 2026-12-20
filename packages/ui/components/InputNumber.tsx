@@ -155,7 +155,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input-number',
-    icon: 'antd:number',
+    icon: 'svg:hashtag',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

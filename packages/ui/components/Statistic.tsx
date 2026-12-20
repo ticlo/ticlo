@@ -68,7 +68,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'statistic',
-    icon: 'antd:stock',
+    icon: 'svg:arrow-trend-up',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

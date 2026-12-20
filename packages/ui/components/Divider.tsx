@@ -76,7 +76,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'divider',
-    icon: 'antd:minus',
+    icon: 'svg:minus',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

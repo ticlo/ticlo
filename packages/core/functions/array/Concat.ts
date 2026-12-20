@@ -26,7 +26,7 @@ export class ArrayConcatFunction extends PureFunction {
 globalFunctions.addFactory(ArrayConcatFunction, {
   id: 'array:concat',
   name: 'concat',
-  icon: '14^:++',
+  icon: '14:++',
   priority: 1,
   recipient: '0',
   category: 'array',

@@ -120,7 +120,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'alert',
-    icon: 'antd:exclamation-circle',
+    icon: 'svg:circle-exclamation',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -182,7 +182,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'error-boundary',
-    icon: 'antd:warning',
+    icon: 'svg:triangle-exclamation',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [uiNodeSlot('title'), uiNodeSlot('description')],

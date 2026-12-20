@@ -89,7 +89,7 @@ describe('scanIconCatalog', () => {
       kind: 'function',
       libraryId: 'ui',
       file: 'packages/ui/components/Table.tsx',
-      icon: 'antd:table',
+      icon: 'svg:table',
       resolvedColor: '1677ff',
       editable: true,
     });

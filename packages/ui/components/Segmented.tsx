@@ -97,7 +97,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'segmented',
-    icon: 'antd:menu',
+    icon: 'svg:bars',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

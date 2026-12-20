@@ -178,7 +178,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'steps',
-    icon: 'antd:ordered-list',
+    icon: 'svg:list-ol',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

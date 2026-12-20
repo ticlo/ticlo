@@ -156,7 +156,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'dropdown',
-    icon: 'antd:caret-down',
+    icon: 'svg:caret-down',
     mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,

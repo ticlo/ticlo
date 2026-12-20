@@ -89,7 +89,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'qrcode',
-    icon: 'antd:appstore',
+    icon: 'svg:qrcode',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

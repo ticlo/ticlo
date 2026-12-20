@@ -41,7 +41,7 @@ globalFunctions.addFactory(
   StatsFunction,
   {
     name: 'stats',
-    icon: 'antd:line-chart',
+    icon: 'svg:chart-line',
     mode: 'onCall',
     priority: 1,
     properties: [

@@ -46,3 +46,20 @@ export interface SaveIconsResponse {
   filesModified: string[];
   catalog: IconCatalogResponse;
 }
+
+export type SvgIconSource = 'fontawesome' | 'remixicon';
+
+export interface UploadSvgRequest {
+  name: string;
+  svg: string;
+  source: SvgIconSource;
+  overwrite?: boolean;
+}
+
+export interface UploadSvgResponse {
+  name: string;
+  file: string;
+  svg: string;
+  rebuiltAt: number;
+  catalog: IconCatalogResponse;
+}

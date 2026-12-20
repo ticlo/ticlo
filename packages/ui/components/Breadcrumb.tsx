@@ -168,7 +168,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'breadcrumb',
-    icon: 'antd:right',
+    icon: 'svg:chevron-right',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

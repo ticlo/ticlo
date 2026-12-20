@@ -360,7 +360,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'back-top',
-    icon: 'antd:vertical-align-top',
+    icon: 'svg:angles-up',
     tags: ['react-comp', 'react-overlay'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

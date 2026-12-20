@@ -74,7 +74,7 @@ globalFunctions.addFactory(MathFormatNumberFunction, {
   id: 'math:format-number',
   name: 'format-number',
   category: 'math',
-  icon: '12^:0.0',
+  icon: '12:0.0',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'number', pinned: true},

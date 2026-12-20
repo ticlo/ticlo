@@ -36,7 +36,7 @@ export class ArrayFillMissingFunction extends PureFunction {
 globalFunctions.addFactory(ArrayFillMissingFunction, {
   id: 'array:fill-missing',
   name: 'fill-missing',
-  icon: '12^:fill',
+  icon: '16^:[+]',
   priority: 1,
   recipient: 'input',
   category: 'array',

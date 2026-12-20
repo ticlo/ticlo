@@ -115,7 +115,7 @@ globalFunctions.addFactory(ManagedTableFunction, {
   id: 'table:managed',
   name: 'managed',
   category: 'table',
-  icon: 'antd:table',
+  icon: 'svg:table',
   color: '1bb',
   mode: 'onLoad',
   priority: 1,

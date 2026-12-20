@@ -48,7 +48,7 @@ export class ArrayRangeFunction extends PureFunction {
 globalFunctions.addFactory(ArrayRangeFunction, {
   id: 'array:range',
   name: 'range',
-  icon: '12^:1..n',
+  icon: '12:1..n',
   priority: 1,
   category: 'array',
   properties: [

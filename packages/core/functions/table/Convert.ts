@@ -118,7 +118,7 @@ globalFunctions.addFactory(TableConvertFunction, {
   id: 'table:convert',
   name: 'convert',
   category: 'table',
-  icon: 'antd:swap',
+  icon: 'svg:right-left',
   priority: 1,
   recipient: 'input',
   properties: [

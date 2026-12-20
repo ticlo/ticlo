@@ -45,7 +45,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'condition',
   name: 'condition',
-  icon: '^:if',
+  icon: ':if',
   color: '4af',
 });
 
@@ -104,7 +104,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'table',
   name: 'table',
-  icon: 'antd:table',
+  icon: 'svg:table',
   color: '1bb',
 });
 

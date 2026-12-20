@@ -27,7 +27,7 @@ export class ArrayAggregateFunction extends PureFunction {
 globalFunctions.addFactory(ArrayAggregateFunction, {
   id: 'array:aggregate',
   name: 'aggregate',
-  icon: '14^:Σ',
+  icon: ':Σ',
   priority: 1,
   recipient: 'input',
   category: 'array',

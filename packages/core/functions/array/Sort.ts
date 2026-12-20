@@ -24,7 +24,7 @@ export class ArraySortFunction extends PureFunction {
 globalFunctions.addFactory(ArraySortFunction, {
   id: 'array:sort',
   name: 'sort',
-  icon: '14^:A↓',
+  icon: 'svg:arrow-down-a-z',
   priority: 1,
   recipient: 'input',
   category: 'array',

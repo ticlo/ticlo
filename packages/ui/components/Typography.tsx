@@ -260,7 +260,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'paragraph',
-    icon: 'antd:file-text',
+    icon: 'svg:file-lines',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

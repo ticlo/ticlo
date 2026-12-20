@@ -44,7 +44,7 @@ globalFunctions.addFactory(ObjectInfoFunction, {
   id: 'data:object-info',
   name: 'object-info',
   category: 'data',
-  icon: 'antd:info-circle',
+  icon: 'svg:circle-info',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'object', pinned: true},

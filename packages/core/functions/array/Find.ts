@@ -78,7 +78,7 @@ export class ArrayFindFunction extends PureFunction {
 globalFunctions.addFactory(ArrayFindFunction, {
   id: 'array:find',
   name: 'find',
-  icon: 'antd:search',
+  icon: 'svg:magnifying-glass',
   priority: 1,
   recipient: 'input',
   category: 'array',

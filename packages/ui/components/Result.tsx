@@ -65,7 +65,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'result',
-    icon: 'antd:check-circle',
+    icon: 'svg:circle-check',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

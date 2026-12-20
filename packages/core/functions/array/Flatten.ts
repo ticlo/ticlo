@@ -24,7 +24,7 @@ export class ArrayFlattenFunction extends PureFunction {
 globalFunctions.addFactory(ArrayFlattenFunction, {
   id: 'array:flatten',
   name: 'flatten',
-  icon: '12^:flat',
+  icon: '16^:[=]',
   priority: 1,
   recipient: 'input',
   category: 'array',

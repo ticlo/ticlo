@@ -380,7 +380,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'splitter',
-    icon: 'antd:split-cells',
+    icon: 'svg:table-columns',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -415,7 +415,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'splitter-panel',
-    icon: 'antd:border',
+    icon: 'svg:square',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

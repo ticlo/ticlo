@@ -298,7 +298,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'date-picker',
-    icon: 'antd:calendar',
+    icon: 'svg:calendar',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
@@ -330,7 +330,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'date-range-picker',
-    icon: 'antd:calendar',
+    icon: 'svg:calendar',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

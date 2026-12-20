@@ -149,7 +149,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'popconfirm',
-    icon: 'antd:exclamation-circle',
+    icon: 'svg:circle-exclamation',
     mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,

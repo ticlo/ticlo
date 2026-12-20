@@ -160,7 +160,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'transfer',
-    icon: 'antd:swap',
+    icon: 'svg:right-left',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

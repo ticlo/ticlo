@@ -262,7 +262,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'masonry',
-    icon: 'antd:appstore',
+    icon: 'svg:table-cells-large',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

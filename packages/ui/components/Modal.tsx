@@ -150,7 +150,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'modal',
-    icon: 'antd:border',
+    icon: 'svg:square',
     mode: 'onCall',
     tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],

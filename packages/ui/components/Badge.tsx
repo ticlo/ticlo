@@ -135,7 +135,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'badge-box',
-    icon: 'antd:bell',
+    icon: 'svg:bell',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -167,7 +167,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'ribbon-box',
-    icon: 'antd:tag',
+    icon: 'svg:tag',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

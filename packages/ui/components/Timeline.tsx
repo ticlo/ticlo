@@ -115,7 +115,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'timeline',
-    icon: 'antd:clock-circle',
+    icon: 'svg:clock',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

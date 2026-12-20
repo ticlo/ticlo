@@ -178,7 +178,7 @@ export class FloorFunction extends PureFunction {
 globalFunctions.addFactory(FloorFunction, {
   ...descriptor1,
   name: 'floor',
-  icon: '^:[~',
+  icon: '15:⌊x⌋',
 });
 
 export class CeilFunction extends PureFunction {
@@ -191,7 +191,7 @@ export class CeilFunction extends PureFunction {
 globalFunctions.addFactory(CeilFunction, {
   ...descriptor1,
   name: 'ceil',
-  icon: '^:~]',
+  icon: '15^:⌈x⌉',
 });
 
 export class AbsFunction extends PureFunction {
@@ -253,7 +253,7 @@ export class MinFunction extends PureFunction {
 globalFunctions.addFactory(MinFunction, {
   ...descriptorN,
   name: 'min',
-  icon: '12^:min',
+  icon: '11^:min',
 });
 
 export class MaxFunction extends PureFunction {

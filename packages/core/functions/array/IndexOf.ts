@@ -57,7 +57,7 @@ export class ArrayIndexOfFunction extends PureFunction {
 globalFunctions.addFactory(ArrayIndexOfFunction, {
   id: 'array:index-of',
   name: 'index-of',
-  icon: '14^:[i]',
+  icon: '16^:[ i ]',
   properties: [
     {name: 'input', pinned: true, type: 'array'},
     {name: 'search', pinned: true, type: 'any'},
