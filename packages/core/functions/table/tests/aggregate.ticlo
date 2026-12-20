@@ -165,10 +165,18 @@
     "@b-p": ["input", "column", "method", "#output"],
     "@b-xyw": [780, 1236, 167]
   },
+  "aggDelta": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "delta",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 1404, 167]
+  },
   "assertGroup2": {
     "#is": "test:assert",
     "matchMode": "always-match",
-    "[]": 8,
+    "[]": 9,
     "~actual0": "##.aggFirst.#output",
     "expect0": 30,
     "~actual1": "##.aggLast.#output",
@@ -184,10 +192,12 @@
     "~actual6": "##.aggConcatUnique.#output",
     "expect6": "a,b,c",
     "~actual7": "##.aggInvalid.#output",
+    "~actual8": "##.aggDelta.#output",
+    "expect8": -10,
     "@b-p": [
       "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
       "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
-      "actual6", "expect6", "actual7", "expect7"
+      "actual6", "expect6", "actual7", "expect7", "actual8", "expect8"
     ],
     "@b-xyw": [1020, 36, 191]
   }

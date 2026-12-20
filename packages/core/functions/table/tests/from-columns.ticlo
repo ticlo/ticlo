@@ -1,0 +1,59 @@
+{
+  "#is": "",
+  "defaultMatrix": {
+    "#is": "table:from-columns",
+    "[]": 2,
+    "name0": "ts",
+    "values0": [100, 200, 300],
+    "name1": "temp",
+    "values1": [20, 25],
+    "@b-p": ["format", "name0", "values0", "name1", "values1", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objectFormat": {
+    "#is": "table:from-columns",
+    "format": "object",
+    "[]": 2,
+    "name0": "id",
+    "values0": [1, 2],
+    "name1": "label",
+    "values1": ["a", "b"],
+    "@b-p": ["format", "name0", "values0", "name1", "values1", "#output"],
+    "@b-xyw": [36, 252, 191]
+  },
+  "invalid": {
+    "#is": "table:from-columns",
+    "[]": 2,
+    "name0": "",
+    "values0": [1],
+    "name1": "x",
+    "values1": "bad",
+    "@b-p": ["format", "name0", "values0", "name1", "values1", "#output"],
+    "@b-xyw": [36, 468, 191]
+  },
+  "assertFromColumns": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.defaultMatrix.#output",
+    "expect0": {
+      "columns": [
+        {"name": "ts", "type": "any"},
+        {"name": "temp", "type": "any"}
+      ],
+      "rows": [
+        [100, 20],
+        [200, 25],
+        [300, "\b"]
+      ]
+    },
+    "~actual1": "##.objectFormat.#output",
+    "expect1": [
+      {"id": 1, "label": "a"},
+      {"id": 2, "label": "b"}
+    ],
+    "~actual2": "##.invalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

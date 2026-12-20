@@ -1,0 +1,25 @@
+{
+  "#is": "",
+  "revNums": {
+    "#is": "array:reverse",
+    "input": [1, 2, 3],
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "revInvalid": {
+    "#is": "array:reverse",
+    "input": "bad",
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 180, 167]
+  },
+  "assertReverse": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 2,
+    "~actual0": "##.revNums.#output",
+    "expect0": [3, 2, 1],
+    "~actual1": "##.revInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

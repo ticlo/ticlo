@@ -93,6 +93,8 @@ export {TableWindowFunction} from './functions/table/Window.ts';
 export {TableParseCsvFunction} from './functions/table/ParseCsv.ts';
 export {TableToCsvFunction} from './functions/table/ToCsv.ts';
 export {TableRecorderFunction} from './functions/table/Recorder.ts';
+export {TableFromColumnsFunction} from './functions/table/FromColumns.ts';
+export {TableDiffFunction} from './functions/table/Diff.ts';
 export type {
   SqlClient,
   SqlColumn,
@@ -149,15 +151,24 @@ import './functions/Categories.ts';
 import './functions/math/Arithmetic.ts';
 import './functions/math/Compare.ts';
 import './functions/math/Boolean.ts';
+import './functions/math/Scale.ts';
+import './functions/math/FormatNumber.ts';
 import './functions/string/CompareString.ts';
 import './functions/string/IndexOf.ts';
 import './functions/string/Join.ts';
 import './functions/string/Replace.ts';
 import './functions/string/Slice.ts';
 import './functions/string/Split.ts';
+import './functions/string/Template.ts';
+import './functions/string/Transform.ts';
+import './functions/string/Pad.ts';
 import './functions/file/index.ts';
 import './functions/data/CreateArray.ts';
 import './functions/data/CreateObject.ts';
+import './functions/data/MergeObject.ts';
+import './functions/data/ObjectInfo.ts';
+import './functions/data/SelectKeys.ts';
+import './functions/data/Get.ts';
 import './functions/web-server/HttpRequest.ts';
 import './functions/web-server/RouteFunction.ts';
 import './functions/web-server/StaticResponse.ts';

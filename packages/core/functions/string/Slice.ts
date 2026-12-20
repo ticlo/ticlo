@@ -24,7 +24,7 @@ globalFunctions.addFactory(SliceFunction, {
     {name: 'end', type: 'number'},
     {name: '#output', pinned: true, type: 'string', readonly: true},
   ],
-  recipient: '0',
+  recipient: 'input',
   category: 'string',
 });
 
@@ -53,6 +53,6 @@ globalFunctions.addFactory(SubstrFunction, {
     {name: 'length', type: 'number'},
     {name: '#output', pinned: true, type: 'string', readonly: true},
   ],
-  recipient: '0',
+  recipient: 'input',
   category: 'string',
 });

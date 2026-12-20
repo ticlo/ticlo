@@ -165,6 +165,8 @@ filter:
   '@keywords': 'select,match,where'
   search:
     '@name': Search
+  negate:
+    '@name': Negate
   mode:
     '@name': Mode
     '@options':
@@ -227,3 +229,55 @@ find:
 slice:
   total:
     '@name': Total
+
+'array:sort':
+  order:
+    '@name': Order
+    '@options':
+      asc: Ascending
+      desc: Descending
+  mode:
+    '@name': Mode
+    '@options':
+      auto: Auto
+      number: Number
+      string: String
+      natural: Natural
+
+'array:slice':
+  '@name': Slice
+  '@keywords': 'page,limit,offset,rows'
+  start:
+    '@name': Start
+  limit:
+    '@name': Limit
+  page:
+    '@name': Page
+  pageSize:
+    '@name': Page Size
+  total:
+    '@name': Total
+  totalPages:
+    '@name': Total Pages
+
+reverse:
+  '@name': Reverse
+  '@keywords': 'flip,invert,order,array'
+
+flatten:
+  '@name': Flatten
+  '@keywords': 'unnest,flat,depth,array'
+  depth:
+    '@name': Depth
+
+range:
+  '@name': Range
+  '@keywords': 'sequence,numbers,series'
+  start:
+    '@name': Start
+  end:
+    '@name': End
+  step:
+    '@name': Step
+  inclusive:
+    '@name': Inclusive

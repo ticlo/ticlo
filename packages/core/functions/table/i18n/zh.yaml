@@ -72,7 +72,9 @@ info:
   schema:
     '@name': 列结构 # translated from: Schema
 
-filter:
+'table:filter':
+  '@name': 筛选 # translated from: Filter
+  '@keywords': 'where,match,rows,select,过滤,筛选' # translated from: where,match,rows,select
   logic:
     '@name': 逻辑 # translated from: Logic
     '@options':
@@ -84,6 +86,16 @@ filter:
     '@name': '条件 ' # translated from: Rules\s
   column:
     '@name': '列 ' # translated from: Column\s
+  mode:
+    '@name': '模式 ' # translated from: Mode\s
+    '@options':
+      startsWith: 开头匹配 # translated from: Starts With
+      endsWith: 结尾匹配 # translated from: Ends With
+      contains: 包含 # translated from: Contains
+      regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
   value:
     '@name': '值 ' # translated from: Value\s
 
@@ -130,7 +142,9 @@ sort:
   to:
     '@name': '目标列 ' # translated from: To\s
 
-slice:
+'table:slice':
+  '@name': 切片分页 # translated from: Slice
+  '@keywords': 'page,limit,offset,rows,切片,分页' # translated from: page,limit,offset,rows
   start:
     '@name': 起始位置 # translated from: Start
   limit:
@@ -215,6 +229,7 @@ aggregate:
       stdDev: 标准差 # translated from: Std Dev
       concat: 拼接 # translated from: Concat
       concatUnique: 去重拼接 # translated from: Concat Unique
+      delta: 差值 # translated from: Delta
   separator:
     '@name': 分隔符 # translated from: Separator
 
@@ -244,6 +259,7 @@ aggregate:
       stdDev: 标准差 # translated from: Std Dev
       concat: 拼接 # translated from: Concat
       concatUnique: 去重拼接 # translated from: Concat Unique
+      delta: 差值 # translated from: Delta
   as:
     '@name': '输出名 ' # translated from: As\s
   includeEmpty:
@@ -253,7 +269,9 @@ aggregate:
   separator:
     '@name': 分隔符 # translated from: Separator
 
-join:
+'table:join':
+  '@name': 连接表 # translated from: Join
+  '@keywords': 'merge,lookup,combine,tables,连接,关联' # translated from: merge,lookup,combine-vykbffH3
   input1:
     '@name': 表 1 # translated from: Table 1
   input2:
@@ -333,6 +351,7 @@ pivot:
       stdDev: 标准差 # translated from: Std Dev
       concat: 拼接 # translated from: Concat
       concatUnique: 去重拼接 # translated from: Concat Unique
+      delta: 差值 # translated from: Delta
   fillValue:
     '@name': 空值填充 # translated from: Fill Value
   separator:
@@ -376,6 +395,7 @@ rollup:
       stdDev: 标准差 # translated from: Std Dev
       concat: 拼接 # translated from: Concat
       concatUnique: 去重拼接 # translated from: Concat Unique
+      delta: 差值 # translated from: Delta
   '':
     '@name': '列规则 ' # translated from: Column\s
   column:
@@ -397,6 +417,7 @@ rollup:
       stdDev: 标准差 # translated from: Std Dev
       concat: 拼接 # translated from: Concat
       concatUnique: 去重拼接 # translated from: Concat Unique
+      delta: 差值 # translated from: Delta
   as:
     '@name': '输出名 ' # translated from: As\s
   timezone:
@@ -503,3 +524,44 @@ recorder:
     '@name': 重置 # translated from: Reset
   time:
     '@name': 时间戳 # translated from: Time
+
+'from-columns':
+  '@name': 按列建表 # translated from: From Columns
+  '@keywords': 'build,columns,arrays,table,建表,列数组' # translated from: build,columns,arrays-ukuqMEqW
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      matrix: 矩阵 # translated from: Matrix
+      object: 对象数组 # translated from: Object Array
+  '':
+    '@name': '列 ' # translated from: Column\s
+  name:
+    '@name': '列名 ' # translated from: Name\s
+  values:
+    '@name': '列数组 ' # translated from: Values\s
+
+diff:
+  '@name': 表格对比 # translated from: Diff
+  '@keywords': 'compare,changes,added,removed,对比,差异' # translated from: compare,changes,adde-ISwLzgev
+  before:
+    '@name': 旧表 # translated from: Before
+  after:
+    '@name': 新表 # translated from: After
+  keyColumn:
+    '@name': 主键列 # translated from: Key Column
+  added:
+    '@name': 新增行 # translated from: Added
+  removed:
+    '@name': 删除行 # translated from: Removed
+  changed:
+    '@name': 变更行 # translated from: Changed
+  format:
+    '@name': 格式 # translated from: Format
+    '@options':
+      auto: 自动 # translated from: Auto
+      matrix: 矩阵 # translated from: Matrix
+      object: 对象数组 # translated from: Object Array
+  columns:
+    '@name': 对比列 # translated from: Columns
+  hasChanges:
+    '@name': 是否有变更 # translated from: Has Changes

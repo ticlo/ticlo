@@ -55,10 +55,16 @@ export function translateFunction(
     }
   }
   const localeId = `ticlo-${library}`;
+  if (!funcId.endsWith(':') && funcId !== funcNameKey && (!funcNameKey?.includes('.@') || funcId.includes('.@'))) {
+    const byId = i18next.t(`${funcId}.@name`, {ns: localeId, defaultValue: '', lng});
+    if (byId) {
+      return byId;
+    }
+  }
   return i18next.t(`${funcNameKey}.@name`, {ns: localeId, defaultValue: defaultName || funcName, lng});
 }
 
-export function translateProperty(funcName: string, propName: string, library?: string): string {
+export function translateProperty(funcName: string, propName: string, library?: string, funcId?: string): string {
   if (!TicloI18nSettings.shouldTranslateFunction) {
     return propName || '';
   }
@@ -70,7 +76,13 @@ export function translateProperty(funcName: string, propName: string, library?: 
   const baseName = numMatch ? propName.substring(0, numMatch.index) : propName;
 
   let translated: string;
-  if (funcName) {
+  if (funcId && funcId !== funcName) {
+    translated = i18next.t(`${funcId}.${baseName}.@name`, {
+      ns: localeId,
+      defaultValue: '',
+    });
+  }
+  if (!translated && funcName) {
     translated = i18next.t(`${funcName}.${baseName}.@name`, {
       ns: localeId,
       defaultValue: '',
@@ -103,7 +115,8 @@ export function translatePropContent(
   propName: string,
   content: string,
   library?: string,
-  options?: any
+  options?: any,
+  funcId?: string
 ): string {
   if (!TicloI18nSettings.shouldTranslateFunction) {
     if (!content || content.startsWith('@')) {
@@ -116,7 +129,14 @@ export function translatePropContent(
   }
   const localeId = `ticlo-${library}`;
   let translated: string;
-  if (funcName) {
+  if (funcId && funcId !== funcName) {
+    translated = i18next.t(`${funcId}.${propName}.@options.${content}`, {
+      ns: localeId,
+      defaultValue: '',
+      ...options,
+    }) as string;
+  }
+  if (!translated && funcName) {
     translated = i18next.t(`${funcName}.${propName}.@options.${content}`, {
       ns: localeId,
       defaultValue: '',
@@ -141,13 +161,19 @@ export function translateEditor(key: string, options?: DataMap): string {
   });
 }
 
-export function getKeywords(funcName: string, library?: string, lng?: string): string {
-  if (!funcName) {
+export function getKeywords(funcName: string, library?: string, lng?: string, funcId?: string): string {
+  if (!funcName && !funcId) {
     return '';
   }
   if (!library) {
     library = 'core';
   }
   const localeId = `ticlo-${library}`;
+  if (funcId && funcId !== funcName) {
+    const byId = i18next.t(`${funcId}.@keywords`, {ns: localeId, defaultValue: '', lng});
+    if (byId) {
+      return byId;
+    }
+  }
   return i18next.t(`${funcName}.@keywords`, {ns: localeId, defaultValue: null, lng});
 }

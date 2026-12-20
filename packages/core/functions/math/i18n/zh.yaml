@@ -59,3 +59,37 @@ equal:
 'not':
   '@name': 非
   '@keywords': '!'
+
+scale:
+  '@name': 线性映射 # translated from: Scale
+  '@keywords': 'map,range,normalize,linear,映射,归一化' # translated from: map,range,normalize,-w4FP1GPJ
+  inMin:
+    '@name': 输入最小值 # translated from: Input Min
+  inMax:
+    '@name': 输入最大值 # translated from: Input Max
+  outMin:
+    '@name': 输出最小值 # translated from: Output Min
+  outMax:
+    '@name': 输出最大值 # translated from: Output Max
+  clamp:
+    '@name': 限制范围 # translated from: Clamp
+
+'format-number':
+  '@name': 格式化数字 # translated from: Format Number
+  '@keywords': 'format,decimal,percent,compact,千分位,百分比' # translated from: format,decimal,perce-uKW/Q9r9
+  decimals:
+    '@name': 小数位 # translated from: Decimals
+  style:
+    '@name': 格式 # translated from: Style
+    '@options':
+      decimal: 小数 # translated from: Decimal
+      percent: 百分比 # translated from: Percent
+      compact: 紧凑 # translated from: Compact
+  grouping:
+    '@name': 千分位 # translated from: Grouping
+  locale:
+    '@name': 区域设置 # translated from: Locale
+  prefix:
+    '@name': 前缀 # translated from: Prefix
+  suffix:
+    '@name': 后缀 # translated from: Suffix

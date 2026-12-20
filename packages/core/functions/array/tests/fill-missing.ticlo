@@ -1,0 +1,54 @@
+{
+  "#is": "",
+  "fillConstant": {
+    "#is": "array:fill-missing",
+    "input": [1, null, "", 4],
+    "method": "constant",
+    "value": 0,
+    "@b-p": ["input", "method", "value", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "fillForward": {
+    "#is": "array:fill-missing",
+    "input": [null, 10, null, "\bNaN", 20],
+    "method": "forward",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [36, 228, 167]
+  },
+  "fillBackward": {
+    "#is": "array:fill-missing",
+    "input": [null, 10, null, 20, null],
+    "method": "backward",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [36, 396, 167]
+  },
+  "fillLinear": {
+    "#is": "array:fill-missing",
+    "input": [null, 10, null, null, 40, null],
+    "method": "linear",
+    "@b-p": ["input", "method", "#output"],
+    "@b-xyw": [36, 564, 167]
+  },
+  "fillInvalid": {
+    "#is": "array:fill-missing",
+    "input": "bad",
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 732, 167]
+  },
+  "assertFill": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.fillConstant.#output",
+    "expect0": [1, 0, 0, 4],
+    "~actual1": "##.fillForward.#output",
+    "expect1": [null, 10, 10, 10, 20],
+    "~actual2": "##.fillBackward.#output",
+    "expect2": [10, 10, 20, 20, null],
+    "~actual3": "##.fillLinear.#output",
+    "expect3": [null, 10, 20, 30, 40, null],
+    "~actual4": "##.fillInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3", "actual4", "expect4"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

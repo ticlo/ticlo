@@ -15,6 +15,7 @@ export const AGGREGATE_METHODS = [
   'stdDev',
   'concat',
   'concatUnique',
+  'delta',
 ] as const;
 
 export type AggregateMethod = (typeof AGGREGATE_METHODS)[number];
@@ -186,6 +187,21 @@ export function aggregateByIndex(
       }
       return parts.join(separator);
     }
+    case 'delta': {
+      let hasValue = false;
+      let firstNum = 0;
+      let lastNum = 0;
+      for (let i = 0; i < length; ++i) {
+        const num = toFiniteNumber(getAt(i));
+        if (Number.isNaN(num)) continue;
+        if (!hasValue) {
+          firstNum = num;
+          hasValue = true;
+        }
+        lastNum = num;
+      }
+      return hasValue ? lastNum - firstNum : undefined;
+    }
   }
 }
 
@@ -204,6 +220,7 @@ export function inferredAggregateColumnType(method: AggregateMethod, srcType?: V
     case 'median':
     case 'variance':
     case 'stdDev':
+    case 'delta':
       return 'number';
     case 'concat':
     case 'concatUnique':

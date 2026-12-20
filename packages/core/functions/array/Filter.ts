@@ -14,12 +14,14 @@ export class ArrayFilterFunction extends PureFunction {
 
     const search = this._data.getValue('search');
     const mode = this._data.getValue('mode');
+    const negate = Boolean(this._data.getValue('negate'));
 
     if (mode == null || mode === '=') {
       const result: unknown[] = [];
       for (let i = 0; i < input.length; ++i) {
         const item = input[i];
-        if (item === search) {
+        const matched = item === search;
+        if (negate ? !matched : matched) {
           result.push(item);
         }
       }
@@ -37,14 +39,15 @@ export class ArrayFilterFunction extends PureFunction {
       return matcher;
     }
     if (matcher === null) {
-      this._data.output([]);
+      this._data.output(negate ? input.slice() : []);
       return;
     }
 
     const result: unknown[] = [];
     for (let i = 0; i < input.length; ++i) {
       const item = input[i];
-      if (matcher(item)) {
+      const matched = matcher(item);
+      if (negate ? !matched : matched) {
         result.push(item);
       }
     }
@@ -62,6 +65,9 @@ globalFunctions.addFactory(ArrayFilterFunction, {
     {name: 'mode', pinned: true, type: 'select', options: ELEMENT_MATCH_MODES, default: '='},
     {name: '#output', pinned: true, type: 'array', readonly: true},
   ],
+  optional: {
+    negate: {name: 'negate', type: 'toggle', default: false},
+  },
   recipient: 'input',
   category: 'array',
 });

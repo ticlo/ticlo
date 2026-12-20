@@ -3,7 +3,7 @@ import {ErrorEvent} from '../../block/Event.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
 
 const descriptor = {
-  recipient: '0',
+  recipient: 'input',
   category: 'string',
 };
 

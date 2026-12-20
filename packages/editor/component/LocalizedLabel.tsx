@@ -48,7 +48,7 @@ export const LocalizedPropertyName = ({
   useContext(TicloI18NContext);
   return (
     <span ref={ref} className={className} onContextMenu={onContextMenu} onMouseDownCapture={onMouseDownCapture}>
-      {translateProperty(desc.name, name, desc.libraryId)}
+      {translateProperty(desc.name, name, desc.libraryId, desc.id)}
     </span>
   );
 };
@@ -63,12 +63,16 @@ export const LocalizedEnumOption = ({
   option: string | number;
 }) => {
   useContext(TicloI18NContext);
-  return <span>{translatePropContent(desc.name, propName, String(option), desc.libraryId)}</span>;
+  return <span>{translatePropContent(desc.name, propName, String(option), desc.libraryId, undefined, desc.id)}</span>;
 };
 
 export const LocalizedFuncCommand = ({desc, command}: {desc: FunctionDesc; command: string}) => {
   useContext(TicloI18NContext);
-  return <span>{translateFunction(desc.id, `${desc.name}.@commands.${command}`, desc.libraryId)}</span>;
+  return (
+    <span>
+      {translateFunction(`${desc.id}.@commands.${command}`, `${desc.name}.@commands.${command}`, desc.libraryId)}
+    </span>
+  );
 };
 
 export const LocalizedPropCommand = ({
@@ -81,7 +85,16 @@ export const LocalizedPropCommand = ({
   command: string;
 }) => {
   useContext(TicloI18NContext);
-  return <span>{translateProperty(`${funcDesc.name}.${propBaseName}.@commands`, command, funcDesc.libraryId)}</span>;
+  return (
+    <span>
+      {translateProperty(
+        `${funcDesc.name}.${propBaseName}.@commands`,
+        command,
+        funcDesc.libraryId,
+        `${funcDesc.id}.${propBaseName}.@commands`
+      )}
+    </span>
+  );
 };
 
 const specialNodeNamePrefix = /^#\w+\b/;

@@ -1,12 +1,8 @@
 import {PureFunction} from '../../block/BlockFunction.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
 import {type MatrixColumnDesc, isPlainRecord, isUnsafeKey, openValidTable, parseColumnNames} from '../../util/Table.ts';
-import {groupRowIndices, toFiniteNumber} from './AggregateHelper.ts';
-
-const WINDOW_METHODS = ['delta', 'cumsum', 'movingAvg', 'movingSum', 'percentOfTotal', 'rank', 'rowNumber'] as const;
-const windowMethodSet = new Set<string>(WINDOW_METHODS);
-
-type WindowMethod = (typeof WINDOW_METHODS)[number];
+import {TABLE_WINDOW_METHODS, computePartitionWindow, isTableWindowMethod} from '../base/Window.ts';
+import {groupRowIndices} from './AggregateHelper.ts';
 
 /** Pure function that computes window/running analytics as a new or updated column while preserving format. */
 export class TableWindowFunction extends PureFunction {
@@ -19,15 +15,14 @@ export class TableWindowFunction extends PureFunction {
 
     const rawMethod = this._data.getValue('method');
     const method = rawMethod === undefined ? 'delta' : rawMethod;
-    if (typeof method !== 'string' || !windowMethodSet.has(method)) {
+    if (!isTableWindowMethod(method)) {
       this._data.output(undefined);
       return;
     }
-    const winMethod = method as WindowMethod;
 
     const rawColumn = this._data.getValue('column');
     const column = typeof rawColumn === 'string' ? rawColumn : '';
-    if (winMethod !== 'rowNumber' && column === '') {
+    if (method !== 'rowNumber' && column === '') {
       this._data.output(undefined);
       return;
     }
@@ -36,9 +31,9 @@ export class TableWindowFunction extends PureFunction {
     const outName =
       typeof rawOutCol === 'string' && rawOutCol !== '' && !isUnsafeKey(rawOutCol)
         ? rawOutCol
-        : winMethod === 'rowNumber'
+        : method === 'rowNumber'
           ? 'rowNumber'
-          : `${column}_${winMethod}`;
+          : `${column}_${method}`;
 
     const rawWinSize = this._data.getValue('windowSize');
     const winSize =
@@ -59,111 +54,10 @@ export class TableWindowFunction extends PureFunction {
 
     const colKey = column !== '' ? adapter.colKey(column) : undefined;
     const computed = new Array<unknown>(rowLen);
+    const getAt = (idx: number) => adapter.readCell(rows[idx], colKey);
 
     for (let p = 0; p < partitions.length; ++p) {
-      const indices = partitions[p];
-      const pLen = indices.length;
-
-      switch (winMethod) {
-        case 'rowNumber': {
-          for (let i = 0; i < pLen; ++i) {
-            computed[indices[i]] = i + 1;
-          }
-          break;
-        }
-        case 'delta': {
-          let prevNum = Number.NaN;
-          for (let i = 0; i < pLen; ++i) {
-            const idx = indices[i];
-            const num = toFiniteNumber(adapter.readCell(rows[idx], colKey));
-            if (Number.isNaN(num)) {
-              computed[idx] = undefined;
-            } else {
-              computed[idx] = Number.isNaN(prevNum) ? undefined : num - prevNum;
-              prevNum = num;
-            }
-          }
-          break;
-        }
-        case 'cumsum': {
-          let sum = 0;
-          for (let i = 0; i < pLen; ++i) {
-            const idx = indices[i];
-            const num = toFiniteNumber(adapter.readCell(rows[idx], colKey));
-            if (Number.isNaN(num)) {
-              computed[idx] = undefined;
-            } else {
-              sum += num;
-              computed[idx] = sum;
-            }
-          }
-          break;
-        }
-        case 'movingSum':
-        case 'movingAvg': {
-          const vals = new Array<number>(pLen);
-          let sum = 0;
-          let count = 0;
-          for (let i = 0; i < pLen; ++i) {
-            const idx = indices[i];
-            const num = toFiniteNumber(adapter.readCell(rows[idx], colKey));
-            vals[i] = num;
-            if (!Number.isNaN(num)) {
-              sum += num;
-              count += 1;
-            }
-            if (i >= winSize) {
-              const dropped = vals[i - winSize];
-              if (!Number.isNaN(dropped)) {
-                sum -= dropped;
-                count -= 1;
-              }
-            }
-            if (count === 0) {
-              computed[idx] = undefined;
-            } else {
-              computed[idx] = winMethod === 'movingSum' ? sum : sum / count;
-            }
-          }
-          break;
-        }
-        case 'percentOfTotal': {
-          const vals = new Array<number>(pLen);
-          let total = 0;
-          for (let i = 0; i < pLen; ++i) {
-            const num = toFiniteNumber(adapter.readCell(rows[indices[i]], colKey));
-            vals[i] = num;
-            if (!Number.isNaN(num)) total += num;
-          }
-          for (let i = 0; i < pLen; ++i) {
-            const idx = indices[i];
-            const num = vals[i];
-            computed[idx] = Number.isNaN(num) || total === 0 ? undefined : (num / total) * 100;
-          }
-          break;
-        }
-        case 'rank': {
-          const numericEntries: {idx: number; val: number}[] = [];
-          for (let i = 0; i < pLen; ++i) {
-            const idx = indices[i];
-            const num = toFiniteNumber(adapter.readCell(rows[idx], colKey));
-            if (Number.isNaN(num)) {
-              computed[idx] = undefined;
-            } else {
-              numericEntries.push({idx, val: num});
-            }
-          }
-          numericEntries.sort((a, b) => b.val - a.val);
-          for (let i = 0; i < numericEntries.length; ++i) {
-            const rank =
-              i > 0 && numericEntries[i].val === numericEntries[i - 1].val
-                ? computed[numericEntries[i - 1].idx]
-                : i + 1;
-            computed[numericEntries[i].idx] = rank;
-          }
-          break;
-        }
-      }
+      computePartitionWindow(partitions[p], getAt, computed, method, winSize);
     }
 
     if (adapter.format === 'matrix') {
@@ -224,7 +118,7 @@ globalFunctions.addFactory(TableWindowFunction, {
   properties: [
     {name: 'input', type: 'table', pinned: true},
     {name: 'column', type: 'string', pinned: true},
-    {name: 'method', type: 'select', options: WINDOW_METHODS, default: 'delta', pinned: true},
+    {name: 'method', type: 'select', options: TABLE_WINDOW_METHODS, default: 'delta', pinned: true},
     {name: 'outColumn', type: 'string', pinned: true},
     {name: 'windowSize', type: 'number', min: 1, step: 1, default: 3},
     {name: '#output', type: 'table', readonly: true, pinned: true},

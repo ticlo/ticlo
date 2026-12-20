@@ -5,7 +5,7 @@ import {FunctionDesc} from '../../block/Descriptor.ts';
 const descriptor: FunctionDesc = {
   name: '',
   icon: '',
-  recipient: '0',
+  recipient: 'input',
   category: 'string',
   properties: [
     {name: 'input', type: 'string', pinned: true},

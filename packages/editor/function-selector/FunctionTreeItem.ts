@@ -133,7 +133,7 @@ export class FunctionTreeItem extends TreeItem<FunctionTreeItem> {
         lng,
         getFuncDefaultName(this.desc)
       )?.toLowerCase();
-      this.keywords[lng] = getKeywords(this.desc.name, this.desc.libraryId, lng)?.toLowerCase();
+      this.keywords[lng] = getKeywords(this.desc.name, this.desc.libraryId, lng, this.desc.id)?.toLowerCase();
     }
     const name = this.names[lng];
     if (name?.includes(search)) {

@@ -35,6 +35,6 @@ globalFunctions.addFactory(SplitFunction, {
     {name: 'regExp', type: 'toggle'},
     {name: '#output', pinned: true, type: 'array', readonly: true},
   ],
-  recipient: '0',
+  recipient: 'input',
   category: 'string',
 });

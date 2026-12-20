@@ -1,0 +1,38 @@
+{
+  "#is": "",
+  "pickInclude": {
+    "#is": "data:select-keys",
+    "input": {"a": 1, "b": 2, "c": 3},
+    "keys": "c, a, missing",
+    "mode": "include",
+    "@b-p": ["input", "keys", "mode", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "pickExclude": {
+    "#is": "data:select-keys",
+    "input": {"a": 1, "b": 2, "c": 3},
+    "keys": ["b"],
+    "mode": "exclude",
+    "@b-p": ["input", "keys", "mode", "#output"],
+    "@b-xyw": [36, 228, 167]
+  },
+  "pickInvalid": {
+    "#is": "data:select-keys",
+    "input": "bad",
+    "keys": ["a"],
+    "@b-p": ["input", "keys", "#output"],
+    "@b-xyw": [36, 420, 167]
+  },
+  "assertPick": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.pickInclude.#output",
+    "expect0": {"c": 3, "a": 1},
+    "~actual1": "##.pickExclude.#output",
+    "expect1": {"a": 1, "c": 3},
+    "~actual2": "##.pickInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

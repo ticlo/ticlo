@@ -31,3 +31,45 @@ contain:
   '@keywords': include
   search:
     '@name': 搜索 # translated from: Search
+
+template:
+  '@name': 模板插值 # translated from: Template
+  '@keywords': 'interpolate,format,placeholder,模板,插值' # translated from: interpolate,format,p-QA/jJSC9
+  template:
+    '@name': 模板 # translated from: Template
+  values:
+    '@name': 变量对象 # translated from: Values
+  '':
+    '@name': '覆盖 ' # translated from: Override\s
+  key:
+    '@name': '键 ' # translated from: Key\s
+  value:
+    '@name': '值 ' # translated from: Value\s
+  fallback:
+    '@name': 缺省值 # translated from: Fallback
+
+transform:
+  '@name': 字符串转换 # translated from: Transform
+  '@keywords': 'trim,lower,upper,capitalize,去空格,大小写' # translated from: trim,lower,upper,cap-linMmOOJ
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      trim: 去两端空格 # translated from: Trim
+      trimStart: 去开头空格 # translated from: Trim Start
+      trimEnd: 去结尾空格 # translated from: Trim End
+      lower: 全小写 # translated from: Lowercase
+      upper: 全大写 # translated from: Uppercase
+      capitalize: 首字母大写 # translated from: Capitalize
+
+pad:
+  '@name': 补齐 # translated from: Pad
+  '@keywords': 'padStart,padEnd,zero,align,补零,对齐' # translated from: padStart,padEnd,zero-lN95t+o1
+  length:
+    '@name': 目标长度 # translated from: Length
+  fill:
+    '@name': 填充字符 # translated from: Fill
+  side:
+    '@name': 方向 # translated from: Side
+    '@options':
+      start: 开头 # translated from: Start
+      end: 结尾 # translated from: End

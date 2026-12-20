@@ -1,0 +1,40 @@
+{
+  "#is": "",
+  "padNumStart": {
+    "#is": "string:pad",
+    "input": 7,
+    "length": 3,
+    "fill": "0",
+    "side": "start",
+    "@b-p": ["input", "length", "fill", "side", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "padStrEnd": {
+    "#is": "string:pad",
+    "input": "hi",
+    "length": 5,
+    "fill": ".",
+    "side": "end",
+    "@b-p": ["input", "length", "fill", "side", "#output"],
+    "@b-xyw": [36, 252, 167]
+  },
+  "padInvalid": {
+    "#is": "string:pad",
+    "input": null,
+    "length": 3,
+    "@b-p": ["input", "length", "#output"],
+    "@b-xyw": [36, 468, 167]
+  },
+  "assertPad": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.padNumStart.#output",
+    "expect0": "007",
+    "~actual1": "##.padStrEnd.#output",
+    "expect1": "hi...",
+    "~actual2": "##.padInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

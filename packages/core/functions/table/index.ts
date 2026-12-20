@@ -23,3 +23,5 @@ import './Window.ts';
 import './ParseCsv.ts';
 import './ToCsv.ts';
 import './Recorder.ts';
+import './FromColumns.ts';
+import './Diff.ts';

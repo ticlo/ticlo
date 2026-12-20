@@ -19,3 +19,44 @@ counter:
 
 create-array:
   '@name': Create Array
+
+'merge-object':
+  '@name': Merge Object
+  '@keywords': 'combine,assign,deep,object'
+  deep:
+    '@name': Deep Merge
+  '':
+    '@name': 'Object '
+
+'object-info':
+  '@name': Object Info
+  '@keywords': 'keys,values,entries,size'
+  keys:
+    '@name': Keys
+  values:
+    '@name': Values
+  size:
+    '@name': Size
+  entries:
+    '@name': Entries
+
+'select-keys':
+  '@name': Select Keys
+  '@keywords': 'pick,omit,filter,keys'
+  keys:
+    '@name': Keys
+  mode:
+    '@name': Mode
+    '@options':
+      include: Include
+      exclude: Exclude
+
+get:
+  '@name': Get
+  '@keywords': 'read,nested,lookup,path'
+  path:
+    '@name': Path
+  defaultValue:
+    '@name': Default Value
+  found:
+    '@name': Found

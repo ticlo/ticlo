@@ -72,7 +72,9 @@ info:
   schema:
     '@name': Schema
 
-filter:
+'table:filter':
+  '@name': Filter
+  '@keywords': 'where,match,rows,select'
   logic:
     '@name': Logic
     '@options':
@@ -84,6 +86,16 @@ filter:
     '@name': 'Rules '
   column:
     '@name': 'Column '
+  mode:
+    '@name': 'Mode '
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
   value:
     '@name': 'Value '
 
@@ -130,7 +142,9 @@ sort:
   to:
     '@name': 'To '
 
-slice:
+'table:slice':
+  '@name': Slice
+  '@keywords': 'page,limit,offset,rows'
   start:
     '@name': Start
   limit:
@@ -215,6 +229,7 @@ aggregate:
       stdDev: Std Dev
       concat: Concat
       concatUnique: Concat Unique
+      delta: Delta
   separator:
     '@name': Separator
 
@@ -244,6 +259,7 @@ aggregate:
       stdDev: Std Dev
       concat: Concat
       concatUnique: Concat Unique
+      delta: Delta
   as:
     '@name': 'As '
   includeEmpty:
@@ -253,7 +269,9 @@ aggregate:
   separator:
     '@name': Separator
 
-join:
+'table:join':
+  '@name': Join
+  '@keywords': 'merge,lookup,combine,tables'
   input1:
     '@name': Table 1
   input2:
@@ -333,6 +351,7 @@ pivot:
       stdDev: Std Dev
       concat: Concat
       concatUnique: Concat Unique
+      delta: Delta
   fillValue:
     '@name': Fill Value
   separator:
@@ -376,6 +395,7 @@ rollup:
       stdDev: Std Dev
       concat: Concat
       concatUnique: Concat Unique
+      delta: Delta
   '':
     '@name': 'Column '
   column:
@@ -397,6 +417,7 @@ rollup:
       stdDev: Std Dev
       concat: Concat
       concatUnique: Concat Unique
+      delta: Delta
   as:
     '@name': 'As '
   timezone:
@@ -503,3 +524,44 @@ recorder:
     '@name': Reset
   time:
     '@name': Time
+
+'from-columns':
+  '@name': From Columns
+  '@keywords': 'build,columns,arrays,table'
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  '':
+    '@name': 'Column '
+  name:
+    '@name': 'Name '
+  values:
+    '@name': 'Values '
+
+diff:
+  '@name': Diff
+  '@keywords': 'compare,changes,added,removed'
+  before:
+    '@name': Before
+  after:
+    '@name': After
+  keyColumn:
+    '@name': Key Column
+  added:
+    '@name': Added
+  removed:
+    '@name': Removed
+  changed:
+    '@name': Changed
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      matrix: Matrix
+      object: Object Array
+  columns:
+    '@name': Columns
+  hasChanges:
+    '@name': Has Changes
