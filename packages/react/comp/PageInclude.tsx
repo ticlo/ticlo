@@ -180,7 +180,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'page-include',
-    icon: '14^:[ ]',
+    icon: '14-1:[ ]',
     base: 'react:element',
     optionalSuggestions: optionalHtmlSuggestions,
     attributes: elementLeafAttributes,

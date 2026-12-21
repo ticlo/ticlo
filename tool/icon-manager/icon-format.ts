@@ -1,10 +1,15 @@
 import {type IconBackground, type IconText} from '@ticlo/editor/icon/IconDefinition.ts';
 import {type IconAssets} from './types.ts';
 
+function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) return '';
+  const rounded = Math.round(value * 100) / 100;
+  return String(rounded === 0 ? 0 : rounded);
+}
+
 function formatFontSize(fontSize: number): string {
   if (!Number.isFinite(fontSize) || fontSize <= 0) return '';
-  const rounded = Math.round(fontSize * 100) / 100;
-  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+  return formatNumber(fontSize);
 }
 
 export function formatIcon(background: IconBackground | undefined, texts: IconText[]): string {
@@ -16,8 +21,12 @@ export function formatIcon(background: IconBackground | undefined, texts: IconTe
     if (!layer.text) continue;
     const defaultSize = layer.position ? 9 : 18;
     const sizeStr = layer.fontSize !== defaultSize ? formatFontSize(layer.fontSize) : '';
-    const shift = layer.shiftUp ? '^' : '';
-    parts.push(`${layer.position}${sizeStr}${shift}:${layer.text}`);
+    const offsetStr = layer.offsetY
+      ? layer.offsetY > 0
+        ? `+${formatNumber(layer.offsetY)}`
+        : formatNumber(layer.offsetY)
+      : '';
+    parts.push(`${layer.position}${sizeStr}${offsetStr}:${layer.text}`);
   }
   return parts.join('  ');
 }
@@ -62,15 +71,16 @@ export function validateIconString(icon: string, assets: IconAssets): string[] {
       continue;
     }
 
-    const match = /^([tb]?[lr]?)(\d+(?:\.\d+)?)?(\^)?$/.exec(prefix);
+    const match = /^([tb]?[lr]?)(\d+(?:\.\d+)?)?([+-]\d+(?:\.\d+)?)?$/.exec(prefix);
     if (!match || !value || /[\u0000-\u001f]/.test(value)) {
       issues.push(`Invalid expression: "${part}"`);
       continue;
     }
     const position = match[1];
     const fontSize = match[2] ? Number(match[2]) : position ? 9 : 18;
-    if (!(fontSize > 0 && Number.isFinite(fontSize))) {
-      issues.push(`Invalid font size in expression: "${part}"`);
+    const offsetY = match[3] ? Number(match[3]) || 0 : 0;
+    if (!(fontSize > 0 && Number.isFinite(fontSize) && Number.isFinite(offsetY))) {
+      issues.push(`Invalid expression: "${part}"`);
     }
   }
 

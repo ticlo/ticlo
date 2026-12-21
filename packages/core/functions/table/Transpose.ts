@@ -91,7 +91,7 @@ globalFunctions.addFactory(TableTransposeFunction, {
   id: 'table:transpose',
   name: 'transpose',
   category: 'table',
-  icon: '14^:Tᵀ',
+  icon: 'svg:table-frame  12+3:T',
   priority: 1,
   recipient: 'input',
   properties: [

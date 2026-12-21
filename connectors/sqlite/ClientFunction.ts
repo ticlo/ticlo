@@ -81,7 +81,7 @@ globalFunctions.addFactory(
     name: 'client',
     category: 'database',
     useFullName: true,
-    icon: 't11:SQ  b11^:Lite',
+    icon: 't11:SQ  b11-1:Lite',
     mode: 'onLoad',
     priority: 2,
     tags: ['sql-client', 'context-service'],

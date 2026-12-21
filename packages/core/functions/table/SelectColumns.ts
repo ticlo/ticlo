@@ -100,7 +100,7 @@ globalFunctions.addFactory(TableSelectColumnsFunction, {
   id: 'table:select-columns',
   name: 'select-columns',
   category: 'table',
-  icon: 'svg:list-check',
+  icon: 'svg:table-frame  10+2:✓',
   priority: 1,
   recipient: 'input',
   properties: [

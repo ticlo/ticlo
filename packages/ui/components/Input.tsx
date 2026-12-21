@@ -473,7 +473,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input',
-    icon: '^:in',
+    icon: '-2:in',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

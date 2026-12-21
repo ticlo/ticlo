@@ -64,7 +64,7 @@ globalFunctions.addFactory(TableFromColumnsFunction, {
   id: 'table:from-columns',
   name: 'from-columns',
   category: 'table',
-  icon: '12^:cols',
+  icon: 'svg:table-frame  12+2:||',
   priority: 1,
   properties: [
     {name: 'format', type: 'select', options: FROM_COLUMNS_FORMATS, default: 'matrix', pinned: true},

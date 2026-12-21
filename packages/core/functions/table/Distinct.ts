@@ -129,7 +129,7 @@ globalFunctions.addFactory(TableDistinctFunction, {
   id: 'table:distinct',
   name: 'distinct',
   category: 'table',
-  icon: '12^:uniq',
+  icon: 'svg:table-frame  16+2:≠',
   priority: 1,
   recipient: 'input',
   properties: [

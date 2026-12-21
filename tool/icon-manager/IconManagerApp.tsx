@@ -547,7 +547,7 @@ export function IconManagerApp() {
   };
 
   const handleAddTextLayer = () => {
-    const nextTexts: IconText[] = [...parsedSelected.texts, {text: 'A', position: '', fontSize: 18, shiftUp: false}];
+    const nextTexts: IconText[] = [...parsedSelected.texts, {text: 'A', position: '', fontSize: 18, offsetY: 0}];
     updateStructured(parsedSelected.background, nextTexts);
   };
 
@@ -1028,13 +1028,32 @@ export function IconManagerApp() {
                                 }}
                               />
                             </div>
-                            <Checkbox
-                              disabled={disabledEdit}
-                              checked={layer.shiftUp}
-                              onChange={(e) => handleUpdateTextLayer(index, {shiftUp: e.target.checked})}
-                            >
-                              Shift up (^)
-                            </Checkbox>
+                            <div className="im-size-row">
+                              <span style={{fontSize: 11, opacity: 0.65, width: 12}}>Y</span>
+                              <Slider
+                                style={{flex: 1}}
+                                min={-8}
+                                max={8}
+                                step={0.5}
+                                disabled={disabledEdit}
+                                value={layer.offsetY}
+                                onChange={(val: number) => handleUpdateTextLayer(index, {offsetY: val})}
+                              />
+                              <InputNumber
+                                size="small"
+                                min={-16}
+                                max={16}
+                                step={0.5}
+                                disabled={disabledEdit}
+                                value={layer.offsetY}
+                                style={{width: 58}}
+                                onChange={(val) => {
+                                  if (typeof val === 'number' && Number.isFinite(val)) {
+                                    handleUpdateTextLayer(index, {offsetY: val});
+                                  }
+                                }}
+                              />
+                            </div>
                           </div>
                         </div>
                         <div className="im-symbols">

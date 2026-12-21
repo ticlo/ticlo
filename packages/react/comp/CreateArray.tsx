@@ -38,7 +38,7 @@ globalFunctions.addFactory(
   ReactCreateArrayFunction,
   {
     name: 'create-array',
-    icon: '^:[ ]',
+    icon: '-2:[ ]',
     tags: ['react-comp'],
     properties: [
       {

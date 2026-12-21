@@ -28,7 +28,7 @@ export class SplitFunction extends PureFunction {
 globalFunctions.addFactory(SplitFunction, {
   id: 'string:split',
   name: 'split',
-  icon: '15^:s,p',
+  icon: '15-2:s,p',
   properties: [
     {name: 'input', pinned: true, type: 'string'},
     {name: 'separator', type: 'string', placeholder: ','},

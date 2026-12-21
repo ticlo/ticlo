@@ -31,7 +31,7 @@ globalFunctions.addFactory(TableAggregateFunction, {
   id: 'table:aggregate',
   name: 'aggregate',
   category: 'table',
-  icon: '14^:Σ',
+  icon: 'svg:table-frame  11+1:🞥',
   priority: 1,
   recipient: 'input',
   properties: [

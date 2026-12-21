@@ -45,7 +45,7 @@ export class ArrayDistinctFunction extends PureFunction {
 globalFunctions.addFactory(ArrayDistinctFunction, {
   id: 'array:distinct',
   name: 'distinct',
-  icon: '12^:uniq',
+  icon: '12-1:uniq',
   priority: 1,
   recipient: 'input',
   category: 'array',

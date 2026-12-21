@@ -110,7 +110,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'button',
-    icon: '13^:btn',
+    icon: '13-1:btn',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

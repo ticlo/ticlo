@@ -103,7 +103,7 @@ export class GreaterEqualFunction extends PureFunction {
 globalFunctions.addFactory(GreaterEqualFunction, {
   ...descriptor,
   name: 'greater-equal',
-  icon: '^:⩾',
+  icon: '-2:⩾',
 });
 
 export class LessEqualFunction extends PureFunction {
@@ -121,7 +121,7 @@ export class LessEqualFunction extends PureFunction {
 globalFunctions.addFactory(LessEqualFunction, {
   ...descriptor,
   name: 'less-equal',
-  icon: '^:⩽',
+  icon: '-2:⩽',
 });
 
 export class WithinRangeFunction extends PureFunction {
@@ -140,7 +140,7 @@ export class WithinRangeFunction extends PureFunction {
 globalFunctions.addFactory(WithinRangeFunction, {
   ...descriptor,
   name: 'within-range',
-  icon: '^:[ , ]',
+  icon: '-2:[ , ]',
   properties: [
     {name: 'input', type: 'number', pinned: true},
     {name: 'min', type: 'number', pinned: true},
@@ -166,7 +166,7 @@ export class WithinIntervalFunction extends PureFunction {
 globalFunctions.addFactory(WithinIntervalFunction, {
   ...descriptor,
   name: 'within-interval',
-  icon: '^:[ , )',
+  icon: '-2:[ , )',
   properties: [
     {name: 'input', type: 'number', pinned: true},
     {name: 'min', type: 'number', pinned: true},

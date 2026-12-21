@@ -121,7 +121,7 @@ globalFunctions.addFactory(TablePivotFunction, {
   id: 'table:pivot',
   name: 'pivot',
   category: 'table',
-  icon: '12^:piv',
+  icon: 'svg:table-frame  16+3:↱',
   priority: 1,
   recipient: 'input',
   properties: [

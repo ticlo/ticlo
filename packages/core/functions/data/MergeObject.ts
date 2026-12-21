@@ -57,7 +57,7 @@ globalFunctions.addFactory(MergeObjectFunction, {
   id: 'data:merge-object',
   name: 'merge-object',
   category: 'data',
-  icon: '12^:{+}',
+  icon: '12-1:{+}',
   priority: 1,
   recipient: '0',
   properties: [

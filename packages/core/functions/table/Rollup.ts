@@ -319,7 +319,7 @@ globalFunctions.addFactory(TableRollupFunction, {
   id: 'table:rollup',
   name: 'rollup',
   category: 'table',
-  icon: 'svg:clock',
+  icon: 'svg:table-frame  10+2:Σ',
   priority: 1,
   recipient: 'input',
   properties: [

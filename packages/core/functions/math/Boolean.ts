@@ -16,7 +16,7 @@ export class AndFunction extends PureFunction {
 
 globalFunctions.addFactory(AndFunction, {
   name: 'and',
-  icon: '12^:and',
+  icon: '12-1:and',
   properties: [
     {
       name: '',
@@ -44,7 +44,7 @@ export class OrFunction extends PureFunction {
 
 globalFunctions.addFactory(OrFunction, {
   name: 'or',
-  icon: '15^:or',
+  icon: '15-2:or',
   properties: [
     {
       name: '',
@@ -73,7 +73,7 @@ export class XorFunction extends PureFunction {
 
 globalFunctions.addFactory(XorFunction, {
   name: 'xor',
-  icon: '13^:xor',
+  icon: '13-1:xor',
   properties: [
     {
       name: '',

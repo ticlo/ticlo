@@ -45,7 +45,7 @@ globalFunctions.addFactory(MathScaleFunction, {
   id: 'math:scale',
   name: 'scale',
   category: 'math',
-  icon: '11^:map',
+  icon: '11-1:map',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'number', pinned: true},

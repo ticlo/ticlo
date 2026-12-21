@@ -182,7 +182,7 @@ globalFunctions.addFactory(TableParseCsvFunction, {
   id: 'table:parse-csv',
   name: 'parse-csv',
   category: 'table',
-  icon: 'svg:file-csv',
+  icon: 'svg:table-frame  9+1:csv',
   priority: 1,
   recipient: 'input',
   properties: [

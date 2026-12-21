@@ -17,7 +17,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'array',
   name: 'array',
-  icon: '^:[ ]',
+  icon: '-2:[ ]',
   color: '4af',
 });
 
@@ -31,7 +31,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'script',
   name: 'script',
-  icon: '^:{ }',
+  icon: '-2:{ }',
   color: '1bb',
 });
 

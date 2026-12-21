@@ -35,7 +35,7 @@ globalFunctions.addFactory(StringPadFunction, {
   id: 'string:pad',
   name: 'pad',
   category: 'string',
-  icon: '12^:pad',
+  icon: '12-1:pad',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'any', types: ['string', 'number'], pinned: true},

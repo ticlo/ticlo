@@ -152,7 +152,7 @@ export class PowerFunction extends PureFunction {
 globalFunctions.addFactory(PowerFunction, {
   ...descriptor2,
   name: 'power',
-  icon: '^:x  r12:^',
+  icon: '-2:x  r12:^',
 });
 
 export class RoundFunction extends PureFunction {
@@ -191,7 +191,7 @@ export class CeilFunction extends PureFunction {
 globalFunctions.addFactory(CeilFunction, {
   ...descriptor1,
   name: 'ceil',
-  icon: '15^:⌈x⌉',
+  icon: '15-2:⌈x⌉',
 });
 
 export class AbsFunction extends PureFunction {
@@ -204,7 +204,7 @@ export class AbsFunction extends PureFunction {
 globalFunctions.addFactory(AbsFunction, {
   ...descriptor1,
   name: 'abs',
-  icon: '14^:|x|',
+  icon: '14-1:|x|',
 });
 
 export class ClampFunction extends PureFunction {
@@ -222,7 +222,7 @@ export class ClampFunction extends PureFunction {
 
 globalFunctions.addFactory(ClampFunction, {
   name: 'clamp',
-  icon: '^:[x]',
+  icon: '-2:[x]',
   properties: [
     {name: 'input', type: 'number', pinned: true},
     {name: 'min', type: 'number', pinned: true},
@@ -253,7 +253,7 @@ export class MinFunction extends PureFunction {
 globalFunctions.addFactory(MinFunction, {
   ...descriptorN,
   name: 'min',
-  icon: '11^:min',
+  icon: '11-1:min',
 });
 
 export class MaxFunction extends PureFunction {
@@ -275,5 +275,5 @@ export class MaxFunction extends PureFunction {
 globalFunctions.addFactory(MaxFunction, {
   ...descriptorN,
   name: 'max',
-  icon: '11^:max',
+  icon: '11-1:max',
 });

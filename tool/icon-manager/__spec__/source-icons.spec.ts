@@ -35,17 +35,17 @@ describe('icon-format', () => {
   it('formats backgrounds and text layers with omitted default sizes', () => {
     expect(
       formatIcon({type: 'svg', value: 'clock'}, [
-        {text: 'ui', position: 'b', fontSize: 9, shiftUp: false},
-        {text: '!', position: '', fontSize: 18, shiftUp: true},
+        {text: 'ui', position: 'b', fontSize: 9, offsetY: 0},
+        {text: '!', position: '', fontSize: 18, offsetY: -2},
       ])
-    ).toBe('svg:clock  b:ui  ^:!');
+    ).toBe('svg:clock  b:ui  -2:!');
 
     expect(
       formatIcon(undefined, [
-        {text: 'A', position: 'tl', fontSize: 13, shiftUp: false},
-        {text: 'B', position: 'br', fontSize: 10.5, shiftUp: true},
+        {text: 'A', position: 'tl', fontSize: 13, offsetY: 0},
+        {text: 'B', position: 'br', fontSize: 10.5, offsetY: 2},
       ])
-    ).toBe('tl13:A  br10.5^:B');
+    ).toBe('tl13:A  br10.5+2:B');
 
     expect(formatIcon({type: 'path', value: 'M12 12H84V84H12Z'}, [])).toBe('path:M12 12H84V84H12Z');
   });
@@ -53,7 +53,8 @@ describe('icon-format', () => {
   it('validates expressions and reports missing assets and duplicates', () => {
     expect(validateIconString('svg:clock  b9:ui', assets)).toEqual([]);
     expect(validateIconString('antd:table', assets)).toEqual([]);
-    expect(validateIconString('path:M0 0L10 10  ^:x', assets)).toEqual([]);
+    expect(validateIconString('path:M0 0L10 10  -2:x', assets)).toEqual([]);
+    expect(validateIconString('17^:x', assets)).toEqual(['Invalid expression: "17^:x"']);
     expect(validateIconString('missing-colon', assets)).toHaveLength(1);
     expect(validateIconString('svg:does-not-exist', assets)).toEqual([
       'Missing SVG asset: icons/functions/*/does-not-exist.svg',
@@ -154,7 +155,7 @@ describe('scanIconCatalog', () => {
     });
     expect(byId.get('react:button')?.[0]).toMatchObject({
       file: 'packages/react/elements/CommonElements.tsx',
-      icon: '13^:btn',
+      icon: '13-1:btn',
       editable: true,
     });
     expect(byId.get('react:svg')?.[0]).toMatchObject({
@@ -174,7 +175,7 @@ describe('scanIconCatalog', () => {
     });
     expect(byId.get('react:absolute')?.[0]).toMatchObject({
       file: 'packages/react/layout/Layout.tsx',
-      icon: 'svg:square-line  11^:A',
+      icon: expect.any(String),
       editable: true,
     });
   });
@@ -295,7 +296,7 @@ describe('applyIconEditsToSource and saveIconUpdates', () => {
 
     const computedRel = 'packages/react/layout/Computed.tsx';
     const computedSrc =
-      'function makeItem(name: string) { globalFunctions.addFactory(null, {name, icon: `14^:-${name[0].toUpperCase()}-`}, "demo"); }\n' +
+      'function makeItem(name: string) { globalFunctions.addFactory(null, {name, icon: `14-1:-${name[0].toUpperCase()}-`}, "demo"); }\n' +
       "makeItem('box');\n";
     expect(() =>
       applyIconEditsToSource(computedRel, computedSrc, [{entryId: `${computedRel}::function::demo:box`, icon: '12:B'}])

@@ -11,7 +11,7 @@ export class CreateArrayFunction extends PureFunction {
 
 globalFunctions.addFactory(CreateArrayFunction, {
   name: 'create-array',
-  icon: '^:[ ]',
+  icon: '-2:[ ]',
   properties: [
     {
       name: '',

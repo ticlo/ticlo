@@ -43,7 +43,7 @@ globalFunctions.addFactory(StringTransformFunction, {
   id: 'string:transform',
   name: 'transform',
   category: 'string',
-  icon: '13^:Aa',
+  icon: '13-1:Aa',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'string', pinned: true},

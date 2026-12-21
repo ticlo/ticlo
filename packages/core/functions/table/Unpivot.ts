@@ -106,7 +106,7 @@ globalFunctions.addFactory(TableUnpivotFunction, {
   id: 'table:unpivot',
   name: 'unpivot',
   category: 'table',
-  icon: '12^:unp',
+  icon: 'svg:table-frame  16-2:↲',
   priority: 1,
   recipient: 'input',
   properties: [

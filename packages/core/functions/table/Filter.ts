@@ -94,7 +94,7 @@ globalFunctions.addFactory(TableFilterFunction, {
   id: 'table:filter',
   name: 'filter',
   category: 'table',
-  icon: 'svg:filter',
+  icon: 'svg:table-frame  10+2:▽',
   priority: 1,
   recipient: 'input',
   properties: [

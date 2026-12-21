@@ -221,7 +221,7 @@ globalFunctions.addFactory(TableRenameColumnsFunction, {
   id: 'table:rename-columns',
   name: 'rename-columns',
   category: 'table',
-  icon: '9^:a/b',
+  icon: 'svg:table-frame  8+1.5:a/b',
   priority: 1,
   recipient: 'input',
   properties: [

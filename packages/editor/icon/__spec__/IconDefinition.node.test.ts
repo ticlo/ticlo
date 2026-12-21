@@ -4,39 +4,39 @@ import {parseIcon, pathBackground, svgBackground} from '../IconDefinition.ts';
 describe('function icon definitions', () => {
   it('parses positioned text, explicit sizes and literal colons', () => {
     expect(parseIcon('tl13:a  b:two words  :http://example').texts).toEqual([
-      {position: 'tl', fontSize: 13, text: 'a', shiftUp: false},
-      {position: 'b', fontSize: 9, text: 'two words', shiftUp: false},
-      {position: '', fontSize: 18, text: 'http://example', shiftUp: false},
+      {position: 'tl', fontSize: 13, text: 'a', offsetY: 0},
+      {position: 'b', fontSize: 9, text: 'two words', offsetY: 0},
+      {position: '', fontSize: 18, text: 'http://example', offsetY: 0},
     ]);
     expect(parseIcon('8:long text stays intact').texts).toEqual([
-      {position: '', fontSize: 8, text: 'long text stays intact', shiftUp: false},
+      {position: '', fontSize: 8, text: 'long text stays intact', offsetY: 0},
     ]);
   });
 
   it.each(['l', 't', 'r', 'b', 'tl', 'tr', 'bl', 'br'])('accepts position %s', (position) => {
-    expect(parseIcon(`${position}:x`).texts).toEqual([{position, fontSize: 9, text: 'x', shiftUp: false}]);
+    expect(parseIcon(`${position}:x`).texts).toEqual([{position, fontSize: 9, text: 'x', offsetY: 0}]);
   });
 
   it.each(['lt', 'rt', 'lb', 'rb'])('rejects reversed position %s', (position) => {
     expect(parseIcon(`${position}:x  ${position}13:y`).texts).toEqual([]);
   });
 
-  it('parses the upward-shift marker independently for each text layer', () => {
-    expect(parseIcon('17^:[ ]  ^:x^  br9.5^:b  :A').texts).toEqual([
-      {position: '', fontSize: 17, text: '[ ]', shiftUp: true},
-      {position: '', fontSize: 18, text: 'x^', shiftUp: true},
-      {position: 'br', fontSize: 9.5, text: 'b', shiftUp: true},
-      {position: '', fontSize: 18, text: 'A', shiftUp: false},
+  it('parses vertical pixel offsets independently for each text layer', () => {
+    expect(parseIcon('17-2:[ ]  +2:x^  br9.5-1.5:b  -0:A').texts).toEqual([
+      {position: '', fontSize: 17, text: '[ ]', offsetY: -2},
+      {position: '', fontSize: 18, text: 'x^', offsetY: 2},
+      {position: 'br', fontSize: 9.5, text: 'b', offsetY: -1.5},
+      {position: '', fontSize: 18, text: 'A', offsetY: 0},
     ]);
-    expect(parseIcon('^17:a  17^^:b  br^9:c  svg^:clock').texts).toEqual([]);
+    expect(parseIcon('17^:a  ^:b  -17-2:c  17++2:d  17+-2:e  svg+1:clock').texts).toEqual([]);
   });
 
   it('uses the first background and keeps text before and after it', () => {
     expect(parseIcon('t:A  svg:clock  path:M0 0L96 96Z  b:B')).toEqual({
       background: {type: 'svg', value: 'clock'},
       texts: [
-        {position: 't', fontSize: 9, text: 'A', shiftUp: false},
-        {position: 'b', fontSize: 9, text: 'B', shiftUp: false},
+        {position: 't', fontSize: 9, text: 'A', offsetY: 0},
+        {position: 'b', fontSize: 9, text: 'B', offsetY: 0},
       ],
     });
     expect(parseIcon('path:M0 0L96 96Z  svg:clock').background).toEqual({type: 'path', value: 'M0 0L96 96Z'});
@@ -45,7 +45,7 @@ describe('function icon definitions', () => {
   it('parses antd icons', () => {
     expect(parseIcon('antd:ant-design  :UI')).toEqual({
       background: {type: 'antd', value: 'ant-design'},
-      texts: [{position: '', fontSize: 18, text: 'UI', shiftUp: false}],
+      texts: [{position: '', fontSize: 18, text: 'UI', offsetY: 0}],
     });
     expect(parseIcon('antd:../bad')).toEqual({background: undefined, texts: []});
   });
@@ -53,7 +53,7 @@ describe('function icon definitions', () => {
   it('ignores invalid expressions and unsafe asset names', () => {
     expect(parseIcon('svg:../clock  unknown:a  lr:b  tb:c  tt:d  0:e  :\t  :valid')).toEqual({
       background: undefined,
-      texts: [{position: '', fontSize: 18, text: 'valid', shiftUp: false}],
+      texts: [{position: '', fontSize: 18, text: 'valid', offsetY: 0}],
     });
     expect(parseIcon(undefined)).toEqual({background: undefined, texts: []});
   });

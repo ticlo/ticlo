@@ -37,7 +37,7 @@ globalFunctions.addFactory(TableInfoFunction, {
   id: 'table:info',
   name: 'info',
   category: 'table',
-  icon: 'svg:circle-info',
+  icon: 'svg:table-frame  10+2:I',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'table', pinned: true},

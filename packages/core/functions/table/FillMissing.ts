@@ -74,7 +74,7 @@ globalFunctions.addFactory(TableFillMissingFunction, {
   id: 'table:fill-missing',
   name: 'fill-missing',
   category: 'table',
-  icon: '12^:fill',
+  icon: 'svg:table-frame  13-2:...',
   priority: 1,
   recipient: 'input',
   properties: [

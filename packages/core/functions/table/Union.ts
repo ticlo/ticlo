@@ -115,7 +115,7 @@ globalFunctions.addFactory(TableUnionFunction, {
   id: 'table:union',
   name: 'union',
   category: 'table',
-  icon: '14^:∪',
+  icon: 'svg:table-frame  11+1:U',
   priority: 1,
   recipient: '0',
   properties: [

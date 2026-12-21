@@ -87,7 +87,7 @@ globalFunctions.addFactory(DataGetFunction, {
   id: 'data:get',
   name: 'get',
   category: 'data',
-  icon: '12^:a.b',
+  icon: '12-1:a.b',
   recipient: 'input',
   properties: [
     {name: 'input', type: 'any', types: ['object', 'array'], pinned: true},

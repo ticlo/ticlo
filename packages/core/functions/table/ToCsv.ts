@@ -67,7 +67,7 @@ globalFunctions.addFactory(TableToCsvFunction, {
   id: 'table:to-csv',
   name: 'to-csv',
   category: 'table',
-  icon: 'svg:file-export',
+  icon: '13-1:csv',
   priority: 1,
   recipient: 'input',
   properties: [

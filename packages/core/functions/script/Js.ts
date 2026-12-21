@@ -131,7 +131,7 @@ export class JsFunction extends BaseFunction<Block> {
 
 globalFunctions.addFactory(JsFunction, {
   name: 'js',
-  icon: '^:js',
+  icon: '-2:js',
   priority: 1,
   properties: [
     {

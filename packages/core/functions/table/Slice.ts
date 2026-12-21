@@ -60,7 +60,7 @@ globalFunctions.addFactory(TableSliceFunction, {
   id: 'table:slice',
   name: 'slice',
   category: 'table',
-  icon: 'svg:scissors',
+  icon: 'svg:table-frame  10+1:✂',
   priority: 1,
   recipient: 'input',
   properties: [

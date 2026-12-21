@@ -31,13 +31,13 @@ export function TIcon({icon, style}: Props) {
           <AntdIcon style={staticIconStyle} />
         </span>
       ) : null}
-      {texts.map(({text, position, fontSize, shiftUp}, index) => (
+      {texts.map(({text, position, fontSize, offsetY}, index) => (
         <span
           key={index}
           className="tico-txt"
           style={{
             fontSize,
-            transform: shiftUp ? 'translateY(-0.1em)' : undefined,
+            transform: offsetY ? `translateY(${offsetY}px)` : undefined,
             justifyContent: position.includes('l') ? 'flex-start' : position.includes('r') ? 'flex-end' : 'center',
             alignItems: position.includes('t') ? 'flex-start' : position.includes('b') ? 'flex-end' : 'center',
           }}

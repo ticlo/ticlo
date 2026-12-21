@@ -42,7 +42,7 @@ globalFunctions.addFactory(TableColumnValuesFunction, {
   id: 'table:column-values',
   name: 'column-values',
   category: 'table',
-  icon: '13^:[c]',
+  icon: 'svg:table-frame  11:c',
   priority: 1,
   recipient: 'input',
   properties: [

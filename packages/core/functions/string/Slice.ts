@@ -46,7 +46,7 @@ export class SubstrFunction extends PureFunction {
 globalFunctions.addFactory(SubstrFunction, {
   id: 'string:substr',
   name: 'substr',
-  icon: '13^:sub',
+  icon: '13-1:sub',
   properties: [
     {name: 'input', pinned: true, type: 'string'},
     {name: 'start', pinned: true, type: 'number', default: 0},

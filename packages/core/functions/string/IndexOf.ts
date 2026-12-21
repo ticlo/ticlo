@@ -18,7 +18,7 @@ export class StringIndexOfFunction extends PureFunction {
 globalFunctions.addFactory(StringIndexOfFunction, {
   id: 'string:index-of',
   name: 'index-of',
-  icon: '14^:idx',
+  icon: '14-1:idx',
   properties: [
     {name: 'input', pinned: true, type: 'string'},
     {name: 'search', pinned: true, type: 'string'},

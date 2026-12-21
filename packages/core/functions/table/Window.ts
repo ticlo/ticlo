@@ -112,7 +112,7 @@ globalFunctions.addFactory(TableWindowFunction, {
   id: 'table:window',
   name: 'window',
   category: 'table',
-  icon: '12^:win',
+  icon: 'svg:table-frame  14:|',
   priority: 1,
   recipient: 'input',
   properties: [

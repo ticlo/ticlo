@@ -53,7 +53,7 @@ globalFunctions.addFactory(StringTemplateFunction, {
   id: 'string:template',
   name: 'template',
   category: 'string',
-  icon: '13^:{{}}',
+  icon: '13-1:{{}}',
   recipient: 'template',
   properties: [
     {name: 'template', type: 'string', pinned: true},

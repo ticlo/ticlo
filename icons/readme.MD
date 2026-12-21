@@ -1,9 +1,10 @@
 ## Icons
 
 `functions/` contains the SVG backgrounds used by function icons and drag feedback,
-organized by source under `functions/fontawesome/` and `functions/remixicon/`.
-Each source directory includes its own `LICENSE` file so individual SVGs stay free
-of license comments.
+organized by source under `functions/fontawesome/`, `functions/remixicon/`, and
+`functions/custom/` (Ticlo-authored assets).
+Each third-party source directory includes its own `LICENSE` file so individual SVGs
+stay free of license comments.
 `files/` contains custom file icons, matching Ant Design's file outline and using
 `currentColor`. Run `pnpm build-icons` after editing SVGs; see
 [icon assets](../docs/function-icons.md#svg-backgrounds).

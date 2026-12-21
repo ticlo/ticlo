@@ -175,7 +175,7 @@ globalFunctions.addFactory(TableRecorderFunction, {
   id: 'table:recorder',
   name: 'recorder',
   category: 'table',
-  icon: 'svg:circle-dot',
+  icon: 'svg:table-frame  11+1:●',
   mode: 'onLoad',
   priority: 1,
   properties: [

@@ -33,7 +33,7 @@ export class ArrayWindowFunction extends PureFunction {
 globalFunctions.addFactory(ArrayWindowFunction, {
   id: 'array:window',
   name: 'window',
-  icon: '12^:win',
+  icon: '22-1:◫',
   priority: 1,
   recipient: 'input',
   category: 'array',

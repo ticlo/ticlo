@@ -240,7 +240,7 @@ globalFunctions.addFactory(TableJoinFunction, {
   id: 'table:join',
   name: 'join',
   category: 'table',
-  icon: '12^:⋈',
+  icon: 'svg:table-frame  13+2:⚯',
   priority: 1,
   recipient: 'input1',
   properties: [
