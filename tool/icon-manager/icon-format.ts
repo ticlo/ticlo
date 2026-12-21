@@ -49,7 +49,7 @@ export function validateIconString(icon: string, assets: IconAssets): string[] {
         if (!/^[\w-]+$/.test(value)) {
           issues.push(`Invalid SVG icon name: "${value}"`);
         } else if (!assets.svgIcons.includes(value)) {
-          issues.push(`Missing SVG asset: icons/functions/${value}.svg`);
+          issues.push(`Missing SVG asset: icons/functions/*/${value}.svg`);
         }
       } else if (prefix === 'antd') {
         if (!/^[\w-]+$/.test(value)) {

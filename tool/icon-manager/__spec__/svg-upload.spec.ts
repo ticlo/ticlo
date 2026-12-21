@@ -2,13 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {
-  FONT_AWESOME_COMMENT,
-  REMIX_ICON_COMMENT,
-  detectSvgSource,
-  normalizeUploadedSvg,
-  validateSvgName,
-} from '../svg-normalize.ts';
+import {detectSvgSource, normalizeUploadedSvg, validateSvgName} from '../svg-normalize.ts';
 import {saveUploadedSvg} from '../svg-upload.ts';
 
 describe('svg-normalize', () => {
@@ -30,31 +24,25 @@ describe('svg-normalize', () => {
     expect(validateSvgName('-leading-hyphen')).toBeTruthy();
   });
 
-  it('normalizes Font Awesome SVGs without existing fill or comment', () => {
+  it('normalizes Font Awesome SVGs without embedding license comments', () => {
     const out = normalizeUploadedSvg('<svg viewBox="0 0 512 512"><path d="M1 1"/></svg>', 'fontawesome');
     expect(out).toBe(
-      `<svg fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${FONT_AWESOME_COMMENT}<path d="M1 1"/></svg>`
+      '<svg fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M1 1"/></svg>'
     );
+    expect(out).not.toContain('<!--');
   });
 
-  it('preserves existing Font Awesome license comment instead of duplicating', () => {
-    const existing = '<!--! Font Awesome Free 6.3.0 by @fontawesome - CC BY 4.0 -->';
-    const out = normalizeUploadedSvg(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${existing}<path d="M1 1"/></svg>`,
-      'fontawesome'
+  it('strips existing Font Awesome and Remix Icon XML comments', () => {
+    const faRaw =
+      '<!-- leading --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.3.0 by @fontawesome - CC BY 4.0 --><path d="M1 1"/><!-- trailing --></svg><!-- end -->';
+    expect(normalizeUploadedSvg(faRaw, 'fontawesome')).toBe(
+      '<svg fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M1 1"/></svg>'
     );
-    expect(out).toBe(
-      `<svg fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${existing}<path d="M1 1"/></svg>`
-    );
-    expect(out.match(/<!--[\s\S]*?-->/g)).toHaveLength(1);
-  });
 
-  it('normalizes Remix Icon black fill, strips fixed dimensions when viewBox exists, and adds Apache 2.0 comment', () => {
-    const raw =
-      '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="rgba(0, 0, 0, 1)"><path d="M1 1"/></svg>';
-    const out = normalizeUploadedSvg(raw, 'remixicon');
-    expect(out).toBe(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">${REMIX_ICON_COMMENT}<path d="M1 1"/></svg>`
+    const riRaw =
+      '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="rgba(0, 0, 0, 1)"><!-- Remix Icon --><path d="M1 1"/></svg>';
+    expect(normalizeUploadedSvg(riRaw, 'remixicon')).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M1 1"/></svg>'
     );
   });
 
@@ -80,17 +68,18 @@ describe('svg-normalize', () => {
 });
 
 describe('saveUploadedSvg', () => {
-  it('saves normalized SVG, rejects duplicates with 409, and supports overwrite', () => {
+  it('saves into source folders, strips comments, rejects cross-folder duplicates, and moves on overwrite', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ticlo-svg-upload-'));
     try {
       const first = saveUploadedSvg(tmpDir, {
         name: 'upload-test',
         source: 'remixicon',
-        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#000"><path d="M1 1"/></svg>',
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#000"><!-- Remix Icon --><path d="M1 1"/></svg>',
       });
-      expect(first.file).toBe('icons/functions/upload-test.svg');
-      expect(fs.readFileSync(first.absPath, 'utf8')).toContain(REMIX_ICON_COMMENT);
-      expect(fs.readFileSync(first.absPath, 'utf8')).toContain('fill="currentColor"');
+      expect(first.file).toBe('icons/functions/remixicon/upload-test.svg');
+      const firstContent = fs.readFileSync(first.absPath, 'utf8');
+      expect(firstContent).toContain('fill="currentColor"');
+      expect(firstContent).not.toContain('<!--');
 
       let conflictErr: (Error & {statusCode?: number}) | undefined;
       try {
@@ -103,15 +92,18 @@ describe('saveUploadedSvg', () => {
         conflictErr = err as Error & {statusCode?: number};
       }
       expect(conflictErr?.statusCode).toBe(409);
+      expect(conflictErr?.message).toContain('icons/functions/remixicon/upload-test.svg');
 
       const overwritten = saveUploadedSvg(tmpDir, {
         name: 'upload-test',
         source: 'fontawesome',
-        svg: '<svg viewBox="0 0 24 24"><path d="M2 2"/></svg>',
+        svg: '<svg viewBox="0 0 24 24"><!--! Font Awesome --><path d="M2 2"/></svg>',
         overwrite: true,
       });
+      expect(overwritten.file).toBe('icons/functions/fontawesome/upload-test.svg');
+      expect(fs.existsSync(first.absPath)).toBe(false);
       const content = fs.readFileSync(overwritten.absPath, 'utf8');
-      expect(content).toContain(FONT_AWESOME_COMMENT);
+      expect(content).not.toContain('<!--');
       expect(content).toContain('M2 2');
     } finally {
       fs.rmSync(tmpDir, {recursive: true, force: true});

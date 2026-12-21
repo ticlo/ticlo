@@ -59,7 +59,7 @@ globalFunctions.addFactory(
   ReadFileFunction,
   {
     name: 'read',
-    icon: 'svg:file-arrow-down',
+    icon: 'svg:file-download-fill',
     mode: 'onLoad',
     priority: 1,
     configs: defaultConfigs.concat('#cancel'),
@@ -97,7 +97,7 @@ globalFunctions.addFactory(
   ListFilesFunction,
   {
     name: 'list',
-    icon: 'svg:list',
+    icon: 'svg:file-list-fill',
     mode: 'onLoad',
     priority: 1,
     configs: defaultConfigs.concat('#cancel'),
@@ -144,7 +144,7 @@ globalFunctions.addFactory(
   FileInfoFunction,
   {
     name: 'info',
-    icon: 'svg:file',
+    icon: 'svg:file-info-fill',
     mode: 'onLoad',
     priority: 1,
     configs: defaultConfigs.concat('#cancel'),

@@ -41,7 +41,8 @@ path:M12 12H84V84H12Z  :A
 
 ## SVG backgrounds
 
-`svg:clock` uses `icons/functions/clock.svg`. The curated function SVGs are in `icons/functions/`;
+`svg:clock` uses `icons/functions/fontawesome/clock.svg`. The curated function SVGs are organized
+by source under `icons/functions/<source>/` (each with its own `LICENSE` file);
 use the filename without its extension. SVG files retain their own viewBox and
 explicit colors; `currentColor` becomes `white` when generating CSS backgrounds.
 Run `pnpm build-icons` to regenerate `css/icons.css` after changing

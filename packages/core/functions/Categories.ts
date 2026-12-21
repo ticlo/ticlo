@@ -125,7 +125,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'file',
   name: 'file',
-  icon: ':/+',
+  icon: 'svg:file-fill',
   color: '4af',
 });
 
@@ -134,4 +134,12 @@ globalFunctions.addCategory({
   name: 'system',
   icon: '11:SYS',
   color: '4af',
+});
+
+globalFunctions.addCategory({
+  id: 'auth',
+  name: 'auth',
+  icon: 'svg:user-check',
+  color: '4af',
+  libraryId: 'auth',
 });

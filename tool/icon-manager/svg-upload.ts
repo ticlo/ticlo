@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {globSync} from 'glob';
 import {isSvgIconSource, normalizeUploadedSvg, validateSvgName} from './svg-normalize.ts';
 import {type UploadSvgRequest} from './types.ts';
 
@@ -30,21 +31,36 @@ export function saveUploadedSvg(repoRoot: string, req: UploadSvgRequest): SavedS
   }
 
   const svg = normalizeUploadedSvg(req.svg, req.source);
-  const svgDir = path.resolve(repoRoot, 'icons/functions');
-  const absPath = path.resolve(svgDir, `${name}.svg`);
-  if (!absPath.startsWith(svgDir + path.sep)) {
+  const functionsDir = path.resolve(repoRoot, 'icons/functions');
+  const sourceDir = path.resolve(functionsDir, req.source);
+  const absPath = path.resolve(sourceDir, `${name}.svg`);
+  if (!absPath.startsWith(sourceDir + path.sep)) {
     throw new Error('Invalid icon path.');
   }
 
-  fs.mkdirSync(svgDir, {recursive: true});
-  if (fs.existsSync(absPath) && !req.overwrite) {
-    throw createConflictError(`SVG icon "${name}.svg" already exists. Enable overwrite to replace it.`);
+  const existingFiles = globSync('icons/functions/**/*.svg', {cwd: repoRoot, posix: true}).filter(
+    (rel) => path.basename(rel, '.svg') === name
+  );
+  if (existingFiles.length > 0 && !req.overwrite) {
+    throw createConflictError(
+      `SVG icon "${name}" already exists (${existingFiles.join(', ')}). Enable overwrite to replace it.`
+    );
+  }
+
+  fs.mkdirSync(sourceDir, {recursive: true});
+  if (req.overwrite) {
+    for (const rel of existingFiles) {
+      const existingAbs = path.resolve(repoRoot, rel);
+      if (existingAbs !== absPath && fs.existsSync(existingAbs)) {
+        fs.unlinkSync(existingAbs);
+      }
+    }
   }
 
   fs.writeFileSync(absPath, svg, 'utf8');
   return {
     name,
-    file: `icons/functions/${name}.svg`,
+    file: `icons/functions/${req.source}/${name}.svg`,
     absPath,
     svg,
   };

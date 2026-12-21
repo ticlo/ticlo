@@ -56,7 +56,7 @@ describe('icon-format', () => {
     expect(validateIconString('path:M0 0L10 10  ^:x', assets)).toEqual([]);
     expect(validateIconString('missing-colon', assets)).toHaveLength(1);
     expect(validateIconString('svg:does-not-exist', assets)).toEqual([
-      'Missing SVG asset: icons/functions/does-not-exist.svg',
+      'Missing SVG asset: icons/functions/*/does-not-exist.svg',
     ]);
     expect(validateIconString('antd:unregistered', assets)).toEqual(['Unregistered Antd icon: antd:unregistered']);
     expect(validateIconString('svg:clock  antd:table', assets)).toEqual([
@@ -301,8 +301,8 @@ describe('applyIconEditsToSource and saveIconUpdates', () => {
           `globalFunctions.addFactory(null, {\n  name: 'alpha',\n  properties: [],\n}, 'demo');\n`,
         'utf8'
       );
-      fs.mkdirSync(path.join(tmpDir, 'icons/functions'), {recursive: true});
-      fs.writeFileSync(path.join(tmpDir, 'icons/functions/clock.svg'), '<svg/>', 'utf8');
+      fs.mkdirSync(path.join(tmpDir, 'icons/functions/fontawesome'), {recursive: true});
+      fs.writeFileSync(path.join(tmpDir, 'icons/functions/fontawesome/clock.svg'), '<svg/>', 'utf8');
 
       const res = saveIconUpdates(tmpDir, [
         {entryId: `${targetRel}::category::demo:`, icon: 'svg:clock'},

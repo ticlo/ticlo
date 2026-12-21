@@ -19,7 +19,7 @@ import {parseIcon, svgBackground, type IconBackground, type IconText} from '@tic
 import {TIcon} from '@ticlo/editor/icon/Icon.tsx';
 import {darkTheme, theme} from '@ticlo/editor/style/theme.ts';
 import {formatIcon, validateIconString} from './icon-format.ts';
-import {detectSvgSource, getSvgSourceComment, normalizeUploadedSvg, validateSvgName} from './svg-normalize.ts';
+import {detectSvgSource, normalizeUploadedSvg, validateSvgName} from './svg-normalize.ts';
 import {
   type IconAssets,
   type IconCatalogResponse,
@@ -1075,7 +1075,9 @@ export function IconManagerApp() {
               <div className="im-upload-label">
                 <span>Icon Name</span>
                 {uploadNameTrimmed ? (
-                  <span style={{fontWeight: 400, opacity: 0.7}}>icons/functions/{uploadNameTrimmed}.svg</span>
+                  <span style={{fontWeight: 400, opacity: 0.7}}>
+                    icons/functions/{uploadSource ?? '<source>'}/{uploadNameTrimmed}.svg
+                  </span>
                 ) : null}
               </div>
               <Input
@@ -1168,8 +1170,8 @@ export function IconManagerApp() {
                 />
                 <div className="im-upload-license">
                   {uploadSource
-                    ? getSvgSourceComment(uploadSource)
-                    : 'Select Font Awesome or Remix Icon to embed the appropriate license comment.'}
+                    ? `Saved to icons/functions/${uploadSource}/${uploadNameTrimmed || '<name>'}.svg (comments stripped; license in icons/functions/${uploadSource}/LICENSE).`
+                    : 'Select Font Awesome or Remix Icon to choose the destination folder and license.'}
                 </div>
               </div>
             ) : null}

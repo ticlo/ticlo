@@ -72,7 +72,7 @@ globalFunctions.addFactory(
   WriteFileFunction,
   {
     name: 'write',
-    icon: 'svg:file-arrow-up',
+    icon: 'svg:file-upload-fill',
     mode: 'onCall',
     priority: 2,
     configs: defaultConfigs.concat('#cancel'),
@@ -98,7 +98,7 @@ globalFunctions.addFactory(
   MkdirFunction,
   {
     name: 'mkdir',
-    icon: 'svg:folder',
+    icon: 'svg:folder-add-fill',
     mode: 'onCall',
     priority: 2,
     configs: defaultConfigs.concat('#cancel'),
@@ -122,7 +122,7 @@ globalFunctions.addFactory(
   DeleteFileFunction,
   {
     name: 'delete',
-    icon: 'svg:file',
+    icon: 'svg:file-reduce-fill',
     mode: 'onCall',
     priority: 3,
     configs: defaultConfigs.concat('#cancel'),
@@ -160,7 +160,7 @@ globalFunctions.addFactory(
   CopyFileFunction,
   {
     name: 'copy',
-    icon: 'svg:file',
+    icon: 'svg:file-copy-fill',
     mode: 'onCall',
     priority: 2,
     configs: defaultConfigs.concat('#cancel'),
@@ -180,7 +180,7 @@ globalFunctions.addFactory(
   MoveFileFunction,
   {
     name: 'move',
-    icon: 'svg:file',
+    icon: 'svg:file-transfer-fill',
     mode: 'onCall',
     priority: 3,
     configs: defaultConfigs.concat('#cancel'),
@@ -207,7 +207,7 @@ globalFunctions.addFactory(
   RenameFileFunction,
   {
     name: 'rename',
-    icon: 'svg:file',
+    icon: 'svg:file-edit-fill',
     mode: 'onCall',
     priority: 3,
     configs: defaultConfigs.concat('#cancel'),

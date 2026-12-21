@@ -1,16 +1,6 @@
 import {type SvgIconSource} from './types.ts';
 
-export const FONT_AWESOME_COMMENT =
-  '<!--! Font Awesome Free by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0) -->';
-
-export const REMIX_ICON_COMMENT =
-  '<!--! Remix Icon - https://remixicon.com License - https://github.com/Remix-Design/RemixIcon/blob/master/License (Apache License 2.0) -->';
-
 export const SVG_NAME_REGEX = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
-
-export function getSvgSourceComment(source: SvgIconSource): string {
-  return source === 'fontawesome' ? FONT_AWESOME_COMMENT : REMIX_ICON_COMMENT;
-}
 
 export function isSvgIconSource(value: unknown): value is SvgIconSource {
   return value === 'fontawesome' || value === 'remixicon';
@@ -48,6 +38,7 @@ export function normalizeUploadedSvg(rawSvg: string, source: SvgIconSource): str
   }
 
   let cleaned = rawSvg.replace(/^\uFEFF/, '').trim();
+  cleaned = cleaned.replace(/<!--[\s\S]*?-->/g, '').trim();
   cleaned = cleaned.replace(/^(?:<\?xml[\s\S]*?\?>\s*|<!DOCTYPE[\s\S]*?>\s*)+/i, '').trim();
 
   const match = /^<svg\b([^>]*)>([\s\S]*)<\/svg>$/i.exec(cleaned);
@@ -69,7 +60,7 @@ export function normalizeUploadedSvg(rawSvg: string, source: SvgIconSource): str
   }
 
   let attrs = match[1];
-  const inner = match[2];
+  const inner = match[2].trim();
 
   // Ensure xmlns is present
   if (!/\bxmlns\s*=/i.test(attrs)) {
@@ -93,8 +84,5 @@ export function normalizeUploadedSvg(rawSvg: string, source: SvgIconSource): str
     attrs = attrs.replace(/\s+\bheight\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
   }
 
-  const detected = detectSvgSource(cleaned);
-  const licensePrefix = detected === source ? '' : getSvgSourceComment(source);
-
-  return `<svg${attrs}>${licensePrefix}${inner}</svg>`;
+  return `<svg${attrs}>${inner}</svg>`;
 }

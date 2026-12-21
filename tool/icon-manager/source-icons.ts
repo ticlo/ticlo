@@ -741,9 +741,9 @@ function scanAllRawDescriptors(repoRoot: string): RawDescriptor[] {
 }
 
 export function scanAssets(repoRoot: string): IconAssets {
-  const svgIcons = globSync('icons/functions/*.svg', {cwd: repoRoot, posix: true})
-    .map((f) => path.basename(f, '.svg'))
-    .sort();
+  const svgIcons = [
+    ...new Set(globSync('icons/functions/**/*.svg', {cwd: repoRoot, posix: true}).map((f) => path.basename(f, '.svg'))),
+  ].sort();
 
   const antdIcons: string[] = [];
   const antdFile = path.join(repoRoot, 'packages/editor/icon/AntdIcons.ts');
