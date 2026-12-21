@@ -3,7 +3,8 @@ import {simulate} from 'simulate-event';
 import React from 'react';
 import {NodeTree, initEditor} from '../../index.ts';
 import type {Block} from '@ticlo/core';
-import {BlockOrder, Root, globalFunctions} from '@ticlo/core';
+import {BlockOrder, Flow, FlowFolder, Root, globalFunctions} from '@ticlo/core';
+import {ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
 import {destroyLastLocalConnection, makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {removeLastTemplate, loadTemplate, querySingle} from '../../util/test-util.ts';
@@ -273,5 +274,81 @@ describe('editor NodeTree', function () {
     } finally {
       globalFunctions.delete(taggedId);
     }
+  });
+
+  it('distinguishes test-group and assertion status badges in the tree', async function () {
+    await initEditor();
+    class MockTestGroup extends FlowFolder {
+      _createConfig(field: string) {
+        if (field === '#is') return new (ConstTypeConfig('flow:test-group'))(this, field);
+        return super._createConfig(field);
+      }
+    }
+    class MockTestCase extends Flow {
+      _createConfig(field: string) {
+        if (field === '#is') return new (ConstTypeConfig('flow:test-case'))(this, field);
+        return super._createConfig(field);
+      }
+    }
+    const testGroup = Root.instance.addFlowFolder('NodeTree', {
+      createFolder: (_p, prop) => new MockTestGroup(prop._block, null, prop),
+    });
+    const testCase = Root.instance.addFlow(
+      'NodeTree.case1',
+      {
+        '#is': '',
+        'group': {
+          '#is': '',
+          'assert1': {'#is': 'test:assert'},
+        },
+      },
+      {createFlow: (_p, prop) => new MockTestCase(prop._block, null, prop)}
+    );
+    const groupBlock = testCase.getValue('group') as Block;
+    const assertBlock = groupBlock.getValue('assert1') as Block;
+
+    testGroup.getProperty('@b-test').updateValue({state: 'passed', passed: 2, total: 2});
+    testCase.getProperty('@b-test').updateValue({state: 'failed', passed: 1, total: 2});
+    groupBlock.getProperty('@b-test').updateValue({state: 'running', passed: 0, total: 1});
+    assertBlock.getProperty('@b-test').updateValue({state: 'passed'});
+
+    [server, client] = makeLocalConnection(Root.instance);
+
+    const [, div] = loadTemplate(
+      <NodeTree
+        conn={client}
+        basePaths={['NodeTree']}
+        expandPaths={['NodeTree', 'NodeTree.case1', 'NodeTree.case1.group']}
+        style={{width: 600, height: 300}}
+      />,
+      'editor'
+    );
+
+    await shouldHappen(() => getVisibleNodeNames(div).join(',') === 'NodeTree,case1,group,assert1');
+
+    const groupRow = querySingle("//div.ticl-e-tree-node-text[text()='NodeTree']/..", div);
+    const caseRow = querySingle("//div.ticl-e-tree-node-text[text()='case1']/..", div);
+    const innerGroupRow = querySingle("//div.ticl-e-tree-node-text[text()='group']/..", div);
+    const assertRow = querySingle("//div.ticl-e-tree-node-text[text()='assert1']/..", div);
+
+    const groupBadge = await shouldHappen(() =>
+      groupRow.querySelector('.ticl-e-tree-test-status.ticl-e-test-group.ticl-e-test-passed')
+    );
+    expect(groupBadge.querySelector('.ticl-e-test-count')?.textContent).toBe('2/2');
+    expect(groupBadge.getAttribute('title')).toBe('2/2 tests passed');
+
+    const caseBadge = await shouldHappen(() =>
+      caseRow.querySelector('.ticl-e-tree-test-status.ticl-e-test-asserts.ticl-e-test-failed')
+    );
+    expect(caseBadge.querySelector('.ticl-e-test-count')?.textContent).toBe('1/2');
+    expect(caseBadge.getAttribute('title')).toBe('1/2 assertions passed');
+
+    const innerGroupBadge = await shouldHappen(() =>
+      innerGroupRow.querySelector('.ticl-e-tree-test-status.ticl-e-test-asserts.ticl-e-test-running')
+    );
+    expect(innerGroupBadge.querySelector('.ticl-e-test-count')?.textContent).toBe('0/1');
+    expect(innerGroupBadge.getAttribute('title')).toBe('0/1 assertions passed');
+
+    expect(assertRow.querySelector('.ticl-e-tree-test-status')).toBeNull();
   });
 });

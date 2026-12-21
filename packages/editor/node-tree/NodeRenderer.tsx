@@ -2,10 +2,9 @@ import React from 'react';
 
 import {
   BuildOutlined,
-  CheckCircleFilled,
   CheckOutlined,
-  ClockCircleFilled,
-  CloseCircleFilled,
+  ClockCircleOutlined,
+  CloseOutlined,
   DeleteOutlined,
   FileAddOutlined,
   FileTextFilled,
@@ -695,6 +694,7 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     const dynamicStyle = this.styleListener.value;
     const testStatus = isBlockTestStatus(this.testListener.value) ? this.testListener.value : null;
     const isTestBlock = isTestBlockFunctionId(item.functionId);
+    const isTestGroup = item.functionId === 'flow:test-group';
     const displayName = this.nameListener.value;
     const marginLeft = isAncestor ? 0 : item.level * 12;
     let contentClassName = 'ticl-e-tree-node-content';
@@ -810,13 +810,20 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
               {icon}
               {nameNode}
               {testStatus && !item.functionId?.startsWith('test:') ? (
-                <span className={`ticl-e-tree-test-status ticl-e-test-${testStatus.state}`}>
+                <span
+                  className={`ticl-e-tree-test-status ticl-e-test-${isTestGroup ? 'group' : 'asserts'} ticl-e-test-${testStatus.state}`}
+                  title={
+                    testStatus.total != null
+                      ? `${testStatus.passed ?? 0}/${testStatus.total} ${isTestGroup ? 'tests' : 'assertions'} passed`
+                      : testStatus.state
+                  }
+                >
                   {testStatus.state === 'passed' ? (
-                    <CheckCircleFilled />
+                    <CheckOutlined />
                   ) : testStatus.state === 'failed' ? (
-                    <CloseCircleFilled />
+                    <CloseOutlined />
                   ) : (
-                    <ClockCircleFilled />
+                    <ClockCircleOutlined />
                   )}
                   {testStatus.total != null ? (
                     <span className="ticl-e-test-count">
