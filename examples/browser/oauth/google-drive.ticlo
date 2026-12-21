@@ -4,7 +4,7 @@
     "#is": "http:client",
     "url": "https://www.googleapis.com",
     "@b-xyw": [
-      36,
+      132,
       36,
       264
     ],
@@ -43,7 +43,7 @@
       "fields": "user(displayName,emailAddress)"
     },
     "@b-xyw": [
-      372,
+      468,
       204,
       252
     ],
@@ -100,7 +100,7 @@
       },
       "@b-xyw": [
         36,
-        144,
+        156,
         192
       ],
       "@b-p": [
@@ -112,7 +112,7 @@
       "#is": "react:div",
       "~content": "##.##.driveHttpClient.~auth.status",
       "@b-xyw": [
-        36,
+        132,
         276,
         192
       ],
@@ -127,8 +127,8 @@
         "fontWeight": 600
       },
       "@b-xyw": [
-        36,
-        384,
+        132,
+        396,
         192
       ],
       "@b-p": [
@@ -139,7 +139,7 @@
       "#is": "react:div",
       "~content": "##.##.fetchDriveUser.#output.user.emailAddress",
       "@b-xyw": [
-        36,
+        132,
         492,
         192
       ],
@@ -148,7 +148,7 @@
       ]
     },
     "@b-xyw": [
-      696,
+      780,
       36,
       204
     ]

@@ -1,0 +1,134 @@
+{
+  "#is": "",
+  "sum": {
+    "#is": "add",
+    "#mode": "onCall",
+    "0": 1,
+    "1": 1,
+    "@b-p": [
+      "#mode",
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertInitial": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.sum.#output",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      108,
+      215
+    ]
+  },
+  "sendFirst": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertInitial.#emit",
+    "~input0": "##.sum.#call",
+    "~target0": "##.assertInitial.#emit",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertInitial"
+  },
+  "assertFirst": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.sendFirst.#emit",
+    "~actual0": "##.sum.#output",
+    "expect0": 2,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "sendFirst"
+  },
+  "startNextRound": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertFirst.#emit",
+    "~input0": "##.sum.0",
+    "target0": 2,
+    "async": true,
+    "@b-p": [
+      "input0",
+      "target0",
+      "async"
+    ],
+    "@b-xyw": "assertFirst"
+  },
+  "sendFresh": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.startNextRound.#emit",
+    "~input0": "##.sum.#call",
+    "~target0": "##.startNextRound.#emit",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "startNextRound"
+  },
+  "assertFresh": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.sendFresh.#emit",
+    "~actual0": "##.sum.#output",
+    "expect0": 3,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "sendFresh"
+  },
+  "replayFirst": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertFresh.#emit",
+    "[]": 2,
+    "~input0": "##.sum.0",
+    "target0": 3,
+    "~input1": "##.sum.#call",
+    "~target1": "##.assertInitial.#emit",
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertFresh"
+  },
+  "assertIgnored": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.replayFirst.#emit",
+    "[]": 3,
+    "~actual0": "##.sum.#output",
+    "expect0": 3,
+    "~actual1": "##.sum.#call.loopId",
+    "~expect1": "##.assertInitial.#emit.loopId",
+    "~actual2": "##.sum.0",
+    "expect2": 3,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": "replayFirst"
+  }
+}

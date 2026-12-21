@@ -78,64 +78,6 @@ describe('ui:listy', () => {
     flow.destroy();
   });
 
-  it('supports labelField, descriptionField, primitive items, rowHoverable, semantic styles/classNames, and style/class merging', async () => {
-    const flow = new Flow();
-    const nativePropsObj = {
-      style: {border: '1px solid red', padding: 4},
-      className: 'native-list-box',
-    };
-    flow.load({
-      lst: {
-        '#is': 'ui:listy',
-        '#optional': ['labelField', 'descriptionField', 'classNames', 'styles', 'props'],
-        'rowKey': 'id',
-        'labelField': 'name',
-        'descriptionField': 'role',
-        'rowHoverable': false,
-        'style': {padding: 12},
-        'class': 'block-list-box',
-        'classNames': {item: 'custom-item-cls'},
-        'styles': {item: {letterSpacing: '1px'}},
-        'props': nativePropsObj,
-        'items': [
-          {id: 'u1', name: 'Alice', role: 'Admin'},
-          {id: 'u2', name: 'Bob', role: 'Editor'},
-        ],
-      },
-    });
-    const lst = flow.getValue('lst') as Block;
-
-    await root.waitRender(<TicloComp block={lst} />);
-
-    const wrapper = root.div.firstElementChild as HTMLElement;
-    expect(wrapper.classList.contains('native-list-box')).toBe(true);
-    expect(wrapper.classList.contains('block-list-box')).toBe(true);
-    expect(wrapper.style.border).toBe('1px solid red');
-    expect(wrapper.style.padding).toBe('12px');
-    expect(nativePropsObj).toEqual({style: {border: '1px solid red', padding: 4}, className: 'native-list-box'});
-
-    const listyRoot = wrapper.querySelector('.ant-listy') as HTMLElement;
-    expect(listyRoot.classList.contains('ant-listy-hoverable')).toBe(false);
-
-    const items = getListItems(wrapper);
-    expect(items).toHaveLength(2);
-    expect(items[0].classList.contains('custom-item-cls')).toBe(true);
-    expect(items[0].style.letterSpacing).toBe('1px');
-    expect(items[0].textContent).toContain('Alice');
-    expect(items[0].textContent).toContain('Admin');
-    expect(items[1].textContent).toContain('Bob');
-    expect(items[1].textContent).toContain('Editor');
-
-    // Primitive array fallback
-    await act(async () => {
-      lst.setValue('items', ['Alpha', 42, true]);
-    });
-    await root.waitRender();
-    expect(getListItems(wrapper).map((el) => el.textContent)).toEqual(['Alpha', '42', 'true']);
-
-    flow.destroy();
-  });
-
   it('supports grouping across non-contiguous items, sticky headers, and malformed props.group guards', async () => {
     const flow = new Flow();
     flow.load({

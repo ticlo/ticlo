@@ -72,7 +72,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'avatar',
-    icon: 'antd:user',
+    icon: 'svg:user',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -142,7 +142,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'avatar-group',
-    icon: 'antd:user',
+    icon: 'svg:user',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

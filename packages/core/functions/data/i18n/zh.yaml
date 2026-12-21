@@ -7,11 +7,6 @@
   target:
     '@name': 目标
 
-hub:
-  '@name': 汇总 # translated from: Hub
-  default:
-    '@name': 默认值 # translated from: Default
-
 counter:
   '@name': 计数器 # translated from: Counter
   '@keywords': count,increment,计数,递增
@@ -24,3 +19,44 @@ counter:
 
 create-array:
   '@name': 创建数组 # translated from: Create Array
+
+'merge-object':
+  '@name': 合并对象 # translated from: Merge Object
+  '@keywords': 'combine,assign,deep,object,合并,对象' # translated from: combine,assign,deep,-eonAvai9
+  deep:
+    '@name': 深度合并 # translated from: Deep Merge
+  '':
+    '@name': '对象 ' # translated from: Object\s
+
+'object-info':
+  '@name': 对象信息 # translated from: Object Info
+  '@keywords': 'keys,values,entries,size,键,值,长度' # translated from: keys,values,entries,size
+  keys:
+    '@name': 键列表 # translated from: Keys
+  values:
+    '@name': 值列表 # translated from: Values
+  size:
+    '@name': 属性数 # translated from: Size
+  entries:
+    '@name': 键值对 # translated from: Entries
+
+'select-keys':
+  '@name': 选择属性 # translated from: Select Keys
+  '@keywords': 'pick,omit,filter,keys,选择,排除' # translated from: pick,omit,filter,keys
+  keys:
+    '@name': 属性名 # translated from: Keys
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      include: 包含 # translated from: Include
+      exclude: 排除 # translated from: Exclude
+
+get:
+  '@name': 读取路径 # translated from: Get
+  '@keywords': 'read,nested,lookup,path,路径,取值' # translated from: read,nested,lookup,path
+  path:
+    '@name': 路径 # translated from: Path
+  defaultValue:
+    '@name': 默认值 # translated from: Default Value
+  found:
+    '@name': 是否找到 # translated from: Found

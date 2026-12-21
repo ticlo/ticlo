@@ -1,0 +1,512 @@
+{
+  "#is": "",
+  "extSrc": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "v",
+        "type": "string"
+      }
+    ],
+    "@b-p": [
+      "v"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      143
+    ],
+    "v": "ext-a"
+  },
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "submitValidation",
+      "triggersForm",
+      "boundFieldForm"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "submitValidation": {
+      "#is": "ui:form",
+      "#optional": [
+        "values",
+        "submittedValues",
+        "errors",
+        "onFinish",
+        "onFinishFailed"
+      ],
+      "#order": [
+        "nameItem",
+        "submitBtn"
+      ],
+      "@b-p": [
+        "submittedValues",
+        "errors",
+        "onFinishFailed"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "nameItem": {
+        "#is": "ui:form-item",
+        "#order": [
+          "nameInput"
+        ],
+        "@b-p": [
+          "name",
+          "label"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "name": "username",
+        "label": "Username",
+        "rules": [
+          {
+            "required": true,
+            "message": "Username required"
+          }
+        ],
+        "nameInput": {
+          "#is": "ui:input",
+          "@b-p": [
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        }
+      },
+      "submitBtn": {
+        "#is": "ui:button",
+        "#optional": [
+          "htmlType"
+        ],
+        "@b-p": [
+          "htmlType",
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "htmlType": "submit",
+        "content": "Submit"
+      },
+      "submitEmpty": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.submitBtn",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertFailed": {
+        "#is": "test:assert",
+        "matchMode": "wait-match",
+        "timeout": 2,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.onFinishFailed.type",
+        "expect0": "finishFailed",
+        "#mode": "onCall",
+        "~#call": "##.submitEmpty.#emit",
+        "@b-xyw": "submitEmpty"
+      },
+      "typeAlice": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "~target": "##.nameItem.nameInput",
+        "value": "alice",
+        "#mode": "onCall",
+        "~#call": "##.assertFailed.#emit",
+        "@b-xyw": "assertFailed"
+      },
+      "submitValid": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.submitBtn",
+        "#mode": "onCall",
+        "~#call": "##.typeAlice.#emit",
+        "@b-xyw": "typeAlice"
+      },
+      "assertSuccess": {
+        "#is": "test:assert",
+        "matchMode": "wait-match",
+        "timeout": 2,
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.submittedValues",
+        "expect0": {
+          "username": "alice"
+        },
+        "~actual1": "##.onFinish.data.values",
+        "expect1": {
+          "username": "alice"
+        },
+        "#mode": "onCall",
+        "~#call": "##.submitValid.#emit",
+        "@b-xyw": "submitValid"
+      }
+    },
+    "triggersForm": {
+      "#is": "ui:form",
+      "#optional": [
+        "values",
+        "submittedValues",
+        "onFinish",
+        "setValues",
+        "reset",
+        "submit"
+      ],
+      "#order": [
+        "userItem",
+        "roleItem",
+        "setBtn",
+        "submitBtn",
+        "resetBtn"
+      ],
+      "@b-p": [
+        "initialValues",
+        "values",
+        "submittedValues"
+      ],
+      "@b-xyw": [
+        132,
+        204,
+        167
+      ],
+      "initialValues": {
+        "user": "bob",
+        "role": "editor"
+      },
+      "~reset": "resetBtn.onClick",
+      "~submit": "submitBtn.onClick",
+      "userItem": {
+        "#is": "ui:form-item",
+        "#order": [
+          "c"
+        ],
+        "@b-p": [
+          "name"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "name": "user",
+        "c": {
+          "#is": "ui:input",
+          "@b-p": [
+            "value"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        }
+      },
+      "roleItem": {
+        "#is": "ui:form-item",
+        "#order": [
+          "c"
+        ],
+        "@b-p": [
+          "name"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "name": "role",
+        "c": {
+          "#is": "ui:select",
+          "@b-p": [
+            "options"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ],
+          "options": [
+            {
+              "label": "Admin",
+              "value": "admin"
+            },
+            {
+              "label": "Editor",
+              "value": "editor"
+            }
+          ]
+        }
+      },
+      "setBtn": {
+        "#is": "ui:button",
+        "#optional": [
+          "onClick"
+        ],
+        "content": "Set",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          228,
+          143
+        ]
+      },
+      "submitBtn": {
+        "#is": "ui:button",
+        "#optional": [
+          "onClick"
+        ],
+        "content": "TrigSubmit",
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          324,
+          143
+        ]
+      },
+      "resetBtn": {
+        "#is": "ui:button",
+        "#optional": [
+          "onClick"
+        ],
+        "content": "Reset",
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          420,
+          143
+        ]
+      },
+      "assertInitBob": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##.userItem.c",
+        "selector": "input",
+        "value": "bob",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "applyValues": {
+        "#is": "set-state",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "~input0": "##.setValues",
+        "target0": {
+          "user": "carol"
+        },
+        "#mode": "onCall",
+        "~#call": "##.assertInitBob.#emit",
+        "@b-xyw": "assertInitBob"
+      },
+      "assertCarolInput": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##.userItem.c",
+        "selector": "input",
+        "value": "carol",
+        "#mode": "onCall",
+        "~#call": "##.applyValues.#emit",
+        "@b-xyw": "applyValues"
+      },
+      "triggerSubmit": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.submitBtn",
+        "#mode": "onCall",
+        "~#call": "##.assertCarolInput.#emit",
+        "@b-xyw": "assertCarolInput"
+      },
+      "assertSubmittedCarol": {
+        "#is": "test:assert",
+        "matchMode": "wait-match",
+        "timeout": 2,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.submittedValues",
+        "expect0": {
+          "user": "carol",
+          "role": "editor"
+        },
+        "#mode": "onCall",
+        "~#call": "##.triggerSubmit.#emit",
+        "@b-xyw": "triggerSubmit"
+      },
+      "triggerReset": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.resetBtn",
+        "#mode": "onCall",
+        "~#call": "##.assertSubmittedCarol.#emit",
+        "@b-xyw": "assertSubmittedCarol"
+      },
+      "assertResetBob": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##.userItem.c",
+        "selector": "input",
+        "value": "bob",
+        "#mode": "onCall",
+        "~#call": "##.triggerReset.#emit",
+        "@b-xyw": "triggerReset"
+      }
+    },
+    "boundFieldForm": {
+      "#is": "ui:form",
+      "#optional": [
+        "values"
+      ],
+      "#order": [
+        "boundItem"
+      ],
+      "@b-p": [
+        "initialValues",
+        "values"
+      ],
+      "@b-xyw": [
+        36,
+        372,
+        167
+      ],
+      "initialValues": {
+        "bound": "formInit"
+      },
+      "boundItem": {
+        "#is": "ui:form-item",
+        "#order": [
+          "inp"
+        ],
+        "@b-p": [
+          "name"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "name": "bound",
+        "inp": {
+          "#is": "ui:input",
+          "@b-p": [
+            "value"
+          ],
+          "@b-xyw": [
+            132,
+            36,
+            143
+          ],
+          "~value": "#flow.extSrc.v"
+        }
+      },
+      "assertBoundA": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##.boundItem.inp",
+        "selector": "input",
+        "value": "ext-a",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "updateExtSrc": {
+        "#is": "set-state",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "~input0": "#flow.extSrc.v",
+        "target0": "ext-b",
+        "#mode": "onCall",
+        "~#call": "##.assertBoundA.#emit",
+        "@b-xyw": "assertBoundA"
+      },
+      "assertBoundB": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##.boundItem.inp",
+        "selector": "input",
+        "value": "ext-b",
+        "#mode": "onCall",
+        "~#call": "##.updateExtSrc.#emit",
+        "@b-xyw": "updateExtSrc"
+      }
+    }
+  }
+}

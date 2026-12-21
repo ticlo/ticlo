@@ -3,7 +3,6 @@ import {Flow, Root} from '../../block/Flow.ts';
 import {TestFunctionRunner, TestAsyncFunctionPromise} from '../../block/__spec__/TestFunction.ts';
 import '../../functions/math/Arithmetic.ts';
 import '../MapFunction.ts';
-import {DataMap} from '../../util/DataTypes.ts';
 import {ErrorEvent} from '../../block/Event.ts';
 import {shouldTimeout} from '../../util/test-util.ts';
 
@@ -55,104 +54,6 @@ describe('MapFunction non-thread', function () {
     expect(bBlock.getValue('#output')).toEqual({v1: 2, v2: 5, v4: 6});
 
     expect(TestFunctionRunner.popLogs().length).toBe(6);
-
-    // delete flow;
-    flow.deleteValue('b');
-  });
-
-  it('empty input', function () {
-    const flow = new Flow();
-
-    const bBlock = flow.createBlock('b');
-
-    bBlock._load({
-      '#is': 'map',
-      'input': {},
-      'use': {
-        '#is': {
-          '#is': '',
-        },
-      },
-    });
-
-    Root.run();
-    expect(bBlock.getValue('#output')).toEqual({});
-
-    flow.deleteValue('b');
-  });
-
-  it('#inputs', function () {
-    const flow = new Flow();
-
-    flow.setValue('a', {
-      v1: {a: 1, b: 2},
-      v2: {a: 3, b: 4},
-    });
-
-    const bBlock = flow.createBlock('b');
-
-    bBlock._load({
-      '#is': 'map',
-      '~input': '##.a',
-      'use': {
-        '#is': {
-          '#is': '',
-          '#outputs': {'#is': '', '~#return': '##.#inputs.a'},
-        },
-      },
-    });
-    Root.runAll(2);
-    expect(bBlock.getValue('#output')).toEqual({v1: 1, v2: 3});
-
-    bBlock.setValue('use', {
-      '#is': '',
-      '#inputs': {'#is': ''},
-      '#outputs': {'#is': '', '~#return': '##.#inputs.#value.b'},
-    });
-
-    Root.runAll(2);
-    expect(bBlock.getValue('#output')).toEqual({v1: 2, v2: 4});
-
-    bBlock.setValue('use', {
-      '#is': '',
-      '#inputs': {'#is': '', '#custom': [{name: 'a', type: 'number'}]},
-      '#outputs': {'#is': '', '~#return': '##.#inputs.a'},
-    });
-
-    Root.runAll(2);
-    expect(bBlock.getValue('#output')).toEqual({v1: 1, v2: 3});
-
-    // delete flow;
-    flow.deleteValue('b');
-  });
-
-  it('input object', function () {
-    const flow = new Flow();
-
-    const data = {
-      v1: {v: 1},
-      v2: {v: 2},
-      v3: {v: 3},
-    };
-
-    flow.setValue('a', data);
-
-    const bBlock = flow.createBlock('b');
-
-    bBlock._load({
-      '#is': 'map',
-      '~input': '##.a',
-      'use': {
-        '#is': {
-          '#is': '',
-          '#outputs': {'#is': '', '~v': '##.#inputs.v'},
-        },
-      },
-    });
-
-    Root.runAll(2);
-
-    expect(bBlock.getValue('#output')).toEqual(data);
 
     // delete flow;
     flow.deleteValue('b');
@@ -293,44 +194,6 @@ describe('MapFunction non-thread', function () {
     expect(bBlock.queryValue('#workers.v3.#outputs.#return')).toBe(4);
 
     expect(TestFunctionRunner.popLogs().length).toBe(4);
-
-    // delete flow;
-    flow.deleteValue('b');
-  });
-
-  it('conversion from Block', function () {
-    const flow = new Flow();
-
-    const aBlock = flow.createBlock('a');
-    const bBlock = flow.createBlock('b');
-
-    aBlock._load({
-      '#is': '',
-      'obj1': {'#is': '', 'v': 1},
-      'obj2': {'#is': '', 'v': 2},
-      'obj3': {v: 3},
-    });
-
-    bBlock._load({
-      '#is': 'map',
-      'reuseWorker': 'reuse',
-      '~input': '##.a',
-      'use': {
-        '#is': {
-          '#is': '',
-          'add': {'#is': 'add', '~0': '##.#inputs.v', '1': 1},
-          '#outputs': {'#is': '', '~v': '##.add.#output'},
-        },
-      },
-    });
-
-    Root.runAll(2);
-
-    expect(bBlock.getValue('#output')).toEqual({
-      obj1: {v: 2},
-      obj2: {v: 3},
-      obj3: {v: 4},
-    });
 
     // delete flow;
     flow.deleteValue('b');

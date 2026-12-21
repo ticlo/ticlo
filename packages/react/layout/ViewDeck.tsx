@@ -50,7 +50,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'view-deck',
-    icon: '14^:-D-',
+    icon: ':🄳',
     base: 'react:element',
     optionalSuggestions: ['activeKey', ...optionalHtmlSuggestions],
     attributes: elementAttributes,

@@ -1,0 +1,86 @@
+{
+  "#is": "",
+  "stateHolder": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "first",
+        "type": "string"
+      },
+      {
+        "name": "second",
+        "type": "number"
+      },
+      {
+        "name": "third",
+        "type": "string"
+      }
+    ],
+    "@b-p": [
+      "first",
+      "second",
+      "third"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "first": "init",
+    "second": 0,
+    "third": "old"
+  },
+  "setFirst": {
+    "#is": "set-state",
+    "#mode": "onLoad",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": [
+      276,
+      36,
+      191
+    ],
+    "~input0": "##.stateHolder.first",
+    "target0": "updated"
+  },
+  "setMulti": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "[]": 2,
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "setFirst",
+    "~#call": "##.setFirst.#emit",
+    "~input0": "##.stateHolder.second",
+    "target0": 42,
+    "~input1": "##.stateHolder.third",
+    "target1": "new"
+  },
+  "assertUpdated": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "[]": 3,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": "setMulti",
+    "~#call": "##.setMulti.#emit",
+    "~actual0": "##.stateHolder.first",
+    "expect0": "updated",
+    "~actual1": "##.stateHolder.second",
+    "expect1": 42,
+    "~actual2": "##.stateHolder.third",
+    "expect2": "new"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "#is": "",
+  "fileToUrl": {
+    "#is": "file:toUrl",
+    "path": "https://old.example.com/images/pic.png?v=1#top",
+    "@b-p": [
+      "path",
+      "host",
+      "css",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertOriginal": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "https://old.example.com/images/pic.png?v=1#top",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      324,
+      108,
+      239
+    ]
+  },
+  "setHost": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertOriginal.#emit",
+    "~input0": "##.fileToUrl.host",
+    "target0": "cdn.example.com:8443",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertOriginal"
+  },
+  "assertHost": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setHost.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "https://cdn.example.com:8443/images/pic.png?v=1#top",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setHost"
+  },
+  "setProtocol": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertHost.#emit",
+    "~input0": "##.fileToUrl.host",
+    "target0": "http://localhost:8010/",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertHost"
+  },
+  "assertProtocol": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setProtocol.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "http://localhost:8010/images/pic.png?v=1#top",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setProtocol"
+  },
+  "setCss": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertProtocol.#emit",
+    "~input0": "##.fileToUrl.css",
+    "target0": true,
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertProtocol"
+  },
+  "assertCss": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setCss.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "url('http://localhost:8010/images/pic.png?v=1#top')",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setCss"
+  },
+  "setEscaped": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertCss.#emit",
+    "[]": 2,
+    "~input0": "##.fileToUrl.host",
+    "~input1": "##.fileToUrl.path",
+    "target1": "/assets/it's.png",
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertCss"
+  },
+  "assertEscaped": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setEscaped.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "url('/assets/it\\'s.png')",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setEscaped"
+  },
+  "setAssetHost": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertEscaped.#emit",
+    "~input0": "##.fileToUrl.host",
+    "target0": "https://cdn.example.com",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertEscaped"
+  },
+  "assertAssetHost": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setAssetHost.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "url('https://cdn.example.com/assets/it\\'s.png')",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setAssetHost"
+  },
+  "setRelative": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertAssetHost.#emit",
+    "[]": 2,
+    "~input0": "##.fileToUrl.path",
+    "target0": "./img/logo.png",
+    "~input1": "##.fileToUrl.css",
+    "target1": false,
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertAssetHost"
+  },
+  "assertRelative": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setRelative.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "https://cdn.example.com/img/logo.png",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setRelative"
+  },
+  "setDataUrl": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertRelative.#emit",
+    "~input0": "##.fileToUrl.path",
+    "target0": "data:image/png;base64,AAA",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertRelative"
+  },
+  "assertDataUrl": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setDataUrl.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "data:image/png;base64,AAA",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setDataUrl"
+  },
+  "setClearHost": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertDataUrl.#emit",
+    "~input0": "##.fileToUrl.host",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertDataUrl"
+  },
+  "assertClearHost": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setClearHost.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "data:image/png;base64,AAA",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setClearHost"
+  },
+  "setDataCss": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertClearHost.#emit",
+    "~input0": "##.fileToUrl.css",
+    "target0": true,
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertClearHost"
+  },
+  "assertDataCss": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setDataCss.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "expect0": "url('data:image/png;base64,AAA')",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setDataCss"
+  },
+  "setUnresolved": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertDataCss.#emit",
+    "~input0": "##.fileToUrl.path",
+    "target0": "+/",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertDataCss"
+  },
+  "assertUnresolved": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setUnresolved.#emit",
+    "~actual0": "##.fileToUrl.#output",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setUnresolved"
+  }
+}

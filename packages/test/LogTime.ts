@@ -12,13 +12,13 @@ globalFunctions.addFactory(
   LogTimeFunction,
   {
     name: 'log-time',
+    icon: 'svg:stopwatch',
     priority: 0,
     mode: 'onCall',
     properties: [
       {name: 'always', type: 'toggle'},
       {name: '#output', type: 'number', readonly: true, pinned: true},
     ],
-    dynamicStyle: true,
   },
   'test'
 );

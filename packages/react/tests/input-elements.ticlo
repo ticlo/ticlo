@@ -1,0 +1,376 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "textInput",
+      "textareaInput",
+      "checkboxInput",
+      "fileInput",
+      "boundInput",
+      "csvSelect",
+      "arraySelect",
+      "tableSelect"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "style": {
+      "gap": 8
+    },
+    "textInput": {
+      "#is": "react:input",
+      "#optional": [
+        "onChange"
+      ],
+      "@b-p": [
+        "value",
+        "onChange"
+      ],
+      "@b-xyw": [
+        132,
+        36,
+        167
+      ],
+      "value": "init",
+      "typeText": {
+        "#is": "test:type",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "value": "hello"
+      },
+      "assertText": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "@b-xyw": "typeText",
+        "~#call": "##.typeText.#emit",
+        "~actual0": "##.value",
+        "expect0": "hello",
+        "~actual1": "##.onChange.type",
+        "expect1": "change"
+      }
+    },
+    "textareaInput": {
+      "#is": "react:textarea",
+      "#optional": [
+        "onChange"
+      ],
+      "@b-p": [
+        "value",
+        "onChange"
+      ],
+      "@b-xyw": [
+        132,
+        180,
+        167
+      ],
+      "typeArea": {
+        "#is": "test:type",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "value": "world"
+      },
+      "assertArea": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "@b-xyw": "typeArea",
+        "~#call": "##.typeArea.#emit",
+        "~actual0": "##.value",
+        "expect0": "world",
+        "~actual1": "##.onChange.type",
+        "expect1": "change"
+      }
+    },
+    "checkboxInput": {
+      "#is": "react:input",
+      "type": "checkbox",
+      "#optional": [
+        "checked",
+        "onChange"
+      ],
+      "@b-p": [
+        "type",
+        "checked",
+        "onChange"
+      ],
+      "@b-xyw": [
+        132,
+        324,
+        167
+      ],
+      "checked": true,
+      "clickBox": {
+        "#is": "test:click",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##"
+      },
+      "assertBox": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "@b-xyw": "clickBox",
+        "~#call": "##.clickBox.#emit",
+        "~actual0": "##.checked",
+        "expect0": false,
+        "~actual1": "##.onChange.data.checked",
+        "expect1": false
+      }
+    },
+    "fileInput": {
+      "#is": "react:input",
+      "type": "file",
+      "value": "ignored.txt",
+      "@b-p": [
+        "type",
+        "value"
+      ],
+      "@b-xyw": [
+        132,
+        492,
+        167
+      ],
+      "assertNoValueAttr": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "attributes": {
+          "value": null
+        }
+      }
+    },
+    "boundState": {
+      "#is": "",
+      "#custom": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "@b-p": [
+        "text"
+      ],
+      "@b-xyw": [
+        36,
+        636,
+        167
+      ],
+      "text": "bound-a"
+    },
+    "boundInput": {
+      "#is": "react:input",
+      "#optional": [
+        "onChange"
+      ],
+      "~value": "##.boundState.text",
+      "@b-p": [
+        "value",
+        "onChange"
+      ],
+      "@b-xyw": [
+        252,
+        636,
+        167
+      ],
+      "typeBound": {
+        "#is": "test:type",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "value": "rejected"
+      },
+      "assertControlled": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "@b-xyw": "typeBound",
+        "~#call": "##.typeBound.#emit",
+        "~target": "##",
+        "value": "bound-a"
+      },
+      "assertChangePayload": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "assertControlled",
+        "~#call": "##.assertControlled.#emit",
+        "~actual0": "##.onChange.data.value",
+        "expect0": "rejected"
+      }
+    },
+    "csvSelect": {
+      "#is": "react:select",
+      "options": "Apple, Banana, , Cherry",
+      "@b-p": [
+        "options"
+      ],
+      "@b-xyw": [
+        132,
+        780,
+        167
+      ],
+      "assertCsvCount": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "option",
+        "count": 3
+      }
+    },
+    "arraySelect": {
+      "#is": "react:select",
+      "options": [
+        "Apple",
+        2
+      ],
+      "@b-p": [
+        "options"
+      ],
+      "@b-xyw": [
+        132,
+        900,
+        167
+      ],
+      "assertArrOpts": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "option",
+        "count": 2
+      }
+    },
+    "tableSelect": {
+      "#is": "react:select",
+      "options": [
+        {
+          "value": "a",
+          "label": "Alpha"
+        },
+        {
+          "value": 2,
+          "label": "Two",
+          "disabled": true
+        }
+      ],
+      "@b-p": [
+        "options"
+      ],
+      "@b-xyw": [
+        132,
+        1020,
+        167
+      ],
+      "assertTableOpts": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "count",
+          "disabled"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "option[value=\"2\"]",
+        "count": 1,
+        "disabled": true
+      }
+    }
+  }
+}

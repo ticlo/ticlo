@@ -1,0 +1,400 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "card",
+      "alert",
+      "skeleton",
+      "statistic",
+      "progress",
+      "empty",
+      "result",
+      "typographyRow"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "card": {
+      "#is": "ui:card",
+      "#order": [
+        "meta"
+      ],
+      "@b-p": [
+        "title",
+        "extra"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "title": "Profile",
+      "extra": "More",
+      "meta": {
+        "#is": "ui:card-meta",
+        "@b-p": [
+          "title",
+          "description"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "title": "Alice",
+        "description": "Engineer"
+      },
+      "assertCard": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "Alice"
+      }
+    },
+    "alert": {
+      "#is": "ui:alert",
+      "#optional": [
+        "onClose"
+      ],
+      "@b-p": [
+        "title",
+        "closable",
+        "onClose"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "title": "Saved Notice",
+      "closable": true,
+      "closeAlert": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "button.ant-alert-close-icon",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertClosed": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.onClose.type",
+        "expect0": "close",
+        "#mode": "onCall",
+        "~#call": "##.closeAlert.#emit",
+        "@b-xyw": "closeAlert"
+      }
+    },
+    "skeleton": {
+      "#is": "ui:skeleton",
+      "#order": [
+        "child"
+      ],
+      "@b-p": [
+        "loading"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        167
+      ],
+      "loading": true,
+      "child": {
+        "#is": "react:span",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "Loaded Body"
+      },
+      "assertSkeleton": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "~target": "##",
+        "selector": ".ant-skeleton-section",
+        "exists": true,
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "finishLoading": {
+        "#is": "set-state",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "~input0": "##.loading",
+        "target0": false,
+        "#mode": "onCall",
+        "~#call": "##.assertSkeleton.#emit",
+        "@b-xyw": "assertSkeleton"
+      },
+      "assertLoaded": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##.child",
+        "textContains": "Loaded Body",
+        "#mode": "onCall",
+        "~#call": "##.finishLoading.#emit",
+        "@b-xyw": "finishLoading"
+      }
+    },
+    "statistic": {
+      "#is": "ui:statistic",
+      "@b-p": [
+        "title",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        396,
+        167
+      ],
+      "title": "Users",
+      "value": 1234,
+      "assertStat": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "1,234"
+      }
+    },
+    "progress": {
+      "#is": "ui:progress",
+      "@b-p": [
+        "percent"
+      ],
+      "@b-xyw": [
+        36,
+        492,
+        167
+      ],
+      "percent": 75,
+      "assertProgress": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "75%"
+      }
+    },
+    "empty": {
+      "#is": "ui:empty",
+      "@b-p": [
+        "description",
+        "image"
+      ],
+      "@b-xyw": [
+        36,
+        588,
+        167
+      ],
+      "description": false,
+      "image": "simple",
+      "assertEmpty": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": ".ant-empty-image svg",
+        "exists": true
+      }
+    },
+    "result": {
+      "#is": "ui:result",
+      "@b-p": [
+        "status",
+        "title"
+      ],
+      "@b-xyw": [
+        36,
+        684,
+        167
+      ],
+      "status": "success",
+      "title": "All Done",
+      "assertResult": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "All Done"
+      }
+    },
+    "typographyRow": {
+      "#is": "react:horizontal",
+      "#order": [
+        "title",
+        "link"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        780,
+        167
+      ],
+      "title": {
+        "#is": "ui:title",
+        "#order": [
+          "s"
+        ],
+        "@b-p": [
+          "level"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "level": 3,
+        "s": {
+          "#is": "react:span",
+          "content": "Heading3",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "assertTag": {
+          "#is": "test:assert-dom",
+          "#mode": "onLoad",
+          "@b-p": [
+            "target",
+            "selector",
+            "textContains"
+          ],
+          "@b-xyw": [
+            228,
+            36,
+            191
+          ],
+          "~target": "##",
+          "selector": "h3",
+          "textContains": "Heading3"
+        }
+      },
+      "link": {
+        "#is": "ui:link",
+        "#order": [
+          "s"
+        ],
+        "@b-p": [
+          "href"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ],
+        "href": "#docs",
+        "s": {
+          "#is": "react:span",
+          "content": "Docs",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "assertHref": {
+          "#is": "test:assert-dom",
+          "#mode": "onLoad",
+          "@b-p": [
+            "target",
+            "attributes",
+            "textContains"
+          ],
+          "@b-xyw": [
+            228,
+            36,
+            191
+          ],
+          "~target": "##",
+          "attributes": {
+            "href": "#docs"
+          },
+          "textContains": "Docs"
+        }
+      }
+    }
+  }
+}

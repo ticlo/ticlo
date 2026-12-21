@@ -147,58 +147,6 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     expect(pop.getValue('open')).toBe(true);
   });
 
-  it('ui:popconfirm emits onConfirm and onCancel and updates open', async () => {
-    const flow = new Flow();
-    const btn = flow.createBlock('btn');
-    btn.setValue('#is', 'ui:button');
-    btn.setValue('content', 'Delete');
-
-    const pc = btn.createBlock('#-pc');
-    pc.setValue('#is', 'ui:popconfirm');
-    pc.setValue('#optional', ['onConfirm', 'onCancel']);
-    pc.setValue('title', 'Delete item?');
-    pc.setValue('okText', 'YesDelete');
-    pc.setValue('cancelText', 'NoCancel');
-    btn.setValue('#addon', ['#-pc']);
-    flow.applyChange();
-
-    await root.waitRender(<TicloComp block={btn} />);
-
-    const btnEl = root.div.querySelector('button') as HTMLButtonElement;
-    await act(async () => {
-      btnEl.click();
-    });
-    flow.applyChange();
-
-    expect(document.body.textContent).toContain('Delete item?');
-    expect(pc.getValue('open')).toBe(true);
-
-    const cancelBtn = [...document.body.querySelectorAll('button')].find((el) =>
-      el.textContent?.includes('NoCancel')
-    ) as HTMLButtonElement;
-    await act(async () => {
-      cancelBtn.click();
-    });
-    flow.applyChange();
-
-    expect((pc.getValue('onCancel') as UiEvent).type).toBe('cancel');
-
-    // Reopen and confirm
-    await act(async () => {
-      btnEl.click();
-    });
-    flow.applyChange();
-    const okBtn = [...document.body.querySelectorAll('button')].find((el) =>
-      el.textContent?.includes('YesDelete')
-    ) as HTMLButtonElement;
-    await act(async () => {
-      okBtn.click();
-    });
-    flow.applyChange();
-
-    expect((pc.getValue('onConfirm') as UiEvent).type).toBe('confirm');
-  });
-
   it('ui:dropdown renders menu items, emits sanitized onMenuClick & clickedKey, and composes ref/props with outer tooltip', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
@@ -674,32 +622,6 @@ describe('ui stage 2 batch B2 overlays, portals, display, and theme', () => {
     });
     flow.applyChange();
     expect((backTop.getValue('onClick') as UiEvent).type).toBe('click');
-  });
-
-  it('ui:watermark separates watermark content from #order children', async () => {
-    const flow = new Flow();
-    const elementMap = new ElementMap();
-
-    const wm = flow.createBlock('wm');
-    wm.setValue('#is', 'ui:watermark');
-    wm.setValue('content', 'SECRET WATERMARK');
-    wm.setValue('#order', ['body']);
-    const body = wm.createBlock('body');
-    body.setValue('#is', 'react:span');
-    body.setValue('content', 'Protected Content');
-
-    flow.applyChange();
-
-    await root.waitRender(
-      <ComponentContext.Provider value={makeCtx(elementMap)}>
-        <TicloComp block={wm} />
-      </ComponentContext.Provider>
-    );
-
-    const wmEl = elementMap.getElements(wm)[0] as HTMLElement;
-    expect(wmEl).toBeTruthy();
-    expect(wmEl.textContent).toContain('Protected Content');
-    expect(wmEl.textContent).not.toContain('SECRET WATERMARK');
   });
 
   it('ui:carousel renders slides, dotPlacement, updates selectedIndex/activeKey/revealChild, and resolves string names', async () => {

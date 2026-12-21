@@ -171,7 +171,7 @@ globalFunctions.addFactory(
   ServerFunction,
   {
     name: 'server',
-    icon: 'svg:network-wired',
+    icon: 'svg:server',
     properties: [{name: '#output', pinned: true, type: 'object', readonly: true}],
     tags: ['route-server', 'context-service'],
   },

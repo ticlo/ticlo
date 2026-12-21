@@ -210,7 +210,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'tabs',
-    icon: 'antd:folder',
+    icon: 'svg:folder',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

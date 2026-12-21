@@ -1,0 +1,541 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "crumbSection",
+      "stepsSection",
+      "tabsSection",
+      "paginationSection"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "crumbSection": {
+      "#is": "react:vertical",
+      "#order": [
+        "crumb",
+        "deck"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "crumb": {
+        "#is": "ui:breadcrumb",
+        "#optional": [
+          "selectedKey",
+          "onItemClick"
+        ],
+        "@b-p": [
+          "separator",
+          "selectedIndex",
+          "selectedKey"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "separator": ">",
+        "selectedIndex": 2,
+        "items": [
+          {
+            "key": "home",
+            "title": "Home"
+          },
+          {
+            "type": "separator",
+            "separator": "::"
+          },
+          {
+            "key": "section",
+            "title": "Section"
+          },
+          {
+            "key": "detail",
+            "title": "Detail"
+          }
+        ]
+      },
+      "deck": {
+        "#is": "react:view-deck",
+        "#order": [
+          "p0",
+          "p1",
+          "p2"
+        ],
+        "@b-p": [
+          "selectedIndex"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          167
+        ],
+        "~selectedIndex": "##.crumb.selectedIndex",
+        "p0": {
+          "#is": "react:div",
+          "content": "Home View",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "p1": {
+          "#is": "react:div",
+          "content": "Section View",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        },
+        "p2": {
+          "#is": "react:div",
+          "content": "Detail View",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            228,
+            143
+          ]
+        }
+      },
+      "assertInitView": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##.deck",
+        "textContains": "Detail View",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          468,
+          36,
+          191
+        ]
+      },
+      "clickSection": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.crumb",
+        "selector": ".ant-breadcrumb-link",
+        "matchText": "Section",
+        "#mode": "onCall",
+        "~#call": "##.assertInitView.#emit",
+        "@b-xyw": "assertInitView"
+      },
+      "assertSectionView": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.crumb.selectedIndex",
+        "expect0": 1,
+        "~actual1": "##.crumb.selectedKey",
+        "expect1": "section",
+        "#mode": "onCall",
+        "~#call": "##.clickSection.#emit",
+        "@b-xyw": "clickSection"
+      }
+    },
+    "stepsSection": {
+      "#is": "react:vertical",
+      "#order": [
+        "steps",
+        "deck"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        180,
+        167
+      ],
+      "steps": {
+        "#is": "ui:steps",
+        "#optional": [
+          "selectedKey",
+          "onChange"
+        ],
+        "@b-p": [
+          "selectedIndex",
+          "clickable",
+          "selectedKey"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "selectedIndex": 0,
+        "clickable": true,
+        "items": [
+          {
+            "key": "s1",
+            "title": "Account",
+            "content": "Account details"
+          },
+          {
+            "key": "s2",
+            "title": "Prefs",
+            "description": "Prefs body"
+          },
+          {
+            "key": "s3",
+            "title": "Locked",
+            "disabled": true
+          }
+        ]
+      },
+      "deck": {
+        "#is": "react:view-deck",
+        "#order": [
+          "d1",
+          "d2",
+          "d3"
+        ],
+        "@b-p": [
+          "selectedIndex"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          167
+        ],
+        "~selectedIndex": "##.steps.selectedIndex",
+        "d1": {
+          "#is": "react:div",
+          "content": "Pane Account",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "d2": {
+          "#is": "react:div",
+          "content": "Pane Prefs",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        },
+        "d3": {
+          "#is": "react:div",
+          "content": "Pane Locked",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            228,
+            143
+          ]
+        }
+      },
+      "clickStep2": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.steps",
+        "selector": ".ant-steps-item-wrapper",
+        "matchText": "Prefs",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          468,
+          36,
+          191
+        ]
+      },
+      "assertStep2State": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.steps.selectedIndex",
+        "expect0": 1,
+        "~actual1": "##.steps.selectedKey",
+        "expect1": "s2",
+        "#mode": "onCall",
+        "~#call": "##.clickStep2.#emit",
+        "@b-xyw": "clickStep2"
+      },
+      "assertStep2Deck": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##.deck",
+        "textContains": "Pane Prefs",
+        "#mode": "onCall",
+        "~#call": "##.assertStep2State.#emit",
+        "@b-xyw": "assertStep2State"
+      }
+    },
+    "tabsSection": {
+      "#is": "react:vertical",
+      "#order": [
+        "tabs",
+        "deck"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        324,
+        167
+      ],
+      "tabs": {
+        "#is": "ui:tabs",
+        "#optional": [
+          "activeKey",
+          "onChange",
+          "onEdit"
+        ],
+        "#order": [
+          "first",
+          "second"
+        ],
+        "@b-p": [
+          "type",
+          "selectedIndex",
+          "activeKey"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "type": "editable-card",
+        "selectedIndex": 0,
+        "first": {
+          "#is": "react:div",
+          "#label": "First Tab",
+          "content": "First Body",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "second": {
+          "#is": "react:div",
+          "#label": "Second Tab",
+          "content": "Second Body",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        }
+      },
+      "deck": {
+        "#is": "react:view-deck",
+        "#order": [
+          "v0",
+          "v1"
+        ],
+        "@b-p": [
+          "selectedIndex"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          167
+        ],
+        "~selectedIndex": "##.tabs.selectedIndex",
+        "v0": {
+          "#is": "react:div",
+          "content": "Deck 0",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "v1": {
+          "#is": "react:div",
+          "content": "Deck 1",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        }
+      },
+      "clickSecondTab": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.tabs",
+        "selector": ".ant-tabs-tab-btn",
+        "matchText": "Second Tab",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          468,
+          36,
+          191
+        ]
+      },
+      "assertTabState": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.tabs.selectedIndex",
+        "expect0": 1,
+        "~actual1": "##.tabs.activeKey",
+        "expect1": "second",
+        "#mode": "onCall",
+        "~#call": "##.clickSecondTab.#emit",
+        "@b-xyw": "clickSecondTab"
+      },
+      "assertDeckSwitched": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##.deck",
+        "textContains": "Deck 1",
+        "#mode": "onCall",
+        "~#call": "##.assertTabState.#emit",
+        "@b-xyw": "assertTabState"
+      },
+      "clickAddTab": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##.tabs",
+        "selector": ".ant-tabs-nav-add",
+        "#mode": "onCall",
+        "~#call": "##.assertDeckSwitched.#emit",
+        "@b-xyw": "assertDeckSwitched"
+      },
+      "assertAddEdit": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.tabs.onEdit.data.action",
+        "expect0": "add",
+        "#mode": "onCall",
+        "~#call": "##.clickAddTab.#emit",
+        "@b-xyw": "clickAddTab"
+      }
+    },
+    "paginationSection": {
+      "#is": "ui:pagination",
+      "#optional": [
+        "pageSizeOutput",
+        "onChange"
+      ],
+      "@b-p": [
+        "current",
+        "pageSize",
+        "total",
+        "pageSizeOutput"
+      ],
+      "@b-xyw": [
+        36,
+        468,
+        167
+      ],
+      "current": 1,
+      "pageSize": 10,
+      "total": 50,
+      "clickPage2": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-pagination-item-2 a",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertPage2": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.current",
+        "expect0": 2,
+        "~actual1": "##.pageSizeOutput",
+        "expect1": 10,
+        "#mode": "onCall",
+        "~#call": "##.clickPage2.#emit",
+        "@b-xyw": "clickPage2"
+      }
+    }
+  }
+}

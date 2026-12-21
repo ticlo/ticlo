@@ -1,0 +1,154 @@
+{
+  "#is": "",
+  "matrixDelta": {
+    "#is": "table:window",
+    "input": {
+      "columns": [
+        {"name": "g", "type": "string"},
+        {"name": "v", "type": "number"}
+      ],
+      "rows": [
+        ["a", 10],
+        ["a", 15],
+        ["b", 100],
+        ["b", 130]
+      ]
+    },
+    "column": "v",
+    "method": "delta",
+    "outColumn": "d",
+    "partitionBy": "g",
+    "@b-p": ["input", "column", "method", "outColumn", "partitionBy", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objCumsum": {
+    "#is": "table:window",
+    "input": [{"v": 1}, {"v": 2}, {"v": 3}],
+    "column": "v",
+    "method": "cumsum",
+    "outColumn": "s",
+    "@b-p": ["input", "column", "method", "outColumn", "#output"],
+    "@b-xyw": [36, 276, 191]
+  },
+  "objMovingAvg": {
+    "#is": "table:window",
+    "input": [{"v": 10}, {"v": 20}, {"v": 30}, {"v": 40}],
+    "column": "v",
+    "method": "movingAvg",
+    "outColumn": "ma",
+    "windowSize": 2,
+    "@b-p": ["input", "column", "method", "outColumn", "windowSize", "#output"],
+    "@b-xyw": [36, 492, 191]
+  },
+  "objMovingSum": {
+    "#is": "table:window",
+    "input": [{"v": 10}, {"v": 20}, {"v": 30}],
+    "column": "v",
+    "method": "movingSum",
+    "outColumn": "ms",
+    "windowSize": 2,
+    "@b-p": ["input", "column", "method", "outColumn", "windowSize", "#output"],
+    "@b-xyw": [36, 732, 191]
+  },
+  "assertWin1": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.matrixDelta.#output",
+    "expect0": {
+      "columns": [
+        {"name": "g", "type": "string"},
+        {"name": "v", "type": "number"},
+        {"name": "d", "type": "number"}
+      ],
+      "rows": [
+        ["a", 10, "\b"],
+        ["a", 15, 5],
+        ["b", 100, "\b"],
+        ["b", 130, 30]
+      ]
+    },
+    "~actual1": "##.objCumsum.#output",
+    "expect1": [
+      {"v": 1, "s": 1},
+      {"v": 2, "s": 3},
+      {"v": 3, "s": 6}
+    ],
+    "~actual2": "##.objMovingAvg.#output",
+    "expect2": [
+      {"v": 10, "ma": 10},
+      {"v": 20, "ma": 15},
+      {"v": 30, "ma": 25},
+      {"v": 40, "ma": 35}
+    ],
+    "~actual3": "##.objMovingSum.#output",
+    "expect3": [
+      {"v": 10, "ms": 10},
+      {"v": 20, "ms": 30},
+      {"v": 30, "ms": 50}
+    ],
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [300, 36, 191]
+  },
+  "objPct": {
+    "#is": "table:window",
+    "input": [{"v": 25}, {"v": 75}],
+    "column": "v",
+    "method": "percentOfTotal",
+    "outColumn": "pct",
+    "@b-p": ["input", "column", "method", "outColumn", "#output"],
+    "@b-xyw": [564, 36, 191]
+  },
+  "objRank": {
+    "#is": "table:window",
+    "input": [{"v": 10}, {"v": 30}, {"v": 30}, {"v": 20}],
+    "column": "v",
+    "method": "rank",
+    "outColumn": "r",
+    "@b-p": ["input", "column", "method", "outColumn", "#output"],
+    "@b-xyw": [564, 252, 191]
+  },
+  "objRowNum": {
+    "#is": "table:window",
+    "input": [{"g": "a"}, {"g": "a"}, {"g": "b"}],
+    "method": "rowNumber",
+    "outColumn": "rn",
+    "partitionBy": "g",
+    "@b-p": ["input", "method", "outColumn", "partitionBy", "#output"],
+    "@b-xyw": [564, 468, 191]
+  },
+  "invalidInput": {
+    "#is": "table:window",
+    "input": "bad",
+    "column": "v",
+    "method": "delta",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [564, 684, 191]
+  },
+  "assertWin2": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.objPct.#output",
+    "expect0": [
+      {"v": 25, "pct": 25},
+      {"v": 75, "pct": 75}
+    ],
+    "~actual1": "##.objRank.#output",
+    "expect1": [
+      {"v": 10, "r": 4},
+      {"v": 30, "r": 1},
+      {"v": 30, "r": 1},
+      {"v": 20, "r": 3}
+    ],
+    "~actual2": "##.objRowNum.#output",
+    "expect2": [
+      {"g": "a", "rn": 1},
+      {"g": "a", "rn": 2},
+      {"g": "b", "rn": 1}
+    ],
+    "~actual3": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [828, 36, 191]
+  }
+}

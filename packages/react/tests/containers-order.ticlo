@@ -1,0 +1,390 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "divBox",
+      "horizBox",
+      "vertBox",
+      "absBox",
+      "deckBox",
+      "nonDeckSelected"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "style": {
+      "gap": 8
+    },
+    "sharedItems": {
+      "0": {
+        "#is": "react:span",
+        "content": "A"
+      },
+      "1": {
+        "#is": "react:span",
+        "content": "B"
+      },
+      "#is": "react:create-array",
+      "[]": 2,
+      "@b-p": [
+        "0",
+        "1",
+        "#output"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ]
+    },
+    "divBox": {
+      "#is": "react:div",
+      "#order": [
+        "first",
+        "content",
+        "second"
+      ],
+      "selectedIndex": 2,
+      "~content": "##.sharedItems.#output",
+      "@b-p": [
+        "content",
+        "selectedIndex"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        167
+      ],
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ]
+      },
+      "assertExpanded": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "FirstABSecond"
+      }
+    },
+    "horizBox": {
+      "#is": "react:horizontal",
+      "#order": [
+        "first",
+        "content",
+        "second"
+      ],
+      "selectedIndex": 2,
+      "~content": "##.sharedItems.#output",
+      "@b-p": [
+        "content",
+        "selectedIndex"
+      ],
+      "@b-xyw": [
+        468,
+        36,
+        167
+      ],
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ]
+      },
+      "assertExpanded": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "FirstABSecond"
+      }
+    },
+    "vertBox": {
+      "#is": "react:vertical",
+      "#order": [
+        "first",
+        "content",
+        "second"
+      ],
+      "selectedIndex": 2,
+      "~content": "##.sharedItems.#output",
+      "@b-p": [
+        "content",
+        "selectedIndex"
+      ],
+      "@b-xyw": [
+        252,
+        180,
+        167
+      ],
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ]
+      },
+      "assertExpanded": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "FirstABSecond"
+      }
+    },
+    "absBox": {
+      "#is": "react:absolute",
+      "#order": [
+        "first",
+        "content",
+        "second"
+      ],
+      "selectedIndex": 2,
+      "~content": "##.sharedItems.#output",
+      "@b-p": [
+        "content",
+        "selectedIndex"
+      ],
+      "@b-xyw": [
+        468,
+        180,
+        167
+      ],
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ]
+      },
+      "assertExpanded": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "FirstABSecond"
+      }
+    },
+    "deckBox": {
+      "#is": "react:view-deck",
+      "#order": [
+        "first",
+        "content",
+        "second"
+      ],
+      "selectedIndex": 2,
+      "~content": "##.sharedItems.#output",
+      "@b-p": [
+        "content",
+        "selectedIndex"
+      ],
+      "@b-xyw": [
+        252,
+        324,
+        167
+      ],
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ]
+      },
+      "assertExpanded": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "B"
+      }
+    },
+    "nonDeckSelected": {
+      "#is": "react:horizontal",
+      "#order": [
+        "first",
+        "second"
+      ],
+      "selectedIndex": 1,
+      "@b-p": [
+        "selectedIndex"
+      ],
+      "@b-xyw": [
+        468,
+        324,
+        167
+      ],
+      "first": {
+        "#is": "react:span",
+        "content": "First",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:span",
+        "content": "Second",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          156,
+          143
+        ]
+      },
+      "assertRendersAll": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "FirstSecond"
+      }
+    }
+  }
+}

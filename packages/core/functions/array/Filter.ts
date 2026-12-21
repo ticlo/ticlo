@@ -1,7 +1,7 @@
 import {PureFunction} from '../../block/BlockFunction.ts';
 import {ErrorEvent} from '../../block/Event.ts';
 import {globalFunctions} from '../../block/FunctionModule.ts';
-import {INVALID_MATCH_MODE, MATCH_MODES, createArrayMatcher} from '../base/Match.ts';
+import {ELEMENT_MATCH_MODES, INVALID_MATCH_MODE, createArrayMatcher} from '../base/Match.ts';
 
 /** Pure function that filters elements of an array matching a search value and mode. */
 export class ArrayFilterFunction extends PureFunction {
@@ -14,12 +14,14 @@ export class ArrayFilterFunction extends PureFunction {
 
     const search = this._data.getValue('search');
     const mode = this._data.getValue('mode');
+    const negate = Boolean(this._data.getValue('negate'));
 
     if (mode == null || mode === '=') {
       const result: unknown[] = [];
       for (let i = 0; i < input.length; ++i) {
         const item = input[i];
-        if (item === search) {
+        const matched = item === search;
+        if (negate ? !matched : matched) {
           result.push(item);
         }
       }
@@ -37,14 +39,15 @@ export class ArrayFilterFunction extends PureFunction {
       return matcher;
     }
     if (matcher === null) {
-      this._data.output([]);
+      this._data.output(negate ? input.slice() : []);
       return;
     }
 
     const result: unknown[] = [];
     for (let i = 0; i < input.length; ++i) {
       const item = input[i];
-      if (matcher(item)) {
+      const matched = matcher(item);
+      if (negate ? !matched : matched) {
         result.push(item);
       }
     }
@@ -55,13 +58,16 @@ export class ArrayFilterFunction extends PureFunction {
 globalFunctions.addFactory(ArrayFilterFunction, {
   id: 'array:filter',
   name: 'filter',
-  icon: 'antd:filter',
+  icon: 'svg:filter',
   properties: [
     {name: 'input', pinned: true, type: 'array'},
     {name: 'search', pinned: true, type: 'any'},
-    {name: 'mode', pinned: true, type: 'select', options: MATCH_MODES, default: '='},
+    {name: 'mode', pinned: true, type: 'select', options: ELEMENT_MATCH_MODES, default: '='},
     {name: '#output', pinned: true, type: 'array', readonly: true},
   ],
+  optional: {
+    negate: {name: 'negate', type: 'toggle', default: false},
+  },
   recipient: 'input',
   category: 'array',
 });

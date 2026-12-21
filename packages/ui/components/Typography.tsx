@@ -210,7 +210,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'text',
-    icon: '^:txt',
+    icon: 'svg:font',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -235,7 +235,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'title',
-    icon: '^:H1',
+    icon: 'svg:heading',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -260,7 +260,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'paragraph',
-    icon: 'antd:file-text',
+    icon: 'svg:file-lines',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -285,7 +285,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'link',
-    icon: '^:lnk',
+    icon: 'svg:link',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

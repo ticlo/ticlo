@@ -1,0 +1,120 @@
+{
+  "#is": "",
+  "matrixSwapMeta": {
+    "#is": "table:rename-columns",
+    "input": {
+      "columns": [
+        {"name": "a", "type": "number", "title": "Col A"},
+        {"name": "b", "type": "string", "title": "Col B"},
+        {"name": "c", "type": "boolean"}
+      ],
+      "rows": [
+        [1, "x", true],
+        [2, "y", false]
+      ]
+    },
+    "retainColumns": true,
+    "[]": 2,
+    "from0": "a",
+    "to0": "b",
+    "from1": "b",
+    "to1": "a",
+    "@b-p": ["input", "retainColumns", "from0", "to0", "from1", "to1", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "matrixProjectDup": {
+    "#is": "table:rename-columns",
+    "input": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string"}
+      ],
+      "rows": [[7, "Ada"]]
+    },
+    "retainColumns": false,
+    "[]": 2,
+    "from0": "name",
+    "to0": "label",
+    "from1": "name",
+    "to1": "copy",
+    "@b-p": ["input", "retainColumns", "from0", "to0", "from1", "to1", "#output"],
+    "@b-xyw": [36, 276, 191]
+  },
+  "objSwap": {
+    "#is": "table:rename-columns",
+    "input": [
+      {"a": 1, "b": 2, "c": 3}
+    ],
+    "retainColumns": true,
+    "[]": 2,
+    "from0": "a",
+    "to0": "b",
+    "from1": "b",
+    "to1": "a",
+    "@b-p": ["input", "retainColumns", "from0", "to0", "from1", "to1", "#output"],
+    "@b-xyw": [36, 516, 191]
+  },
+  "objProject": {
+    "#is": "table:rename-columns",
+    "input": [
+      {"a": 1, "b": 2, "c": 3}
+    ],
+    "retainColumns": false,
+    "[]": 1,
+    "from0": "a",
+    "to0": "x",
+    "@b-p": ["input", "retainColumns", "from0", "to0", "#output"],
+    "@b-xyw": [36, 756, 191]
+  },
+  "invalidInput": {
+    "#is": "table:rename-columns",
+    "input": "bad",
+    "from0": "a",
+    "to0": "b",
+    "@b-p": ["input", "from0", "to0", "#output"],
+    "@b-xyw": [36, 948, 191]
+  },
+  "assertRename": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.matrixSwapMeta.#output",
+    "expect0": {
+      "columns": [
+        {"name": "b", "type": "number", "title": "Col A"},
+        {"name": "a", "type": "string", "title": "Col B"},
+        {"name": "c", "type": "boolean"}
+      ],
+      "rows": [
+        [1, "x", true],
+        [2, "y", false]
+      ]
+    },
+    "~actual1": "##.matrixProjectDup.#output",
+    "expect1": {
+      "columns": [
+        {"name": "label", "type": "string"},
+        {"name": "copy", "type": "string"}
+      ],
+      "rows": [["Ada", "Ada"]]
+    },
+    "~actual2": "##.objSwap.#output",
+    "expect2": [{"c": 3, "b": 1, "a": 2}],
+    "~actual3": "##.objProject.#output",
+    "expect3": [{"x": 1}],
+    "~actual4": "##.invalidInput.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": [300, 36, 191]
+  }
+}

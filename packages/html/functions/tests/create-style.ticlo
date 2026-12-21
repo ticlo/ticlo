@@ -1,0 +1,40 @@
+{
+  "#is": "",
+  "createStyle": {
+    "#is": "html:create-style",
+    "#optional": [
+      "color",
+      "fontSize"
+    ],
+    "color": "red",
+    "fontSize": "12px",
+    "@b-p": [
+      "color",
+      "fontSize",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertStyle": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.createStyle.#output",
+    "expect0": {
+      "color": "red",
+      "fontSize": "12px"
+    },
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      84,
+      215
+    ]
+  }
+}

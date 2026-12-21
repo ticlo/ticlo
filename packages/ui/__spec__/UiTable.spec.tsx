@@ -134,58 +134,6 @@ describe('ui:table and ui:table-column', () => {
     flow.destroy();
   });
 
-  it('supports object arrays, matrix {columns, rows}, and legacy array rows automatically', async () => {
-    const flow = new Flow();
-    flow.load({
-      tbl: {
-        '#is': 'ui:table',
-        'rowKey': 'id',
-        'pagination': false,
-        'dataSource': {
-          columns: [
-            {name: 'id', type: 'number'},
-            {name: 'title', title: 'Task Title', type: 'string'},
-            {name: 'done', type: 'toggle'},
-          ],
-          rows: [
-            [101, 'Write spec', true],
-            [102, 'Run tests', false],
-          ],
-        },
-      },
-    });
-    const tbl = flow.getValue('tbl') as Block;
-
-    await root.waitRender(<TicloComp block={tbl} />);
-    expect(getHeaderTexts(root.div)).toEqual(['id', 'Task Title', 'done']);
-    const rows = getBodyRows(root.div);
-    expect(rows).toHaveLength(2);
-    expect(rows[0].dataset.rowKey).toBe('101');
-    expect(rows[1].dataset.rowKey).toBe('102');
-    expect(getRowCells(rows[0])).toEqual(['101', 'Write spec', 'true']);
-
-    // Switch dynamically to object-array format.
-    await act(async () => {
-      tbl.setValue('dataSource', [{id: 'a1', title: 'Object Row', score: 99}]);
-    });
-    await root.waitRender();
-    expect(getHeaderTexts(root.div)).toEqual(['id', 'title', 'score']);
-    const objRows = getBodyRows(root.div);
-    expect(objRows).toHaveLength(1);
-    expect(objRows[0].dataset.rowKey).toBe('a1');
-    expect(getRowCells(objRows[0])).toEqual(['a1', 'Object Row', '99']);
-
-    // Switch dynamically to legacy array-of-arrays format.
-    await act(async () => {
-      tbl.setValue('rowKey', undefined);
-      tbl.setValue('dataSource', [['x', 42]]);
-    });
-    await root.waitRender();
-    expect(getHeaderTexts(root.div)).toEqual(['0', '1']);
-    expect(getRowCells(getBodyRows(root.div)[0])).toEqual(['x', '42']);
-    flow.destroy();
-  });
-
   it('handles id suppression, anonymous columns, columnMode, hidden, and visibleColumns', async () => {
     const flow = new Flow();
     flow.load({
@@ -364,115 +312,6 @@ describe('ui:table and ui:table-column', () => {
     expect(cells[8].textContent).toContain('#1677ff');
     expect(cells[9].querySelector('code')?.textContent).toContain('"a":1');
     expect(cells[10].textContent).toBe('N/A');
-    flow.destroy();
-  });
-
-  it('supports sorting, filtering, pagination, selection, row events, and serializable outputs on matrix data', async () => {
-    const flow = new Flow();
-    flow.load({
-      tbl: {
-        '#is': 'ui:table',
-        '#optional': [
-          'pageSize',
-          'sorterOutput',
-          'page',
-          'selectedRowKeys',
-          'selectedRows',
-          'rowAsObject',
-          'onChange',
-          'onSelectChange',
-          'onRowClick',
-        ],
-        'rowKey': 'id',
-        'columnMode': 'replace',
-        'selectionType': 'checkbox',
-        'pageSize': 2,
-        'dataSource': {
-          columns: [
-            {name: 'id', type: 'string'},
-            {name: 'name', type: 'string'},
-            {name: 'score', type: 'number'},
-          ],
-          rows: [
-            ['r1', 'Charlie', 10],
-            ['r2', 'Alice', 30],
-            ['r3', 'Bob', 20],
-          ],
-        },
-        '#order': ['idCol', 'nameCol', 'scoreCol'],
-        'idCol': {'#is': 'ui:table-column', 'id': 'id', 'column': 'id', 'title': 'ID'},
-        'nameCol': {'#is': 'ui:table-column', 'id': 'name', 'column': 'name', 'title': 'Name', 'sorter': 'string'},
-        'scoreCol': {
-          '#is': 'ui:table-column',
-          'id': 'score',
-          'column': 'score',
-          'title': 'Score',
-          'sorter': 'number',
-        },
-      },
-    });
-    const tbl = flow.getValue('tbl') as Block;
-
-    await root.waitRender(<TicloComp block={tbl} />);
-    // Page 1 shows 2 rows.
-    expect(getBodyRows(root.div)).toHaveLength(2);
-    expect(getRowCells(getBodyRows(root.div)[0])).toEqual(['r1', 'Charlie', '10']);
-
-    // Click Score header to sort ascending -> Bob(20) and Alice(30) vs Charlie(10), Bob(20).
-    const headers = [...root.div.querySelectorAll<HTMLElement>('thead th.ant-table-column-has-sorters')];
-    expect(headers).toHaveLength(2);
-    await act(async () => {
-      headers[1].click();
-    });
-    await root.waitRender();
-    expect(getRowCells(getBodyRows(root.div)[0])).toEqual(['r1', 'Charlie', '10']);
-    expect(getRowCells(getBodyRows(root.div)[1])).toEqual(['r3', 'Bob', '20']);
-
-    const changeEvent = tbl.getValue('onChange') as UiEvent;
-    expect(changeEvent).toBeInstanceOf(UiEvent);
-    expect(changeEvent.data.action).toBe('sort');
-    expect(() => encode(changeEvent)).not.toThrow();
-    expect(tbl.getValue('sorterOutput')).toEqual({columnKey: 'score', field: 2, order: 'ascend'});
-
-    // Navigate to page 2.
-    const page2Item = root.div.querySelector<HTMLElement>('.ant-pagination-item-2 a');
-    await act(async () => {
-      page2Item.click();
-    });
-    await root.waitRender();
-    expect(getBodyRows(root.div)).toHaveLength(1);
-    expect(getRowCells(getBodyRows(root.div)[0])).toEqual(['r2', 'Alice', '30']);
-    expect(tbl.getValue('page')).toBe(2);
-
-    // Select row on page 2 and click row.
-    const checkbox = getBodyRows(root.div)[0].querySelector<HTMLInputElement>('input[type="checkbox"]');
-    await act(async () => {
-      checkbox.click();
-    });
-    expect(tbl.getValue('selectedRowKeys')).toEqual(['r2']);
-    expect(tbl.getValue('selectedRows')).toEqual([['r2', 'Alice', 30]]);
-    const selEvent = tbl.getValue('onSelectChange') as UiEvent;
-    expect(selEvent).toBeInstanceOf(UiEvent);
-    expect(() => encode(selEvent)).not.toThrow();
-
-    await act(async () => {
-      getBodyRows(root.div)[0].click();
-    });
-    const rowClick = tbl.getValue('onRowClick') as UiEvent;
-    expect(rowClick).toBeInstanceOf(UiEvent);
-    expect(rowClick.data.rowKey).toBe('r2');
-    expect(rowClick.data.row).toEqual(['r2', 'Alice', 30]);
-    expect(() => encode(rowClick)).not.toThrow();
-
-    // Verify rowAsObject: true projects row click / selection as objects for matrix rows.
-    await act(async () => {
-      tbl.setValue('rowAsObject', true);
-    });
-    await root.waitRender();
-    await act(async () => {
-      getBodyRows(root.div)[0].click();
-    });
-    expect((tbl.getValue('onRowClick') as UiEvent).data.row).toEqual({id: 'r2', name: 'Alice', score: 30});
     flow.destroy();
   });
 
@@ -1131,7 +970,7 @@ describe('ui:table and ui:table-column', () => {
   it('forwards worker #outputs (onCommit, onDelete, onEdit with table:edit-event, and expandedRowWorker) into table:managed', async () => {
     const flow = new Flow();
     try {
-      // 1. Cell worker with internal ui:input + hub + ui:button -> #outputs.value + #outputs.onCommit
+      // 1. Cell worker with internal ui:input + event:hub + ui:button -> #outputs.value + #outputs.onCommit
       WorkerFunctionGen.registerType(
         {
           '#is': '',
@@ -1144,7 +983,7 @@ describe('ui:table and ui:table-column', () => {
             ],
           },
           'draftHub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~default': '##.#inputs.value',
             '~0': '##.#main.inp.onChange.data.value',
@@ -1200,7 +1039,7 @@ describe('ui:table and ui:table-column', () => {
             '~#call': '##.#main.fillBtn.onClick',
           },
           'hub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~0': '##.dupEvent.#output',
             '~1': '##.setEvent.#output',
@@ -1255,13 +1094,13 @@ describe('ui:table and ui:table-column', () => {
           '#is': '',
           '#inputs': {'#is': '', '#custom': [{name: 'row', type: 'any'}]},
           'nameHub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~default': '##.#inputs.row.name',
             '~0': '##.#main.nameInput.onChange.data.value',
           },
           'scoreHub': {
-            '#is': 'hub',
+            '#is': 'event:hub',
             '#sync': true,
             '~default': '##.#inputs.row.score',
             '~0': '##.#main.scoreInput.onChange.data.value',

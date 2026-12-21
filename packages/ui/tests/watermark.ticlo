@@ -1,0 +1,45 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:watermark",
+    "content": "SECRET WATERMARK",
+    "#order": [
+      "body"
+    ],
+    "body": {
+      "#is": "react:span",
+      "content": "Protected Content",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        191
+      ]
+    },
+    "@b-p": [
+      "content"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertChildOnly": {
+    "#is": "test:assert-dom",
+    "#mode": "onLoad",
+    "~target": "##.#main",
+    "text": "Protected Content",
+    "@b-p": [
+      "target",
+      "text"
+    ],
+    "@b-xyw": [
+      276,
+      36,
+      215
+    ]
+  }
+}

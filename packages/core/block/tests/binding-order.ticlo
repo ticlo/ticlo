@@ -1,0 +1,125 @@
+{
+"#is": "",
+"allEvents": {
+ "#is": "event:wait-all",
+ "@b-p": [
+  "[]",
+  "0",
+  "1",
+  "2",
+  "3",
+  "orderMode",
+  "order"
+ ],
+ "@b-xyw": [
+  732,
+  300,
+  215
+ ],
+ "[]": 4,
+ "orderMode": "all",
+ "~0": "##.sum0.#emit",
+ "~1": "##.sum1.#emit",
+ "~2": "##.sum2.#emit",
+ "~3": "##.sum3.#emit"
+},
+"assertOrder": {
+ "#is": "test:assert",
+ "#mode": "onCall",
+ "@b-p": [
+  "actual0",
+  "expect0"
+ ],
+ "@b-xyw": "allEvents",
+ "expect0": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "~#call": "##.allEvents.#emit",
+ "~actual0": "##.allEvents.order"
+},
+"init": {
+ "#is": "add",
+ "0": 1,
+ "@b-p": [
+  "0",
+  "#output"
+ ],
+ "@b-xyw": [
+  36,
+  36,
+  143
+ ],
+ "[]": 1
+},
+"sum0": {
+ "#is": "add",
+ "#mode": "onChange",
+ "1": 1,
+ "@b-p": [
+  "0",
+  "1",
+  "#mode",
+  "#emit"
+ ],
+ "@b-xyw": [
+  252,
+  60,
+  167
+ ],
+ "~0": "##.init.#output"
+},
+"sum1": {
+ "#is": "add",
+ "#mode": "onChange",
+ "1": 1,
+ "@b-p": [
+  "0",
+  "1",
+  "#mode",
+  "#emit"
+ ],
+ "@b-xyw": [
+  252,
+  228,
+  167
+ ],
+ "~0": "##.sum0.0"
+},
+"sum2": {
+ "#is": "add",
+ "#mode": "onChange",
+ "1": 1,
+ "@b-p": [
+  "0",
+  "1",
+  "#mode",
+  "#emit"
+ ],
+ "@b-xyw": [
+  252,
+  396,
+  167
+ ],
+ "~0": "##.sum1.0"
+},
+"sum3": {
+ "#is": "add",
+ "#mode": "onChange",
+ "1": 1,
+ "@b-p": [
+  "0",
+  "1",
+  "#mode",
+  "#emit"
+ ],
+ "@b-xyw": [
+  252,
+  564,
+  167
+ ],
+ "~0": "##.sum2.0"
+}
+}

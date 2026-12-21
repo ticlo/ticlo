@@ -115,7 +115,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'calendar',
-    icon: 'antd:calendar',
+    icon: 'svg:calendar',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

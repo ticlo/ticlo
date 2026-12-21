@@ -46,7 +46,7 @@ export class CreateObjectFunction extends PureFunction {
 
 globalFunctions.addFactory(CreateObjectFunction, {
   name: 'create-object',
-  icon: '^:{ }',
+  icon: '-2:{ }',
   properties: [{name: '#output', pinned: true, type: 'object', readonly: true}],
   configs: ([{name: '#extend', type: 'object'}] as (string | PropDesc)[]).concat(defaultConfigs),
   category: 'data',

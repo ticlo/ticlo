@@ -146,7 +146,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'collapse',
-    icon: 'antd:menu-unfold',
+    icon: 'svg:indent',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

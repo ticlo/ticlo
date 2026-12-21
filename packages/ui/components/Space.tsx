@@ -175,7 +175,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'space',
-    icon: 'antd:column-width',
+    icon: 'svg:arrows-left-right',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -206,7 +206,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'space-compact',
-    icon: 'antd:column-width',
+    icon: 'svg:arrows-left-right',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -237,7 +237,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'space-addon',
-    icon: 'antd:tag',
+    icon: 'svg:tag',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

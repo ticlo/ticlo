@@ -1,0 +1,146 @@
+{
+  "#is": "",
+  "eventHub": {
+    "0": "v0",
+    "1": "v1",
+    "2": "v2",
+    "#is": "event:hub",
+    "[]": 3,
+    "default": "def",
+    "@b-p": [
+      "default",
+      "[]",
+      "0",
+      "1",
+      "2",
+      "3",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertDefault": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "def",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      180,
+      215
+    ]
+  },
+  "changeThird": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertDefault.#emit",
+    "~input0": "##.eventHub.2",
+    "target0": "v2-updated",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertDefault"
+  },
+  "assertThird": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeThird.#emit",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "v2-updated",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "changeThird"
+  },
+  "changeOutsideGroup": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertThird.#emit",
+    "~input0": "##.eventHub.3",
+    "target0": "out-of-range",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertThird"
+  },
+  "assertUnchanged": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeOutsideGroup.#emit",
+    "[]": 2,
+    "~actual0": "##.eventHub.#output",
+    "expect0": "v2-updated",
+    "~actual1": "##.eventHub.3",
+    "expect1": "out-of-range",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": "changeOutsideGroup"
+  },
+  "expandGroup": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertUnchanged.#emit",
+    "~input0": "##.eventHub.[]",
+    "target0": 4,
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertUnchanged"
+  },
+  "assertExpanded": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.expandGroup.#emit",
+    "[]": 2,
+    "~actual0": "##.eventHub.#output",
+    "expect0": "v2-updated",
+    "~actual1": "##.eventHub.[]",
+    "expect1": 4,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": "expandGroup"
+  },
+  "changeFourth": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertExpanded.#emit",
+    "~input0": "##.eventHub.3",
+    "target0": "now-in-range",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertExpanded"
+  },
+  "assertFourth": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeFourth.#emit",
+    "~actual0": "##.eventHub.#output",
+    "expect0": "now-in-range",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "changeFourth"
+  }
+}

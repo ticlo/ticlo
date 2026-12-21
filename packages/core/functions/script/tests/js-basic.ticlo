@@ -1,0 +1,43 @@
+{
+  "#is": "",
+  "copyJs": {
+    "#is": "js",
+    "script": "this[\"out1\"] = this[\"in1\"]",
+    "in1": 321,
+    "#custom": [
+      {
+        "name": "in1",
+        "type": "number"
+      },
+      {
+        "name": "out1",
+        "type": "number"
+      }
+    ],
+    "@b-p": [
+      "script",
+      "in1",
+      "out1"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertCopied": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.copyJs.out1",
+    "expect0": 321,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      84,
+      215
+    ]
+  }
+}

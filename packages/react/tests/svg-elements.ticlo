@@ -1,0 +1,206 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:svg",
+    "#order": [
+      "circle",
+      "foreign",
+      "text"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "circle": {
+      "#is": "react:circle",
+      "#optional": [
+        "cx",
+        "cy",
+        "r",
+        "fill"
+      ],
+      "@b-p": [
+        "cx",
+        "cy",
+        "r",
+        "fill"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "cx": 25,
+      "cy": 25,
+      "r": 10,
+      "fill": "red",
+      "getCircle": {
+        "#is": "react:get-element",
+        "@b-p": [
+          "block",
+          "#output"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          167
+        ],
+        "~block": "##"
+      },
+      "circleInfo": {
+        "#is": "html:element-info",
+        "#optional": [
+          "rect"
+        ],
+        "@b-p": [
+          "element",
+          "observe",
+          "rect"
+        ],
+        "@b-xyw": [
+          348,
+          36,
+          167
+        ],
+        "~element": "##.getCircle.#output",
+        "observe": true
+      },
+      "assertInitialCircle": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "@b-xyw": [
+          564,
+          36,
+          191
+        ],
+        "~target": "##",
+        "attributes": {
+          "cx": "25",
+          "r": "10",
+          "fill": "red"
+        }
+      },
+      "assertSvgBounds": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "matchMode": "wait-match",
+        "timeout": 2,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "assertInitialCircle",
+        "~#call": "##.assertInitialCircle.#emit",
+        "~actual0": "##.circleInfo.rect.width",
+        "expect0": 20
+      },
+      "growRadius": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertSvgBounds",
+        "~#call": "##.assertSvgBounds.#emit",
+        "~input0": "##.r",
+        "target0": 20
+      },
+      "assertUpdatedCircle": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "@b-xyw": "growRadius",
+        "~#call": "##.growRadius.#emit",
+        "~target": "##",
+        "attributes": {
+          "r": "20"
+        }
+      }
+    },
+    "foreign": {
+      "#is": "react:foreignObject",
+      "#optional": [
+        "width",
+        "height"
+      ],
+      "#order": [
+        "label"
+      ],
+      "@b-p": [
+        "width",
+        "height"
+      ],
+      "@b-xyw": [
+        36,
+        204,
+        167
+      ],
+      "width": 100,
+      "height": 50,
+      "label": {
+        "#is": "react:div",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "content": "HTML",
+        "assertHtmlInsideSvg": {
+          "#is": "test:assert-dom",
+          "#mode": "onLoad",
+          "@b-p": [
+            "target",
+            "text"
+          ],
+          "@b-xyw": [
+            252,
+            36,
+            191
+          ],
+          "~target": "##",
+          "text": "HTML"
+        }
+      }
+    },
+    "text": {
+      "#is": "react:text",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        348,
+        167
+      ],
+      "content": "SVG text",
+      "assertSvgText": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "text": "SVG text"
+      }
+    }
+  }
+}

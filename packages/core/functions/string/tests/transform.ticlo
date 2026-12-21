@@ -1,0 +1,75 @@
+{
+  "#is": "",
+  "tTrim": {
+    "#is": "string:transform",
+    "input": "  hi  ",
+    "mode": "trim",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "tTrimStart": {
+    "#is": "string:transform",
+    "input": "  hi  ",
+    "mode": "trimStart",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 204, 167]
+  },
+  "tTrimEnd": {
+    "#is": "string:transform",
+    "input": "  hi  ",
+    "mode": "trimEnd",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 372, 167]
+  },
+  "tLower": {
+    "#is": "string:transform",
+    "input": "AbC",
+    "mode": "lower",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 540, 167]
+  },
+  "tUpper": {
+    "#is": "string:transform",
+    "input": "AbC",
+    "mode": "upper",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 708, 167]
+  },
+  "tCap": {
+    "#is": "string:transform",
+    "input": "ticloFlow",
+    "mode": "capitalize",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 876, 167]
+  },
+  "tInvalid": {
+    "#is": "string:transform",
+    "input": 42,
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 1044, 167]
+  },
+  "assertTransform": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 7,
+    "~actual0": "##.tTrim.#output",
+    "expect0": "hi",
+    "~actual1": "##.tTrimStart.#output",
+    "expect1": "hi  ",
+    "~actual2": "##.tTrimEnd.#output",
+    "expect2": "  hi",
+    "~actual3": "##.tLower.#output",
+    "expect3": "abc",
+    "~actual4": "##.tUpper.#output",
+    "expect4": "ABC",
+    "~actual5": "##.tCap.#output",
+    "expect5": "TicloFlow",
+    "~actual6": "##.tInvalid.#output",
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6"
+    ],
+    "@b-xyw": [276, 36, 191]
+  }
+}

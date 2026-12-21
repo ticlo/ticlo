@@ -20,13 +20,14 @@ The prefix selects a position and an optional font size in pixels:
 | `l:a`, `t:a`, `r:a`, `b:a`     | Left, top, right or bottom, centered on the other axis |
 | `tl:a`, `tr:a`, `bl:a`, `br:a` | A corner; `t` or `b` must come first                   |
 | `tl13:a`                       | Top-left text at size 13                               |
-| `17^:[ ]`                      | Centered text at size 17, shifted upward by `0.1em`    |
+| `17-2:[ ]`                     | Centered text at size 17, shifted upward by `2px`      |
+| `10+2:Σ`                       | Centered text at size 10, shifted downward by `2px`    |
 
-An optional `^` immediately before the colon shifts the entire text layer upward
-by `0.1em` of its own font size. It works with any position and font size,
-including the defaults: `^:text`, `t^:text`, `br13^:text`. Other layers are
-unaffected. Built-in text icons whose first character is not an uppercase letter
-use this marker explicitly; custom text is shifted only when `^` is present.
+An optional signed vertical pixel offset (`+N` or `-N`) immediately before the
+colon shifts the entire text layer vertically in pixels (`translateY`). Negative
+values move text up and positive values move text down. It works with any
+position and font size, including the defaults: `-2:text`, `t-1:text`,
+`br13-1:text`, `svg:table-frame  10+2:Σ`. Other layers are unaffected.
 
 Positioned text defaults to size 9. Opposing positions such as `lr` and `tb` are
 invalid. Text uses Noto fonts, preferring local fonts with remote fallbacks.
@@ -41,7 +42,8 @@ path:M12 12H84V84H12Z  :A
 
 ## SVG backgrounds
 
-`svg:clock` uses `icons/functions/clock.svg`. The curated function SVGs are in `icons/functions/`;
+`svg:clock` uses `icons/functions/fontawesome/clock.svg`. The curated function SVGs are organized
+by source under `icons/functions/<source>/` (each with its own `LICENSE` file);
 use the filename without its extension. SVG files retain their own viewBox and
 explicit colors; `currentColor` becomes `white` when generating CSS backgrounds.
 Run `pnpm build-icons` to regenerate `css/icons.css` after changing

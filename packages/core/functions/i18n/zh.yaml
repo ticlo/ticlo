@@ -21,6 +21,8 @@
     '@name': 重复
   data:
     '@name': 数据
+  event:
+    '@name': 事件 # translated from: Event
   table:
     '@name': 表格 # translated from: Table
   file:
@@ -152,6 +154,9 @@ history:
       endsWith: 结尾匹配 # translated from: Ends With
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
   start:
     '@name': 起始位置 # translated from: Start
 
@@ -160,6 +165,8 @@ filter:
   '@keywords': select,match,where,过滤,筛选,匹配 # translated from: select,match,where
   search:
     '@name': 搜索 # translated from: Search
+  negate:
+    '@name': 取反 # translated from: Negate
   mode:
     '@name': 模式 # translated from: Mode
     '@options':
@@ -167,6 +174,9 @@ filter:
       endsWith: 结尾匹配 # translated from: Ends With
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
 
 case:
   '@name': 分支 # translated from: Case
@@ -186,3 +196,88 @@ case:
       endsWith: 结尾匹配 # translated from: Ends With
       contains: 包含 # translated from: Contains
       regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+
+concat:
+  '@name': 合并数组 # translated from: Concat
+  '@keywords': 'merge,append,combine,arrays,合并,连接' # translated from: merge,append,combine-4yOAjfH4
+  '':
+    '@name': '数组 ' # translated from: Array\s
+
+find:
+  '@name': 查找元素 # translated from: Find
+  '@keywords': 'search,lookup,first,match,查找,匹配' # translated from: search,lookup,first,match
+  search:
+    '@name': 搜索 # translated from: Search
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      startsWith: 开头匹配 # translated from: Starts With
+      endsWith: 结尾匹配 # translated from: Ends With
+      contains: 包含 # translated from: Contains
+      regex: 正则 # translated from: Regex
+      in: 在列表中 # translated from: In
+      isEmpty: 为空 # translated from: Is Empty
+      isNotEmpty: 非空 # translated from: Is Not Empty
+  start:
+    '@name': 起始位置 # translated from: Start
+  index:
+    '@name': 索引 # translated from: Index
+  found:
+    '@name': 是否找到 # translated from: Found
+
+slice:
+  total:
+    '@name': 总数 # translated from: Total
+
+'array:sort':
+  order:
+    '@name': 顺序 # translated from: Order
+    '@options':
+      asc: 升序 # translated from: Ascending
+      desc: 降序 # translated from: Descending
+  mode:
+    '@name': 模式 # translated from: Mode
+    '@options':
+      auto: 自动 # translated from: Auto
+      number: 数字 # translated from: Number
+      string: 字符串 # translated from: String
+      natural: 自然序 # translated from: Natural
+
+'array:slice':
+  '@name': 切片分页 # translated from: Slice
+  '@keywords': 'page,limit,offset,rows,切片,分页' # translated from: page,limit,offset,rows
+  start:
+    '@name': 起始位置 # translated from: Start
+  limit:
+    '@name': 数量上限 # translated from: Limit
+  page:
+    '@name': 页码 # translated from: Page
+  pageSize:
+    '@name': 每页数量 # translated from: Page Size
+  total:
+    '@name': 总数 # translated from: Total
+  totalPages:
+    '@name': 总页数 # translated from: Total Pages
+
+reverse:
+  '@name': 反转 # translated from: Reverse
+  '@keywords': 'flip,invert,order,array,反转,倒序' # translated from: flip,invert,order,array
+
+flatten:
+  '@name': 扁平化 # translated from: Flatten
+  '@keywords': 'unnest,flat,depth,array,展开,拍平' # translated from: unnest,flat,depth,array
+  depth:
+    '@name': 深度 # translated from: Depth
+
+range:
+  '@name': 生成序列 # translated from: Range
+  '@keywords': 'sequence,numbers,series,序列,区间' # translated from: sequence,numbers,series
+  start:
+    '@name': 起始值 # translated from: Start
+  end:
+    '@name': 结束值 # translated from: End
+  step:
+    '@name': 步长 # translated from: Step
+  inclusive:
+    '@name': 包含结束值 # translated from: Inclusive

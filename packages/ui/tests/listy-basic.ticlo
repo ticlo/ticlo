@@ -1,0 +1,309 @@
+{
+  "#is": "",
+  "#functions": {
+    ":listy-item-tpl": {
+      "type": "worker",
+      "worker": {
+        "#is": "",
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "item",
+              "type": "any"
+            },
+            {
+              "name": "key",
+              "type": "any"
+            }
+          ],
+          "@b-p": [
+            "item",
+            "key"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "joined": {
+          "#is": "string:join",
+          "@b-p": [
+            "separator",
+            "0",
+            "1"
+          ],
+          "@b-xyw": [
+            228,
+            36,
+            143
+          ],
+          "separator": ":",
+          "~0": "##.#inputs.key",
+          "~1": "##.#inputs.item.name"
+        },
+        "#main": {
+          "#is": "react:span",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            420,
+            36,
+            143
+          ],
+          "~content": "##.joined.#output"
+        },
+        "#outputs": {
+          "#is": "",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            612,
+            36,
+            143
+          ],
+          "~#return": "##.#main"
+        }
+      }
+    },
+    ":listy-group-tpl": {
+      "type": "worker",
+      "worker": {
+        "#is": "",
+        "#desc": {
+          "tags": [
+            "react-comp"
+          ]
+        },
+        "#inputs": {
+          "#is": "",
+          "#custom": [
+            {
+              "name": "groupKey",
+              "type": "any"
+            },
+            {
+              "name": "count",
+              "type": "number"
+            }
+          ],
+          "@b-p": [
+            "groupKey",
+            "count"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "joined": {
+          "#is": "string:join",
+          "@b-p": [
+            "separator",
+            "0",
+            "1"
+          ],
+          "@b-xyw": [
+            228,
+            36,
+            143
+          ],
+          "separator": ":",
+          "~0": "##.#inputs.groupKey",
+          "~1": "##.#inputs.count"
+        },
+        "#main": {
+          "#is": "react:span",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            420,
+            36,
+            143
+          ],
+          "~content": "##.joined.#output"
+        },
+        "#outputs": {
+          "#is": "",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            612,
+            36,
+            143
+          ],
+          "~#return": "##.#main"
+        }
+      }
+    }
+  },
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "fieldsList",
+      "workerGroupsList"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "fieldsList": {
+      "#is": "ui:listy",
+      "#optional": [
+        "labelField",
+        "descriptionField",
+        "onItemClick"
+      ],
+      "@b-p": [
+        "rowKey",
+        "labelField",
+        "descriptionField",
+        "rowHoverable",
+        "onItemClick"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "rowKey": "id",
+      "labelField": "name",
+      "descriptionField": "role",
+      "rowHoverable": false,
+      "items": [
+        {
+          "id": "u1",
+          "name": "Alice",
+          "role": "Admin"
+        },
+        {
+          "id": "u2",
+          "name": "Bob",
+          "role": "Editor"
+        }
+      ],
+      "assertItemContent": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##",
+        "textContains": "Alice",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "clickFirstItem": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ant-listy-item > *",
+        "matchText": "Alice",
+        "#mode": "onCall",
+        "~#call": "##.assertItemContent.#emit",
+        "@b-xyw": "assertItemContent"
+      },
+      "assertItemClick": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.onItemClick.type",
+        "expect0": "itemClick",
+        "~actual1": "##.onItemClick.data.key",
+        "expect1": "u1",
+        "#mode": "onCall",
+        "~#call": "##.clickFirstItem.#emit",
+        "@b-xyw": "clickFirstItem"
+      }
+    },
+    "workerGroupsList": {
+      "#is": "ui:listy",
+      "#optional": [
+        "groupHeaderWorker"
+      ],
+      "@b-p": [
+        "groupBy",
+        "itemWorker",
+        "groupHeaderWorker"
+      ],
+      "@b-xyw": [
+        36,
+        204,
+        167
+      ],
+      "groupBy": "group",
+      "itemWorker": ":listy-item-tpl",
+      "groupHeaderWorker": ":listy-group-tpl",
+      "items": [
+        {
+          "key": "k1",
+          "name": "Alpha",
+          "group": "G1"
+        },
+        {
+          "key": "k2",
+          "name": "Beta",
+          "group": "G1"
+        },
+        {
+          "key": "k3",
+          "name": "Gamma",
+          "group": "G2"
+        }
+      ],
+      "assertGroupHeader": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##",
+        "textContains": "G1:2",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertItemWorker": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##",
+        "textContains": "k1:Alpha",
+        "#mode": "onCall",
+        "~#call": "##.assertGroupHeader.#emit",
+        "@b-xyw": "assertGroupHeader"
+      }
+    }
+  }
+}

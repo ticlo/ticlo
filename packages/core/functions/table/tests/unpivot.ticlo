@@ -1,0 +1,66 @@
+{
+  "#is": "",
+  "matrixUnpivot": {
+    "#is": "table:unpivot",
+    "input": {
+      "columns": [
+        {"name": "city", "type": "string"},
+        {"name": "Q1", "type": "number"},
+        {"name": "Q2", "type": "number"}
+      ],
+      "rows": [
+        ["NY", 15, 20],
+        ["LA", 7, null]
+      ]
+    },
+    "idColumns": "city",
+    "keyColumn": "quarter",
+    "valueColumn": "sales",
+    "skipEmpty": true,
+    "@b-p": ["input", "idColumns", "keyColumn", "valueColumn", "skipEmpty", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objUnpivotExplicit": {
+    "#is": "table:unpivot",
+    "input": [
+      {"id": 1, "a": 10, "b": 20, "extra": 99}
+    ],
+    "idColumns": ["id"],
+    "valueColumns": ["a", "b"],
+    "@b-p": ["input", "idColumns", "valueColumns", "#output"],
+    "@b-xyw": [36, 276, 191]
+  },
+  "invalidInput": {
+    "#is": "table:unpivot",
+    "input": "bad",
+    "idColumns": "id",
+    "@b-p": ["input", "idColumns", "#output"],
+    "@b-xyw": [36, 468, 191]
+  },
+  "assertUnpivot": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.matrixUnpivot.#output",
+    "expect0": {
+      "columns": [
+        {"name": "city", "type": "string"},
+        {"name": "quarter", "type": "string"},
+        {"name": "sales", "type": "any"}
+      ],
+      "rows": [
+        ["NY", "Q1", 15],
+        ["NY", "Q2", 20],
+        ["LA", "Q1", 7]
+      ]
+    },
+    "~actual1": "##.objUnpivotExplicit.#output",
+    "expect1": [
+      {"id": 1, "key": "a", "value": 10},
+      {"id": 1, "key": "b", "value": 20}
+    ],
+    "~actual2": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

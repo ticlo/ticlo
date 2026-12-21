@@ -170,7 +170,7 @@ globalFunctions.addFactory(
   {
     name: 'client',
     useFullName: true,
-    icon: 'svg:file-arrow-down',
+    icon: 'svg:globe',
     mode: 'onLoad',
     priority: 1,
     commands: clientAuthCommands,

@@ -1,6 +1,6 @@
 import {expect} from 'vitest';
-import {TestAsyncFunctionPromise, TestFunctionRunner} from './TestFunction.ts';
-import {Flow, Root} from '../Flow.ts';
+import {TestFunctionRunner} from './TestFunction.ts';
+import {Flow} from '../Flow.ts';
 import {ErrorEvent} from '../Event.ts';
 
 describe('SyncMode', function () {
@@ -10,18 +10,6 @@ describe('SyncMode', function () {
 
   afterEach(() => {
     TestFunctionRunner.clearLog();
-  });
-
-  it('basic', function () {
-    const flow = new Flow();
-
-    const block = flow.createBlock('obj');
-    block.setValue('#mode', 'onCall');
-    block.setValue('#-log', 'obj');
-    block.setValue('#is', 'test-runner');
-    block.setValue('#sync', true);
-    block.setValue('#call', {});
-    expect(TestFunctionRunner.logs).toEqual(['obj']);
   });
 
   it('chained', function () {

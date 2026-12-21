@@ -1,0 +1,52 @@
+{
+  "#is": "",
+  "fmtDecimal": {
+    "#is": "math:format-number",
+    "input": 12345.6,
+    "decimals": 2,
+    "style": "decimal",
+    "locale": "en-US",
+    "prefix": "$",
+    "@b-p": ["input", "decimals", "style", "locale", "prefix", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "fmtPercent": {
+    "#is": "math:format-number",
+    "input": 0.4567,
+    "decimals": 1,
+    "style": "percent",
+    "locale": "en-US",
+    "@b-p": ["input", "decimals", "style", "locale", "#output"],
+    "@b-xyw": [36, 276, 167]
+  },
+  "fmtCompact": {
+    "#is": "math:format-number",
+    "input": 1500000,
+    "decimals": 1,
+    "style": "compact",
+    "locale": "en-US",
+    "suffix": " users",
+    "@b-p": ["input", "decimals", "style", "locale", "suffix", "#output"],
+    "@b-xyw": [36, 492, 167]
+  },
+  "fmtInvalid": {
+    "#is": "math:format-number",
+    "input": "\bNaN",
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 732, 167]
+  },
+  "assertFmt": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.fmtDecimal.#output",
+    "expect0": "$12,345.60",
+    "~actual1": "##.fmtPercent.#output",
+    "expect1": "45.7%",
+    "~actual2": "##.fmtCompact.#output",
+    "expect2": "1.5M users",
+    "~actual3": "##.fmtInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

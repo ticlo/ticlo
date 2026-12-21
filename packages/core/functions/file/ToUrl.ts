@@ -92,7 +92,7 @@ globalFunctions.addFactory(
   ToUrlFunction,
   {
     name: 'toUrl',
-    icon: '15:url',
+    icon: 'svg:file-cloud-fill',
     priority: 0,
     properties: [
       {name: 'path', type: 'file-path', pinned: true},

@@ -290,6 +290,26 @@ body:not(.dock-dragging) {
   cursor: pointer;
 }
 
+.ticl-e-block-test {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1;
+
+  &.ticl-e-test-passed {
+    color: #52c41a;
+  }
+
+  &.ticl-e-test-failed {
+    color: $error-color;
+  }
+
+  &.ticl-e-test-running {
+    color: $orange-6;
+  }
+}
+
 .ticl-e-block-min > .ticl-e-block-status,
 .ticl-e-block-source > .ticl-e-block-status {
   left: 3px;

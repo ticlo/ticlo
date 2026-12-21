@@ -64,8 +64,6 @@ export class BlockProperty extends PropDispatcher<any> implements PropListener<a
     } else if (this._bindingSource) {
       const source = this._bindingSource.getProperty();
       val = source ? source.getValue() : this._bindingSource.getValue();
-    } else {
-      return;
     }
     if (!Object.is(this._value, val)) {
       this.onChange(val);

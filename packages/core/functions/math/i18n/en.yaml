@@ -59,3 +59,37 @@ equal:
 'not':
   '@name': Not
   '@keywords': '!'
+
+scale:
+  '@name': Scale
+  '@keywords': 'map,range,normalize,linear'
+  inMin:
+    '@name': Input Min
+  inMax:
+    '@name': Input Max
+  outMin:
+    '@name': Output Min
+  outMax:
+    '@name': Output Max
+  clamp:
+    '@name': Clamp
+
+'format-number':
+  '@name': Format Number
+  '@keywords': 'format,decimal,percent,compact'
+  decimals:
+    '@name': Decimals
+  style:
+    '@name': Style
+    '@options':
+      decimal: Decimal
+      percent: Percent
+      compact: Compact
+  grouping:
+    '@name': Grouping
+  locale:
+    '@name': Locale
+  prefix:
+    '@name': Prefix
+  suffix:
+    '@name': Suffix

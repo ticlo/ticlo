@@ -1,0 +1,104 @@
+{
+  "#is": "",
+  "filterIn": {
+    "#is": "array:filter",
+    "input": ["a", "b", "c", "\bNaN", 1, "1"],
+    "search": ["b", "\bNaN", "1"],
+    "mode": "in",
+    "@b-p": ["input", "search", "mode", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "filterInNonArray": {
+    "#is": "array:filter",
+    "input": ["a", "b"],
+    "search": "a",
+    "mode": "in",
+    "@b-p": ["input", "search", "mode", "#output"],
+    "@b-xyw": [36, 228, 191]
+  },
+  "filterIsEmpty": {
+    "#is": "array:filter",
+    "input": ["", null, "\b", "\bNaN", 0, false, "ok"],
+    "mode": "isEmpty",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 420, 191]
+  },
+  "filterIsNotEmpty": {
+    "#is": "array:filter",
+    "input": ["", null, "\b", "\bNaN", 0, false, "ok"],
+    "mode": "isNotEmpty",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [36, 588, 191]
+  },
+  "filterInNegate": {
+    "#is": "array:filter",
+    "input": ["a", "b", "c", "d"],
+    "search": ["b", "d"],
+    "mode": "in",
+    "negate": true,
+    "@b-p": ["input", "search", "mode", "negate", "#output"],
+    "@b-xyw": [36, 756, 191]
+  },
+  "assertFilterModes": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.filterIn.#output",
+    "expect0": ["b", "\bNaN", "1"],
+    "~actual1": "##.filterInNonArray.#output",
+    "expect1": [],
+    "~actual2": "##.filterIsEmpty.#output",
+    "expect2": ["", null, "\b", "\bNaN"],
+    "~actual3": "##.filterIsNotEmpty.#output",
+    "expect3": [0, false, "ok"],
+    "~actual4": "##.filterInNegate.#output",
+    "expect4": ["a", "c"],
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3", "actual4", "expect4"],
+    "@b-xyw": [300, 36, 191]
+  },
+  "indexOfIn": {
+    "#is": "array:index-of",
+    "input": ["a", "b", "c", "\bNaN"],
+    "search": ["c", "\bNaN"],
+    "mode": "in",
+    "@b-p": ["input", "search", "mode", "#output"],
+    "@b-xyw": [564, 36, 191]
+  },
+  "indexOfInNonArray": {
+    "#is": "array:index-of",
+    "input": ["a", "b"],
+    "search": "b",
+    "mode": "in",
+    "@b-p": ["input", "search", "mode", "#output"],
+    "@b-xyw": [564, 228, 191]
+  },
+  "indexOfIsEmpty": {
+    "#is": "array:index-of",
+    "input": ["x", 0, "", "y"],
+    "mode": "isEmpty",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [564, 420, 191]
+  },
+  "indexOfIsNotEmpty": {
+    "#is": "array:index-of",
+    "input": ["", null, "\bNaN", "hit"],
+    "mode": "isNotEmpty",
+    "@b-p": ["input", "mode", "#output"],
+    "@b-xyw": [564, 588, 191]
+  },
+  "assertIndexOfModes": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.indexOfIn.#output",
+    "expect0": 2,
+    "~actual1": "##.indexOfInNonArray.#output",
+    "expect1": -1,
+    "~actual2": "##.indexOfIsEmpty.#output",
+    "expect2": 2,
+    "~actual3": "##.indexOfIsNotEmpty.#output",
+    "expect3": 3,
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [828, 36, 191]
+  }
+}

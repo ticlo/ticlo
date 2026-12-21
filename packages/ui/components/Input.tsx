@@ -473,7 +473,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input',
-    icon: '^:in',
+    icon: '-2:in',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -490,7 +490,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'textarea',
-    icon: 'antd:edit',
+    icon: 'svg:pen-to-square',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -511,7 +511,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input-password',
-    icon: 'antd:lock',
+    icon: 'svg:lock',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -531,7 +531,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input-search',
-    icon: 'antd:search',
+    icon: 'svg:magnifying-glass',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -561,7 +561,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input-otp',
-    icon: '^:otp',
+    icon: 'svg:key',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

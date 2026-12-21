@@ -20,6 +20,7 @@ import {
   voidFunction,
   getDisplayName,
   getBlockRefPath,
+  type BlockTestStatus,
   type DataMap,
 } from '@ticlo/core/editor.ts';
 import {TIcon} from '../icon/Icon.tsx';
@@ -32,9 +33,11 @@ import {LocalizedPropertyName} from '../component/LocalizedLabel.tsx';
 import {PropertyDropdown} from '../popup/PropertyDropdown.tsx';
 import {BlockDropdown} from '../popup/BlockDropdown.tsx';
 import {getDescModule} from '../util/FunctionModule.ts';
+import {isBlockTestStatus, isTestBlockFunctionId} from '../util/TestStatus.ts';
 import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
 
 export interface Stage {
+  inTestCase?: boolean;
   getConn(): ClientConn;
   getBlock(path: string): BlockItem;
 
@@ -1154,6 +1157,7 @@ export class BlockItem extends BaseBlockItem {
     this.syncListener.subscribe(this.conn, `${this.path}.#sync`, true);
     this.priorityListener.subscribe(this.conn, `${this.path}.#priority`);
     this.xywListener.subscribe(this.conn, `${this.path}.@b-xyw`, true);
+    this.syncTestListener();
   }
 
   setDesc(desc: FunctionDesc) {
@@ -1163,6 +1167,35 @@ export class BlockItem extends BaseBlockItem {
         this.styleListener.subscribe(this.conn, `${this.path}.@b-style`, true);
       } else {
         this.styleListener.unsubscribe();
+      }
+      this.syncTestListener();
+    }
+  }
+
+  onTestContextChanged() {
+    this.syncTestListener();
+  }
+
+  testStatus: BlockTestStatus | null = null;
+  testListener = new ValueSubscriber({
+    onUpdate: (response: ValueUpdate) => {
+      const next = isBlockTestStatus(response.cache.value) ? response.cache.value : null;
+      if (deepEqual(next, this.testStatus)) {
+        return;
+      }
+      this.testStatus = next;
+      this.forceUpdate();
+    },
+  });
+
+  private syncTestListener() {
+    if (this._subscribed && (this.stage.inTestCase || isTestBlockFunctionId(this.desc.id))) {
+      this.testListener.subscribe(this.conn, `${this.path}.@b-test`, true);
+    } else {
+      this.testListener.unsubscribe();
+      if (this.testStatus !== null) {
+        this.testStatus = null;
+        this.forceUpdate();
       }
     }
   }
@@ -1460,6 +1493,7 @@ export class BlockItem extends BaseBlockItem {
     this.priorityListener.unsubscribe();
     this.xywListener.unsubscribe();
     this.styleListener.unsubscribe();
+    this.testListener.unsubscribe();
     if (this._syncChild?._syncParent === this) {
       this._syncChild._syncParent = null;
     }

@@ -110,7 +110,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'popover',
-    icon: 'antd:message',
+    icon: 'svg:message',
     mode: 'onCall',
     tags: ['ui-addon'],
     childrenTags: ['react-comp'],

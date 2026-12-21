@@ -1,0 +1,68 @@
+{
+  "#is": "",
+  "defaultMatrix": {
+    "#is": "table:parse-csv",
+    "input": "\ufeffid,name,active,code\n1,Alice,true,007\n2,\"Bob, Jr.\",false,042\n",
+    "@b-p": ["input", "format", "withHeader", "autoType", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objSemicolon": {
+    "#is": "table:parse-csv",
+    "input": "k;v\n\"a\"\"b\";10\n\"c\nd\";20",
+    "format": "object",
+    "delimiter": ";",
+    "@b-p": ["input", "format", "delimiter", "#output"],
+    "@b-xyw": [36, 252, 191]
+  },
+  "noHeaderNoAutoType": {
+    "#is": "table:parse-csv",
+    "input": "1,true\n2,false",
+    "withHeader": false,
+    "autoType": false,
+    "@b-p": ["input", "withHeader", "autoType", "#output"],
+    "@b-xyw": [36, 444, 191]
+  },
+  "invalidInput": {
+    "#is": "table:parse-csv",
+    "input": 123,
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 636, 191]
+  },
+  "assertParseCsv": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.defaultMatrix.#output",
+    "expect0": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string"},
+        {"name": "active", "type": "toggle"},
+        {"name": "code", "type": "string"}
+      ],
+      "rows": [
+        [1, "Alice", true, "007"],
+        [2, "Bob, Jr.", false, "042"]
+      ]
+    },
+    "~actual1": "##.objSemicolon.#output",
+    "expect1": [
+      {"k": "a\"b", "v": 10},
+      {"k": "c\nd", "v": 20}
+    ],
+    "~actual2": "##.noHeaderNoAutoType.#output",
+    "expect2": {
+      "columns": [
+        {"name": "col0", "type": "string"},
+        {"name": "col1", "type": "string"}
+      ],
+      "rows": [
+        ["1", "true"],
+        ["2", "false"]
+      ]
+    },
+    "~actual3": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

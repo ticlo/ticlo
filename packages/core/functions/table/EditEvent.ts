@@ -101,7 +101,7 @@ globalFunctions.addFactory(TableEditEventFunction, {
   id: 'table:edit-event',
   name: 'edit-event',
   category: 'table',
-  icon: 'antd:edit',
+  icon: 'svg:table-frame  12+2:e',
   color: '1bb',
   mode: 'onCall',
   priority: 1,

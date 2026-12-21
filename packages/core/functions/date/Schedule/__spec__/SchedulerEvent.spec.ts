@@ -240,4 +240,36 @@ describe('ScheduleFunction', function () {
     const utcEvent = SchedulerEvent.fromProperty({repeat: 'daily', start: '0:0', duration: 0, after: utcAfter}, zone);
     expect(utcEvent.after).toBe(utcAfter.valueOf());
   });
+
+  it('clears #output when disabled and re-emits on re-enable', function () {
+    const flow = Root.instance.addFlow('testSchedulerCleanupFlow');
+    try {
+      const sched = flow.createBlock('sched');
+      sched.setValue('#is', 'scheduler');
+      sched.setValue('default', 'hello');
+      const seen: unknown[] = [];
+      const prop = sched.getProperty('#output');
+      const listener = {
+        onSourceChange() {},
+        onChange(val: unknown) {
+          seen.push(val);
+        },
+      };
+      prop.listen(listener);
+      Root.run();
+      expect(sched.getValue('#output')).toBe('hello');
+
+      sched.updateValue('#disabled', true);
+      expect(sched.getValue('#output')).toBeUndefined();
+
+      seen.length = 0;
+      sched.updateValue('#disabled', undefined);
+      Root.run();
+      expect(sched.getValue('#output')).toBe('hello');
+      expect(seen).toContain('hello');
+      prop.unlisten(listener);
+    } finally {
+      Root.instance.deleteValue('testSchedulerCleanupFlow');
+    }
+  });
 });

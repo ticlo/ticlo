@@ -1,0 +1,271 @@
+{
+  "#is": "",
+  "matchSecond": {
+    "#is": "case",
+    "input": "b",
+    "case0": "a",
+    "then0": "first",
+    "case1": "b",
+    "then1": "second",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "case0",
+      "case1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "firstWins": {
+    "#is": "case",
+    "[]": 3,
+    "mode": "=",
+    "input": "a",
+    "case0": "a",
+    "then0": "first",
+    "case1": "b",
+    "then1": "second",
+    "case2": "a",
+    "then2": "third",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      228,
+      167
+    ]
+  },
+  "strictNumStr": {
+    "#is": "case",
+    "input": "1",
+    "case0": 1,
+    "then0": "num",
+    "case1": "1",
+    "then1": "str",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "case0",
+      "case1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      396,
+      167
+    ]
+  },
+  "elseUnset": {
+    "#is": "case",
+    "input": "missing",
+    "case0": "a",
+    "then0": 1,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      588,
+      167
+    ]
+  },
+  "len0": {
+    "#is": "case",
+    "[]": 0,
+    "input": "1",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "else",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      732,
+      167
+    ]
+  },
+  "arrayCases": {
+    "#is": "case",
+    "[]": [
+      null,
+      "invalid",
+      {
+        "case": "a",
+        "then": 1
+      },
+      {
+        "case": "b",
+        "then": 2
+      }
+    ],
+    "input": "b",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "else",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      900,
+      167
+    ]
+  },
+  "assertEquality": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 6,
+    "~actual0": "##.matchSecond.#output",
+    "expect0": "second",
+    "~actual1": "##.firstWins.#output",
+    "expect1": "first",
+    "~actual2": "##.strictNumStr.#output",
+    "expect2": "str",
+    "~actual3": "##.elseUnset.#output",
+    "~actual4": "##.len0.#output",
+    "expect4": "fallback",
+    "~actual5": "##.arrayCases.#output",
+    "expect5": 2,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "notEqual": {
+    "#is": "case",
+    "input": "a",
+    "mode": "!=",
+    "case0": "a",
+    "then0": "no",
+    "case1": "b",
+    "then1": "not-b",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "tierGte": {
+    "#is": "case",
+    "[]": 3,
+    "mode": ">=",
+    "input": 75,
+    "case0": 90,
+    "then0": "A",
+    "case1": 80,
+    "then1": "B",
+    "case2": 70,
+    "then2": "C",
+    "else": "F",
+    "@b-p": [
+      "input",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      204,
+      167
+    ]
+  },
+  "skipNonNum": {
+    "#is": "case",
+    "[]": 3,
+    "mode": "<",
+    "input": 75,
+    "case0": null,
+    "then0": "X",
+    "case1": true,
+    "then1": "Y",
+    "case2": 100,
+    "then2": "Z",
+    "else": "F",
+    "@b-p": [
+      "input",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      372,
+      167
+    ]
+  },
+  "nanFallback": {
+    "#is": "case",
+    "mode": ">=",
+    "input": "\bNaN",
+    "case0": 0,
+    "then0": "ok",
+    "else": "fallback",
+    "@b-p": [
+      "input",
+      "mode",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      540,
+      167
+    ]
+  },
+  "assertNumeric": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.notEqual.#output",
+    "expect0": "not-b",
+    "~actual1": "##.tierGte.#output",
+    "expect1": "C",
+    "~actual2": "##.skipNonNum.#output",
+    "expect2": "Z",
+    "~actual3": "##.nanFallback.#output",
+    "expect3": "fallback",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

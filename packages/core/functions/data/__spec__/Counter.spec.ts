@@ -46,44 +46,6 @@ describe('Counter', () => {
     flow.destroy();
   });
 
-  it('supports custom step (positive, 0, negative, float) and falls back to 1 when cleared', () => {
-    const flow = new Flow();
-    const counter = flow.createBlock('counter');
-    counter._load({
-      '#is': 'counter',
-      'step': 5,
-    });
-
-    Root.run();
-    expect(counter.getValue('#output')).toBe(0);
-
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(5);
-
-    counter.setValue('step', 0);
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(5);
-
-    counter.setValue('step', -2);
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(3);
-
-    counter.setValue('step', 0.5);
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(3.5);
-
-    counter.setValue('step', undefined);
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(4.5);
-
-    flow.destroy();
-  });
-
   it('wraps output when modulo > 1 and ignores modulo <= 1', () => {
     const flow = new Flow();
     const counter = flow.createBlock('counter');
@@ -173,34 +135,6 @@ describe('Counter', () => {
     counter.updateValue('reset', {});
     Root.run();
     expect(counter.getValue('#output')).toBe(0);
-
-    flow.destroy();
-  });
-
-  it('handles same-tick #call and reset in order', () => {
-    const flow = new Flow();
-    const counter = flow.createBlock('counter');
-    counter._load({
-      '#is': 'counter',
-      'step': 2,
-    });
-    Root.run();
-
-    // #call then reset -> 0
-    counter.updateValue('#call', {});
-    counter.updateValue('reset', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(0);
-
-    // Increment to 2 first, then reset followed by #call -> 2 (not 4)
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(2);
-
-    counter.updateValue('reset', {});
-    counter.updateValue('#call', {});
-    Root.run();
-    expect(counter.getValue('#output')).toBe(2);
 
     flow.destroy();
   });

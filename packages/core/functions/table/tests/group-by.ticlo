@@ -1,0 +1,109 @@
+{
+  "#is": "",
+  "matrixGroupSum": {
+    "#is": "table:group-by",
+    "input": {
+      "columns": [
+        {"name": "dept", "type": "string"},
+        {"name": "amount", "type": "number"}
+      ],
+      "rows": [
+        ["eng", 10],
+        ["ops", 5],
+        ["eng", 20],
+        ["", 99],
+        ["ops", 15]
+      ]
+    },
+    "groupBy": "dept",
+    "[]": 2,
+    "column0": "amount",
+    "method0": "sum",
+    "as0": "total",
+    "column1": "amount",
+    "method1": "count",
+    "as1": "cnt",
+    "@b-p": ["input", "groupBy", "column0", "method0", "as0", "column1", "method1", "as1", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objMultiGroupNested": {
+    "#is": "table:group-by",
+    "input": [
+      {"region": "US", "cat": "A", "v": 2},
+      {"region": "US", "cat": "A", "v": 4},
+      {"region": "EU", "cat": "B", "v": 7}
+    ],
+    "groupBy": ["region", "cat"],
+    "nestedData": true,
+    "column0": "v",
+    "method0": "average",
+    "as0": "avgV",
+    "@b-p": ["input", "groupBy", "nestedData", "column0", "method0", "as0", "#output"],
+    "@b-xyw": [36, 324, 191]
+  },
+  "includeEmptyGroup": {
+    "#is": "table:group-by",
+    "input": [
+      {"k": "a", "v": 1},
+      {"k": "", "v": 5}
+    ],
+    "groupBy": "k",
+    "includeEmpty": true,
+    "column0": "v",
+    "method0": "sum",
+    "@b-p": ["input", "groupBy", "includeEmpty", "column0", "method0", "#output"],
+    "@b-xyw": [36, 564, 191]
+  },
+  "invalidInput": {
+    "#is": "table:group-by",
+    "input": "bad",
+    "groupBy": "k",
+    "@b-p": ["input", "groupBy", "#output"],
+    "@b-xyw": [36, 756, 191]
+  },
+  "assertGroupBy": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.matrixGroupSum.#output",
+    "expect0": {
+      "columns": [
+        {"name": "dept", "type": "string"},
+        {"name": "total", "type": "number"},
+        {"name": "cnt", "type": "number"}
+      ],
+      "rows": [
+        ["eng", 30, 2],
+        ["ops", 20, 2]
+      ]
+    },
+    "~actual1": "##.objMultiGroupNested.#output",
+    "expect1": [
+      {
+        "region": "US",
+        "cat": "A",
+        "avgV": 3,
+        "nestedData": [
+          {"region": "US", "cat": "A", "v": 2},
+          {"region": "US", "cat": "A", "v": 4}
+        ]
+      },
+      {
+        "region": "EU",
+        "cat": "B",
+        "avgV": 7,
+        "nestedData": [
+          {"region": "EU", "cat": "B", "v": 7}
+        ]
+      }
+    ],
+    "~actual2": "##.includeEmptyGroup.#output",
+    "expect2": [
+      {"k": "a", "v": 1},
+      {"k": "", "v": 5}
+    ],
+    "~actual3": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

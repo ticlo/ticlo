@@ -11,6 +11,7 @@ import {EditPolicyContext} from '../component/EditPolicyContext.tsx';
 import {BlockStatus} from './BlockStatus.tsx';
 import {BlockAddons} from './BlockAddons.tsx';
 import {getDescModule} from '../util/FunctionModule.ts';
+import {getTestStateColor, isTestBlockFunctionId} from '../util/TestStatus.ts';
 
 interface BlockViewProps {
   item: BlockItem;
@@ -438,6 +439,9 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
       classNames.push('ticl-e-block-resizing');
     }
 
+    const isTestBlock = isTestBlockFunctionId(item.desc.id);
+    const blockTestStatus = isTestBlock ? undefined : item.testStatus;
+
     if (FullView) {
       classNames.push('ticl-e-block-full-view');
       let width = item.w;
@@ -459,7 +463,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
         >
           <FullView conn={item.conn} path={item.path} updateViewHeight={item.setViewH} />
           {selectedAddon}
-          <BlockStatus conn={item.conn} path={item.path} />
+          <BlockStatus conn={item.conn} path={item.path} testStatus={blockTestStatus} />
           {this.renderWidthDrag()}
         </DragDropDiv>
       );
@@ -475,6 +479,8 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
         if (dynamicIcon) {
           icon = dynamicIcon;
         }
+      } else if (item.testStatus && isTestBlock) {
+        [colorStyle] = getFuncStyleFromDesc({color: getTestStateColor(item.testStatus.state)}, null);
       }
       if (item.w) {
         // not minimized
@@ -511,7 +517,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
                   {item.renderFields()}
                 </div>
               </div>
-              <BlockStatus conn={item.conn} path={item.path} />
+              <BlockStatus conn={item.conn} path={item.path} testStatus={blockTestStatus} />
               {selectedAddon}
               {this.renderWidthDrag()}
             </div>
@@ -532,7 +538,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
               onDropT={this.onDropFoot}
               onDragLeaveT={this.onDragLeaveFoot}
             >
-              <BlockStatus conn={item.conn} path={item.path} />
+              <BlockStatus conn={item.conn} path={item.path} testStatus={blockTestStatus} />
               <BlockAddons item={item} selectedAddon={item.selectedAddon} />
               {item.selfField?.outWires.size ? <div className="ticl-e-outbound" /> : null}
               <DragDropDiv
@@ -553,7 +559,7 @@ export class BlockView extends PureDataRenderer<BlockViewProps, BlockViewState> 
             <div className="ticl-e-block-min-bound" />
             {this.renderHead(icon, null, true)}
             {selectedAddon}
-            <BlockStatus conn={item.conn} path={item.path} />
+            <BlockStatus conn={item.conn} path={item.path} testStatus={blockTestStatus} />
           </div>
         );
       }

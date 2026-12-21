@@ -1,0 +1,149 @@
+{
+  "#is": "",
+  "managedTable": {
+    "#is": "table:managed",
+    "format": "matrix",
+    "rowKey": "id",
+    "data": [
+      {
+        "id": "a",
+        "label": "First"
+      },
+      {
+        "id": "b",
+        "label": "Second"
+      }
+    ],
+    "~update": "##.editRow.#output",
+    "@b-p": [
+      "format",
+      "rowKey",
+      "data",
+      "update"
+    ],
+    "@b-xyw": [
+      132,
+      36,
+      215
+    ]
+  },
+  "assertMatrix": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.managedTable.data",
+    "expect0": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "any"
+        },
+        {
+          "name": "label",
+          "type": "any"
+        }
+      ],
+      "rows": [
+        [
+          "a",
+          "First"
+        ],
+        [
+          "b",
+          "Second"
+        ]
+      ]
+    },
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      396,
+      84,
+      215
+    ]
+  },
+  "editRow": {
+    "#is": "table:edit-event",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrix.#emit",
+    "action": "updateRow",
+    "rowKey": "b",
+    "values": {
+      "label": "Updated"
+    },
+    "@b-p": [
+      "action",
+      "rowKey",
+      "values",
+      "#output"
+    ],
+    "@b-xyw": "assertMatrix"
+  },
+  "assertEdited": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.editRow.#emit",
+    "~actual0": "##.managedTable.data",
+    "expect0": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "any"
+        },
+        {
+          "name": "label",
+          "type": "any"
+        }
+      ],
+      "rows": [
+        [
+          "a",
+          "First"
+        ],
+        [
+          "b",
+          "Updated"
+        ]
+      ]
+    },
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "editRow"
+  },
+  "switchToObjects": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertEdited.#emit",
+    "~input0": "##.managedTable.format",
+    "target0": "object",
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertEdited"
+  },
+  "assertObjects": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.switchToObjects.#emit",
+    "~actual0": "##.managedTable.data",
+    "expect0": [
+      {
+        "id": "a",
+        "label": "First"
+      },
+      {
+        "id": "b",
+        "label": "Updated"
+      }
+    ],
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "switchToObjects"
+  }
+}

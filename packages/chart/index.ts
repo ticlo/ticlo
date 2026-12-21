@@ -9,7 +9,7 @@ export {registerChartCallback, registerChartPlugin} from './ChartConfig.ts';
 globalFunctions.addCategory({
   id: 'chart:',
   name: 'Chart',
-  icon: 'antd:line-chart',
+  icon: 'svg:chart-line',
   color: 'ff6384',
   libraryId: 'chart',
 });
@@ -18,7 +18,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'chart',
-    icon: 'antd:area-chart',
+    icon: 'svg:chart-area',
     tags: ['react-comp'],
     childrenTags: ['chart-series'],
     configs: ['#order'],
@@ -54,7 +54,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'series',
-    icon: 'antd:stock',
+    icon: 'svg:arrow-trend-up',
     tags: ['chart-series'],
     properties: [
       {name: 'dataset', type: 'object'},

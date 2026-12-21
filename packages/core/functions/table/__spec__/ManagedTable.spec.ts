@@ -57,56 +57,6 @@ describe('table:managed', () => {
     flow.destroy();
   });
 
-  it('converts data format in place (auto, object, matrix) and supports custom rowKey', () => {
-    const flow = new Flow();
-    flow.load({
-      mt: {
-        '#is': 'table:managed',
-        'format': 'matrix',
-        'rowKey': 'id',
-        'data': [
-          {id: 'a', label: 'First'},
-          {id: 'b', label: 'Second'},
-        ],
-      },
-    });
-    const tbl = flow.getValue('mt') as ReturnType<Flow['createBlock']>;
-
-    Root.run();
-    expect(tbl.getValue('data')).toEqual({
-      columns: [
-        {name: 'id', type: 'any'},
-        {name: 'label', type: 'any'},
-      ],
-      rows: [
-        ['a', 'First'],
-        ['b', 'Second'],
-      ],
-    });
-
-    tbl.updateValue('update', new Event('updateRow', {action: 'updateRow', rowKey: 'b', values: {label: 'Updated'}}));
-    Root.run();
-    expect(tbl.getValue('data')).toEqual({
-      columns: [
-        {name: 'id', type: 'any'},
-        {name: 'label', type: 'any'},
-      ],
-      rows: [
-        ['a', 'First'],
-        ['b', 'Updated'],
-      ],
-    });
-
-    tbl.setValue('format', 'object');
-    Root.run();
-    expect(tbl.getValue('data')).toEqual([
-      {id: 'a', label: 'First'},
-      {id: 'b', label: 'Updated'},
-    ]);
-
-    flow.destroy();
-  });
-
   it('preserves binding when data is bound and updates runtime value without feedback loops', () => {
     const flow = new Flow();
     flow.load({

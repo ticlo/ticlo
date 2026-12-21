@@ -1,0 +1,60 @@
+{
+  "#is": "",
+  "rangeBasic": {
+    "#is": "array:range",
+    "start": 0,
+    "end": 5,
+    "step": 1,
+    "@b-p": ["start", "end", "step", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "rangeInclusive": {
+    "#is": "array:range",
+    "start": 2,
+    "end": 6,
+    "step": 2,
+    "inclusive": true,
+    "@b-p": ["start", "end", "step", "inclusive", "#output"],
+    "@b-xyw": [36, 228, 167]
+  },
+  "rangeDesc": {
+    "#is": "array:range",
+    "start": 5,
+    "end": 0,
+    "step": -2,
+    "@b-p": ["start", "end", "step", "#output"],
+    "@b-xyw": [36, 444, 167]
+  },
+  "rangeZeroStep": {
+    "#is": "array:range",
+    "start": 0,
+    "end": 5,
+    "step": 0,
+    "@b-p": ["start", "end", "step", "#output"],
+    "@b-xyw": [36, 636, 167]
+  },
+  "rangeWrongDir": {
+    "#is": "array:range",
+    "start": 5,
+    "end": 1,
+    "step": 1,
+    "@b-p": ["start", "end", "step", "#output"],
+    "@b-xyw": [36, 828, 167]
+  },
+  "assertRange": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.rangeBasic.#output",
+    "expect0": [0, 1, 2, 3, 4],
+    "~actual1": "##.rangeInclusive.#output",
+    "expect1": [2, 4, 6],
+    "~actual2": "##.rangeDesc.#output",
+    "expect2": [5, 3, 1],
+    "~actual3": "##.rangeZeroStep.#output",
+    "~actual4": "##.rangeWrongDir.#output",
+    "expect4": [],
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3", "actual4", "expect4"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

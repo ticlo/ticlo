@@ -189,7 +189,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'skeleton',
-    icon: '^:skl',
+    icon: 'svg:bars-staggered',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -219,7 +219,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'skeleton-avatar',
-    icon: '^:ska',
+    icon: 'svg:bars-staggered',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -241,7 +241,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'skeleton-button',
-    icon: '^:skb',
+    icon: 'svg:bars-staggered',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -264,7 +264,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'skeleton-input',
-    icon: '^:ski',
+    icon: 'svg:bars-staggered',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -286,7 +286,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'skeleton-image',
-    icon: '^:skm',
+    icon: 'svg:bars-staggered',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -302,7 +302,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'skeleton-node',
-    icon: '^:skn',
+    icon: 'svg:bars-staggered',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

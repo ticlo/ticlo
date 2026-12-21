@@ -1,0 +1,114 @@
+{
+  "#is": "",
+  "counter": {
+    "#is": "counter",
+    "step": 2,
+    "@b-p": [
+      "step",
+      "reset",
+      "#output"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertInitial": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.counter.#output",
+    "expect0": 0,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      276,
+      84,
+      215
+    ]
+  },
+  "callThenReset": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertInitial.#emit",
+    "[]": 2,
+    "~input0": "##.counter.#call",
+    "target0": {},
+    "~input1": "##.counter.reset",
+    "target1": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertInitial"
+  },
+  "assertReset": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.callThenReset.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 0,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "callThenReset"
+  },
+  "incrementCounter": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertReset.#emit",
+    "~input0": "##.counter.#call",
+    "target0": {},
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertReset"
+  },
+  "assertIncremented": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.incrementCounter.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 2,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "incrementCounter"
+  },
+  "resetThenCall": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertIncremented.#emit",
+    "[]": 2,
+    "~input0": "##.counter.reset",
+    "target0": {},
+    "~input1": "##.counter.#call",
+    "target1": {},
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertIncremented"
+  },
+  "assertIncrementAfterReset": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.resetThenCall.#emit",
+    "~actual0": "##.counter.#output",
+    "expect0": 2,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "resetThenCall"
+  }
+}

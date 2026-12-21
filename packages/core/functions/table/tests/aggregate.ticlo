@@ -1,0 +1,204 @@
+{
+  "#is": "",
+  "sampleMatrix": {
+    "#is": "",
+    "#custom": [{"name": "data", "type": "table"}],
+    "data": {
+      "columns": [
+        {"name": "v", "type": "number"},
+        {"name": "tag", "type": "string"}
+      ],
+      "rows": [
+        [30, "a"],
+        [10, "b"],
+        [null, "a"],
+        [20, "c"],
+        [20, "b"]
+      ]
+    },
+    "@b-p": ["data"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "aggSum": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "sum",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 36, 167]
+  },
+  "aggAvg": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "average",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 204, 167]
+  },
+  "aggMin": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "min",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 372, 167]
+  },
+  "aggMax": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "max",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 540, 167]
+  },
+  "aggCount": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "count",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 708, 167]
+  },
+  "aggCountUnique": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "tag",
+    "method": "countUnique",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 876, 167]
+  },
+  "aggMedian": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "median",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [276, 1044, 167]
+  },
+  "assertGroup1": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 7,
+    "~actual0": "##.aggSum.#output",
+    "expect0": 80,
+    "~actual1": "##.aggAvg.#output",
+    "expect1": 20,
+    "~actual2": "##.aggMin.#output",
+    "expect2": 10,
+    "~actual3": "##.aggMax.#output",
+    "expect3": 30,
+    "~actual4": "##.aggCount.#output",
+    "expect4": 4,
+    "~actual5": "##.aggCountUnique.#output",
+    "expect5": 3,
+    "~actual6": "##.aggMedian.#output",
+    "expect6": 20,
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6"
+    ],
+    "@b-xyw": [516, 36, 191]
+  },
+  "aggFirst": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "first",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 36, 167]
+  },
+  "aggLast": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "last",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 204, 167]
+  },
+  "aggMode": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "mode",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 372, 167]
+  },
+  "aggVariance": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "variance",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 540, 167]
+  },
+  "aggStdDev": {
+    "#is": "table:aggregate",
+    "input": [{"v": 2}, {"v": 4}, {"v": 4}, {"v": 4}, {"v": 5}, {"v": 5}, {"v": 7}, {"v": 9}],
+    "column": "v",
+    "method": "stdDev",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 708, 167]
+  },
+  "aggConcat": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "tag",
+    "method": "concat",
+    "separator": "|",
+    "@b-p": ["input", "column", "method", "separator", "#output"],
+    "@b-xyw": [780, 876, 167]
+  },
+  "aggConcatUnique": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "tag",
+    "method": "concatUnique",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 1068, 167]
+  },
+  "aggInvalid": {
+    "#is": "table:aggregate",
+    "input": "bad",
+    "column": "v",
+    "method": "sum",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 1236, 167]
+  },
+  "aggDelta": {
+    "#is": "table:aggregate",
+    "~input": "##.sampleMatrix.data",
+    "column": "v",
+    "method": "delta",
+    "@b-p": ["input", "column", "method", "#output"],
+    "@b-xyw": [780, 1404, 167]
+  },
+  "assertGroup2": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 9,
+    "~actual0": "##.aggFirst.#output",
+    "expect0": 30,
+    "~actual1": "##.aggLast.#output",
+    "expect1": 20,
+    "~actual2": "##.aggMode.#output",
+    "expect2": 20,
+    "~actual3": "##.aggVariance.#output",
+    "expect3": 50,
+    "~actual4": "##.aggStdDev.#output",
+    "expect4": 2,
+    "~actual5": "##.aggConcat.#output",
+    "expect5": "a|b|a|c|b",
+    "~actual6": "##.aggConcatUnique.#output",
+    "expect6": "a,b,c",
+    "~actual7": "##.aggInvalid.#output",
+    "~actual8": "##.aggDelta.#output",
+    "expect8": -10,
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6", "actual7", "expect7", "actual8", "expect8"
+    ],
+    "@b-xyw": [1020, 36, 191]
+  }
+}

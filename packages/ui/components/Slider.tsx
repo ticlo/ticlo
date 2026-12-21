@@ -112,7 +112,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'slider',
-    icon: 'antd:sliders',
+    icon: 'svg:sliders',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

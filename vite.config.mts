@@ -10,6 +10,7 @@ import {buildCss, stylePackages} from './tool/package-styles.ts';
 import {buildIcons} from './tool/icon-styles.ts';
 import {copyStaticStorage, serveStaticStorage} from './tool/static-storage.ts';
 import {createDevUnitTestsMiddleware, extractBrowserUnitTests} from './tool/ticlo-tests.ts';
+import {iconManagerPlugin} from './tool/icon-manager/vite-plugin.ts';
 import {devFrontendPort} from './app/server/dev-frontend.ts';
 
 const execAsync = util.promisify(exec);
@@ -102,7 +103,7 @@ function staticStorage(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [preProcess(), staticStorage(), react(), nodePolyfills()],
+  plugins: [preProcess(), staticStorage(), iconManagerPlugin(), react(), nodePolyfills()],
   base: '',
   resolve: {
     tsconfigPaths: true,

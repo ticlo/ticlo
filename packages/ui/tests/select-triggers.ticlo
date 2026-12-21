@@ -1,0 +1,119 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:select",
+    "#optional": [
+      "open",
+      "show",
+      "hide"
+    ],
+    "options": [
+      "Alpha",
+      "Beta"
+    ],
+    "@b-p": [
+      "options",
+      "open",
+      "show",
+      "hide"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "assertClosed": {
+    "#is": "test:assert-dom",
+    "#mode": "onLoad",
+    "target": "document",
+    "selector": ".ant-select-dropdown:not(.ant-select-dropdown-hidden)",
+    "exists": false,
+    "@b-p": [
+      "target",
+      "selector",
+      "exists"
+    ],
+    "@b-xyw": [
+      276,
+      36,
+      239
+    ]
+  },
+  "showSelect": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertClosed.#emit",
+    "~input0": "##.#main.show",
+    "target0": {},
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertClosed"
+  },
+  "assertDropdown": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.showSelect.#emit",
+    "target": "document",
+    "selector": ".ant-select-dropdown:not(.ant-select-dropdown-hidden)",
+    "exists": true,
+    "@b-p": [
+      "target",
+      "selector",
+      "exists"
+    ],
+    "@b-xyw": "showSelect"
+  },
+  "assertOpen": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.assertDropdown.#emit",
+    "~actual0": "##.#main.open",
+    "expect0": true,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "assertDropdown"
+  },
+  "hideSelect": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertOpen.#emit",
+    "~input0": "##.#main.hide",
+    "target0": {},
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertOpen"
+  },
+  "assertHidden": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.hideSelect.#emit",
+    "~actual0": "##.#main.open",
+    "expect0": false,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "hideSelect"
+  },
+  "assertDropdownClosed": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertHidden.#emit",
+    "target": "document",
+    "selector": ".ant-select-dropdown:not(.ant-select-dropdown-hidden)",
+    "exists": false,
+    "@b-p": [
+      "target",
+      "selector",
+      "exists"
+    ],
+    "@b-xyw": "assertHidden"
+  }
+}

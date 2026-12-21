@@ -27,7 +27,7 @@ export class JoinFunction extends PureFunction {
 globalFunctions.addFactory(JoinFunction, {
   id: 'string:join',
   name: 'join',
-  icon: '15^:j,o',
+  icon: '15-2:j,o',
   properties: [
     {
       name: '',

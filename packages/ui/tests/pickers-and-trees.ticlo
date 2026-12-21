@@ -1,0 +1,333 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "colorPicker",
+      "autoComplete",
+      "cascader",
+      "calendar"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "colorPicker": {
+      "#is": "ui:color-picker",
+      "#optional": [
+        "allowClear",
+        "open",
+        "onClear"
+      ],
+      "@b-p": [
+        "value",
+        "allowClear",
+        "open",
+        "onClear"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "value": "#1677ff",
+      "allowClear": true,
+      "open": true,
+      "assertInitColor": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": "#1677ff",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "clickClearColor": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "target": "document",
+        "selector": ".ant-color-picker-clear",
+        "#mode": "onCall",
+        "~#call": "##.assertInitColor.#emit",
+        "@b-xyw": "assertInitColor"
+      },
+      "assertColorCleared": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": null,
+        "~actual1": "##.onClear.type",
+        "expect1": "clear",
+        "#mode": "onCall",
+        "~#call": "##.clickClearColor.#emit",
+        "@b-xyw": "clickClearColor"
+      }
+    },
+    "autoComplete": {
+      "#is": "ui:auto-complete",
+      "#optional": [
+        "open",
+        "onSearch",
+        "onSelect"
+      ],
+      "@b-p": [
+        "options",
+        "open",
+        "value",
+        "onSearch"
+      ],
+      "@b-xyw": [
+        36,
+        180,
+        167
+      ],
+      "options": "Apple, Apricot, Banana",
+      "open": true,
+      "typePrefix": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "~target": "##",
+        "value": "Ap",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertSearch": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": "Ap",
+        "~actual1": "##.onSearch.data.text",
+        "expect1": "Ap",
+        "#mode": "onCall",
+        "~#call": "##.typePrefix.#emit",
+        "@b-xyw": "typePrefix"
+      },
+      "pickApricot": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-select-item-option",
+        "matchText": "Apricot",
+        "#mode": "onCall",
+        "~#call": "##.assertSearch.#emit",
+        "@b-xyw": "assertSearch"
+      },
+      "assertPicked": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": "Apricot",
+        "#mode": "onCall",
+        "~#call": "##.pickApricot.#emit",
+        "@b-xyw": "pickApricot"
+      }
+    },
+    "cascader": {
+      "#is": "ui:cascader",
+      "#optional": [
+        "open",
+        "selectedOptionsOutput",
+        "onChange",
+        "suffix"
+      ],
+      "@b-p": [
+        "options",
+        "open",
+        "suffix",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        324,
+        167
+      ],
+      "suffix": "CAS",
+      "options": [
+        {
+          "value": "zhejiang",
+          "label": "Zhejiang",
+          "children": [
+            {
+              "value": "hangzhou",
+              "label": "Hangzhou"
+            }
+          ]
+        }
+      ],
+      "open": true,
+      "assertSuffix": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "text"
+        ],
+        "~target": "##",
+        "selector": ".ant-select-suffix",
+        "text": "CAS",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "pickProvince": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-cascader-menu-item",
+        "matchText": "Zhejiang",
+        "#mode": "onCall",
+        "~#call": "##.assertSuffix.#emit",
+        "@b-xyw": "assertSuffix"
+      },
+      "pickCity": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-cascader-menu-item",
+        "matchText": "Hangzhou",
+        "#mode": "onCall",
+        "~#call": "##.pickProvince.#emit",
+        "@b-xyw": "pickProvince"
+      },
+      "assertCascaderValue": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": [
+          "zhejiang",
+          "hangzhou"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.pickCity.#emit",
+        "@b-xyw": "pickCity"
+      }
+    },
+    "calendar": {
+      "#is": "ui:calendar",
+      "#optional": [
+        "modeOutput",
+        "onSelect",
+        "onPanelChange"
+      ],
+      "@b-p": [
+        "fullscreen",
+        "value",
+        "modeOutput"
+      ],
+      "@b-xyw": [
+        36,
+        468,
+        167
+      ],
+      "fullscreen": false,
+      "value": "2026-04-10T00:00:00Z",
+      "selectDay20": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "td[title=\"2026-04-20\"]",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertSelected": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.onSelect.type",
+        "expect0": "select",
+        "#mode": "onCall",
+        "~#call": "##.selectDay20.#emit",
+        "@b-xyw": "selectDay20"
+      },
+      "switchToYear": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-picker-calendar-mode-switch input[value=\"year\"]",
+        "#mode": "onCall",
+        "~#call": "##.assertSelected.#emit",
+        "@b-xyw": "assertSelected"
+      },
+      "assertYearMode": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.modeOutput",
+        "expect0": "year",
+        "~actual1": "##.onPanelChange.data.mode",
+        "expect1": "year",
+        "#mode": "onCall",
+        "~#call": "##.switchToYear.#emit",
+        "@b-xyw": "switchToYear"
+      }
+    }
+  }
+}

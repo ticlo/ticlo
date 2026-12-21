@@ -1,112 +1,270 @@
 {
-"#is": "",
-"add": {
- "#is": "add",
- "0": 11,
- "1": 23,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  76,
-  97,
-  143
- ]
-},
-"assert": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0"
- ],
- "@b-xyw": [
-  264,
-  103,
-  143
- ],
- "expect0": 34,
- "matchMode": "always-match",
- "~actual0": "##.add.#output"
-},
-"assert1": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0",
-  "actual1",
-  "expect1"
- ],
- "@b-xyw": [
-  262,
-  525,
-  143
- ],
- "[]": 2,
- "expect0": 2,
- "expect1": "\bNaN",
- "matchMode": "always-match",
- "~actual0": "##.divide1.#output",
- "~actual1": "##.divide.#output"
-},
-"assert3": {
- "#is": "test:assert",
- "@b-p": [
-  "actual0",
-  "expect0"
- ],
- "@b-xyw": [
-  256,
-  281,
-  143
- ],
- "expect0": 28,
- "~actual0": "##.subtract.#output"
-},
-"divide": {
- "#is": "divide",
- "0": 0,
- "1": 0,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  60,
-  646,
-  143
- ]
-},
-"divide1": {
- "#is": "divide",
- "0": 6,
- "1": 3,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  60,
-  498,
-  143
- ]
-},
-"subtract": {
- "#is": "subtract",
- "0": 35,
- "1": 7,
- "@b-p": [
-  "0",
-  "1",
-  "#output"
- ],
- "@b-xyw": [
-  68,
-  276,
-  143
- ]
-}
+  "#is": "",
+  "addBasic": {
+    "0": 11,
+    "1": 23,
+    "#is": "add",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "addDecimal": {
+    "0": 2.5,
+    "1": 3.5,
+    "#is": "add",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      204,
+      167
+    ]
+  },
+  "addArray": {
+    "#is": "add",
+    "[]": [
+      1,
+      2
+    ],
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      372,
+      167
+    ]
+  },
+  "addMulti3": {
+    "0": 2,
+    "1": 3,
+    "2": 4,
+    "#is": "add",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      516,
+      167
+    ]
+  },
+  "addMulti4": {
+    "0": 2,
+    "1": 3,
+    "2": 4,
+    "3": 5,
+    "#is": "add",
+    "[]": 4,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      708,
+      167
+    ]
+  },
+  "addLen0": {
+    "#is": "add",
+    "[]": 0,
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      924,
+      167
+    ]
+  },
+  "assertAdd": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 6,
+    "~actual0": "##.addBasic.#output",
+    "expect0": 34,
+    "~actual1": "##.addDecimal.#output",
+    "expect1": 6,
+    "~actual2": "##.addArray.#output",
+    "expect2": 3,
+    "~actual3": "##.addMulti3.#output",
+    "expect3": 9,
+    "~actual4": "##.addMulti4.#output",
+    "expect4": 14,
+    "~actual5": "##.addLen0.#output",
+    "expect5": 0,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "subtractBasic": {
+    "0": 35,
+    "1": 7,
+    "#is": "subtract",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "subtractNullOperand": {
+    "0": 7,
+    "1": null,
+    "#is": "subtract",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      204,
+      167
+    ]
+  },
+  "assertSubtract": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 2,
+    "~actual0": "##.subtractBasic.#output",
+    "expect0": 28,
+    "~actual1": "##.subtractNullOperand.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  },
+  "divideInt": {
+    "0": 6,
+    "1": 3,
+    "#is": "divide",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      396,
+      167
+    ]
+  },
+  "divideFloat": {
+    "0": 7,
+    "1": 2,
+    "#is": "divide",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      564,
+      167
+    ]
+  },
+  "divideZeroByZero": {
+    "0": 0,
+    "1": 0,
+    "#is": "divide",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      732,
+      167
+    ]
+  },
+  "divideNullOperand": {
+    "0": 7,
+    "1": null,
+    "#is": "divide",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      900,
+      167
+    ]
+  },
+  "assertDivide": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.divideInt.#output",
+    "expect0": 2,
+    "~actual1": "##.divideFloat.#output",
+    "expect1": 3.5,
+    "~actual2": "##.divideZeroByZero.#output",
+    "expect2": "\bNaN",
+    "~actual3": "##.divideNullOperand.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      900,
+      396,
+      191
+    ]
+  }
 }

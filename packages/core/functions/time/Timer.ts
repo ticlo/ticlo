@@ -131,11 +131,6 @@ class TimerFunction extends AutoUpdateFunction<Block> {
     // this._data.output(nextTs, 'nextTs');
     return toEmit;
   }
-  cleanup() {
-    this._data.output(undefined);
-    // this._data.output(undefined, 'nextTs');
-    super.cleanup();
-  }
 }
 
 globalFunctions.addFactory(

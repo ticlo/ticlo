@@ -1,101 +1,278 @@
 {
   "#is": "",
   "#main": {
-    "#is": "ui:button",
-    "#optional": [
-      "onClick"
+    "#is": "react:vertical",
+    "#order": [
+      "clickButton",
+      "disabledButton",
+      "loadingButton",
+      "dangerLinkButton"
     ],
-    "@b-p": [
-      "content",
-      "disabled",
-      "onClick"
-    ],
+    "@b-p": [],
     "@b-xyw": [
       36,
-      156,
+      36,
       167
     ],
-    "content": "Click Me",
-    "disabled": false,
-    "type": "primary"
-  },
-  "assertInitialButton": {
-    "#is": "test:assert-dom",
-    "#mode": "onLoad",
-    "@b-p": [
-      "target",
-      "text",
-      "disabled"
-    ],
-    "@b-xyw": [
-      444,
-      156,
-      191
-    ],
-    "disabled": false,
-    "text": "Click Me",
-    "~target": "##.#main"
-  },
-  "clickButton": {
-    "#is": "test:click",
-    "#mode": "onCall",
-    "@b-p": [
-      "target",
-      "action"
-    ],
-    "@b-xyw": "assertInitialButton",
-    "action": "click",
-    "~#call": "##.assertInitialButton.#emit",
-    "~target": "##.#main"
-  },
-  "assertClickCount": {
-    "#is": "test:assert",
-    "#mode": "onCall",
-    "#sync": true,
-    "@b-p": [
-      "actual0",
-      "expect0"
-    ],
-    "@b-xyw": "clickButton",
-    "expect0": 1,
-    "matchMode": "always-match",
-    "~#call": "##.clickButton.#emit",
-    "~actual0": "##.clickCounter.#output"
-  },
-  "disableButton": {
-    "#is": "set-state",
-    "#mode": "onCall",
-    "@b-p": [
-      "input0",
-      "target0"
-    ],
-    "@b-xyw": "assertClickCount",
-    "target0": true,
-    "~#call": "##.assertClickCount.#emit",
-    "~input0": "##.#main.disabled"
-  },
-  "assertDisabledButton": {
-    "#is": "test:assert-dom",
-    "#mode": "onCall",
-    "@b-p": [
-      "target",
-      "disabled"
-    ],
-    "@b-xyw": "disableButton",
-    "disabled": true,
-    "~#call": "##.disableButton.#emit",
-    "~target": "##.#main"
-  },
-  "clickCounter": {
-    "#is": "counter",
-    "@b-p": [
-      "#output"
-    ],
-    "@b-xyw": [
-      252,
-      36,
-      143
-    ],
-    "~#call": "##.#main.onClick"
+    "clickButton": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "@b-p": [
+        "content",
+        "disabled",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "assertClickCount": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "#sync": true,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "clickAction",
+        "expect0": 1,
+        "matchMode": "always-match",
+        "~#call": "##.clickAction.#emit",
+        "~actual0": "##.clickCounter.#output"
+      },
+      "assertDisabledAfterClick": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "disabled"
+        ],
+        "@b-xyw": "disableSelf",
+        "disabled": true,
+        "~#call": "##.disableSelf.#emit",
+        "~target": "##"
+      },
+      "assertInitial": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text",
+          "disabled",
+          "hasClass"
+        ],
+        "@b-xyw": [
+          324,
+          36,
+          191
+        ],
+        "disabled": false,
+        "hasClass": "ant-btn-primary",
+        "text": "Click Me",
+        "~target": "##"
+      },
+      "clickAction": {
+        "#is": "test:click",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "action"
+        ],
+        "@b-xyw": "assertInitial",
+        "action": "click",
+        "~#call": "##.assertInitial.#emit",
+        "~target": "##"
+      },
+      "clickCounter": {
+        "#is": "counter",
+        "@b-p": [
+          "#output"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          143
+        ],
+        "~#call": "##.onClick"
+      },
+      "content": "Click Me",
+      "disableSelf": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertClickCount",
+        "target0": true,
+        "~#call": "##.assertClickCount.#emit",
+        "~input0": "##.disabled"
+      },
+      "disabled": false,
+      "type": "primary"
+    },
+    "dangerLinkButton": {
+      "#is": "ui:button",
+      "#optional": [
+        "href"
+      ],
+      "@b-p": [
+        "content",
+        "type",
+        "danger",
+        "href"
+      ],
+      "@b-xyw": [
+        252,
+        204,
+        167
+      ],
+      "assertDangerLink": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text",
+          "hasClass",
+          "attributes"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          191
+        ],
+        "attributes": {
+          "href": "https://ticlo.org"
+        },
+        "hasClass": "ant-btn-link ant-btn-dangerous",
+        "text": "Docs",
+        "~target": "##"
+      },
+      "content": "Docs",
+      "danger": true,
+      "href": "https://ticlo.org",
+      "type": "link"
+    },
+    "disabledButton": {
+      "#is": "ui:button",
+      "@b-p": [
+        "content",
+        "disabled"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        167
+      ],
+      "assertDisabled": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text",
+          "disabled"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          191
+        ],
+        "disabled": true,
+        "text": "Disabled",
+        "~target": "##"
+      },
+      "assertEnabled": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "disabled"
+        ],
+        "@b-xyw": "enableSelf",
+        "disabled": false,
+        "~#call": "##.enableSelf.#emit",
+        "~target": "##"
+      },
+      "content": "Disabled",
+      "disabled": true,
+      "enableSelf": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertDisabled",
+        "target0": false,
+        "~#call": "##.assertDisabled.#emit",
+        "~input0": "##.disabled"
+      }
+    },
+    "loadingButton": {
+      "#is": "ui:button",
+      "@b-p": [
+        "content",
+        "loading",
+        "shape"
+      ],
+      "@b-xyw": [
+        36,
+        204,
+        167
+      ],
+      "assertLoaded": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "exists"
+        ],
+        "@b-xyw": "stopLoading",
+        "exists": false,
+        "selector": ".ant-btn-loading-icon",
+        "~#call": "##.stopLoading.#emit",
+        "~target": "##"
+      },
+      "assertLoading": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "text",
+          "hasClass"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          191
+        ],
+        "hasClass": "ant-btn-loading ant-btn-round",
+        "text": "Saving",
+        "~target": "##"
+      },
+      "content": "Saving",
+      "loading": true,
+      "shape": "round",
+      "stopLoading": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertLoading",
+        "target0": false,
+        "~#call": "##.assertLoading.#emit",
+        "~input0": "##.loading"
+      }
+    },
+    "style": {
+      "gap": 12,
+      "padding": 12
+    }
   }
 }

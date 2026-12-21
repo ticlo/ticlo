@@ -1,13 +1,15 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {simulate} from 'simulate-event';
 import {afterEach, expect, it} from 'vitest';
-import {Root} from '@ticlo/core';
+import {PropDispatcher, Root} from '@ticlo/core';
 import {MemoryFlowStorage} from '@ticlo/core/block/MemoryFlowStorage.ts';
 import {makeLocalConnection} from '@ticlo/core/connect/LocalConnection.ts';
 import type {ClientConnection} from '@ticlo/core/connect/ClientConnection.ts';
 import {shouldHappen} from '@ticlo/core/util/test-util.ts';
 import {loadTemplate, removeLastTemplate} from '../../util/test-util.ts';
 import {initEditor} from '../../index.ts';
+import {TicloApp} from '../../component/TicloApp.tsx';
+import {NodeTreePane} from '../../dock/node-tree/NodeTreePane.tsx';
 import {NodeTree} from '../NodeTree.tsx';
 import {NodeTreeItem} from '../NodeRenderer.tsx';
 
@@ -161,4 +163,36 @@ it('offers Auto Load on a loaded normal flow without the stored-flow catalog', a
   );
   simulate(autoLoad, 'click');
   await shouldHappen(() => storage.libraries.get('main')?.autoLoadFlows?.includes('entry'));
+});
+
+it('expands the active default library in NodeTreePane', async () => {
+  root = new Root();
+  const storage = new MemoryFlowStorage();
+  await storage.saveLibraryMetadata('main', {});
+  await storage.saveLibraryMetadata('other', {});
+  storage.saveFlow(null, {value: 1}, '+main.entry');
+  storage.saveFlow(null, {value: 2}, '+other.item');
+  await root.setStorage(storage);
+  await root.start({main: {flows: ['entry']}});
+  await root.enableLibrary('other');
+  await root.loadFlow({library: 'other', kind: 'flow', name: 'item'});
+  [, client] = makeLocalConnection(root);
+  const selected = new PropDispatcher<string[]>();
+  let setLibrary: (library: string) => void;
+  function App() {
+    const [library, updateLibrary] = useState('main');
+    setLibrary = updateLibrary;
+    return (
+      <TicloApp value={{getSelectedPaths: () => selected}} defaultLibrary={library} style={{width: 500, height: 500}}>
+        <NodeTreePane conn={client} basePaths={['']} hideRoot />
+      </TicloApp>
+    );
+  }
+  const [, element] = loadTemplate(<App />, 'editor');
+  const nodeTexts = () => [...element.querySelectorAll('.ticl-e-tree-node-text')].map((node) => node.textContent);
+  await shouldHappen(() => nodeTexts().includes('entry'));
+  expect(nodeTexts()).not.toContain('item');
+
+  setLibrary('other');
+  await shouldHappen(() => nodeTexts().includes('item'));
 });

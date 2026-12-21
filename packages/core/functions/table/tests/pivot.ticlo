@@ -1,0 +1,75 @@
+{
+  "#is": "",
+  "matrixPivotSum": {
+    "#is": "table:pivot",
+    "input": {
+      "columns": [
+        {"name": "city", "type": "string"},
+        {"name": "q", "type": "string"},
+        {"name": "sales", "type": "number"}
+      ],
+      "rows": [
+        ["NY", "Q1", 10],
+        ["NY", "Q1", 5],
+        ["NY", "Q2", 20],
+        ["LA", "Q1", 7],
+        ["LA", "", 99]
+      ]
+    },
+    "rowKey": "city",
+    "pivotColumn": "q",
+    "valueColumn": "sales",
+    "method": "sum",
+    "fillValue": 0,
+    "@b-p": ["input", "rowKey", "pivotColumn", "valueColumn", "method", "fillValue", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objPivotFirst": {
+    "#is": "table:pivot",
+    "input": [
+      {"r": "A", "c": "x", "v": 1},
+      {"r": "A", "c": "y", "v": 2},
+      {"r": "B", "c": "x", "v": 3}
+    ],
+    "rowKey": "r",
+    "pivotColumn": "c",
+    "valueColumn": "v",
+    "method": "first",
+    "@b-p": ["input", "rowKey", "pivotColumn", "valueColumn", "method", "#output"],
+    "@b-xyw": [36, 300, 191]
+  },
+  "invalidInput": {
+    "#is": "table:pivot",
+    "input": null,
+    "rowKey": "r",
+    "pivotColumn": "c",
+    "valueColumn": "v",
+    "@b-p": ["input", "rowKey", "pivotColumn", "valueColumn", "#output"],
+    "@b-xyw": [36, 540, 191]
+  },
+  "assertPivot": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.matrixPivotSum.#output",
+    "expect0": {
+      "columns": [
+        {"name": "city", "type": "string"},
+        {"name": "Q1", "type": "number"},
+        {"name": "Q2", "type": "number"}
+      ],
+      "rows": [
+        ["NY", 15, 20],
+        ["LA", 7, 0]
+      ]
+    },
+    "~actual1": "##.objPivotFirst.#output",
+    "expect1": [
+      {"r": "A", "x": 1, "y": 2},
+      {"r": "B", "x": 3}
+    ],
+    "~actual2": "##.invalidInput.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

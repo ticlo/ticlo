@@ -240,7 +240,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'tree',
-    icon: 'antd:apartment',
+    icon: 'svg:sitemap',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -258,7 +258,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'directory-tree',
-    icon: 'antd:folder-open',
+    icon: 'svg:folder-open',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

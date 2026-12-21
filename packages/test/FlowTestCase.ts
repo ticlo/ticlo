@@ -2,6 +2,8 @@ import {
   Block,
   BlockIO,
   BlockProperty,
+  BlockTestState,
+  BlockTestStatus,
   DataMap,
   DateTime,
   deepEqual,
@@ -10,14 +12,14 @@ import {
   Flow,
   getInputsArray,
 } from '@ticlo/core';
-import {ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
+import {BlockConstConfig, ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
 import {FlowConfigGenerators} from '@ticlo/core/block/FlowConfigs.ts';
 import {BlockConfig} from '@ticlo/core/block/BlockProperty.ts';
-import {updateObjectValue} from '@ticlo/core/property-api/ObjectValue.ts';
 import {FlowState} from '@ticlo/core/block/Flow.ts';
 import {
   BrowserTestHost,
   getRelativeBlockPath,
+  setBlockTestStatus,
   TEST_FUNCTION_IDS,
   TestFailure,
   TestResult,
@@ -82,7 +84,11 @@ export class FlowTestCase extends Flow implements TestsRunner {
       if (flow instanceof FlowTestCase) {
         return flow;
       }
-      flow = flow._parent?._flow;
+      const next = flow._parent?._flow;
+      if (!next || next === flow) {
+        break;
+      }
+      flow = next;
     }
     return null;
   }
@@ -102,6 +108,193 @@ export class FlowTestCase extends Flow implements TestsRunner {
   _startedAt = 0;
   private _runResolver?: (result: TestResult) => void;
   private _stopped = false;
+  private _styledBlocks = new Set<Block>();
+  private _dirty = false;
+  private _savedSnapshot = new Map<BlockProperty, unknown>();
+  private _mutatedSaved = new Map<BlockProperty, {before: unknown; after: unknown}>();
+
+  private _captureSavedSnapshot(container: Block) {
+    for (const [name, prop] of container._props) {
+      if (container === this && (name === '#disabled' || name === '#functions')) {
+        continue;
+      }
+      if (name === '#secret' || name === '@b-test') {
+        continue;
+      }
+      if (prop instanceof BlockConstConfig) {
+        continue;
+      }
+      const val = prop._value;
+      if (val instanceof Block && val._prop === prop) {
+        if (prop._saved === val && !(val instanceof Flow)) {
+          this._captureSavedSnapshot(val);
+        }
+        continue;
+      }
+      if (!prop.isBound()) {
+        this._savedSnapshot.set(prop, prop._saved);
+      }
+    }
+  }
+
+  private _finalizeSavedSnapshot() {
+    if (this._savedSnapshot.size === 0) {
+      return;
+    }
+    for (const [prop, before] of this._savedSnapshot) {
+      if (!prop.isDestroyed() && !Object.is(prop._saved, before)) {
+        this._mutatedSaved.set(prop, {before, after: prop._saved});
+      }
+    }
+    this._savedSnapshot.clear();
+  }
+
+  private _resetBlockRuntimeState(container: Block) {
+    for (const [name, prop] of container._props) {
+      if (container === this && (name === '#disabled' || name === '#functions')) {
+        continue;
+      }
+      if (name === '#secret' || name === '@b-test') {
+        continue;
+      }
+      if (prop instanceof BlockConstConfig) {
+        continue;
+      }
+      const val = prop._value;
+      if (val instanceof Block && val._prop === prop && prop._saved === val) {
+        if (!(val instanceof Flow)) {
+          this._resetBlockRuntimeState(val);
+        }
+        continue;
+      }
+      prop.revertUpdate();
+    }
+  }
+
+  resetRuntimeState() {
+    this._finalizeSavedSnapshot();
+    this.updateValue('#disabled', true);
+    if (this._mutatedSaved.size > 0) {
+      for (const [prop, {before, after}] of this._mutatedSaved) {
+        if (!prop.isDestroyed() && Object.is(prop._saved, after)) {
+          prop.setValue(before);
+        }
+      }
+      this._mutatedSaved.clear();
+    }
+    this._resetBlockRuntimeState(this);
+    this._dirty = false;
+  }
+
+  private _clearTestStatus() {
+    for (const block of this._styledBlocks) {
+      if (!block._destroyed) {
+        block.deleteValue('@b-test');
+      }
+    }
+    this._styledBlocks.clear();
+    if (!this._destroyed) {
+      this.deleteValue('@b-test');
+    }
+  }
+
+  private _syncTestStatus(finished: boolean) {
+    if (this._destroyed) return;
+    const nextStyled = new Set<Block>();
+    const ancestors = new Map<Block, {passed: number; failed: number; waiting: number}>();
+    let totalPassed = 0;
+    let totalFailed = 0;
+    let totalWaiting = 0;
+
+    for (const [block, state] of this.results) {
+      if (block._destroyed) {
+        this.results.delete(block);
+        this.failures.delete(block);
+        continue;
+      }
+      let leafStatus: BlockTestStatus | null = null;
+      let isPassed = false;
+      let isFailed = false;
+      let isWaiting = false;
+
+      switch (state) {
+        case TestState.PASSED:
+          isPassed = true;
+          ++totalPassed;
+          leafStatus = {state: 'passed'};
+          break;
+        case TestState.FAILED:
+          isFailed = true;
+          ++totalFailed;
+          leafStatus = {state: 'failed'};
+          break;
+        case TestState.RUNNING:
+          isWaiting = true;
+          ++totalWaiting;
+          leafStatus = {state: this._timeouted ? 'failed' : 'running'};
+          break;
+        case TestState.NEW:
+          isWaiting = true;
+          ++totalWaiting;
+          if (this._timeouted) {
+            leafStatus = {state: 'failed'};
+          }
+          break;
+        default:
+          continue;
+      }
+
+      if (leafStatus) {
+        setBlockTestStatus(block, leafStatus);
+        nextStyled.add(block);
+      }
+
+      let anc: Block | null | undefined = block._parent;
+      while (anc && anc !== this) {
+        if (!anc._destroyed) {
+          let counts = ancestors.get(anc);
+          if (!counts) {
+            counts = {passed: 0, failed: 0, waiting: 0};
+            ancestors.set(anc, counts);
+          }
+          if (isPassed) ++counts.passed;
+          else if (isFailed) ++counts.failed;
+          else if (isWaiting) ++counts.waiting;
+        }
+        anc = anc._parent;
+      }
+    }
+
+    for (const [anc, counts] of ancestors) {
+      const total = counts.passed + counts.failed + counts.waiting;
+      const state: BlockTestState =
+        counts.failed > 0 || (this._timeouted && counts.waiting > 0)
+          ? 'failed'
+          : counts.waiting > 0
+            ? 'running'
+            : 'passed';
+      setBlockTestStatus(anc, {state, passed: counts.passed, total});
+      nextStyled.add(anc);
+    }
+
+    for (const prev of this._styledBlocks) {
+      if (!nextStyled.has(prev) && !prev._destroyed) {
+        prev.deleteValue('@b-test');
+      }
+    }
+    this._styledBlocks = nextStyled;
+
+    const total = totalPassed + totalFailed + totalWaiting;
+    const hasFailure = totalFailed > 0 || this.externalFailures.length > 0;
+    const selfState: BlockTestState = finished
+      ? hasFailure || this._timeouted
+        ? 'failed'
+        : 'passed'
+      : hasFailure
+        ? 'failed'
+        : 'running';
+    setBlockTestStatus(this, total > 0 ? {state: selfState, passed: totalPassed, total} : {state: selfState});
+  }
 
   private _collectTestBlocks(container: Block) {
     container.forEach((_field: string, value: unknown, prop: BlockIO) => {
@@ -146,6 +339,9 @@ export class FlowTestCase extends Flow implements TestsRunner {
   start(onPassed?: (testcase: FlowTestCase) => void, onFailed?: (testcase: FlowTestCase) => void) {
     // Set #disabled to true first to clear all the cache.
     this.updateValue('#disabled', true);
+    if (this._dirty || this._mutatedSaved.size > 0 || this._savedSnapshot.size > 0) {
+      this.resetRuntimeState();
+    }
     this.onPassed = onPassed;
     this.onFailed = onFailed;
     this.clearTimeout();
@@ -158,13 +354,16 @@ export class FlowTestCase extends Flow implements TestsRunner {
     this.failures.clear();
     this.externalFailures = [];
     this.results.clear();
+    this._clearTestStatus();
     this._collectTestBlocks(this);
     this._startedAt = Date.now();
     if (this.timeoutMs > 0) {
       this._timeout = setTimeout(this.onTimeout, this.timeoutMs);
     }
-    this.updateLabel('running');
-    this.deleteValue('@b-style');
+    this._syncTestStatus(false);
+    this._savedSnapshot.clear();
+    this._captureSavedSnapshot(this);
+    this._dirty = true;
     // Clear #disabled to restart the test.
     this.updateValue('#disabled', undefined);
     if (this.results.size === 0 && !this._pending) {
@@ -209,6 +408,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
       this._pending = null;
     }
     this.clearTimeout();
+    this._finalizeSavedSnapshot();
     this.updateValue('#disabled', true);
     if (this._runResolver) {
       const resolver = this._runResolver;
@@ -231,9 +431,13 @@ export class FlowTestCase extends Flow implements TestsRunner {
     applyChange?: (flow: Flow) => DataMap,
     onStateChange?: (flow: Flow, state: FlowState) => void
   ): boolean {
+    this._dirty = false;
+    this._savedSnapshot.clear();
+    this._mutatedSaved.clear();
     this.results.clear();
     this.failures.clear();
     this.externalFailures = [];
+    this._clearTestStatus();
     const loaded = super.load(src, funcId, applyChange, onStateChange);
     this._collectTestBlocks(this);
     return loaded;
@@ -251,8 +455,14 @@ export class FlowTestCase extends Flow implements TestsRunner {
     if (result === TestState.REMOVED) {
       this.results.delete(testBlock);
       this.failures.delete(testBlock);
-      if (!this._pending) {
-        this._pending = setTimeout(this.queueFunction, 0);
+      if (!this._stopped && !this._destroyed) {
+        if (!testBlock._destroyed) {
+          testBlock.deleteValue('@b-test');
+        }
+        this._styledBlocks.delete(testBlock);
+        if (!this._pending) {
+          this._pending = setTimeout(this.queueFunction, 0);
+        }
       }
       return;
     }
@@ -288,7 +498,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
 
   run() {
     this._queueToRun = false;
-    if (this._stopped || this._disabled) {
+    if (this._stopped || this._disabled || this._destroyed) {
       return;
     }
     let passed = 0;
@@ -316,23 +526,19 @@ export class FlowTestCase extends Flow implements TestsRunner {
     }
     const hasFailure = failed > 0 || this.externalFailures.length > 0;
     if (!this._timeouted && this.externalFailures.length === 0) {
-      if (this._findWaitingBlock(this)) {
-        return;
-      }
-      if (waiting > 0) {
+      if (this._findWaitingBlock(this) || waiting > 0) {
+        this._syncTestStatus(false);
         return;
       }
     }
     this.clearTimeout();
+    this._finalizeSavedSnapshot();
+    this._syncTestStatus(true);
 
     if (hasFailure || this._timeouted) {
-      updateObjectValue(this, '@b-style', {color: 'f44'});
-      this.updateLabel('failed');
       this.testParent?.updateTestState(this, TestState.FAILED);
       this.onFailed?.(this);
     } else {
-      updateObjectValue(this, '@b-style', {color: '4b2'});
-      this.updateLabel('passed');
       this.testParent?.updateTestState(this, TestState.PASSED);
       this.onPassed?.(this);
     }
@@ -358,6 +564,8 @@ export class FlowTestCase extends Flow implements TestsRunner {
       this._pending = null;
     }
     this.clearTimeout();
+    this._savedSnapshot.clear();
+    this._mutatedSaved.clear();
     if (this._runResolver) {
       const resolver = this._runResolver;
       this._runResolver = undefined;
@@ -365,10 +573,6 @@ export class FlowTestCase extends Flow implements TestsRunner {
     }
     this.testParent?.updateTestState(this, TestState.REMOVED);
     super.destroy();
-  }
-
-  updateLabel(stat: string) {
-    this.updateValue('#label', `${this._prop._name}-${stat}-#`);
   }
 
   getFailures(): TestFailure[] {
@@ -396,7 +600,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
           let recorded = 0;
           for (let i = 0; i < compares.length; ++i) {
             const {expect, actual} = compares[i];
-            if (actual !== undefined && !deepEqual(actual, expect)) {
+            if (!deepEqual(actual, expect)) {
               list.push({
                 blockPath: `${relPath}[${i}]`,
                 message: `${relPath}[${i}]: expected ${formatTestValue(expect)}, actual ${formatTestValue(actual)}`,
@@ -434,7 +638,7 @@ export class FlowTestCase extends Flow implements TestsRunner {
           }[];
           const missing: number[] = [];
           for (let i = 0; i < compares.length; ++i) {
-            if (compares[i].actual === undefined) {
+            if (compares[i].actual === undefined && compares[i].expect !== undefined) {
               missing.push(i);
             }
           }

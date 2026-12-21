@@ -1,0 +1,280 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "textarea",
+      "password",
+      "search",
+      "otp"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "textarea": {
+      "#is": "ui:textarea",
+      "@b-p": [
+        "value",
+        "rows"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "value": "hello",
+      "rows": 3,
+      "assertInit": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "~target": "##",
+        "value": "hello",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "typeUpdated": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "value"
+        ],
+        "~target": "##",
+        "value": "updated",
+        "#mode": "onCall",
+        "~#call": "##.assertInit.#emit",
+        "@b-xyw": "assertInit"
+      },
+      "assertValue": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": "updated",
+        "#mode": "onCall",
+        "~#call": "##.typeUpdated.#emit",
+        "@b-xyw": "typeUpdated"
+      }
+    },
+    "password": {
+      "#is": "ui:input-password",
+      "@b-p": [
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "value": "secret",
+      "assertPassword": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "selector",
+          "value",
+          "attributes"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "selector": "input",
+        "value": "secret",
+        "attributes": {
+          "type": "password"
+        }
+      }
+    },
+    "search": {
+      "#is": "ui:input-search",
+      "#optional": [
+        "onSearch"
+      ],
+      "@b-p": [
+        "value",
+        "allowClear",
+        "onSearch"
+      ],
+      "@b-xyw": [
+        36,
+        252,
+        167
+      ],
+      "value": "ticlo",
+      "allowClear": true,
+      "clickSearch": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "button.ant-input-search-btn",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertSearchEvent": {
+        "#is": "test:assert",
+        "[]": 3,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1",
+          "actual2",
+          "expect2"
+        ],
+        "~actual0": "##.onSearch.type",
+        "expect0": "search",
+        "~actual1": "##.onSearch.data.value",
+        "expect1": "ticlo",
+        "~actual2": "##.onSearch.data.source",
+        "expect2": "input",
+        "#mode": "onCall",
+        "~#call": "##.clickSearch.#emit",
+        "@b-xyw": "clickSearch"
+      },
+      "clickClear": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": ".ant-input-clear-icon",
+        "#mode": "onCall",
+        "~#call": "##.assertSearchEvent.#emit",
+        "@b-xyw": "assertSearchEvent"
+      },
+      "assertCleared": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": "",
+        "~actual1": "##.onSearch.data.source",
+        "expect1": "clear",
+        "#mode": "onCall",
+        "~#call": "##.clickClear.#emit",
+        "@b-xyw": "clickClear"
+      }
+    },
+    "otp": {
+      "#is": "ui:input-otp",
+      "#optional": [
+        "onChange"
+      ],
+      "@b-p": [
+        "length",
+        "value",
+        "onChange"
+      ],
+      "@b-xyw": [
+        36,
+        396,
+        167
+      ],
+      "length": 4,
+      "type1": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##",
+        "selector": ".ant-otp > :nth-child(1) input",
+        "value": "1",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "type2": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##",
+        "selector": ".ant-otp > :nth-child(2) input",
+        "value": "2",
+        "#mode": "onCall",
+        "~#call": "##.type1.#emit",
+        "@b-xyw": "type1"
+      },
+      "type3": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##",
+        "selector": ".ant-otp > :nth-child(3) input",
+        "value": "3",
+        "#mode": "onCall",
+        "~#call": "##.type2.#emit",
+        "@b-xyw": "type2"
+      },
+      "type4": {
+        "#is": "test:type",
+        "@b-p": [
+          "target",
+          "selector",
+          "value"
+        ],
+        "~target": "##",
+        "selector": ".ant-otp > :nth-child(4) input",
+        "value": "4",
+        "#mode": "onCall",
+        "~#call": "##.type3.#emit",
+        "@b-xyw": "type3"
+      },
+      "assertOtp": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": "1234",
+        "~actual1": "##.onChange.data.value",
+        "expect1": "1234",
+        "#mode": "onCall",
+        "~#call": "##.type4.#emit",
+        "@b-xyw": "type4"
+      }
+    }
+  }
+}

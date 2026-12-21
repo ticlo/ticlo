@@ -1,0 +1,502 @@
+{
+  "#is": "",
+  "switchSrc": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "v",
+        "type": "toggle"
+      }
+    ],
+    "@b-p": [
+      "v"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      143
+    ],
+    "v": true
+  },
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "checkbox",
+      "checkboxGroup",
+      "radioGroup",
+      "segmented",
+      "switchUnbound",
+      "switchBound",
+      "checkableTag"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "checkbox": {
+      "#is": "ui:checkbox",
+      "#order": [
+        "lbl"
+      ],
+      "@b-p": [
+        "checked"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "checked": true,
+      "lbl": {
+        "#is": "react:span",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "Accept"
+      },
+      "assertInit": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "checked",
+          "textContains"
+        ],
+        "~target": "##",
+        "checked": true,
+        "textContains": "Accept",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertInitialValue": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "~#call": "##.assertInit.#emit",
+        "~actual0": "##.checked",
+        "expect0": true,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "assertInit"
+      },
+      "toggle": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "input[type=\"checkbox\"]",
+        "#mode": "onCall",
+        "~#call": "##.assertInitialValue.#emit",
+        "@b-xyw": "assertInitialValue"
+      },
+      "assertChecked": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.checked",
+        "expect0": false,
+        "#mode": "onCall",
+        "~#call": "##.toggle.#emit",
+        "@b-xyw": "toggle"
+      },
+      "assertUnchecked": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.assertChecked.#emit",
+        "~target": "##",
+        "checked": false,
+        "@b-p": [
+          "target",
+          "checked"
+        ],
+        "@b-xyw": "assertChecked"
+      },
+      "restoreChecked": {
+        "#is": "set-state",
+        "#mode": "onCall",
+        "~#call": "##.assertUnchecked.#emit",
+        "~input0": "##.checked",
+        "target0": true,
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "@b-xyw": "assertUnchecked"
+      },
+      "assertRestored": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "~#call": "##.restoreChecked.#emit",
+        "~target": "##",
+        "checked": true,
+        "@b-p": [
+          "target",
+          "checked"
+        ],
+        "@b-xyw": "restoreChecked"
+      },
+      "assertRestoredValue": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "~#call": "##.assertRestored.#emit",
+        "~actual0": "##.checked",
+        "expect0": true,
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "@b-xyw": "assertRestored"
+      }
+    },
+    "checkboxGroup": {
+      "#is": "ui:checkbox-group",
+      "@b-p": [
+        "options",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "options": "a, b, c",
+      "value": [
+        "a"
+      ],
+      "checkB": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "label:nth-of-type(2) input[type=\"checkbox\"]",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertGroupValue": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": [
+          "a",
+          "b"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.checkB.#emit",
+        "@b-xyw": "checkB"
+      }
+    },
+    "radioGroup": {
+      "#is": "ui:radio-group",
+      "@b-p": [
+        "options",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        167
+      ],
+      "options": [
+        {
+          "value": 1,
+          "label": "One"
+        },
+        {
+          "value": 2,
+          "label": "Two"
+        }
+      ],
+      "value": 1,
+      "pickTwo": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "label:nth-of-type(2) input[type=\"radio\"]",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertRadio": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": 2,
+        "#mode": "onCall",
+        "~#call": "##.pickTwo.#emit",
+        "@b-xyw": "pickTwo"
+      }
+    },
+    "segmented": {
+      "#is": "ui:segmented",
+      "@b-p": [
+        "options",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        396,
+        167
+      ],
+      "options": "Day, Week, Month",
+      "value": "Day",
+      "pickMonth": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ant-segmented-item",
+        "matchText": "Month",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertSegmented": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": "Month",
+        "#mode": "onCall",
+        "~#call": "##.pickMonth.#emit",
+        "@b-xyw": "pickMonth"
+      }
+    },
+    "switchUnbound": {
+      "#is": "ui:switch",
+      "#optional": [
+        "onChange"
+      ],
+      "@b-p": [
+        "checked",
+        "onChange"
+      ],
+      "@b-xyw": [
+        36,
+        516,
+        167
+      ],
+      "checked": true,
+      "assertInit": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "~target": "##",
+        "attributes": {
+          "aria-checked": "true"
+        },
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "toggle": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##",
+        "#mode": "onCall",
+        "~#call": "##.assertInit.#emit",
+        "@b-xyw": "assertInit"
+      },
+      "assertToggled": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.checked",
+        "expect0": false,
+        "~actual1": "##.onChange.data.checked",
+        "expect1": false,
+        "#mode": "onCall",
+        "~#call": "##.toggle.#emit",
+        "@b-xyw": "toggle"
+      }
+    },
+    "switchBound": {
+      "#is": "ui:switch",
+      "#optional": [
+        "onChange"
+      ],
+      "@b-p": [
+        "checked",
+        "onChange"
+      ],
+      "@b-xyw": [
+        252,
+        516,
+        167
+      ],
+      "~checked": "#flow.switchSrc.v",
+      "clickBlocked": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertControlled": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.checked",
+        "expect0": true,
+        "~actual1": "##.onChange.data.checked",
+        "expect1": false,
+        "#mode": "onCall",
+        "~#call": "##.clickBlocked.#emit",
+        "@b-xyw": "clickBlocked"
+      },
+      "turnOffSource": {
+        "#is": "set-state",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "~input0": "#flow.switchSrc.v",
+        "target0": false,
+        "#mode": "onCall",
+        "~#call": "##.assertControlled.#emit",
+        "@b-xyw": "assertControlled"
+      },
+      "assertSourceUpdated": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "~target": "##",
+        "attributes": {
+          "aria-checked": "false"
+        },
+        "#mode": "onCall",
+        "~#call": "##.turnOffSource.#emit",
+        "@b-xyw": "turnOffSource"
+      }
+    },
+    "checkableTag": {
+      "#is": "ui:checkable-tag",
+      "#order": [
+        "lbl"
+      ],
+      "@b-p": [
+        "checked"
+      ],
+      "@b-xyw": [
+        36,
+        636,
+        167
+      ],
+      "checked": false,
+      "lbl": {
+        "#is": "react:span",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "Hot"
+      },
+      "toggleTag": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertTagState": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.checked",
+        "expect0": true,
+        "#mode": "onCall",
+        "~#call": "##.toggleTag.#emit",
+        "@b-xyw": "toggleTag"
+      },
+      "assertTagClass": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "~target": "##",
+        "hasClass": "ant-tag-checkable-checked",
+        "#mode": "onCall",
+        "~#call": "##.assertTagState.#emit",
+        "@b-xyw": "assertTagState"
+      }
+    }
+  }
+}

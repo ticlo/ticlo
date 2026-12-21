@@ -1,0 +1,370 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "row",
+      "spaceCompact",
+      "divider",
+      "layout",
+      "splitter"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "row": {
+      "#is": "ui:row",
+      "#order": [
+        "colA",
+        "colB"
+      ],
+      "@b-p": [
+        "align",
+        "justify"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "align": "middle",
+      "justify": "space-between",
+      "colA": {
+        "#is": "ui:col",
+        "@b-p": [
+          "span",
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "span": 8,
+        "content": "Col A"
+      },
+      "colB": {
+        "#is": "ui:col",
+        "@b-p": [
+          "span",
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "span": 8,
+        "content": "Col B"
+      },
+      "assertRowClasses": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "hasClass": "ant-row ant-row-middle ant-row-space-between"
+      },
+      "assertColSpan": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "@b-xyw": "assertRowClasses",
+        "~#call": "##.assertRowClasses.#emit",
+        "~target": "##.colA",
+        "hasClass": "ant-col-8"
+      }
+    },
+    "spaceCompact": {
+      "#is": "ui:space-compact",
+      "#order": [
+        "addon",
+        "input",
+        "btn"
+      ],
+      "@b-p": [
+        "size"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "size": "small",
+      "addon": {
+        "#is": "ui:space-addon",
+        "content": "https://",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "input": {
+        "#is": "ui:input",
+        "placeholder": "host",
+        "@b-p": [
+          "placeholder"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ]
+      },
+      "btn": {
+        "#is": "ui:button",
+        "content": "Go",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          228,
+          143
+        ]
+      },
+      "assertCompact": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##.addon",
+        "hasClass": "ant-space-addon-compact-first-item"
+      }
+    },
+    "divider": {
+      "#is": "ui:divider",
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        167
+      ],
+      "content": "Section Break",
+      "assertDivider": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "hasClass",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "hasClass": "ant-divider",
+        "textContains": "Section Break"
+      }
+    },
+    "layout": {
+      "#is": "ui:layout",
+      "#order": [
+        "sider",
+        "body"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        396,
+        167
+      ],
+      "sider": {
+        "#is": "ui:layout-sider",
+        "#optional": [
+          "onCollapse"
+        ],
+        "@b-p": [
+          "collapsible",
+          "collapsed"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "collapsible": true,
+        "collapsed": false
+      },
+      "body": {
+        "#is": "ui:layout",
+        "#order": [
+          "header",
+          "content",
+          "footer"
+        ],
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "header": {
+          "#is": "ui:layout-header",
+          "content": "Header",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "content": {
+          "#is": "ui:layout-content",
+          "content": "Body",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        },
+        "footer": {
+          "#is": "ui:layout-footer",
+          "content": "Footer",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            228,
+            143
+          ]
+        }
+      },
+      "assertSiderLayout": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "~target": "##",
+        "hasClass": "ant-layout-has-sider",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "collapseSider": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##.sider",
+        "selector": ".ant-layout-sider-trigger",
+        "#mode": "onCall",
+        "~#call": "##.assertSiderLayout.#emit",
+        "@b-xyw": "assertSiderLayout"
+      },
+      "assertCollapsed": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.sider.collapsed",
+        "expect0": true,
+        "#mode": "onCall",
+        "~#call": "##.collapseSider.#emit",
+        "@b-xyw": "collapseSider"
+      }
+    },
+    "splitter": {
+      "#is": "ui:splitter",
+      "#order": [
+        "p1",
+        "p2"
+      ],
+      "@b-p": [
+        "style"
+      ],
+      "@b-xyw": [
+        36,
+        516,
+        167
+      ],
+      "style": {
+        "width": 400,
+        "height": 120
+      },
+      "p1": {
+        "#is": "ui:splitter-panel",
+        "@b-p": [
+          "defaultSize",
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "defaultSize": "40%",
+        "content": "Left Pane"
+      },
+      "p2": {
+        "#is": "ui:splitter-panel",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "content": "Right Pane"
+      },
+      "assertSplitter": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "hasClass",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "hasClass": "ant-splitter",
+        "textContains": "Left Pane"
+      }
+    }
+  }
+}

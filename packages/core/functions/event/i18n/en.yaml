@@ -1,0 +1,18 @@
+hub:
+  '@name': Hub
+  default:
+    '@name': Default
+
+wait-all:
+  '@name': Wait for All Events
+  reset:
+    '@name': Reset
+  orderMode:
+    '@name': Record Order
+    '@options':
+      none: None
+      first: First Occurrence
+      last: Last Occurrence
+      all: All Occurrences
+  order:
+    '@name': Trigger Order

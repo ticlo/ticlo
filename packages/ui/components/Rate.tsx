@@ -99,7 +99,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'rate',
-    icon: 'antd:star',
+    icon: 'svg:star',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

@@ -1,0 +1,170 @@
+{
+  "#is": "",
+  "^settings": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "v",
+        "type": "number"
+      }
+    ],
+    "v": 123,
+    "@b-p": [
+      "v"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      191
+    ]
+  },
+  "readContext": {
+    "#is": "worker",
+    "#use": {
+      "#is": {
+        "#is": "",
+        "#outputs": {
+          "#is": "",
+          "~#return": "^settings.v",
+          "@b-p": [
+            "#return"
+          ],
+          "@b-xyw": [
+            516,
+            36,
+            167
+          ]
+        }
+      }
+    },
+    "@b-p": [
+      "#use",
+      "#return",
+      "#worker"
+    ],
+    "@b-xyw": [
+      300,
+      36,
+      191
+    ]
+  },
+  "assertInherited": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "~actual0": "##.readContext.#return",
+    "expect0": 123,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": [
+      564,
+      60,
+      215
+    ]
+  },
+  "overrideContext": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertInherited.#emit",
+    "~input0": "##.readContext.#worker.^settings",
+    "target0": {},
+    "savable": true,
+    "@b-p": [
+      "input0",
+      "target0",
+      "savable"
+    ],
+    "@b-xyw": "assertInherited"
+  },
+  "assertOverridden": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.overrideContext.#emit",
+    "~actual0": "##.readContext.#return",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "overrideContext"
+  },
+  "setLocalValue": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertOverridden.#emit",
+    "~input0": "##.readContext.#worker.^settings",
+    "target0": {
+      "v": 456
+    },
+    "savable": true,
+    "@b-p": [
+      "input0",
+      "target0",
+      "savable"
+    ],
+    "@b-xyw": "assertOverridden"
+  },
+  "assertLocalValue": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.setLocalValue.#emit",
+    "~actual0": "##.readContext.#return",
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "setLocalValue",
+    "expect0": 456
+  },
+  "clearOverride": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertLocalValue.#emit",
+    "~input0": "##.readContext.#worker.^settings",
+    "savable": true,
+    "@b-p": [
+      "input0",
+      "target0",
+      "savable"
+    ],
+    "@b-xyw": "assertLocalValue"
+  },
+  "assertRestored": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.clearOverride.#emit",
+    "~actual0": "##.readContext.#return",
+    "expect0": 123,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "clearOverride"
+  },
+  "changeParent": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertRestored.#emit",
+    "~input0": "##.^settings.v",
+    "target0": 789,
+    "savable": true,
+    "@b-p": [
+      "input0",
+      "target0",
+      "savable"
+    ],
+    "@b-xyw": "assertRestored"
+  },
+  "assertReactive": {
+    "#is": "test:assert",
+    "#mode": "onCall",
+    "~#call": "##.changeParent.#emit",
+    "~actual0": "##.readContext.#return",
+    "expect0": 789,
+    "@b-p": [
+      "actual0",
+      "expect0"
+    ],
+    "@b-xyw": "changeParent"
+  }
+}

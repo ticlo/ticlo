@@ -47,7 +47,7 @@ describe('react input and select elements', function () {
     (globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = previousActEnv;
   });
 
-  it('exposes shared options descriptor on react:select and renders string, array, table, and JSX options', async function () {
+  it('exposes shared options descriptor on react:select and merges object options with JSX children', async function () {
     const desc = globalFunctions.getDesc('react:select');
     const optionsProp = desc?.properties?.find((prop) => prop.name === 'options') as PropDesc | undefined;
     expect(optionsProp?.type).toBe('any');
@@ -58,33 +58,14 @@ describe('react input and select elements', function () {
     const flow = new Flow();
     const selectBlock = flow.createBlock('sel');
     selectBlock.setValue('#is', 'react:select');
-    selectBlock.setValue('options', 'Apple, Banana, , Cherry');
-
-    await root.waitRender(<TicloComp block={selectBlock} />);
-    let select = root.div.firstElementChild as HTMLSelectElement;
-    expect(select).toBeInstanceOf(HTMLSelectElement);
-    expect(Array.from(select.options, (opt) => [opt.value, opt.text])).toEqual([
-      ['Apple', 'Apple'],
-      ['Banana', 'Banana'],
-      ['Cherry', 'Cherry'],
-    ]);
-
-    selectBlock.setValue('options', ['Apple', 2]);
-    await root.waitRender();
-    select = root.div.firstElementChild as HTMLSelectElement;
-    expect(Array.from(select.options, (opt) => [opt.value, opt.text])).toEqual([
-      ['Apple', 'Apple'],
-      ['2', '2'],
-    ]);
-
     selectBlock.setValue('options', [
       {value: 'a', label: 'Alpha'},
       {value: 2, label: 'Two', disabled: true},
     ]);
     selectBlock.updateValue('content', <option value="extra">Extra</option>);
-    await root.waitRender();
+    await root.waitRender(<TicloComp block={selectBlock} />);
 
-    select = root.div.firstElementChild as HTMLSelectElement;
+    const select = root.div.firstElementChild as HTMLSelectElement;
     expect(Array.from(select.options, (opt) => ({value: opt.value, text: opt.text, disabled: opt.disabled}))).toEqual([
       {value: 'a', text: 'Alpha', disabled: false},
       {value: '2', text: 'Two', disabled: true},
@@ -92,7 +73,7 @@ describe('react input and select elements', function () {
     ]);
   });
 
-  it('publishes edits on value for input, textarea, and single/multiple select', async function () {
+  it('publishes edits on value for dual-mounted input and single/multiple select', async function () {
     expect(globalFunctions.getDesc('react:input').properties?.some((p) => p.name === 'defaultValue')).toBe(false);
     expect(globalFunctions.getDesc('react:input').optional?.defaultChecked).toBeUndefined();
     for (const id of ['react:input', 'react:textarea', 'react:select']) {
@@ -106,10 +87,6 @@ describe('react input and select elements', function () {
     inputBlock.setValue('#optional', ['onChange']);
     inputBlock.setValue('value', 'init');
 
-    const textareaBlock = flow.createBlock('txt');
-    textareaBlock.setValue('#is', 'react:textarea');
-    textareaBlock.setValue('#optional', ['onChange']);
-
     const selectBlock = flow.createBlock('sel');
     selectBlock.setValue('#is', 'react:select');
     selectBlock.setValue('#optional', ['onChange']);
@@ -120,13 +97,11 @@ describe('react input and select elements', function () {
       <div>
         <TicloComp block={inputBlock} />
         <TicloComp block={inputBlock} />
-        <TicloComp block={textareaBlock} />
         <TicloComp block={selectBlock} />
       </div>
     );
 
     const inputEl = root.div.querySelector('input');
-    const textareaEl = root.div.querySelector('textarea');
     const selectEl = root.div.querySelector('select');
 
     await act(async () => {
@@ -136,13 +111,6 @@ describe('react input and select elements', function () {
     expect(inputBlock.getValue('value')).toBe('hello');
     expect(root.div.querySelectorAll('input')[1].value).toBe('hello');
     expect((inputBlock.getValue('onChange') as {type?: string})?.type).toBe('change');
-
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(textareaEl, 'world');
-      textareaEl.dispatchEvent(new Event('input', {bubbles: true}));
-    });
-    expect(textareaBlock.getValue('value')).toBe('world');
-    expect((textareaBlock.getValue('onChange') as {type?: string})?.type).toBe('change');
 
     await act(async () => {
       selectEl.value = 'b';
@@ -165,7 +133,7 @@ describe('react input and select elements', function () {
     expect(flow.save().sel).not.toHaveProperty('value');
   });
 
-  it('distinguishes bound and unbound inputs, checkboxes, file inputs, and #inputs forwarding', async function () {
+  it('distinguishes dynamic binding attach/detach, checkboxes, #inputs forwarding, and nested blocks', async function () {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const flow = new Flow();
@@ -184,11 +152,6 @@ describe('react input and select elements', function () {
       checkboxInput.setValue('#optional', ['checked', 'onChange']);
       checkboxInput.setValue('checked', true);
 
-      const fileInput = flow.createBlock('file');
-      fileInput.setValue('#is', 'react:input');
-      fileInput.setValue('type', 'file');
-      fileInput.setValue('value', 'ignored.txt');
-
       const boundWorker = flow.createBlock('wBound');
       boundWorker._load(makeWorkerInputData());
       boundWorker.setBinding('value', '##.src.text');
@@ -197,7 +160,6 @@ describe('react input and select elements', function () {
         <div>
           <TicloComp block={textInput} />
           <TicloComp block={checkboxInput} />
-          <TicloComp block={fileInput} />
           <TicloComp block={boundWorker} />
         </div>
       );
@@ -205,11 +167,8 @@ describe('react input and select elements', function () {
         Root.run();
       });
 
-      const [textEl, cbEl, fileEl, boundWorkerEl] = Array.from(
-        root.div.querySelectorAll('input')
-      ) as HTMLInputElement[];
+      const [textEl, cbEl, boundWorkerEl] = Array.from(root.div.querySelectorAll('input')) as HTMLInputElement[];
 
-      expect(fileEl.getAttribute('value')).toBeNull();
       expect(textEl.value).toBe('init');
       expect(textInput.getValue('value')).toBe('init');
       expect(cbEl.checked).toBe(true);

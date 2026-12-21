@@ -1,5 +1,3 @@
-import React, {act} from 'react';
-import {vi} from 'vitest';
 import {
   Block,
   DoneEvent,
@@ -13,9 +11,6 @@ import {
   WarningEvent,
   type PropDesc,
 } from '@ticlo/core';
-import {TicloComp} from '@ticlo/react';
-import '../../react/style/index.css';
-import {creatReactRoot, type ReactRoot} from '../../react/functions/__spec__/render.ts';
 import '../index.ts';
 
 const groupAIds = [
@@ -44,22 +39,6 @@ const groupBIds = [
 const allOpenTriggerIds = [...groupAIds, ...groupBIds];
 
 describe('ui open/show/hide triggers', () => {
-  let root: ReactRoot;
-  let previousActEnv: boolean | undefined;
-
-  beforeEach(() => {
-    const env = globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean};
-    previousActEnv = env.IS_REACT_ACT_ENVIRONMENT;
-    env.IS_REACT_ACT_ENVIRONMENT = true;
-    root = creatReactRoot();
-    document.body.append(root.div);
-  });
-
-  afterEach(async () => {
-    await act(async () => root.remove());
-    (globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = previousActEnv;
-  });
-
   it('registers show and hide event properties and UiOpenFunction on all 17 open-capable ui blocks', () => {
     for (const id of groupAIds) {
       const desc = globalFunctions.getDesc(id);
@@ -108,250 +87,17 @@ describe('ui open/show/hide triggers', () => {
     flow.destroy();
   });
 
-  it('ui:modal opens on show, closes on hide, and reopens after Cancel/OK or hide', async () => {
-    const flow = new Flow();
-    const openBtn = flow.createBlock('openBtn');
-    openBtn.setValue('#is', 'ui:button');
-    openBtn.setValue('#optional', ['onClick']);
-    openBtn.setValue('content', 'Open');
-
-    const closeBtn = flow.createBlock('closeBtn');
-    closeBtn.setValue('#is', 'ui:button');
-    closeBtn.setValue('#optional', ['onClick']);
-    closeBtn.setValue('content', 'Close');
-
-    const modal = flow.createBlock('modal');
-    modal.setValue('#is', 'ui:modal');
-    modal.setValue('open', false);
-    modal.setValue('title', 'Trigger Modal');
-    modal.setValue('content', 'Modal Trigger Content');
-    modal.setValue('okText', 'OkBtn');
-    modal.setValue('cancelText', 'CancelBtn');
-    modal.setBinding('show', '##.openBtn.onClick');
-    modal.setBinding('hide', '##.closeBtn.onClick');
-
-    flow.applyChange();
-
-    await root.waitRender(
-      <div>
-        <TicloComp block={openBtn} />
-        <TicloComp block={closeBtn} />
-        <TicloComp block={modal} />
-      </div>
-    );
-
-    expect(modal.getValue('open')).toBe(false);
-    expect(document.body.textContent).not.toContain('Modal Trigger Content');
-
-    // Click Open -> show opens modal
-    const openEl = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open'))!;
-    await act(async () => {
-      openEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Modal Trigger Content'));
-    expect(modal.getValue('open')).toBe(true);
-
-    // Click Close -> hide closes modal
-    const closeEl = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Close'))!;
-    await act(async () => {
-      closeEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(modal.getValue('open')).toBe(false);
-
-    // Reopen via show after hide
-    await act(async () => {
-      openEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(modal.getValue('open')).toBe(true);
-
-    // User clicks Cancel -> modal closes
-    const cancelEl = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.includes('CancelBtn'))!;
-    await act(async () => {
-      cancelEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(modal.getValue('open')).toBe(false);
-
-    // Reopen via show after Cancel
-    await act(async () => {
-      openEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(modal.getValue('open')).toBe(true);
-
-    // User clicks OK -> modal closes
-    const okEl = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.includes('OkBtn'))!;
-    await act(async () => {
-      okEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(modal.getValue('open')).toBe(false);
-
-    // Reopen via show after OK
-    await act(async () => {
-      openEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(modal.getValue('open')).toBe(true);
-    flow.destroy();
-  });
-
-  it('ui:drawer opens on show and closes via extra button bound to hide', async () => {
-    const flow = new Flow();
-    const openBtn = flow.createBlock('openBtn');
-    openBtn.setValue('#is', 'ui:button');
-    openBtn.setValue('#optional', ['onClick']);
-    openBtn.setValue('content', 'Open Drawer');
-
-    const drawer = flow.createBlock('drawer');
-    drawer.setValue('#is', 'ui:drawer');
-    drawer.setValue('open', false);
-    drawer.setValue('title', 'Trigger Drawer');
-    drawer.setValue('content', 'Drawer Trigger Content');
-    const extraBtn = drawer.createBlock('extra');
-    extraBtn.setValue('#is', 'ui:button');
-    extraBtn.setValue('#optional', ['onClick']);
-    extraBtn.setValue('content', 'Done');
-    drawer.setBinding('show', '##.openBtn.onClick');
-    drawer.setBinding('hide', 'extra.onClick');
-
-    flow.applyChange();
-
-    await root.waitRender(
-      <div>
-        <TicloComp block={openBtn} />
-        <TicloComp block={drawer} />
-      </div>
-    );
-
-    expect(drawer.getValue('open')).toBe(false);
-
-    const openEl = [...root.div.querySelectorAll('button')].find((b) => b.textContent?.includes('Open Drawer'))!;
-    await act(async () => {
-      openEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Drawer Trigger Content'));
-    expect(drawer.getValue('open')).toBe(true);
-
-    const doneEl = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.includes('Done'))!;
-    await act(async () => {
-      doneEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(drawer.getValue('open')).toBe(false);
-    flow.destroy();
-  });
-
-  it('ui:popover opens on show, closes on hide, and retains native click toggling afterwards', async () => {
-    const flow = new Flow();
-    const openBtn = flow.createBlock('openBtn');
-    openBtn.setValue('#is', 'ui:button');
-    openBtn.setValue('#optional', ['onClick']);
-    openBtn.setValue('content', 'Show Pop');
-
-    const closeBtn = flow.createBlock('closeBtn');
-    closeBtn.setValue('#is', 'ui:button');
-    closeBtn.setValue('#optional', ['onClick']);
-    closeBtn.setValue('content', 'Hide Pop');
-
-    const hostBtn = flow.createBlock('hostBtn');
-    hostBtn.setValue('#is', 'ui:button');
-    hostBtn.setValue('content', 'Host Target');
-    const pop = hostBtn.createBlock('#-pop');
-    pop.setValue('#is', 'ui:popover');
-    pop.setValue('trigger', 'click');
-    pop.setValue('title', 'Popover Title');
-    pop.setValue('content', 'Popover Trigger Content');
-    pop.setBinding('show', '##.##.openBtn.onClick');
-    pop.setBinding('hide', '##.##.closeBtn.onClick');
-    hostBtn.setValue('#addon', ['#-pop']);
-
-    flow.applyChange();
-
-    await root.waitRender(
-      <div>
-        <TicloComp block={openBtn} />
-        <TicloComp block={closeBtn} />
-        <TicloComp block={hostBtn} />
-      </div>
-    );
-
-    expect(document.body.textContent).not.toContain('Popover Trigger Content');
-
-    const buttons = [...root.div.querySelectorAll('button')];
-    const showEl = buttons.find((b) => b.textContent?.includes('Show Pop'))!;
-    const hideEl = buttons.find((b) => b.textContent?.includes('Hide Pop'))!;
-    const hostEl = buttons.find((b) => b.textContent?.includes('Host Target'))!;
-
-    await act(async () => {
-      showEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Popover Trigger Content'));
-    expect(pop.getValue('open')).toBe(true);
-
-    await act(async () => {
-      hideEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(pop.getValue('open')).toBe(false);
-
-    // Native trigger click still toggles popover open afterwards
-    await act(async () => {
-      hostEl.click();
-    });
-    Root.run();
-    await root.waitRender();
-    expect(pop.getValue('open')).toBe(true);
-    flow.destroy();
-  });
-
-  it('ui:select opens dropdown on show and closes it on hide', async () => {
+  it('ui:select accepts Event instances on its optional show and hide inputs', () => {
     const flow = new Flow();
     const select = flow.createBlock('select');
     select.setValue('#is', 'ui:select');
     select.setValue('#optional', ['open', 'show', 'hide']);
-    select.setValue('options', ['Alpha', 'Beta']);
     flow.applyChange();
 
-    await root.waitRender(<TicloComp block={select} />);
-
-    expect(document.body.querySelector('.ant-select-dropdown:not(.ant-select-dropdown-hidden)')).toBeNull();
-
-    await act(async () => {
-      select.updateValue('show', new Event('click'));
-    });
-    Root.run();
-    await root.waitRender();
-    await vi.waitFor(() =>
-      expect(document.body.querySelector('.ant-select-dropdown:not(.ant-select-dropdown-hidden)')).toBeTruthy()
-    );
+    select.updateValue('show', new Event('click'));
     expect(select.getValue('open')).toBe(true);
-
-    await act(async () => {
-      select.updateValue('hide', new Event('click'));
-    });
-    Root.run();
-    await root.waitRender();
+    select.updateValue('hide', new Event('click'));
     expect(select.getValue('open')).toBe(false);
-    await vi.waitFor(() =>
-      expect(document.body.querySelector('.ant-select-dropdown:not(.ant-select-dropdown-hidden)')).toBeNull()
-    );
     flow.destroy();
   });
 

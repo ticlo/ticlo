@@ -1,12 +1,30 @@
 import {ErrorEvent} from '../../block/Event.ts';
 import {smartStrCompare} from '../../util/String.ts';
 
-export const MATCH_MODES = ['=', '>', '<', '>=', '<=', '!=', 'startsWith', 'endsWith', 'contains', 'regex'] as const;
+export const MATCH_MODES = [
+  '=',
+  '>',
+  '<',
+  '>=',
+  '<=',
+  '!=',
+  'startsWith',
+  'endsWith',
+  'contains',
+  'regex',
+  'in',
+] as const;
+export const ELEMENT_MATCH_MODES = [...MATCH_MODES, 'isEmpty', 'isNotEmpty'] as const;
 
 export type MatchMode = (typeof MATCH_MODES)[number];
+export type ElementMatchMode = (typeof ELEMENT_MATCH_MODES)[number];
 export type ArrayMatcher = (item: unknown) => boolean;
 export type CaseMatcher = (target: unknown) => boolean | ErrorEvent;
 export const INVALID_MATCH_MODE = Symbol('invalidMatchMode');
+
+function isEmptyValue(value: unknown): boolean {
+  return value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
+}
 
 function toComparableString(item: unknown): string | undefined {
   if (typeof item === 'string') return item;
@@ -139,6 +157,15 @@ export function createArrayMatcher(
         return str !== undefined && reg.test(str);
       };
     }
+    case 'in': {
+      if (!Array.isArray(search) || search.length === 0) return null;
+      const set = new Set<unknown>(search);
+      return (item) => set.has(item);
+    }
+    case 'isEmpty':
+      return isEmptyValue;
+    case 'isNotEmpty':
+      return (item) => !isEmptyValue(item);
     default:
       return INVALID_MATCH_MODE;
   }
@@ -265,6 +292,8 @@ export function createCaseMatcher(mode: unknown, input: unknown): CaseMatcher | 
         return reg.test(str);
       };
     }
+    case 'in':
+      return (target) => Array.isArray(target) && target.includes(input);
     default:
       return INVALID_MATCH_MODE;
   }

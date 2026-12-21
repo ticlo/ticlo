@@ -1,0 +1,55 @@
+{
+  "#is": "",
+  "matchSecondArray": {
+    "#is": "case",
+    "input": "running",
+    "mode": "in",
+    "[]": 2,
+    "case0": "running",
+    "then0": "non-array-should-not-match",
+    "case1": ["pending", "running"],
+    "then1": "active",
+    "else": "other",
+    "@b-p": ["input", "mode", "case0", "then0", "case1", "then1", "else", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "matchNanInArray": {
+    "#is": "case",
+    "input": "\bNaN",
+    "mode": "in",
+    "[]": 2,
+    "case0": [1, 2],
+    "then0": "num",
+    "case1": [null, "\bNaN"],
+    "then1": "special",
+    "else": "other",
+    "@b-p": ["input", "mode", "case0", "then0", "case1", "then1", "else", "#output"],
+    "@b-xyw": [36, 300, 191]
+  },
+  "noMatchElse": {
+    "#is": "case",
+    "input": "done",
+    "mode": "in",
+    "[]": 2,
+    "case0": ["pending", "running"],
+    "then0": "active",
+    "case1": "done",
+    "then1": "non-array",
+    "else": "fallback",
+    "@b-p": ["input", "mode", "case0", "then0", "case1", "then1", "else", "#output"],
+    "@b-xyw": [36, 564, 191]
+  },
+  "assertCaseIn": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.matchSecondArray.#output",
+    "expect0": "active",
+    "~actual1": "##.matchNanInArray.#output",
+    "expect1": "special",
+    "~actual2": "##.noMatchElse.#output",
+    "expect2": "fallback",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [300, 36, 191]
+  }
+}

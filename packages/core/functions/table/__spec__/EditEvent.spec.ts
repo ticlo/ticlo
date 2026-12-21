@@ -1,7 +1,7 @@
 import {expect} from 'vitest';
 import '../EditEvent.ts';
 import '../ManagedTable.ts';
-import '../../data/Hub.ts';
+import '../../event/Hub.ts';
 import {Flow, Root} from '../../../block/Flow.ts';
 import {Event} from '../../../block/Event.ts';
 
@@ -117,7 +117,7 @@ describe('table:edit-event', () => {
         'row': {name: 'New Row'},
       },
       hub: {
-        '#is': 'hub',
+        '#is': 'event:hub',
         '#sync': true,
         '~0': '##.addEv.#output',
       },

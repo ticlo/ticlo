@@ -1,0 +1,194 @@
+{
+  "#is": "",
+  "round": {
+    "#is": "round",
+    "input": 2.5,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "floor": {
+    "#is": "floor",
+    "input": 2.9,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      180,
+      167
+    ]
+  },
+  "ceil": {
+    "#is": "ceil",
+    "input": 2.1,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      324,
+      167
+    ]
+  },
+  "abs": {
+    "#is": "abs",
+    "input": -3,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      468,
+      167
+    ]
+  },
+  "absNull": {
+    "#is": "abs",
+    "input": null,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      612,
+      167
+    ]
+  },
+  "assertRoundingAbs": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.round.#output",
+    "expect0": 3,
+    "~actual1": "##.floor.#output",
+    "expect1": 2,
+    "~actual2": "##.ceil.#output",
+    "expect2": 3,
+    "~actual3": "##.abs.#output",
+    "expect3": 3,
+    "~actual4": "##.absNull.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "clampAboveMax": {
+    "#is": "clamp",
+    "input": 7,
+    "min": 2,
+    "max": 5,
+    "@b-p": [
+      "input",
+      "min",
+      "max",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "clampBelowMin": {
+    "#is": "clamp",
+    "input": 1,
+    "min": 2,
+    "max": 5,
+    "@b-p": [
+      "input",
+      "min",
+      "max",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      228,
+      167
+    ]
+  },
+  "clampInRange": {
+    "#is": "clamp",
+    "input": 3,
+    "min": 2,
+    "max": 5,
+    "@b-p": [
+      "input",
+      "min",
+      "max",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      420,
+      167
+    ]
+  },
+  "clampNullMax": {
+    "#is": "clamp",
+    "input": 3,
+    "min": 2,
+    "max": null,
+    "@b-p": [
+      "input",
+      "min",
+      "max",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      612,
+      167
+    ]
+  },
+  "assertClamp": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.clampAboveMax.#output",
+    "expect0": 5,
+    "~actual1": "##.clampBelowMin.#output",
+    "expect1": 2,
+    "~actual2": "##.clampInRange.#output",
+    "expect2": 3,
+    "~actual3": "##.clampNullMax.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

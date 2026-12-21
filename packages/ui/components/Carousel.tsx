@@ -151,7 +151,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'carousel',
-    icon: 'antd:picture',
+    icon: 'svg:image',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

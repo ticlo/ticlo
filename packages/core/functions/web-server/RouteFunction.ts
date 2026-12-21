@@ -145,7 +145,7 @@ globalFunctions.addFactory(
   RouteFunction,
   {
     name: 'route',
-    icon: 'svg:network-wired',
+    icon: 'svg:route',
     mode: 'onCall',
     properties: [
       {name: 'server', type: 'service', options: ['route-server']},

@@ -1058,7 +1058,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'table',
-    icon: 'antd:table',
+    icon: 'svg:table',
     tags: ['react-comp'],
     childrenTags: ['ui-table-column'],
     configs: uiCommonConfigs,
@@ -1127,7 +1127,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'table-column',
-    icon: 'antd:insert-row-right',
+    icon: 'svg:table-columns',
     tags: ['ui-table-column'],
     configs: uiLeafConfigs,
     properties: [

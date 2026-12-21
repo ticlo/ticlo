@@ -1,6 +1,7 @@
 import React from 'react';
 import {ClientConn} from '@ticlo/core/editor.ts';
-import {TicloLayoutContext, TicloLayoutContextType} from '../../component/LayoutContext.ts';
+import {libraryPath} from '@ticlo/core/util/LibraryMetadata.ts';
+import {TicloDefaultLibraryContext, TicloLayoutContext, TicloLayoutContextType} from '../../component/LayoutContext.ts';
 import {NodeTree, type ModuleAutoLoad, type NodeTreeOpenAction} from '../../node-tree/NodeTree.tsx';
 import {Button, Input, Menu, Tooltip} from 'antd';
 import {FileAddOutlined, FolderAddOutlined, ReloadOutlined} from '@ant-design/icons';
@@ -38,6 +39,16 @@ export class NodeTreePane extends React.PureComponent<Props, State> {
   getNodeTree = (ref: NodeTree) => {
     this._nodeTree = ref;
   };
+  private lastDefaultLibrary?: string;
+  private defaultExpandPaths?: string[];
+  private getDefaultExpandPaths(defaultLibrary: string): string[] | undefined {
+    if (defaultLibrary !== this.lastDefaultLibrary) {
+      this.lastDefaultLibrary = defaultLibrary;
+      this.defaultExpandPaths =
+        defaultLibrary && defaultLibrary !== '#root' ? [libraryPath(defaultLibrary)] : undefined;
+    }
+    return this.defaultExpandPaths;
+  }
 
   onChange(selectedKeys: string[]) {
     this.setState({selectedKeys});
@@ -116,24 +127,30 @@ export class NodeTreePane extends React.PureComponent<Props, State> {
             </Tooltip>
           </div>
         ) : null}
-        <NodeTree
-          ref={this.getNodeTree}
-          conn={conn}
-          basePaths={basePaths}
-          hideRoot={hideRoot}
-          selectedKeys={selectedKeys || []}
-          onSelect={onSelect}
-          openActions={openActions}
-          moduleAutoLoad={moduleAutoLoad}
-          showStoredFlows={showStoredFlows}
-          expandPaths={expandPaths}
-          onOpenStoredFlow={(path, canApply) =>
-            (this.props.onOpenStoredFlow ?? this.context.editFlow)?.(
-              path,
-              canApply ? () => conn.applyFlowChange(path, undefined, requestCallbacks) : null
-            )
-          }
-        />
+        <TicloDefaultLibraryContext.Consumer>
+          {(defaultLibrary) => (
+            <NodeTree
+              ref={this.getNodeTree}
+              conn={conn}
+              basePaths={basePaths}
+              hideRoot={hideRoot}
+              selectedKeys={selectedKeys || []}
+              onSelect={onSelect}
+              openActions={openActions}
+              moduleAutoLoad={moduleAutoLoad}
+              showStoredFlows={showStoredFlows}
+              expandPaths={
+                expandPaths ?? (basePaths.includes('') ? this.getDefaultExpandPaths(defaultLibrary) : undefined)
+              }
+              onOpenStoredFlow={(path, canApply) =>
+                (this.props.onOpenStoredFlow ?? this.context.editFlow)?.(
+                  path,
+                  canApply ? () => conn.applyFlowChange(path, undefined, requestCallbacks) : null
+                )
+              }
+            />
+          )}
+        </TicloDefaultLibraryContext.Consumer>
       </div>
     );
   }

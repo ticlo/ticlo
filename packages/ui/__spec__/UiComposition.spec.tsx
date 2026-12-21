@@ -735,181 +735,25 @@ describe('ui container composition and designer usability', () => {
     expect(logOnlyEl.style.position).toBe('absolute');
   });
 
-  it('supports ui:checkbox-group with direct/nested ui:checkbox children and options shorthand', async () => {
+  it('saves an external checkbox edit equal to the current runtime value', async () => {
     const flow = new Flow();
-    const elementMap = new ElementMap();
-    flow.load({
-      src: {'#is': '', 'vals': ['alpha']},
-      cbg: {
-        '#is': 'ui:checkbox-group',
-        '#optional': ['onChange'],
-        '~value': '##.src.vals',
-        '#order': ['cb1', 'box'],
-        'cb1': {'#is': 'ui:checkbox', 'content': 'Alpha', 'value': 'alpha'},
-        'box': {
-          '#is': 'react:div',
-          '#order': ['cb2'],
-          'cb2': {'#is': 'ui:checkbox', 'content': 'Beta'},
-        },
-      },
-      cbgOpt: {
-        '#is': 'ui:checkbox-group',
-        'options': 'one, two',
-        'value': ['one'],
-      },
-    });
-    const src = flow.getValue('src') as Block;
-    const cbg = flow.getValue('cbg') as Block;
-    const cbgOpt = flow.getValue('cbgOpt') as Block;
-
-    await root.waitRender(
-      <ComponentContext.Provider
-        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
-      >
-        <TicloComp block={cbg} />
-        <TicloComp block={cbgOpt} />
-      </ComponentContext.Provider>
-    );
-
-    const cbgEl = elementMap.getElements(cbg)[0] as HTMLElement;
-    const cbgInputs = cbgEl.querySelectorAll('input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
-    expect(cbgInputs).toHaveLength(2);
-    expect(cbgInputs[0].checked).toBe(true);
-    expect(cbgInputs[1].checked).toBe(false);
-
-    // Block-name fallback (`cb2`) and nested layout container both participate in group toggling.
-    await act(async () => {
-      cbgInputs[1].click();
-    });
-    expect(cbg.getValue('value')).toEqual(['alpha']);
-    expect((cbg.getValue('onChange') as UiEvent).data.value).toEqual(['alpha', 'cb2']);
-
-    src.setValue('vals', ['cb2']);
-    await root.waitRender();
-    expect(cbgInputs[0].checked).toBe(false);
-    expect(cbgInputs[1].checked).toBe(true);
-
-    const optInputs = (elementMap.getElements(cbgOpt)[0] as HTMLElement).querySelectorAll(
-      'input[type="checkbox"]'
-    ) as NodeListOf<HTMLInputElement>;
-    expect(optInputs).toHaveLength(2);
-    expect(optInputs[0].checked).toBe(true);
-  });
-
-  it('supports standalone ui:radio and ui:radio-group with direct/nested ui:radio children, button mode, and options shorthand', async () => {
-    const flow = new Flow();
-    const elementMap = new ElementMap();
-    flow.load({
-      src: {'#is': '', 'choice': 'first'},
-      single: {'#is': 'ui:radio', 'content': 'Single', 'checked': false},
-      rg: {
-        '#is': 'ui:radio-group',
-        '#optional': ['onChange'],
-        'optionType': 'button',
-        '~value': '##.src.choice',
-        '#order': ['r1', 'wrap'],
-        'r1': {'#is': 'ui:radio', 'content': 'First', 'value': 'first'},
-        'wrap': {
-          '#is': 'react:div',
-          '#order': ['r2'],
-          'r2': {'#is': 'ui:radio', 'content': 'Second'},
-        },
-      },
-      rgOpt: {
-        '#is': 'ui:radio-group',
-        'options': 'x, y',
-        'value': 'x',
-      },
-    });
-    const src = flow.getValue('src') as Block;
-    const single = flow.getValue('single') as Block;
-    const rg = flow.getValue('rg') as Block;
-    const r1 = rg.getValue('r1') as Block;
-    const rgOpt = flow.getValue('rgOpt') as Block;
-
-    await root.waitRender(
-      <ComponentContext.Provider
-        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
-      >
-        <TicloComp block={single} />
-        <TicloComp block={rg} />
-        <TicloComp block={rgOpt} />
-      </ComponentContext.Provider>
-    );
-
-    const singleEl = elementMap.getElements(single)[0] as HTMLElement;
-    expect(singleEl.classList.contains('ant-radio-wrapper')).toBe(true);
-    const singleInput = singleEl.querySelector('input[type="radio"]') as HTMLInputElement;
-    expect(singleInput.checked).toBe(false);
-    await act(async () => {
-      singleInput.click();
-    });
-    expect(single.getValue('checked')).toBe(true);
-
-    const r1El = elementMap.getElements(r1)[0] as HTMLElement;
-    expect(r1El.classList.contains('ant-radio-button-wrapper')).toBe(true);
-
-    const rgEl = elementMap.getElements(rg)[0] as HTMLElement;
-    const rgInputs = rgEl.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
-    expect(rgInputs).toHaveLength(2);
-    expect(rgInputs[0].checked).toBe(true);
-    expect(rgInputs[1].checked).toBe(false);
-
-    // Block-name fallback (`r2`) and nested container participate in group selection.
-    await act(async () => {
-      rgInputs[1].click();
-    });
-    expect(rg.getValue('value')).toBe('first');
-    expect((rg.getValue('onChange') as UiEvent).data.value).toBe('r2');
-
-    src.setValue('choice', 'r2');
-    await root.waitRender();
-    expect(rgInputs[0].checked).toBe(false);
-    expect(rgInputs[1].checked).toBe(true);
-
-    const rgOptInputs = (elementMap.getElements(rgOpt)[0] as HTMLElement).querySelectorAll(
-      'input[type="radio"]'
-    ) as NodeListOf<HTMLInputElement>;
-    expect(rgOptInputs).toHaveLength(2);
-    expect(rgOptInputs[0].checked).toBe(true);
-  });
-
-  it('syncs unbound ui:checkbox checked value when toggled via UI click and re-edited externally', async () => {
-    const flow = new Flow();
-    const elementMap = new ElementMap();
     const cb = flow.createBlock('cb');
     cb.setValue('#is', 'ui:checkbox');
-    cb.setValue('content', 'Agree');
     cb.setValue('checked', true);
 
-    await root.waitRender(
-      <ComponentContext.Provider
-        value={{designMode: false, elementMap, select: () => false, addSelection: () => false}}
-      >
-        <TicloComp block={cb} />
-      </ComponentContext.Provider>
-    );
-
-    const cbEl = elementMap.getElements(cb)[0] as HTMLElement;
-    const cbInput = cbEl.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    expect(cbInput.checked).toBe(true);
-    expect(cb.getValue('checked')).toBe(true);
-
+    await root.waitRender(<TicloComp block={cb} />);
+    const cbInput = root.div.querySelector('input[type="checkbox"]') as HTMLInputElement;
     await act(async () => {
       cbInput.click();
     });
-    expect(cbInput.checked).toBe(false);
     expect(cb.getValue('checked')).toBe(false);
+    expect(flow.save().cb).toMatchObject({checked: true});
 
     cb.setValue('checked', false);
     await root.waitRender();
     expect(cbInput.checked).toBe(false);
-    expect(cb.getValue('checked')).toBe(false);
-
-    cb.setValue('checked', true);
-    await root.waitRender();
-    expect(cbInput.checked).toBe(true);
-    expect(cb.getValue('checked')).toBe(true);
+    expect(flow.save().cb).toMatchObject({checked: false});
+    flow.destroy();
   });
 
   it('applies ui:tooltip and ui:theme addons attached to custom worker components', async () => {

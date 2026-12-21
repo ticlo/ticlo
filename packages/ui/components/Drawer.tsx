@@ -121,7 +121,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'drawer',
-    icon: 'antd:layout',
+    icon: 'svg:table-columns',
     mode: 'onCall',
     tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],

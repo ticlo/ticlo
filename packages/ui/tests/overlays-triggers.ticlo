@@ -1,0 +1,460 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "openModalBtn",
+      "closeModalBtn",
+      "modal",
+      "openDrawerBtn",
+      "drawer",
+      "popconfirmBtn",
+      "dropdownBtn"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "openModalBtn": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "@b-p": [
+        "content",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "content": "Open Modal"
+    },
+    "closeModalBtn": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "@b-p": [
+        "content",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "content": "Close Modal"
+    },
+    "modal": {
+      "#is": "ui:modal",
+      "#optional": [
+        "onOk",
+        "onCancel"
+      ],
+      "#order": [
+        "bodyText"
+      ],
+      "@b-p": [
+        "title",
+        "okText",
+        "cancelText",
+        "open"
+      ],
+      "@b-xyw": [
+        252,
+        36,
+        167
+      ],
+      "open": false,
+      "title": "Confirm Modal",
+      "okText": "ProceedModal",
+      "cancelText": "AbortModal",
+      "~show": "##.openModalBtn.onClick",
+      "~hide": "##.closeModalBtn.onClick",
+      "bodyText": {
+        "#is": "react:span",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "Inner Modal Body"
+      },
+      "openViaTrigger": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.##.openModalBtn",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertModalOpened": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "textContains"
+        ],
+        "target": "document",
+        "selector": ".ant-modal",
+        "textContains": "Inner Modal Body",
+        "#mode": "onCall",
+        "~#call": "##.openViaTrigger.#emit",
+        "@b-xyw": "openViaTrigger"
+      },
+      "clickOk": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-modal-footer button",
+        "matchText": "ProceedModal",
+        "#mode": "onCall",
+        "~#call": "##.assertModalOpened.#emit",
+        "@b-xyw": "assertModalOpened"
+      },
+      "assertOkClosed": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.open",
+        "expect0": false,
+        "~actual1": "##.onOk.type",
+        "expect1": "ok",
+        "#mode": "onCall",
+        "~#call": "##.clickOk.#emit",
+        "@b-xyw": "clickOk"
+      },
+      "reopenModal": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.##.openModalBtn",
+        "#mode": "onCall",
+        "~#call": "##.assertOkClosed.#emit",
+        "@b-xyw": "assertOkClosed"
+      },
+      "assertModalReopened": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "visible"
+        ],
+        "target": "document",
+        "selector": ".ant-modal",
+        "visible": true,
+        "#mode": "onCall",
+        "~#call": "##.reopenModal.#emit",
+        "@b-xyw": "reopenModal"
+      },
+      "hideViaTrigger": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.##.closeModalBtn",
+        "#mode": "onCall",
+        "~#call": "##.assertModalReopened.#emit",
+        "@b-xyw": "assertModalReopened"
+      },
+      "assertModalHidden": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.open",
+        "expect0": false,
+        "#mode": "onCall",
+        "~#call": "##.hideViaTrigger.#emit",
+        "@b-xyw": "hideViaTrigger"
+      }
+    },
+    "openDrawerBtn": {
+      "#is": "ui:button",
+      "#optional": [
+        "onClick"
+      ],
+      "@b-p": [
+        "content",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        167
+      ],
+      "content": "Open Drawer"
+    },
+    "drawer": {
+      "#is": "ui:drawer",
+      "#optional": [
+        "onClose"
+      ],
+      "@b-p": [
+        "title",
+        "content",
+        "open"
+      ],
+      "@b-xyw": [
+        252,
+        276,
+        167
+      ],
+      "open": false,
+      "title": "Trigger Drawer",
+      "content": "Drawer Body Text",
+      "~show": "##.openDrawerBtn.onClick",
+      "~hide": "extra.onClick",
+      "extra": {
+        "#is": "ui:button",
+        "#optional": [
+          "onClick"
+        ],
+        "@b-p": [
+          "content",
+          "onClick"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "DoneDrawer"
+      },
+      "openDrawer": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.##.openDrawerBtn",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertDrawerVisible": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "textContains"
+        ],
+        "target": "document",
+        "selector": ".ant-drawer",
+        "textContains": "Drawer Body Text",
+        "#mode": "onCall",
+        "~#call": "##.openDrawer.#emit",
+        "@b-xyw": "openDrawer"
+      },
+      "closeViaExtra": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-drawer button",
+        "matchText": "DoneDrawer",
+        "#mode": "onCall",
+        "~#call": "##.assertDrawerVisible.#emit",
+        "@b-xyw": "assertDrawerVisible"
+      },
+      "assertDrawerClosed": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.open",
+        "expect0": false,
+        "#mode": "onCall",
+        "~#call": "##.closeViaExtra.#emit",
+        "@b-xyw": "closeViaExtra"
+      }
+    },
+    "popconfirmBtn": {
+      "#is": "ui:button",
+      "#addon": [
+        "#-pc"
+      ],
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        420,
+        167
+      ],
+      "content": "Delete",
+      "#-pc": {
+        "#is": "ui:popconfirm",
+        "#optional": [
+          "onConfirm",
+          "onCancel"
+        ],
+        "@b-p": [
+          "title",
+          "okText",
+          "cancelText",
+          "open"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "title": "Delete item?",
+        "okText": "YesDelete",
+        "cancelText": "NoCancel"
+      },
+      "openConfirm": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "clickYes": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-popconfirm button",
+        "matchText": "YesDelete",
+        "#mode": "onCall",
+        "~#call": "##.openConfirm.#emit",
+        "@b-xyw": "openConfirm"
+      },
+      "assertConfirmed": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.#-pc.onConfirm.type",
+        "expect0": "confirm",
+        "#mode": "onCall",
+        "~#call": "##.clickYes.#emit",
+        "@b-xyw": "clickYes"
+      }
+    },
+    "dropdownBtn": {
+      "#is": "ui:button",
+      "#addon": [
+        "#-dd"
+      ],
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        564,
+        167
+      ],
+      "content": "MenuBtn",
+      "#-dd": {
+        "#is": "ui:dropdown",
+        "#optional": [
+          "clickedKey",
+          "onMenuClick"
+        ],
+        "@b-p": [
+          "trigger",
+          "items",
+          "clickedKey"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "trigger": "click",
+        "items": [
+          {
+            "key": "edit",
+            "label": "Edit Action"
+          }
+        ]
+      },
+      "openDropdown": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "clickEditItem": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "target": "document",
+        "selector": ".ant-dropdown-menu-item",
+        "matchText": "Edit Action",
+        "#mode": "onCall",
+        "~#call": "##.openDropdown.#emit",
+        "@b-xyw": "openDropdown"
+      },
+      "assertClickedKey": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.#-dd.clickedKey",
+        "expect0": "edit",
+        "~actual1": "##.#-dd.onMenuClick.data.key",
+        "expect1": "edit",
+        "#mode": "onCall",
+        "~#call": "##.clickEditItem.#emit",
+        "@b-xyw": "clickEditItem"
+      }
+    }
+  }
+}

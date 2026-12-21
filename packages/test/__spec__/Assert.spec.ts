@@ -152,4 +152,59 @@ describe('AssertFunction', () => {
       root.destroy();
     }
   });
+
+  it('compares undefined values directly for pass and fail outcomes', async () => {
+    const root = new Root();
+    try {
+      const passCase = new FlowTestCase(root, root.getProperty('passCase'), 1000);
+      passCase.load({
+        '#is': '',
+        'assertUndef': {
+          '#is': 'test:assert',
+          '#mode': 'onLoad',
+          '[]': 1,
+        },
+      });
+      const passPromise = passCase.runCase();
+      root.runAll();
+      const passResult = await passPromise;
+      expect(passResult.passed).toBe(true);
+
+      const failActualDefined = new FlowTestCase(root, root.getProperty('failActualDefined'), 1000);
+      failActualDefined.load({
+        '#is': '',
+        'assert0': {
+          '#is': 'test:assert',
+          '#mode': 'onLoad',
+          'actual0': 'unexpected',
+        },
+      });
+      const failDefPromise = failActualDefined.runCase();
+      root.runAll();
+      const failDefResult = await failDefPromise;
+      expect(failDefResult.passed).toBe(false);
+      expect(failDefResult.details).toEqual(['assert0[0]: expected undefined, actual "unexpected"']);
+
+      const failActualUndef = new FlowTestCase(root, root.getProperty('failActualUndef'), 1000);
+      failActualUndef.load({
+        '#is': '',
+        'assert0': {
+          '#is': 'test:assert',
+          '#mode': 'onLoad',
+          'expect0': 'value',
+        },
+      });
+      const failUndefPromise = failActualUndef.runCase();
+      root.runAll();
+      const failUndefResult = await failUndefPromise;
+      expect(failUndefResult.passed).toBe(false);
+      expect(failUndefResult.details).toEqual(['assert0[0]: expected "value", actual undefined']);
+
+      passCase.destroy();
+      failActualDefined.destroy();
+      failActualUndef.destroy();
+    } finally {
+      root.destroy();
+    }
+  });
 });

@@ -1,0 +1,127 @@
+{
+  "#is": "",
+  "matrixSortDesc": {
+    "#is": "table:sort",
+    "input": {
+      "columns": [
+        {"name": "name", "type": "string"},
+        {"name": "score", "type": "number"}
+      ],
+      "rows": [
+        ["Alice", 20],
+        ["Bob", null],
+        ["Cara", 30],
+        ["Dan", "\bNaN"],
+        ["Eve", 10]
+      ]
+    },
+    "column0": "score",
+    "order0": "desc",
+    "mode0": "number",
+    "@b-p": ["input", "column0", "order0", "mode0", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objMultiSort": {
+    "#is": "table:sort",
+    "input": [
+      {"group": "B", "val": 2},
+      {"group": "A", "val": 3},
+      {"group": "A", "val": 1},
+      {"group": "B", "val": 1}
+    ],
+    "[]": 2,
+    "column0": "group",
+    "order0": "asc",
+    "mode0": "string",
+    "column1": "val",
+    "order1": "desc",
+    "mode1": "auto",
+    "@b-p": ["input", "column0", "order0", "mode0", "column1", "order1", "mode1", "#output"],
+    "@b-xyw": [36, 252, 191]
+  },
+  "naturalSort": {
+    "#is": "table:sort",
+    "input": [
+      {"code": "A10"},
+      {"code": "A2"},
+      {"code": "A9"}
+    ],
+    "column0": "code",
+    "order0": "asc",
+    "mode0": "natural",
+    "@b-p": ["input", "column0", "order0", "mode0", "#output"],
+    "@b-xyw": [36, 540, 191]
+  },
+  "stringSort": {
+    "#is": "table:sort",
+    "input": [
+      {"code": "A10"},
+      {"code": "A2"},
+      {"code": "A9"}
+    ],
+    "column0": "code",
+    "order0": "asc",
+    "mode0": "string",
+    "@b-p": ["input", "column0", "order0", "mode0", "#output"],
+    "@b-xyw": [36, 756, 191]
+  },
+  "invalidInput": {
+    "#is": "table:sort",
+    "input": null,
+    "column0": "x",
+    "@b-p": ["input", "column0", "#output"],
+    "@b-xyw": [36, 972, 191]
+  },
+  "assertSorts": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.matrixSortDesc.#output",
+    "expect0": {
+      "columns": [
+        {"name": "name", "type": "string"},
+        {"name": "score", "type": "number"}
+      ],
+      "rows": [
+        ["Cara", 30],
+        ["Alice", 20],
+        ["Eve", 10],
+        ["Bob", null],
+        ["Dan", "\bNaN"]
+      ]
+    },
+    "~actual1": "##.objMultiSort.#output",
+    "expect1": [
+      {"group": "A", "val": 3},
+      {"group": "A", "val": 1},
+      {"group": "B", "val": 2},
+      {"group": "B", "val": 1}
+    ],
+    "~actual2": "##.naturalSort.#output",
+    "expect2": [
+      {"code": "A2"},
+      {"code": "A9"},
+      {"code": "A10"}
+    ],
+    "~actual3": "##.stringSort.#output",
+    "expect3": [
+      {"code": "A10"},
+      {"code": "A2"},
+      {"code": "A9"}
+    ],
+    "~actual4": "##.invalidInput.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4"
+    ],
+    "@b-xyw": [300, 36, 191]
+  }
+}

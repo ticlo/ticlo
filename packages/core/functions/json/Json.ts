@@ -24,7 +24,7 @@ export class JsonStringifyFunction extends PureFunction {
 globalFunctions.addFactory(JsonStringifyFunction, {
   id: 'json:stringify',
   name: 'stringify',
-  icon: '14^:{s}',
+  icon: '',
   properties: [
     {name: 'input', pinned: true, type: 'any'},
     {name: 'indent', type: 'number', min: 0, max: 10, step: 1, default: 0},
@@ -54,7 +54,7 @@ export class JsonParseFunction extends PureFunction {
 globalFunctions.addFactory(JsonParseFunction, {
   id: 'json:parse',
   name: 'parse',
-  icon: '14^:{p}',
+  icon: '',
   properties: [
     {name: 'input', pinned: true, type: 'string'},
     {name: '#output', pinned: true, type: 'any', readonly: true},

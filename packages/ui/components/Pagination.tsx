@@ -125,7 +125,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'pagination',
-    icon: '^:pgn',
+    icon: 'svg:ellipsis',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

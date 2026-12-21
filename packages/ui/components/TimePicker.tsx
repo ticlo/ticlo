@@ -265,7 +265,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'time-picker',
-    icon: 'antd:clock-circle',
+    icon: 'svg:clock',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
@@ -300,7 +300,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'time-range-picker',
-    icon: 'antd:clock-circle',
+    icon: 'svg:clock',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

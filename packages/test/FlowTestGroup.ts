@@ -1,9 +1,8 @@
-import {Block, BlockProperty, DataMap, FlowFolder} from '@ticlo/core';
+import {Block, BlockProperty, BlockTestState, DataMap, FlowFolder} from '@ticlo/core';
 import {ConstTypeConfig} from '@ticlo/core/block/BlockConfigs.ts';
 import {FlowConfigGenerators} from '@ticlo/core/block/FlowConfigs.ts';
 import {BlockConfig} from '@ticlo/core/block/BlockProperty.ts';
-import {TestsRunner, TestState} from './Interface.ts';
-import {updateObjectValue} from '@ticlo/core/property-api/ObjectValue.ts';
+import {setBlockTestStatus, TestsRunner, TestState} from './Interface.ts';
 import {FlowTestConfigGenerators} from './FlowTestCase.ts';
 
 export const FlowTestGroupConfigGenerators: {[key: string]: typeof BlockProperty} = {
@@ -88,18 +87,14 @@ export class FlowTestGroup extends FlowFolder implements TestsRunner {
       this.passed = passed;
       this.failed = failed;
       this.waiting = waiting;
-      const detail = ` ${passed} / ${passed + failed + waiting}`;
+      const total = passed + failed + waiting;
+      const state: BlockTestState = failed > 0 ? 'failed' : waiting > 0 ? 'running' : 'passed';
+      setBlockTestStatus(this, {state, passed, total});
       if (failed > 0) {
-        updateObjectValue(this, '@b-style', {color: 'f44', detail});
-        this.updateLabel('failed');
         this.testParent?.updateTestState(this, TestState.FAILED);
       } else if (waiting > 0) {
-        updateObjectValue(this, '@b-style', {color: 'f44', detail});
-        this.updateLabel('running');
         this.testParent?.updateTestState(this, TestState.RUNNING);
       } else {
-        updateObjectValue(this, '@b-style', {color: '4b2', detail});
-        this.updateLabel('passed');
         this.testParent?.updateTestState(this, TestState.PASSED);
       }
     }
@@ -108,10 +103,6 @@ export class FlowTestGroup extends FlowFolder implements TestsRunner {
   destroy() {
     this.testParent?.updateTestState(this, TestState.REMOVED);
     super.destroy();
-  }
-
-  updateLabel(stat: string) {
-    this.updateValue('#label', `${this._prop._name}-${stat}-#`);
   }
 
   executeCommand(command: string, _params: DataMap, readonly = false): DataMap {

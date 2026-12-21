@@ -3,25 +3,7 @@ import '../CreateObject.ts';
 import {Flow, Root} from '../../../block/Flow.ts';
 
 describe('CreateObject', function () {
-  it('basic', function () {
-    const flow = new Flow();
-
-    const aBlock = flow.createBlock('a');
-    aBlock._load({
-      '#is': 'create-object',
-      'v': 12,
-      '#custom': [
-        {name: 'v', type: 'number'},
-        {name: 'u', type: 'string'},
-      ],
-    });
-
-    Root.run();
-
-    expect(aBlock.getValue('#output')).toEqual({v: 12});
-  });
-
-  it('extend', function () {
+  it('updates output when #custom and #extend change dynamically and keeps unset group entries', function () {
     const flow = new Flow();
 
     const aBlock = flow.createBlock('a');
@@ -43,13 +25,9 @@ describe('CreateObject', function () {
     aBlock.setValue('#extend', {t: 2});
     Root.run();
     expect(aBlock.getValue('#output')).toEqual({t: 2, u: 14});
-  });
 
-  it('array', function () {
-    const flow = new Flow();
-
-    const aBlock = flow.createBlock('a');
-    aBlock._load({
+    const bBlock = flow.createBlock('b');
+    bBlock._load({
       '#is': 'create-object',
       'v[]': 3,
       'v0': 1,
@@ -70,7 +48,7 @@ describe('CreateObject', function () {
     });
 
     Root.run();
-
-    expect(aBlock.getValue('#output')).toEqual({v: [1, 2, undefined], g: [{a: 3, b: undefined}]});
+    expect(bBlock.getValue('#output')).toEqual({v: [1, 2, undefined], g: [{a: 3, b: undefined}]});
+    flow.destroy();
   });
 });

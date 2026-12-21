@@ -1,0 +1,97 @@
+{
+  "#is": "",
+  "matrixSlice": {
+    "#is": "table:slice",
+    "input": {
+      "columns": [
+        {"name": "id", "type": "number"}
+      ],
+      "rows": [[1], [2], [3], [4], [5]]
+    },
+    "start": 1,
+    "limit": 2,
+    "@b-p": ["input", "start", "limit", "#output", "totalRows", "totalPages"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objNegStart": {
+    "#is": "table:slice",
+    "input": [{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4}],
+    "start": -2,
+    "@b-p": ["input", "start", "#output", "totalRows"],
+    "@b-xyw": [36, 276, 191]
+  },
+  "objPage": {
+    "#is": "table:slice",
+    "input": [{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4}, {"id": 5}],
+    "page": 2,
+    "pageSize": 2,
+    "@b-p": ["input", "page", "pageSize", "#output", "totalRows", "totalPages"],
+    "@b-xyw": [36, 468, 191]
+  },
+  "outOfRange": {
+    "#is": "table:slice",
+    "input": [{"id": 1}, {"id": 2}],
+    "start": 10,
+    "limit": 3,
+    "@b-p": ["input", "start", "limit", "#output"],
+    "@b-xyw": [36, 708, 191]
+  },
+  "invalidInput": {
+    "#is": "table:slice",
+    "input": "bad",
+    "start": 0,
+    "limit": 2,
+    "@b-p": ["input", "start", "limit", "#output", "totalRows", "totalPages"],
+    "@b-xyw": [36, 900, 191]
+  },
+  "assertSlice": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 10,
+    "~actual0": "##.matrixSlice.#output",
+    "expect0": {
+      "columns": [
+        {"name": "id", "type": "number"}
+      ],
+      "rows": [[2], [3]]
+    },
+    "~actual1": "##.matrixSlice.totalRows",
+    "expect1": 5,
+    "~actual2": "##.matrixSlice.totalPages",
+    "expect2": 3,
+    "~actual3": "##.objNegStart.#output",
+    "expect3": [{"id": 3}, {"id": 4}],
+    "~actual4": "##.objPage.#output",
+    "expect4": [{"id": 3}, {"id": 4}],
+    "~actual5": "##.objPage.totalPages",
+    "expect5": 3,
+    "~actual6": "##.outOfRange.#output",
+    "expect6": [],
+    "~actual7": "##.invalidInput.#output",
+    "~actual8": "##.invalidInput.totalRows",
+    "~actual9": "##.invalidInput.totalPages",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5",
+      "actual6",
+      "expect6",
+      "actual7",
+      "expect7",
+      "actual8",
+      "expect8",
+      "actual9",
+      "expect9"
+    ],
+    "@b-xyw": [300, 36, 191]
+  }
+}

@@ -3,6 +3,8 @@ import React from 'react';
 import {
   BuildOutlined,
   CheckOutlined,
+  ClockCircleOutlined,
+  CloseOutlined,
   DeleteOutlined,
   FileAddOutlined,
   FileTextFilled,
@@ -43,6 +45,7 @@ import {BlockDropdown} from '../popup/BlockDropdown.tsx';
 import {showModal} from '../popup/ShowModal.tsx';
 import {AddNewFlowDialog} from '../popup/AddNewFlowDialog.tsx';
 import {getDescModule, getFuncModulePath} from '../util/FunctionModule.ts';
+import {getTestStateColor, isBlockTestStatus, isTestBlockFunctionId} from '../util/TestStatus.ts';
 import {requestCallbacks} from '../util/RequestCallbacks.ts';
 
 import {MenuItem} from '../component/ClickPopup.tsx';
@@ -73,6 +76,21 @@ export class NodeTreeItem extends TreeItem<NodeTreeItem> {
   functionId: string;
   funcModule: string;
   desc: FunctionDesc = blankFuncDesc;
+
+  get inTestCase(): boolean {
+    return this.functionId === 'flow:test-case' || Boolean(this.parent?.inTestCase);
+  }
+
+  notifyTestContext() {
+    for (const renderer of this._renderers) {
+      renderer.syncTestListener();
+    }
+    if (this.children) {
+      for (const child of this.children) {
+        child.notifyTestContext();
+      }
+    }
+  }
 
   max: number = 32;
 
@@ -228,8 +246,12 @@ export class NodeTreeItem extends TreeItem<NodeTreeItem> {
 
   functionListener = new ValueSubscriber({
     onUpdate: (response: ValueUpdate) => {
+      const prev = this.functionId;
       this.functionId = response.cache.value;
       this.watchDesc();
+      if ((prev === 'flow:test-case') !== (this.functionId === 'flow:test-case')) {
+        this.notifyTestContext();
+      }
     },
   });
 
@@ -330,6 +352,7 @@ interface Props {
   style: React.CSSProperties;
   selected: boolean;
   isAncestor?: boolean;
+  inTestCase?: boolean;
   onClick: (item: NodeTreeItem, event: React.MouseEvent) => void;
   renderItemPrefix?: NodeTreePrefixRenderer;
   openActions?: readonly NodeTreeOpenAction[];
@@ -604,6 +627,16 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
   hasChangeListener = new LazyUpdateSubscriber(this);
   nameListener = new LazyUpdateSubscriber(this);
   styleListener = new LazyUpdateSubscriber(this);
+  testListener = new LazyUpdateSubscriber(this);
+
+  syncTestListener() {
+    const {item, inTestCase} = this.props;
+    if (inTestCase || item.inTestCase || isTestBlockFunctionId(item.functionId)) {
+      this.testListener.subscribe(item.connection, `${item.key}.@b-test`, true);
+    } else {
+      this.testListener.unsubscribe();
+    }
+  }
 
   componentDidMount() {
     super.componentDidMount();
@@ -615,8 +648,13 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     if (previous.item !== this.props.item) {
       this.unsubscribeValues();
       this.subscribeValues();
-    } else if (this.props.item.canApply && !this.hasChangeListener.path) {
-      this.hasChangeListener.subscribe(this.props.item.connection, `${this.props.item.key}.@has-change`);
+    } else {
+      if (this.props.item.canApply && !this.hasChangeListener.path) {
+        this.hasChangeListener.subscribe(this.props.item.connection, `${this.props.item.key}.@has-change`);
+      }
+      if (previous.inTestCase !== this.props.inTestCase) {
+        this.syncTestListener();
+      }
     }
     this.syncAutoLoad();
   }
@@ -629,12 +667,14 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     if (item.canApply) {
       this.hasChangeListener.subscribe(item.connection, `${item.key}.@has-change`);
     }
+    this.syncTestListener();
   }
 
   descCallback = (desc: FunctionDesc) => {
     desc = desc || blankFuncDesc;
     this.safeSetState({desc});
     this.syncAutoLoad();
+    this.syncTestListener();
     if (desc.dynamicStyle) {
       const {item} = this.props;
       this.styleListener.subscribe(item.connection, `${item.key}.@b-style`, true);
@@ -652,6 +692,9 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     const {item, style, selected, isAncestor} = this.props;
     const {desc, error} = this.state;
     const dynamicStyle = this.styleListener.value;
+    const testStatus = isBlockTestStatus(this.testListener.value) ? this.testListener.value : null;
+    const isTestBlock = isTestBlockFunctionId(item.functionId);
+    const isTestGroup = item.functionId === 'flow:test-group';
     const displayName = this.nameListener.value;
     const marginLeft = isAncestor ? 0 : item.level * 12;
     let contentClassName = 'ticl-e-tree-node-content';
@@ -669,6 +712,8 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
       if (dynamicIcon) {
         iconName = dynamicIcon;
       }
+    } else if (testStatus && isTestBlock) {
+      [colorStyle] = getFuncStyleFromDesc({color: getTestStateColor(testStatus.state)}, null);
     }
     icon = <TIcon icon={iconName} style={colorStyle} />;
 
@@ -693,7 +738,7 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     }
 
     let nameLabel: string | React.ReactNode = getDisplayName(item.name, displayName);
-    if ((item.name.startsWith('#') && !item.name.startsWith('#-')) || (nameLabel as string).endsWith('-#')) {
+    if (item.name.startsWith('#') && !item.name.startsWith('#-')) {
       nameLabel = <LocalizedNodeName name={nameLabel as string} options={dynamicStyle} />;
     }
     let nameNode: React.ReactElement;
@@ -764,6 +809,29 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
             >
               {icon}
               {nameNode}
+              {testStatus && !item.functionId?.startsWith('test:') ? (
+                <span
+                  className={`ticl-e-tree-test-status ticl-e-test-${isTestGroup ? 'group' : 'asserts'} ticl-e-test-${testStatus.state}`}
+                  title={
+                    testStatus.total != null
+                      ? `${testStatus.passed ?? 0}/${testStatus.total} ${isTestGroup ? 'tests' : 'assertions'} passed`
+                      : testStatus.state
+                  }
+                >
+                  {testStatus.state === 'passed' ? (
+                    <CheckOutlined />
+                  ) : testStatus.state === 'failed' ? (
+                    <CloseOutlined />
+                  ) : (
+                    <ClockCircleOutlined />
+                  )}
+                  {testStatus.total != null ? (
+                    <span className="ticl-e-test-count">
+                      {testStatus.passed ?? 0}/{testStatus.total}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
               {this.disabledListener.value ? <PauseCircleOutlined /> : null}
             </DragDrop>
           </BlockDropdown>
@@ -777,6 +845,7 @@ export class NodeTreeRenderer extends PureDataRenderer<Props, any> {
     this.nameListener.unsubscribe();
     this.hasChangeListener.unsubscribe();
     this.styleListener.unsubscribe();
+    this.testListener.unsubscribe();
   }
 
   componentWillUnmount() {

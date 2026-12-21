@@ -1,0 +1,141 @@
+{
+  "#is": "",
+  "minMulti3": {
+    "0": 7,
+    "1": 3,
+    "2": 5,
+    "#is": "min",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "minArray": {
+    "#is": "min",
+    "[]": [
+      4,
+      9,
+      2
+    ],
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      228,
+      167
+    ]
+  },
+  "minEmpty": {
+    "#is": "min",
+    "[]": 0,
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      372,
+      167
+    ]
+  },
+  "assertMin": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.minMulti3.#output",
+    "expect0": 3,
+    "~actual1": "##.minArray.#output",
+    "expect1": 2,
+    "~actual2": "##.minEmpty.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "maxMulti3": {
+    "0": 7,
+    "1": 3,
+    "2": 5,
+    "#is": "max",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "maxArray": {
+    "#is": "max",
+    "[]": [
+      4,
+      9,
+      2
+    ],
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      228,
+      167
+    ]
+  },
+  "maxEmpty": {
+    "#is": "max",
+    "[]": 0,
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      372,
+      167
+    ]
+  },
+  "assertMax": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.maxMulti3.#output",
+    "expect0": 7,
+    "~actual1": "##.maxArray.#output",
+    "expect1": 9,
+    "~actual2": "##.maxEmpty.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

@@ -219,7 +219,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'menu',
-    icon: 'antd:menu',
+    icon: 'svg:bars',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

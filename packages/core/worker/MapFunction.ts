@@ -107,10 +107,11 @@ export class MapFunction extends MapImpl {
       this._pendingKeys = new ArryIterator(Object.keys(this._input));
       this._output = {};
     }
-    if (this._assignWorker() && this._waitingWorker === 0) {
-      this._data.output(this._output);
-      this._input = undefined;
+    if (!this._assignWorker() || this._waitingWorker > 0) {
+      return WAIT;
     }
+    this._data.output(this._output);
+    this._input = undefined;
   }
 
   // REFACTOR(design.md): MUST process admitted mapping events in deterministic serial order.
@@ -166,9 +167,7 @@ export class MapFunction extends MapImpl {
     }
     this._pendingInput = undefined;
 
-    this._startWithNewInput();
-
-    return WAIT;
+    return this._startWithNewInput();
   }
 
   // REFACTOR(design.md): MUST release each worker result after adding it to declared aggregate state.

@@ -1,0 +1,72 @@
+{
+  "#is": "",
+  "matrixCol": {
+    "#is": "table:column-values",
+    "input": {
+      "columns": [
+        {"name": "tag", "type": "string"}
+      ],
+      "rows": [["a"], ["b"], ["a"], [""], [null], ["c"]]
+    },
+    "column": "tag",
+    "@b-p": ["input", "column", "#output"],
+    "@b-xyw": [36, 36, 191]
+  },
+  "objUniqueSkip": {
+    "#is": "table:column-values",
+    "input": [
+      {"tag": "a"},
+      {"tag": "b"},
+      {"tag": "a"},
+      {"tag": ""},
+      {"tag": null},
+      {"tag": "\bNaN"},
+      {"tag": "c"}
+    ],
+    "column": "tag",
+    "unique": true,
+    "skipEmpty": true,
+    "@b-p": ["input", "column", "unique", "skipEmpty", "#output"],
+    "@b-xyw": [36, 204, 191]
+  },
+  "missingCol": {
+    "#is": "table:column-values",
+    "input": {
+      "columns": [{"name": "a", "type": "number"}],
+      "rows": [[1]]
+    },
+    "column": "nope",
+    "@b-p": ["input", "column", "#output"],
+    "@b-xyw": [36, 420, 191]
+  },
+  "invalidInput": {
+    "#is": "table:column-values",
+    "input": "bad",
+    "column": "a",
+    "@b-p": ["input", "column", "#output"],
+    "@b-xyw": [36, 588, 191]
+  },
+  "assertColValues": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.matrixCol.#output",
+    "expect0": ["a", "b", "a", "", null, "c"],
+    "~actual1": "##.objUniqueSkip.#output",
+    "expect1": ["a", "b", "c"],
+    "~actual2": "##.missingCol.#output",
+    "expect2": [],
+    "~actual3": "##.invalidInput.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [300, 36, 191]
+  }
+}

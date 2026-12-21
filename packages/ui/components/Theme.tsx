@@ -334,7 +334,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'theme',
-    icon: 'antd:skin',
+    icon: 'svg:shirt',
     tags: ['ui-addon'],
     configs: defaultConfigs,
     properties: [

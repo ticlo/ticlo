@@ -72,7 +72,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'spin',
-    icon: 'antd:loading',
+    icon: 'svg:spinner',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

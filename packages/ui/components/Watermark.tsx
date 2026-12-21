@@ -91,7 +91,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'watermark',
-    icon: 'antd:copyright',
+    icon: 'svg:copyright',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

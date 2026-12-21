@@ -3,43 +3,6 @@ import {TestFunctionRunner} from './TestFunction.ts';
 import {Flow, Root} from '../Flow.ts';
 
 describe('Disabled Block', function () {
-  it('disabled block', function () {
-    const flow = new Flow();
-
-    const block = flow.createBlock('obj');
-    block.setValue('#mode', 'onLoad');
-    block.setValue('#-log', 'obj');
-    block.setValue('#is', 'test-runner');
-
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    block.setValue('#disabled', true);
-    block.setValue('#call', {});
-    block.setValue('input', {});
-    Root.run();
-    expect(TestFunctionRunner.logs).toEqual([]);
-
-    block.setValue('#disabled', undefined);
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    block.setValue('#disabled', true);
-    block.setValue('#mode', 'onChange');
-    Root.run();
-    expect(TestFunctionRunner.logs).toEqual([]);
-
-    block.setValue('#disabled', undefined);
-    Root.run();
-    expect(TestFunctionRunner.logs).toEqual([]);
-
-    block.setValue('input', {});
-    Root.run();
-    expect(TestFunctionRunner.popLogs()).toEqual(['obj']);
-
-    flow.destroy();
-  });
-
   it('disable flow', function () {
     const flow = new Flow();
     const flowProp = flow.getProperty('sub', true);

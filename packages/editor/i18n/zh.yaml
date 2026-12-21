@@ -69,9 +69,6 @@
 '#shared': '#公用'
 '#temp': '#临时'
 '#edit': '#编辑'
-'-running-#': ' ( 运行中{{- detail, optional}} )'
-'-passed-#': ' ( 通过{{- detail, optional}} )'
-'-failed-#': ' ( 失败{{- detail, optional}} )'
 
 # CalendarEventEditor.tsx & OptionalPropertyList.tsx
 'Optional': 可选

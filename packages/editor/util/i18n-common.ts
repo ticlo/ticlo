@@ -27,8 +27,4 @@ t('#static');
 t('#temp');
 t('#edit');
 
-t('-running-#');
-t('-passed-#');
-t('-failed-#');
-
 */

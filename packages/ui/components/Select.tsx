@@ -198,7 +198,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'select',
-    icon: '13^:sel',
+    icon: 'svg:square-caret-down',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

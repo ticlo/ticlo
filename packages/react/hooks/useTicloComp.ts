@@ -7,6 +7,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -205,6 +206,7 @@ export function useTicloComp(
     designMode,
     ignoreOptional
   );
+  const optionalHandlersRef = useValueRef(optionalHandlers);
   const handlerRef = optionalHandlers?.ref as Ref<Element> | undefined;
   const componentRef = useComponentRef(block, elementMap, ref, handlerRef);
 
@@ -247,7 +249,7 @@ export function useTicloComp(
     [block, needChildren, orderRef, optionalRef, ignoreOptionalRef, updateResolvedChildren, updateOptionalHandlers]
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const listener = {onChildChange: onPropertyChange};
     block.watch(listener);
     setStyle(block.getValue('style'));
@@ -255,10 +257,28 @@ export function useTicloComp(
     if (needChildren) {
       setContent(block.getValue('content'));
     }
+    if (Array.isArray(optionalRef.current)) {
+      const rendered = optionalHandlersRef.current;
+      for (const name of optionalRef.current) {
+        if (ignoreOptionalRef.current?.has(name) || name.startsWith('on') || name === 'ref') continue;
+        if (!rendered || !Object.is(rendered[name], block.getValue(name))) {
+          updateOptionalHandlers();
+          break;
+        }
+      }
+    }
     return () => {
       block.unwatch(listener);
     };
-  }, [block, needChildren, onPropertyChange]);
+  }, [
+    block,
+    needChildren,
+    onPropertyChange,
+    optionalRef,
+    optionalHandlersRef,
+    ignoreOptionalRef,
+    updateOptionalHandlers,
+  ]);
 
   useEffect(() => {
     if (!(orderList instanceof BlockOrder) || !(orderList.owner instanceof Block) || orderList.owner === block) return;

@@ -1,0 +1,450 @@
+{
+  "#is": "",
+  "cbgSrc": {
+    "#is": "",
+    "#custom": [
+      {
+        "name": "vals",
+        "type": "array"
+      }
+    ],
+    "@b-p": [
+      "vals"
+    ],
+    "@b-xyw": [
+      252,
+      36,
+      143
+    ],
+    "vals": [
+      "alpha"
+    ]
+  },
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "badgeBox",
+      "ribbonBox",
+      "stackedHost",
+      "checkboxGroupNested",
+      "radioGroupNested"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "badgeBox": {
+      "#is": "ui:badge-box",
+      "#optional": [
+        "showZero"
+      ],
+      "#order": [
+        "lbl"
+      ],
+      "@b-p": [
+        "count",
+        "showZero"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "count": 0,
+      "showZero": true,
+      "lbl": {
+        "#is": "react:span",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "Inbox"
+      },
+      "assertBadge": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "hasClass",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "hasClass": "ant-badge",
+        "textContains": "Inbox"
+      },
+      "assertCountZero": {
+        "#is": "test:assert-dom",
+        "#mode": "onCall",
+        "@b-p": [
+          "target",
+          "selector",
+          "textContains"
+        ],
+        "@b-xyw": "assertBadge",
+        "~#call": "##.assertBadge.#emit",
+        "~target": "##",
+        "selector": ".ant-badge-count",
+        "textContains": "0"
+      }
+    },
+    "ribbonBox": {
+      "#is": "ui:ribbon-box",
+      "#order": [
+        "card"
+      ],
+      "@b-p": [
+        "text"
+      ],
+      "@b-xyw": [
+        36,
+        180,
+        167
+      ],
+      "text": "VIP",
+      "card": {
+        "#is": "ui:card",
+        "@b-p": [
+          "title"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "title": "Plan"
+      },
+      "assertRibbon": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "VIP"
+      }
+    },
+    "stackedHost": {
+      "#is": "ui:button",
+      "#addon": [
+        "#-pop",
+        "#-tip"
+      ],
+      "@b-p": [
+        "content"
+      ],
+      "@b-xyw": [
+        36,
+        324,
+        167
+      ],
+      "content": "Stacked",
+      "#-pop": {
+        "#is": "ui:popover",
+        "@b-p": [
+          "trigger",
+          "title",
+          "content",
+          "open"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "trigger": "click",
+        "title": "PopTitle",
+        "content": "PopBody"
+      },
+      "#-tip": {
+        "#is": "ui:tooltip",
+        "@b-p": [
+          "title"
+        ],
+        "@b-xyw": [
+          228,
+          36,
+          143
+        ],
+        "title": "TipTitle"
+      },
+      "hoverBtn": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "action"
+        ],
+        "~target": "##",
+        "action": "hover",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertTooltip": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText",
+          "visible"
+        ],
+        "target": "document",
+        "selector": ".ant-tooltip",
+        "matchText": "TipTitle",
+        "visible": true,
+        "#mode": "onCall",
+        "~#call": "##.hoverBtn.#emit",
+        "@b-xyw": "hoverBtn"
+      },
+      "clickBtn": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##",
+        "#mode": "onCall",
+        "~#call": "##.assertTooltip.#emit",
+        "@b-xyw": "assertTooltip"
+      },
+      "assertPopover": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "textContains"
+        ],
+        "target": "document",
+        "selector": ".ant-popover-container",
+        "textContains": "PopBody",
+        "#mode": "onCall",
+        "~#call": "##.clickBtn.#emit",
+        "@b-xyw": "clickBtn"
+      }
+    },
+    "checkboxGroupNested": {
+      "#is": "ui:checkbox-group",
+      "#optional": [
+        "onChange"
+      ],
+      "#order": [
+        "cb1",
+        "box"
+      ],
+      "@b-p": [
+        "value",
+        "onChange"
+      ],
+      "@b-xyw": [
+        132,
+        468,
+        167
+      ],
+      "~value": "#flow.cbgSrc.vals",
+      "cb1": {
+        "#is": "ui:checkbox",
+        "@b-p": [
+          "content",
+          "value"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "Alpha",
+        "value": "alpha"
+      },
+      "box": {
+        "#is": "react:div",
+        "#order": [
+          "cb2"
+        ],
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "cb2": {
+          "#is": "ui:checkbox",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ],
+          "content": "Beta"
+        }
+      },
+      "clickCb2": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##.box",
+        "selector": "input[type=\"checkbox\"]",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertGroupBound": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.value",
+        "expect0": [
+          "alpha"
+        ],
+        "~actual1": "##.onChange.data.value",
+        "expect1": [
+          "alpha",
+          "cb2"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.clickCb2.#emit",
+        "@b-xyw": "clickCb2"
+      },
+      "updateSource": {
+        "#is": "set-state",
+        "@b-p": [
+          "input0",
+          "target0"
+        ],
+        "~input0": "#flow.cbgSrc.vals",
+        "target0": [
+          "cb2"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.assertGroupBound.#emit",
+        "@b-xyw": "assertGroupBound"
+      },
+      "assertCb2Checked": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "checked"
+        ],
+        "~target": "##.box",
+        "selector": "input[type=\"checkbox\"]",
+        "checked": true,
+        "#mode": "onCall",
+        "~#call": "##.updateSource.#emit",
+        "@b-xyw": "updateSource"
+      }
+    },
+    "radioGroupNested": {
+      "#is": "ui:radio-group",
+      "#order": [
+        "r1",
+        "wrap"
+      ],
+      "@b-p": [
+        "optionType",
+        "value"
+      ],
+      "@b-xyw": [
+        36,
+        612,
+        167
+      ],
+      "optionType": "button",
+      "value": "first",
+      "r1": {
+        "#is": "ui:radio",
+        "@b-p": [
+          "content",
+          "value"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "content": "First",
+        "value": "first"
+      },
+      "wrap": {
+        "#is": "react:div",
+        "#order": [
+          "r2"
+        ],
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "r2": {
+          "#is": "ui:radio",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ],
+          "content": "Second"
+        }
+      },
+      "pickSecond": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##.wrap",
+        "selector": "input[type=\"radio\"]",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertRadioValue": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.value",
+        "expect0": "r2",
+        "#mode": "onCall",
+        "~#call": "##.pickSecond.#emit",
+        "@b-xyw": "pickSecond"
+      }
+    }
+  }
+}

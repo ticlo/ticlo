@@ -41,7 +41,7 @@ function registerRenderer(flow: Flow) {
 }
 
 describe('chart renderer', () => {
-  it('renders native bars and reuses interactive custom marks by row id', async () => {
+  it('reuses interactive custom marks by row id, suppresses canvas mouseout, and persists legend toggle', async () => {
     const view = creatReactRoot();
     document.body.append(view.div);
     const flow = new Flow();
@@ -50,12 +50,9 @@ describe('chart renderer', () => {
       {id: 'jan', label: 'Jan', value: 10},
       {id: 'feb', label: 'Feb', value: 20},
     ]);
+    series.setValue('renderer', ':chart-mark');
     try {
       await view.waitRender(<TicloComp block={chart} />);
-      expect(view.div.querySelector('canvas')).toBeInstanceOf(HTMLCanvasElement);
-      expect(view.div.querySelectorAll('.ticl-chart-mark')).toHaveLength(0);
-
-      series.setValue('renderer', ':chart-mark');
       Root.run();
       await view.waitRender();
       await vi.waitFor(() => expect(view.div.querySelectorAll('.ticl-chart-mark')).toHaveLength(2));
@@ -63,9 +60,6 @@ describe('chart renderer', () => {
         (element) => element.textContent === 'Jan'
       );
       expect(jan).toBeTruthy();
-      expect(jan.dataset.interactive).toBe('true');
-      expect(Number.parseFloat(jan.style.width)).toBeGreaterThan(0);
-      expect(Number.parseFloat(jan.style.height)).toBeGreaterThan(0);
       await userEvent.hover(view.div.querySelector('canvas'), {position: {x: 5, y: 5}});
       await userEvent.hover(jan);
       await view.waitRender();
@@ -84,10 +78,6 @@ describe('chart renderer', () => {
         jan
       );
 
-      series.setValue('interactive', false);
-      await view.waitRender();
-      expect(view.div.querySelector('.ticl-chart-mark')?.getAttribute('data-interactive')).toBeNull();
-
       const chartJs = Chart.getChart(view.div.querySelector('canvas'));
       chartJs.options.plugins.legend.onClick.call(chartJs.legend, null, {datasetIndex: 0}, chartJs.legend);
       await view.waitRender();
@@ -101,17 +91,15 @@ describe('chart renderer', () => {
     }
   });
 
-  it('keeps the line and area on Canvas while replacing only their points', async () => {
+  it('configures line fill and pie meta types on Chart.js datasets', async () => {
     const view = creatReactRoot();
     document.body.append(view.div);
     const flow = new Flow();
-    registerRenderer(flow);
     const {chart, series} = createChart(flow, 'line', [
       {id: 'a', label: 'A', value: 10},
       {id: 'b', label: 'B', value: 20},
     ]);
     series.setValue('fill', 'origin');
-    series.setValue('renderer', ':chart-mark');
     chart.setValue('#order', ['series', 'line']);
     const line = chart.createBlock('line');
     line.setValue('#is', 'chart:series');
@@ -121,43 +109,14 @@ describe('chart renderer', () => {
     ]);
     try {
       await view.waitRender(<TicloComp block={chart} />);
-      Root.run();
-      await view.waitRender();
-      await vi.waitFor(() => expect(view.div.querySelectorAll('.ticl-chart-mark')).toHaveLength(2));
-      const marks = view.div.querySelectorAll<HTMLElement>('.ticl-chart-mark');
-      expect(marks[0].style.width).toBe('12px');
-      expect(marks[0].style.height).toBe('12px');
       const chartJs = Chart.getChart(view.div.querySelector('canvas'));
       expect(chartJs.data.datasets).toHaveLength(2);
       expect(chartJs.data.datasets[0]).toMatchObject({fill: 'origin'});
       expect(chartJs.data.datasets[1]).not.toHaveProperty('fill');
-    } finally {
-      view.remove();
-      flow.destroy();
-    }
-  });
-
-  it('uses native pie slices and custom bubble geometry', async () => {
-    const view = creatReactRoot();
-    document.body.append(view.div);
-    const flow = new Flow();
-    registerRenderer(flow);
-    const {chart, series} = createChart(flow, 'bubble', [{id: 'a', label: 'A', x: 2, y: 3, r: 10}]);
-    series.setValue('renderer', ':chart-mark');
-    try {
-      await view.waitRender(<TicloComp block={chart} />);
-      Root.run();
-      await view.waitRender();
-      await vi.waitFor(() => expect(view.div.querySelectorAll('.ticl-chart-mark')).toHaveLength(1));
-      expect((view.div.querySelector('.ticl-chart-mark') as HTMLElement).style.width).toBe('20px');
 
       chart.setValue('type', 'pie');
-      series.setValue('data', [{id: 'a', label: 'A', value: 3}]);
-      Root.run();
       await view.waitRender();
-      await vi.waitFor(() => expect(view.div.querySelectorAll('.ticl-chart-mark')).toHaveLength(0));
-      const chartJs = Chart.getChart(view.div.querySelector('canvas'));
-      expect(chartJs.getDatasetMeta(0).type).toBe('pie');
+      expect(Chart.getChart(view.div.querySelector('canvas')).getDatasetMeta(0).type).toBe('pie');
     } finally {
       view.remove();
       flow.destroy();

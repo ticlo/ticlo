@@ -1,0 +1,391 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "ui:table",
+    "rowKey": "id",
+    "pagination": false,
+    "dataSource": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number"
+        },
+        {
+          "name": "title",
+          "title": "Task Title",
+          "type": "string"
+        },
+        {
+          "name": "done",
+          "type": "toggle"
+        }
+      ],
+      "rows": [
+        [
+          101,
+          "Write spec",
+          true
+        ],
+        [
+          102,
+          "Run tests",
+          false
+        ]
+      ]
+    },
+    "@b-p": [
+      "dataSource",
+      "rowKey",
+      "pagination"
+    ],
+    "@b-xyw": [
+      36,
+      36,
+      215
+    ]
+  },
+  "assertMatrixHeader1": {
+    "#is": "test:assert-dom",
+    "#mode": "onLoad",
+    "~target": "##.#main",
+    "selector": "thead th",
+    "text": "id",
+    "@b-p": [
+      "target",
+      "selector",
+      "text",
+      "count"
+    ],
+    "@b-xyw": [
+      300,
+      36,
+      239
+    ],
+    "count": 3
+  },
+  "assertMatrixHeader2": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixHeader1.#emit",
+    "~target": "##.#main",
+    "selector": "thead th:nth-child(2)",
+    "text": "Task Title",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertMatrixHeader1"
+  },
+  "assertMatrixHeader3": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixHeader2.#emit",
+    "~target": "##.#main",
+    "selector": "thead th:nth-child(3)",
+    "text": "done",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertMatrixHeader2"
+  },
+  "assertMatrixRows": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixHeader3.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row",
+    "count": 2,
+    "attributes": {
+      "data-row-key": "101"
+    },
+    "@b-p": [
+      "target",
+      "selector",
+      "count",
+      "attributes"
+    ],
+    "@b-xyw": "assertMatrixHeader3"
+  },
+  "assertSecondKey": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixRows.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row:last-child",
+    "attributes": {
+      "data-row-key": "102"
+    },
+    "@b-p": [
+      "target",
+      "selector",
+      "attributes"
+    ],
+    "@b-xyw": "assertMatrixRows"
+  },
+  "assertMatrixCell1": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertSecondKey.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row:first-of-type td",
+    "text": "101",
+    "@b-p": [
+      "target",
+      "selector",
+      "text",
+      "count"
+    ],
+    "@b-xyw": "assertSecondKey",
+    "count": 3
+  },
+  "assertMatrixCell2": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixCell1.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row td:nth-child(2)",
+    "text": "Write spec",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertMatrixCell1"
+  },
+  "assertMatrixCell3": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixCell2.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row td:nth-child(3)",
+    "text": "true",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertMatrixCell2"
+  },
+  "loadObjects": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertMatrixCell3.#emit",
+    "~input0": "##.#main.dataSource",
+    "target0": [
+      {
+        "id": "a1",
+        "title": "Object Row",
+        "score": 99
+      }
+    ],
+    "@b-p": [
+      "input0",
+      "target0"
+    ],
+    "@b-xyw": "assertMatrixCell3"
+  },
+  "assertObjectsHeader1": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.loadObjects.#emit",
+    "~target": "##.#main",
+    "selector": "thead th",
+    "text": "id",
+    "@b-p": [
+      "target",
+      "selector",
+      "text",
+      "count"
+    ],
+    "@b-xyw": "loadObjects",
+    "count": 3
+  },
+  "assertObjectsHeader2": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsHeader1.#emit",
+    "~target": "##.#main",
+    "selector": "thead th:nth-child(2)",
+    "text": "title",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertObjectsHeader1"
+  },
+  "assertObjectsHeader3": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsHeader2.#emit",
+    "~target": "##.#main",
+    "selector": "thead th:nth-child(3)",
+    "text": "score",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertObjectsHeader2"
+  },
+  "assertObjectsRows": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsHeader3.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row",
+    "count": 1,
+    "attributes": {
+      "data-row-key": "a1"
+    },
+    "@b-p": [
+      "target",
+      "selector",
+      "count",
+      "attributes"
+    ],
+    "@b-xyw": "assertObjectsHeader3"
+  },
+  "assertObjectsCell1": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsRows.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row:first-of-type td",
+    "text": "a1",
+    "@b-p": [
+      "target",
+      "selector",
+      "text",
+      "count"
+    ],
+    "@b-xyw": "assertObjectsRows",
+    "count": 3
+  },
+  "assertObjectsCell2": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsCell1.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row td:nth-child(2)",
+    "text": "Object Row",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertObjectsCell1"
+  },
+  "assertObjectsCell3": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsCell2.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row td:nth-child(3)",
+    "text": "99",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertObjectsCell2"
+  },
+  "loadLegacy": {
+    "#is": "set-state",
+    "#mode": "onCall",
+    "~#call": "##.assertObjectsCell3.#emit",
+    "[]": 2,
+    "~input0": "##.#main.rowKey",
+    "~input1": "##.#main.dataSource",
+    "target1": [
+      [
+        "x",
+        42
+      ]
+    ],
+    "@b-p": [
+      "input0",
+      "target0",
+      "input1",
+      "target1"
+    ],
+    "@b-xyw": "assertObjectsCell3"
+  },
+  "assertLegacyHeader1": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.loadLegacy.#emit",
+    "~target": "##.#main",
+    "selector": "thead th",
+    "text": "0",
+    "@b-p": [
+      "target",
+      "selector",
+      "text",
+      "count"
+    ],
+    "@b-xyw": "loadLegacy",
+    "count": 2
+  },
+  "assertLegacyHeader2": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertLegacyHeader1.#emit",
+    "~target": "##.#main",
+    "selector": "thead th:nth-child(2)",
+    "text": "1",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertLegacyHeader1"
+  },
+  "assertLegacyRows": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertLegacyHeader2.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row",
+    "count": 1,
+    "@b-p": [
+      "target",
+      "selector",
+      "count"
+    ],
+    "@b-xyw": "assertLegacyHeader2"
+  },
+  "assertLegacyCell1": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertLegacyRows.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row:first-of-type td",
+    "text": "x",
+    "@b-p": [
+      "target",
+      "selector",
+      "text",
+      "count"
+    ],
+    "@b-xyw": "assertLegacyRows",
+    "count": 2
+  },
+  "assertLegacyCell2": {
+    "#is": "test:assert-dom",
+    "#mode": "onCall",
+    "~#call": "##.assertLegacyCell1.#emit",
+    "~target": "##.#main",
+    "selector": "tbody tr.ant-table-row td:nth-child(2)",
+    "text": "42",
+    "@b-p": [
+      "target",
+      "selector",
+      "text"
+    ],
+    "@b-xyw": "assertLegacyCell1"
+  }
+}

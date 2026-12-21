@@ -31,3 +31,45 @@ contain:
   '@keywords': 'include'
   search:
     '@name': Search
+
+template:
+  '@name': Template
+  '@keywords': 'interpolate,format,placeholder'
+  template:
+    '@name': Template
+  values:
+    '@name': Values
+  '':
+    '@name': 'Override '
+  key:
+    '@name': 'Key '
+  value:
+    '@name': 'Value '
+  fallback:
+    '@name': Fallback
+
+transform:
+  '@name': Transform
+  '@keywords': 'trim,lower,upper,capitalize'
+  mode:
+    '@name': Mode
+    '@options':
+      trim: Trim
+      trimStart: Trim Start
+      trimEnd: Trim End
+      lower: Lowercase
+      upper: Uppercase
+      capitalize: Capitalize
+
+pad:
+  '@name': Pad
+  '@keywords': 'padStart,padEnd,zero,align'
+  length:
+    '@name': Length
+  fill:
+    '@name': Fill
+  side:
+    '@name': Side
+    '@options':
+      start: Start
+      end: End

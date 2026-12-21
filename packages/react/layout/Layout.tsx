@@ -5,7 +5,7 @@ import {elementAttributes, elementConfigs, elementProps} from '../comp/CommontPr
 import {useTicloComp} from '../hooks/useTicloComp.ts';
 import {optionalHtmlSuggestions} from '../elements/HtmlAttributes.ts';
 
-function createLayout(name: string) {
+function createLayout(name: string, icon: string) {
   function Layout({block}: {block: Block}) {
     const {style, className, children, optionalHandlers, wrap} = useTicloComp(block);
     const layoutClass = `ticl-${name}`;
@@ -20,7 +20,7 @@ function createLayout(name: string) {
     null,
     {
       name,
-      icon: `14^:-${name[0].toUpperCase()}-`,
+      icon,
       base: 'react:element',
       optionalSuggestions: optionalHtmlSuggestions,
       attributes: elementAttributes,
@@ -37,6 +37,6 @@ function createLayout(name: string) {
   return Layout;
 }
 
-export const Horizontal = createLayout('horizontal');
-export const Vertical = createLayout('vertical');
-export const Absolute = createLayout('absolute');
+export const Horizontal = createLayout('horizontal', 'svg:layout-vertical-fill');
+export const Vertical = createLayout('vertical', 'svg:layout-horizontal-fill');
+export const Absolute = createLayout('absolute', ':🄰');

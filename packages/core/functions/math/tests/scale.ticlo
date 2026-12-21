@@ -1,0 +1,57 @@
+{
+  "#is": "",
+  "scaleBasic": {
+    "#is": "math:scale",
+    "input": 50,
+    "inMin": 0,
+    "inMax": 100,
+    "outMin": 0,
+    "outMax": 255,
+    "@b-p": ["input", "inMin", "inMax", "outMin", "outMax", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "scaleUnclamped": {
+    "#is": "math:scale",
+    "input": 150,
+    "inMin": 0,
+    "inMax": 100,
+    "outMin": 0,
+    "outMax": 10,
+    "clamp": false,
+    "@b-p": ["input", "inMin", "inMax", "outMin", "outMax", "clamp", "#output"],
+    "@b-xyw": [36, 276, 167]
+  },
+  "scaleClamped": {
+    "#is": "math:scale",
+    "input": 150,
+    "inMin": 0,
+    "inMax": 100,
+    "outMin": 0,
+    "outMax": 10,
+    "clamp": true,
+    "@b-p": ["input", "inMin", "inMax", "outMin", "outMax", "clamp", "#output"],
+    "@b-xyw": [36, 540, 167]
+  },
+  "scaleZeroSpan": {
+    "#is": "math:scale",
+    "input": 5,
+    "inMin": 10,
+    "inMax": 10,
+    "@b-p": ["input", "inMin", "inMax", "#output"],
+    "@b-xyw": [36, 804, 167]
+  },
+  "assertScale": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.scaleBasic.#output",
+    "expect0": 127.5,
+    "~actual1": "##.scaleUnclamped.#output",
+    "expect1": 15,
+    "~actual2": "##.scaleClamped.#output",
+    "expect2": 10,
+    "~actual3": "##.scaleZeroSpan.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

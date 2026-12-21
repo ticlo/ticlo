@@ -110,4 +110,131 @@ describe('FlowTestCase', () => {
       root.destroy();
     }
   });
+
+  it('aggregates @b-test status upward across nested ordinary blocks and clears removed entries', async () => {
+    const root = new Root();
+    try {
+      const testCase = new FlowTestCase(root, root.getProperty('case'), 1000);
+      testCase.load({
+        '#is': '',
+        '#main': {
+          '#is': '',
+          'childA': {
+            '#is': '',
+            'assertA': {
+              '#is': 'test:assert',
+              '#mode': 'onLoad',
+              '[]': 1,
+              'expect0': 1,
+              'actual0': 1,
+            },
+          },
+          'childB': {
+            '#is': '',
+            'assertB': {
+              '#is': 'test:assert',
+              '#mode': 'onCall',
+              '[]': 1,
+              'expect0': 2,
+              'actual0': 2,
+            },
+          },
+        },
+      });
+
+      const resultPromise = testCase.runCase();
+      root.runAll();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      root.runAll();
+
+      const main = testCase.getValue('#main') as any;
+      const childA = main.getValue('childA') as any;
+      const childB = main.getValue('childB') as any;
+      const assertA = childA.getValue('assertA') as any;
+      const assertB = childB.getValue('assertB') as any;
+
+      expect(assertA.getValue('@b-test')).toEqual({state: 'passed'});
+      expect(childA.getValue('@b-test')).toEqual({state: 'passed', passed: 1, total: 1});
+      expect(childB.getValue('@b-test')).toEqual({state: 'running', passed: 0, total: 1});
+      expect(main.getValue('@b-test')).toEqual({state: 'running', passed: 1, total: 2});
+      expect(testCase.getValue('@b-test')).toEqual({state: 'running', passed: 1, total: 2});
+
+      // Trigger failure on assertB -> childB, #main, and testCase reflect failed state
+      assertB.updateValue('expect0', 99);
+      assertB.updateValue('#call', true);
+      root.runAll();
+
+      const result = await resultPromise;
+      expect(result.passed).toBe(false);
+      expect(assertB.getValue('@b-test')).toEqual({state: 'failed'});
+      expect(childB.getValue('@b-test')).toEqual({state: 'failed', passed: 0, total: 1});
+      expect(main.getValue('@b-test')).toEqual({state: 'failed', passed: 1, total: 2});
+      expect(testCase.getValue('@b-test')).toEqual({state: 'failed', passed: 1, total: 2});
+
+      // Removing assertB clears @b-test on childB once case finishes
+      const passPromise = testCase.runCase();
+      childB.deleteValue('assertB');
+      root.runAll();
+      const passResult = await passPromise;
+      expect(passResult.passed).toBe(true);
+      expect(childB.getValue('@b-test')).toBeUndefined();
+      expect(main.getValue('@b-test')).toEqual({state: 'passed', passed: 1, total: 1});
+      expect(testCase.getValue('@b-test')).toEqual({state: 'passed', passed: 1, total: 1});
+
+      testCase.destroy();
+    } finally {
+      root.destroy();
+    }
+  });
+
+  it('resets runtime writes, setOutput overrides, and run-time saved mutations across re-runs while keeping post-run edits', async () => {
+    const root = new Root();
+    try {
+      const testCase = new FlowTestCase(root, root.getProperty('case'), 1000);
+      testCase.load({
+        '#is': '',
+        'target': {
+          '#is': '',
+          'checked': true,
+          'savedText': 'initial',
+        },
+      });
+      const target = testCase.getValue('target') as any;
+
+      const run1 = testCase.runCase();
+      root.runAll();
+      // Simulate runtime writes during execution:
+      // 1) unsaved updateValue, 2) setOutput override on saved prop, 3) runtime setValue mutation
+      target.updateValue('runtimeFlag', true);
+      target.getProperty('checked').setOutput(false);
+      target.getProperty('savedText').setValue('mutated-in-run');
+      expect((await run1).passed).toBe(true);
+
+      // Simulate a manual user edit after the run finished on a different property
+      target.getProperty('checked').setValue(false);
+
+      testCase.resetRuntimeState();
+      expect(target.getValue('runtimeFlag')).toBeUndefined();
+      // savedText was mutated during the run, so it reverts to 'initial'
+      expect(target.getValue('savedText')).toBe('initial');
+      expect(target.getProperty('savedText')._saved).toBe('initial');
+      // checked was manually edited after the run finished, so that post-run edit is preserved
+      expect(target.getValue('checked')).toBe(false);
+      expect(target.getProperty('checked')._saved).toBe(false);
+
+      // Re-run after restoring checked=true and simulating another setOutput(false)
+      target.getProperty('checked').setValue(true);
+      const run2 = testCase.runCase();
+      root.runAll();
+      target.getProperty('checked').setOutput(false);
+      expect((await run2).passed).toBe(true);
+
+      testCase.resetRuntimeState();
+      expect(target.getValue('checked')).toBe(true);
+
+      testCase.destroy();
+    } finally {
+      root.destroy();
+    }
+  });
 });

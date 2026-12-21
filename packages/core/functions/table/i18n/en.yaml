@@ -46,3 +46,522 @@ managed:
     '@name': Index
   data:
     '@name': Data
+
+convert:
+  '@name': Convert
+  '@keywords': 'format,matrix,object,schema'
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  columns:
+    '@name': Columns
+
+info:
+  '@name': Info
+  '@keywords': 'schema,columns,count,metadata'
+  rowCount:
+    '@name': Row Count
+  columnCount:
+    '@name': Column Count
+  columns:
+    '@name': Columns
+  format:
+    '@name': Format
+  schema:
+    '@name': Schema
+
+'table:filter':
+  '@name': Filter
+  '@keywords': 'where,match,rows,select'
+  logic:
+    '@name': Logic
+    '@options':
+      and: AND
+      or: OR
+  negate:
+    '@name': Negate
+  '':
+    '@name': 'Rules '
+  column:
+    '@name': 'Column '
+  mode:
+    '@name': 'Mode '
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
+  value:
+    '@name': 'Value '
+
+sort:
+  '@name': Sort
+  '@keywords': 'order,asc,desc'
+  '':
+    '@name': 'Sort '
+  column:
+    '@name': 'Column '
+  order:
+    '@name': 'Order '
+    '@options':
+      asc: Ascending
+      desc: Descending
+  mode:
+    '@name': 'Mode '
+    '@options':
+      auto: Auto
+      number: Number
+      string: String
+      natural: Natural
+
+'select-columns':
+  '@name': Select Columns
+  '@keywords': 'pick,drop,exclude,columns'
+  columns:
+    '@name': Columns
+  mode:
+    '@name': Mode
+    '@options':
+      include: Include
+      exclude: Exclude
+
+'rename-columns':
+  '@name': Rename Columns
+  '@keywords': 'map,alias,columns'
+  retainColumns:
+    '@name': Retain Columns
+  '':
+    '@name': 'Mapping '
+  from:
+    '@name': 'From '
+  to:
+    '@name': 'To '
+
+'table:slice':
+  '@name': Slice
+  '@keywords': 'page,limit,offset,rows'
+  start:
+    '@name': Start
+  limit:
+    '@name': Limit
+  page:
+    '@name': Page
+  pageSize:
+    '@name': Page Size
+  totalRows:
+    '@name': Total Rows
+  totalPages:
+    '@name': Total Pages
+
+lookup:
+  '@name': Lookup
+  '@keywords': 'find,search,row,cell'
+  column:
+    '@name': Column
+  value:
+    '@name': Value
+  returnColumn:
+    '@name': Return Column
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
+  index:
+    '@name': Index
+  row:
+    '@name': Row
+  rowIndex:
+    '@name': Row Index
+  found:
+    '@name': Found
+
+'column-values':
+  '@name': Column Values
+  '@keywords': 'extract,pluck,array,column'
+  column:
+    '@name': Column
+  unique:
+    '@name': Unique
+  skipEmpty:
+    '@name': Skip Empty
+
+distinct:
+  '@name': Distinct
+  '@keywords': 'unique,dedupe,deduplicate'
+  columns:
+    '@name': Columns
+  keep:
+    '@name': Keep
+    '@options':
+      first: First
+      last: Last
+
+aggregate:
+  '@name': Aggregate
+  '@keywords': 'sum,average,min,max,stats'
+  column:
+    '@name': Column
+  method:
+    '@name': Method
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+      delta: Delta
+  separator:
+    '@name': Separator
+
+'group-by':
+  '@name': Group By
+  '@keywords': 'group,aggregate,summary'
+  groupBy:
+    '@name': Group By
+  '':
+    '@name': 'Aggregate '
+  column:
+    '@name': 'Column '
+  method:
+    '@name': 'Method '
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+      delta: Delta
+  as:
+    '@name': 'As '
+  includeEmpty:
+    '@name': Include Empty
+  nestedData:
+    '@name': Nested Data
+  separator:
+    '@name': Separator
+
+'table:join':
+  '@name': Join
+  '@keywords': 'merge,lookup,combine,tables'
+  input1:
+    '@name': Table 1
+  input2:
+    '@name': Table 2
+  column1:
+    '@name': Column 1
+  column2:
+    '@name': Column 2
+  type:
+    '@name': Join Type
+    '@options':
+      left: Left
+      right: Right
+      inner: Inner
+      full: Full
+      exclude: Exclude
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      matrix: Matrix
+      object: Object Array
+  suffix:
+    '@name': Suffix
+
+union:
+  '@name': Union
+  '@keywords': 'concat,append,merge,stack'
+  '':
+    '@name': 'Table '
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      matrix: Matrix
+      object: Object Array
+  sourceColumn:
+    '@name': Source Column
+
+transpose:
+  '@name': Transpose
+  '@keywords': 'flip,rotate,swap rows'
+  headerColumn:
+    '@name': Header Column
+  includeHeaders:
+    '@name': Include Headers
+  headerName:
+    '@name': Header Name
+  headerPrefix:
+    '@name': Header Prefix
+  ignoreColumns:
+    '@name': Ignore Columns
+
+pivot:
+  '@name': Pivot
+  '@keywords': 'crosstab,wide,spread'
+  rowKey:
+    '@name': Row Key
+  pivotColumn:
+    '@name': Pivot Column
+  valueColumn:
+    '@name': Value Column
+  method:
+    '@name': Method
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+      delta: Delta
+  fillValue:
+    '@name': Fill Value
+  separator:
+    '@name': Separator
+
+unpivot:
+  '@name': Unpivot
+  '@keywords': 'melt,long,gather,fold'
+  idColumns:
+    '@name': ID Columns
+  valueColumns:
+    '@name': Value Columns
+  keyColumn:
+    '@name': Key Column
+  valueColumn:
+    '@name': Value Column
+  skipEmpty:
+    '@name': Skip Empty
+
+rollup:
+  '@name': Rollup
+  '@keywords': 'timeseries,bucket,resample'
+  dateColumn:
+    '@name': Date Column
+  interval:
+    '@name': Interval
+  defaultMethod:
+    '@name': Default Method
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+      delta: Delta
+  '':
+    '@name': 'Column '
+  column:
+    '@name': 'Column '
+  method:
+    '@name': 'Method '
+    '@options':
+      first: First
+      last: Last
+      sum: Sum
+      average: Average
+      min: Min
+      max: Max
+      count: Count
+      countUnique: Count Unique
+      median: Median
+      mode: Mode
+      variance: Variance
+      stdDev: Std Dev
+      concat: Concat
+      concatUnique: Concat Unique
+      delta: Delta
+  as:
+    '@name': 'As '
+  timezone:
+    '@name': Timezone
+  outputDateFormat:
+    '@name': Output Date Format
+    '@options':
+      auto: Auto
+      iso: ISO String
+      timestamp: Timestamp
+      dateTime: DateTime
+  fillGaps:
+    '@name': Fill Gaps
+  nestedData:
+    '@name': Nested Data
+  separator:
+    '@name': Separator
+
+'fill-missing':
+  '@name': Fill Missing
+  '@keywords': 'impute,interpolate,pad'
+  columns:
+    '@name': Columns
+  method:
+    '@name': Method
+    '@options':
+      constant: Constant
+      forward: Forward
+      backward: Backward
+      linear: Linear
+  value:
+    '@name': Value
+
+window:
+  '@name': Window
+  '@keywords': 'delta,cumsum,moving,rank'
+  column:
+    '@name': Column
+  method:
+    '@name': Method
+    '@options':
+      delta: Delta
+      cumsum: Cumulative Sum
+      movingAvg: Moving Average
+      movingSum: Moving Sum
+      percentOfTotal: Percent of Total
+      rank: Rank
+      rowNumber: Row Number
+  outColumn:
+    '@name': Output Column
+  windowSize:
+    '@name': Window Size
+  partitionBy:
+    '@name': Partition By
+
+'parse-csv':
+  '@name': Parse CSV
+  '@keywords': 'csv,import,parse,table'
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  withHeader:
+    '@name': With Header
+  delimiter:
+    '@name': Delimiter
+  autoType:
+    '@name': Auto Type
+
+'to-csv':
+  '@name': To CSV
+  '@keywords': 'csv,export,stringify,write'
+  withHeader:
+    '@name': With Header
+  delimiter:
+    '@name': Delimiter
+
+recorder:
+  '@name': Recorder
+  '@keywords': 'record,buffer,stream,history'
+  enabled:
+    '@name': Enabled
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  maxRows:
+    '@name': Max Rows
+  timeWindow:
+    '@name': Time Window (s)
+  '':
+    '@name': 'Series '
+  name:
+    '@name': 'Name '
+  value:
+    '@name': 'Value '
+  ignoreEmpty:
+    '@name': Ignore Empty
+  timestampColumn:
+    '@name': Timestamp Column
+  reset:
+    '@name': Reset
+  time:
+    '@name': Time
+
+'from-columns':
+  '@name': From Columns
+  '@keywords': 'build,columns,arrays,table'
+  format:
+    '@name': Format
+    '@options':
+      matrix: Matrix
+      object: Object Array
+  '':
+    '@name': 'Column '
+  name:
+    '@name': 'Name '
+  values:
+    '@name': 'Values '
+
+diff:
+  '@name': Diff
+  '@keywords': 'compare,changes,added,removed'
+  before:
+    '@name': Before
+  after:
+    '@name': After
+  keyColumn:
+    '@name': Key Column
+  added:
+    '@name': Added
+  removed:
+    '@name': Removed
+  changed:
+    '@name': Changed
+  format:
+    '@name': Format
+    '@options':
+      auto: Auto
+      matrix: Matrix
+      object: Object Array
+  columns:
+    '@name': Columns
+  hasChanges:
+    '@name': Has Changes

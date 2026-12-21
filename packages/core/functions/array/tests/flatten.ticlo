@@ -1,0 +1,34 @@
+{
+  "#is": "",
+  "flatDefault": {
+    "#is": "array:flatten",
+    "input": [1, [2, [3]], 4],
+    "@b-p": ["input", "depth", "#output"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "flatDepth2": {
+    "#is": "array:flatten",
+    "input": [1, [2, [3, [4]]]],
+    "depth": 2,
+    "@b-p": ["input", "depth", "#output"],
+    "@b-xyw": [36, 204, 167]
+  },
+  "flatInvalid": {
+    "#is": "array:flatten",
+    "input": null,
+    "@b-p": ["input", "#output"],
+    "@b-xyw": [36, 372, 167]
+  },
+  "assertFlatten": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.flatDefault.#output",
+    "expect0": [1, 2, [3], 4],
+    "~actual1": "##.flatDepth2.#output",
+    "expect1": [1, 2, 3, [4]],
+    "~actual2": "##.flatInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "@b-xyw": [276, 36, 191]
+  }
+}

@@ -17,21 +17,21 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'array',
   name: 'array',
-  icon: '^:[ ]',
+  icon: '-2:[ ]',
   color: '4af',
 });
 
 globalFunctions.addCategory({
   id: 'json',
   name: 'json',
-  icon: '11:JSON',
+  icon: '8:JSON',
   color: '4af',
 });
 
 globalFunctions.addCategory({
   id: 'script',
   name: 'script',
-  icon: '^:{ }',
+  icon: '-2:{ }',
   color: '1bb',
 });
 
@@ -45,7 +45,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'condition',
   name: 'condition',
-  icon: '^:if',
+  icon: ':if',
   color: '4af',
 });
 
@@ -60,7 +60,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'http',
   name: 'http',
-  icon: ':://',
+  icon: 'svg:globe',
   color: '4af',
   libraryId: 'http',
 });
@@ -95,9 +95,16 @@ globalFunctions.addCategory({
 });
 
 globalFunctions.addCategory({
+  id: 'event',
+  name: 'event',
+  icon: 'svg:code-branch',
+  color: '1bb',
+});
+
+globalFunctions.addCategory({
   id: 'table',
   name: 'table',
-  icon: 'antd:table',
+  icon: 'svg:table',
   color: '1bb',
 });
 
@@ -118,13 +125,21 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'file',
   name: 'file',
-  icon: ':/+',
+  icon: 'svg:file-fill',
   color: '4af',
 });
 
 globalFunctions.addCategory({
   id: 'system',
   name: 'system',
-  icon: '11:SYS',
+  icon: 'svg:gear',
   color: '4af',
+});
+
+globalFunctions.addCategory({
+  id: 'auth',
+  name: 'auth',
+  icon: 'svg:user-check',
+  color: '4af',
+  libraryId: 'auth',
 });

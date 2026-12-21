@@ -1,0 +1,383 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "gallery",
+      "avatarGroup",
+      "qrcode",
+      "themedCard"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "gallery": {
+      "#is": "react:div",
+      "#addon": [
+        "#-pg"
+      ],
+      "#order": [
+        "img1",
+        "img2"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "#-pg": {
+        "#is": "ui:image-preview-group",
+        "#optional": [
+          "selectedIndexOutput",
+          "onOpenChange",
+          "onChange"
+        ],
+        "@b-p": [
+          "open",
+          "selectedIndexOutput"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "img1": {
+        "#is": "ui:image",
+        "@b-p": [
+          "src",
+          "alt",
+          "width"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='red' width='10' height='10'/%3E%3C/svg%3E",
+        "alt": "First",
+        "width": 40
+      },
+      "img2": {
+        "#is": "ui:image",
+        "@b-p": [
+          "src",
+          "alt",
+          "width"
+        ],
+        "@b-xyw": [
+          36,
+          228,
+          143
+        ],
+        "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='blue' width='10' height='10'/%3E%3C/svg%3E",
+        "alt": "Second",
+        "width": 40
+      },
+      "openSecond": {
+        "#is": "test:click",
+        "@b-p": [
+          "target"
+        ],
+        "~target": "##.img2",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertPreviewOpen": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "selector",
+          "attributes"
+        ],
+        "target": "document",
+        "selector": ".ant-image-preview-img",
+        "attributes": {
+          "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='blue' width='10' height='10'/%3E%3C/svg%3E"
+        },
+        "#mode": "onCall",
+        "~#call": "##.openSecond.#emit",
+        "@b-xyw": "openSecond"
+      },
+      "switchPrev": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "target": "document",
+        "selector": ".ant-image-preview-switch-prev",
+        "#mode": "onCall",
+        "~#call": "##.assertPreviewOpen.#emit",
+        "@b-xyw": "assertPreviewOpen"
+      },
+      "assertSwitchedIndex": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.#-pg.selectedIndexOutput",
+        "expect0": 0,
+        "#mode": "onCall",
+        "~#call": "##.switchPrev.#emit",
+        "@b-xyw": "switchPrev"
+      }
+    },
+    "avatarGroup": {
+      "#is": "ui:avatar-group",
+      "#order": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "@b-p": [
+        "maxCount"
+      ],
+      "@b-xyw": [
+        36,
+        180,
+        167
+      ],
+      "maxCount": 2,
+      "a1": {
+        "#is": "ui:avatar",
+        "#order": [
+          "t"
+        ],
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "t": {
+          "#is": "react:span",
+          "content": "A1",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        }
+      },
+      "a2": {
+        "#is": "ui:avatar",
+        "#order": [
+          "t"
+        ],
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ],
+        "t": {
+          "#is": "react:span",
+          "content": "A2",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        }
+      },
+      "a3": {
+        "#is": "ui:avatar",
+        "#order": [
+          "t"
+        ],
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          228,
+          143
+        ],
+        "t": {
+          "#is": "react:span",
+          "content": "A3",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        }
+      },
+      "assertOverflow": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "+1"
+      }
+    },
+    "qrcode": {
+      "#is": "ui:qrcode",
+      "#optional": [
+        "onRefresh"
+      ],
+      "@b-p": [
+        "value",
+        "type",
+        "status",
+        "onRefresh"
+      ],
+      "@b-xyw": [
+        36,
+        324,
+        167
+      ],
+      "value": "https://ticlo.org",
+      "type": "svg",
+      "status": "expired",
+      "clickRefresh": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector"
+        ],
+        "~target": "##",
+        "selector": "button",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertRefresh": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.onRefresh.type",
+        "expect0": "refresh",
+        "#mode": "onCall",
+        "~#call": "##.clickRefresh.#emit",
+        "@b-xyw": "clickRefresh"
+      }
+    },
+    "themedCard": {
+      "#is": "ui:card",
+      "#addon": [
+        "#-theme"
+      ],
+      "#order": [
+        "btn",
+        "input"
+      ],
+      "@b-p": [
+        "title"
+      ],
+      "@b-xyw": [
+        36,
+        468,
+        167
+      ],
+      "title": "Themed",
+      "#-theme": {
+        "#is": "ui:theme",
+        "#optional": [
+          "props"
+        ],
+        "@b-p": [
+          "componentSize",
+          "componentDisabled",
+          "direction",
+          "variant",
+          "props"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ],
+        "componentSize": "small",
+        "componentDisabled": true,
+        "direction": "rtl",
+        "variant": "filled",
+        "props": {
+          "card": {
+            "variant": "borderless"
+          }
+        }
+      },
+      "btn": {
+        "#is": "ui:button",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          180,
+          143
+        ],
+        "content": "InnerBtn"
+      },
+      "input": {
+        "#is": "ui:input",
+        "@b-p": [],
+        "@b-xyw": [
+          36,
+          276,
+          143
+        ]
+      },
+      "assertCardTheme": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "hasClass"
+        ],
+        "~target": "##",
+        "hasClass": "ant-card-rtl",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertBtnTheme": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "disabled",
+          "hasClass"
+        ],
+        "~target": "##.btn",
+        "disabled": true,
+        "hasClass": "ant-btn-sm",
+        "#mode": "onCall",
+        "~#call": "##.assertCardTheme.#emit",
+        "@b-xyw": "assertCardTheme"
+      }
+    }
+  }
+}

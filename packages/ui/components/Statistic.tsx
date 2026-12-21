@@ -68,7 +68,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'statistic',
-    icon: 'antd:stock',
+    icon: 'svg:arrow-trend-up',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -164,7 +164,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'statistic-timer',
-    icon: '^:tmr',
+    icon: 'svg:stopwatch',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

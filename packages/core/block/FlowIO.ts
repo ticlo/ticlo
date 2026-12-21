@@ -352,11 +352,8 @@ export class FlowInputsBlock extends InputsBlock {
   private _revertInput(name: string) {
     if (this._destroyed) return;
     const prop = this.getProperty(name, false);
-    if (!prop) return;
-    if (prop._saved !== undefined || prop._bindingSource) {
+    if (prop) {
       prop.revertUpdate();
-    } else {
-      prop.updateValue(undefined);
     }
   }
 

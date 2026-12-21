@@ -149,7 +149,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'row',
-    icon: 'antd:layout',
+    icon: 'svg:table-columns',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -192,7 +192,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'col',
-    icon: 'antd:border',
+    icon: 'svg:square',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

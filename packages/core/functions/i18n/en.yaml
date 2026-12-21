@@ -17,6 +17,8 @@
     '@name': Repeat
   data:
     '@name': Data
+  event:
+    '@name': Event
   table:
     '@name': Table
   sql:
@@ -152,6 +154,9 @@ history:
       endsWith: Ends With
       contains: Contains
       regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
   start:
     '@name': Start
 
@@ -160,6 +165,8 @@ filter:
   '@keywords': 'select,match,where'
   search:
     '@name': Search
+  negate:
+    '@name': Negate
   mode:
     '@name': Mode
     '@options':
@@ -167,6 +174,9 @@ filter:
       endsWith: Ends With
       contains: Contains
       regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
 
 case:
   '@name': Case
@@ -186,3 +196,88 @@ case:
       endsWith: Ends With
       contains: Contains
       regex: Regex
+      in: In
+
+concat:
+  '@name': Concat
+  '@keywords': 'merge,append,combine,arrays'
+  '':
+    '@name': 'Array '
+
+find:
+  '@name': Find
+  '@keywords': 'search,lookup,first,match'
+  search:
+    '@name': Search
+  mode:
+    '@name': Mode
+    '@options':
+      startsWith: Starts With
+      endsWith: Ends With
+      contains: Contains
+      regex: Regex
+      in: In
+      isEmpty: Is Empty
+      isNotEmpty: Is Not Empty
+  start:
+    '@name': Start
+  index:
+    '@name': Index
+  found:
+    '@name': Found
+
+slice:
+  total:
+    '@name': Total
+
+'array:sort':
+  order:
+    '@name': Order
+    '@options':
+      asc: Ascending
+      desc: Descending
+  mode:
+    '@name': Mode
+    '@options':
+      auto: Auto
+      number: Number
+      string: String
+      natural: Natural
+
+'array:slice':
+  '@name': Slice
+  '@keywords': 'page,limit,offset,rows'
+  start:
+    '@name': Start
+  limit:
+    '@name': Limit
+  page:
+    '@name': Page
+  pageSize:
+    '@name': Page Size
+  total:
+    '@name': Total
+  totalPages:
+    '@name': Total Pages
+
+reverse:
+  '@name': Reverse
+  '@keywords': 'flip,invert,order,array'
+
+flatten:
+  '@name': Flatten
+  '@keywords': 'unnest,flat,depth,array'
+  depth:
+    '@name': Depth
+
+range:
+  '@name': Range
+  '@keywords': 'sequence,numbers,series'
+  start:
+    '@name': Start
+  end:
+    '@name': End
+  step:
+    '@name': Step
+  inclusive:
+    '@name': Inclusive

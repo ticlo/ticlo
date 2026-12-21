@@ -1,0 +1,313 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "menuDeck",
+      "collapse",
+      "timeline"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "menuDeck": {
+      "#is": "react:vertical",
+      "#order": [
+        "menu",
+        "deck"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "menu": {
+        "#is": "ui:menu",
+        "#optional": [
+          "selectedKey",
+          "clickedKey",
+          "onClick",
+          "onOpenChange"
+        ],
+        "@b-p": [
+          "mode",
+          "selectedKeys",
+          "openKeys",
+          "selectedKey"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "mode": "inline",
+        "selectedKeys": [
+          "home"
+        ],
+        "openKeys": [
+          "sub"
+        ],
+        "items": [
+          {
+            "key": "home",
+            "label": "Home"
+          },
+          {
+            "key": "sub",
+            "label": "Workspace",
+            "children": [
+              {
+                "key": "projects",
+                "label": "Projects"
+              }
+            ]
+          }
+        ]
+      },
+      "idx": {
+        "#is": "array:index-of",
+        "@b-p": [
+          "input",
+          "search",
+          "#output"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          143
+        ],
+        "input": [
+          "home",
+          "projects"
+        ],
+        "~search": "##.menu.selectedKey"
+      },
+      "deck": {
+        "#is": "react:view-deck",
+        "#order": [
+          "p0",
+          "p1"
+        ],
+        "@b-p": [
+          "selectedIndex"
+        ],
+        "@b-xyw": [
+          444,
+          36,
+          167
+        ],
+        "~selectedIndex": "##.idx.#output",
+        "p0": {
+          "#is": "react:div",
+          "content": "Deck Home",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            36,
+            143
+          ]
+        },
+        "p1": {
+          "#is": "react:div",
+          "content": "Deck Projects",
+          "@b-p": [
+            "content"
+          ],
+          "@b-xyw": [
+            36,
+            132,
+            143
+          ]
+        }
+      },
+      "clickProjects": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##.menu",
+        "selector": ".ant-menu-item",
+        "matchText": "Projects",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          660,
+          36,
+          191
+        ]
+      },
+      "assertMenuProject": {
+        "#is": "test:assert",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "~actual0": "##.menu.selectedKey",
+        "expect0": "projects",
+        "~actual1": "##.menu.clickedKey",
+        "expect1": "projects",
+        "#mode": "onCall",
+        "~#call": "##.clickProjects.#emit",
+        "@b-xyw": "clickProjects"
+      },
+      "assertDeckProject": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##.deck",
+        "textContains": "Deck Projects",
+        "#mode": "onCall",
+        "~#call": "##.assertMenuProject.#emit",
+        "@b-xyw": "assertMenuProject"
+      }
+    },
+    "collapse": {
+      "#is": "ui:collapse",
+      "#optional": [
+        "activeKey",
+        "onChange"
+      ],
+      "#order": [
+        "first",
+        "second"
+      ],
+      "@b-p": [
+        "activeKeys",
+        "activeKey"
+      ],
+      "@b-xyw": [
+        36,
+        180,
+        167
+      ],
+      "activeKeys": [
+        "first"
+      ],
+      "first": {
+        "#is": "react:div",
+        "#label": "First Header",
+        "content": "First Body",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          143
+        ]
+      },
+      "second": {
+        "#is": "react:div",
+        "#label": "Second Header",
+        "content": "Second Body",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          132,
+          143
+        ]
+      },
+      "clickSecondPanel": {
+        "#is": "test:click",
+        "@b-p": [
+          "target",
+          "selector",
+          "matchText"
+        ],
+        "~target": "##",
+        "selector": ".ant-collapse-header",
+        "matchText": "Second Header",
+        "#mode": "onLoad",
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ]
+      },
+      "assertActiveKeys": {
+        "#is": "test:assert",
+        "@b-p": [
+          "actual0",
+          "expect0"
+        ],
+        "~actual0": "##.activeKeys",
+        "expect0": [
+          "first",
+          "second"
+        ],
+        "#mode": "onCall",
+        "~#call": "##.clickSecondPanel.#emit",
+        "@b-xyw": "clickSecondPanel"
+      },
+      "assertSecondBody": {
+        "#is": "test:assert-dom",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "~target": "##",
+        "textContains": "Second Body",
+        "#mode": "onCall",
+        "~#call": "##.assertActiveKeys.#emit",
+        "@b-xyw": "assertActiveKeys"
+      }
+    },
+    "timeline": {
+      "#is": "ui:timeline",
+      "@b-p": [
+        "mode",
+        "variant",
+        "reverse"
+      ],
+      "@b-xyw": [
+        36,
+        324,
+        167
+      ],
+      "mode": "alternate",
+      "variant": "filled",
+      "reverse": true,
+      "items": [
+        {
+          "key": "1",
+          "title": "Step A",
+          "content": "Created"
+        },
+        {
+          "key": "2",
+          "title": "Step B",
+          "content": "Deployed"
+        }
+      ],
+      "assertTimeline": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "textContains"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "textContains": "Deployed"
+      }
+    }
+  }
+}

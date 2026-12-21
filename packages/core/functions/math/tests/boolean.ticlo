@@ -1,0 +1,250 @@
+{
+  "#is": "",
+  "andAllTrue": {
+    "0": true,
+    "1": 1,
+    "#is": "and",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "andOneFalse": {
+    "0": true,
+    "1": 0,
+    "#is": "and",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      204,
+      167
+    ]
+  },
+  "andMulti3": {
+    "0": true,
+    "1": "ok",
+    "2": true,
+    "#is": "and",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      372,
+      167
+    ]
+  },
+  "andLen0": {
+    "#is": "and",
+    "[]": 0,
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      564,
+      167
+    ]
+  },
+  "assertAnd": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.andAllTrue.#output",
+    "expect0": true,
+    "~actual1": "##.andOneFalse.#output",
+    "expect1": false,
+    "~actual2": "##.andMulti3.#output",
+    "expect2": true,
+    "~actual3": "##.andLen0.#output",
+    "expect3": true,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "orFirstTruthy": {
+    "0": 0,
+    "1": "fallback",
+    "#is": "or",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      732,
+      167
+    ]
+  },
+  "orKeepsFirst": {
+    "0": "first",
+    "1": "second",
+    "#is": "or",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      900,
+      167
+    ]
+  },
+  "orAllFalsy": {
+    "0": false,
+    "1": "",
+    "#is": "or",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      1068,
+      167
+    ]
+  },
+  "assertOr": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.orFirstTruthy.#output",
+    "expect0": "fallback",
+    "~actual1": "##.orKeepsFirst.#output",
+    "expect1": "first",
+    "~actual2": "##.orAllFalsy.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [
+      348,
+      732,
+      191
+    ]
+  },
+  "xorOneTrue": {
+    "0": true,
+    "1": false,
+    "#is": "xor",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "xorTwoTrue": {
+    "0": true,
+    "1": true,
+    "#is": "xor",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      204,
+      167
+    ]
+  },
+  "xorThreeTrue": {
+    "0": true,
+    "1": true,
+    "2": true,
+    "#is": "xor",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      372,
+      167
+    ]
+  },
+  "xorAllFalse": {
+    "0": false,
+    "1": 0,
+    "#is": "xor",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      564,
+      167
+    ]
+  },
+  "assertXor": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.xorOneTrue.#output",
+    "expect0": true,
+    "~actual1": "##.xorTwoTrue.#output",
+    "expect1": false,
+    "~actual2": "##.xorThreeTrue.#output",
+    "expect2": true,
+    "~actual3": "##.xorAllFalse.#output",
+    "expect3": false,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

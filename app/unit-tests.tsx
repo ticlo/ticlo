@@ -33,11 +33,10 @@ import {FunctionSelect} from '@ticlo/editor/function-selector/FunctionSelect.tsx
 import {t} from '@ticlo/editor/component/LocalizedLabel.tsx';
 import type {FileEntry, ProjectFiles} from '@ticlo/core/storage/FileAccess.ts';
 import {requestCallbacks} from '@ticlo/editor/util/RequestCallbacks.ts';
-import {DockLayout, type LayoutBase, type TabDefinitions, type TabData} from 'rc-dock';
+import {DockLayout, type LayoutBase, type PanelData, type TabDefinitions, type TabData} from 'rc-dock';
 import {sideColumns, stageGroup, toolGroup, createLayoutActions, stageReadonly} from './AppLayout.ts';
 import {antdLocales, initAppI18n} from './AppI18n.tsx';
 import {AppHeader, AppTheme, appHeaderHeight} from './AppHeader.tsx';
-import {FileMenuHeader} from './FileMenu.tsx';
 import {createRoot} from 'react-dom/client';
 import i18next from 'i18next';
 import '@ticlo/react';
@@ -53,8 +52,6 @@ import {StageConnectionContext, connectStageTab} from './StageConnection.tsx';
 import {EditorWindows} from './EditorWindows.ts';
 import {fileFlowPath, pageFlowPath} from './flow-path.ts';
 import {reloadDiscardedFileFlow, resetProjectFlows, unloadDeletedFileFlows} from './file-flow-lifecycle.ts';
-import {useLibrarySelection} from './useLibrarySelection.ts';
-import type {LibrarySelectionOptions} from '@ticlo/editor/library/LibrarySelectDialog.tsx';
 import {createModuleAutoLoad} from './module-auto-load.ts';
 import {initialUrlParams} from './url-state.ts';
 import {usesDesignerStage} from './designer-flow.ts';
@@ -63,7 +60,6 @@ import {BrowserTestController, formatDisplayPath} from './unit-tests-controller.
 import {createUnitTestStorage} from './unit-tests-storage.ts';
 
 const UNIT_TESTS_LIBRARY = 'unit-tests';
-const FileVersionContext = React.createContext(0);
 const strictMode = initialUrlParams().has('strictMode');
 
 function UnitTestProperties({conn}: {conn: ClientConnection}) {
@@ -96,7 +92,6 @@ function UnitTestFiles({
   onFileDiscarded: (path: string) => Promise<void>;
   onProjectReset: () => Promise<void>;
 }) {
-  const version = useContext(FileVersionContext);
   const open = async (entry: FileEntry) => {
     const target = fileFlowPath(project, entry.path);
     if (!target) throw new Error('This file is not a loadable flow.');
@@ -105,7 +100,6 @@ function UnitTestFiles({
   };
   return (
     <FileManager
-      key={version}
       storage={storage}
       project={project}
       onOpen={open}
@@ -116,14 +110,20 @@ function UnitTestFiles({
   );
 }
 
-function TestViewerPane({
+function TestRunnerPane({
+  root,
   controller,
   onOpenFlow,
 }: {
+  root: Root;
   controller: BrowserTestController;
   onOpenFlow: (path: string) => void;
 }) {
+  const {currentPath} = useContext(TicloCurrentFlowContext);
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const currentBlock = currentPath ? root.queryValue(currentPath) : null;
+  const currentTestCase = currentBlock instanceof FlowTestCase ? currentBlock : null;
+
   const statusColor =
     snapshot.status === 'passed'
       ? 'success'
@@ -133,6 +133,18 @@ function TestViewerPane({
           ? 'processing'
           : 'default';
 
+  const {passed, failed, total} = snapshot.progress;
+  const summaryColor =
+    failed > 0 ? 'error' : total > 0 && passed === total && !snapshot.running ? 'success' : 'default';
+  const summaryText =
+    total > 0
+      ? failed > 0
+        ? `${passed}/${total} passed, ${failed} failed`
+        : `${passed}/${total} passed`
+      : snapshot.running
+        ? 'Running...'
+        : 'Ready';
+
   const activeTitle = snapshot.activePath ? formatDisplayPath(snapshot.activePath) : 'None';
 
   return (
@@ -140,48 +152,79 @@ function TestViewerPane({
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8,
-          padding: '6px 10px',
+          gap: 6,
+          padding: '6px 8px',
           borderBottom: '1px solid var(--ant-color-border-secondary, #f0f0f0)',
           flexShrink: 0,
         }}
       >
-        <Space size={6} style={{minWidth: 0}}>
-          <Tag color={statusColor}>{snapshot.status}</Tag>
+        <Button
+          size="small"
+          type="primary"
+          icon={<PlayCircleOutlined />}
+          disabled={snapshot.running}
+          onClick={() => {
+            const folder = root.getValue(`+${UNIT_TESTS_LIBRARY}`);
+            if (folder instanceof FlowFolder) {
+              controller.runGroup(folder);
+            }
+          }}
+        >
+          Run All
+        </Button>
+        <Button
+          size="small"
+          icon={<PlayCircleOutlined />}
+          disabled={snapshot.running || !currentTestCase}
+          onClick={() => {
+            if (currentTestCase) {
+              void controller.runCase(currentTestCase);
+            }
+          }}
+        >
+          Run Current
+        </Button>
+        <Button
+          size="small"
+          icon={<PauseCircleOutlined />}
+          disabled={!snapshot.running}
+          onClick={() => controller.stop()}
+        >
+          Stop
+        </Button>
+        <Tag color={summaryColor} style={{marginInlineEnd: 0}}>
+          {summaryText}
+        </Tag>
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 6,
+          padding: '4px 8px',
+          borderBottom: '1px solid var(--ant-color-border-secondary, #f0f0f0)',
+          flexShrink: 0,
+        }}
+      >
+        <Space size={6} style={{minWidth: 0, flex: 1}}>
+          <Tag color={statusColor} style={{marginInlineEnd: 0}}>
+            {snapshot.status}
+          </Tag>
           <span
             title={snapshot.activePath ?? undefined}
-            style={{fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 240}}
+            style={{fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
           >
             {activeTitle}
           </span>
         </Space>
-        <Space size={4}>
-          {snapshot.activeCase && (
-            <>
-              <Button
-                size="small"
-                icon={<PlayCircleOutlined />}
-                disabled={snapshot.running}
-                onClick={() => void controller.runCase(snapshot.activeCase!)}
-              >
-                Run
-              </Button>
-              <Button size="small" onClick={() => onOpenFlow(snapshot.activeCase!.getFullPath())}>
-                Open Flow
-              </Button>
-            </>
-          )}
-          <Button
-            size="small"
-            icon={<PauseCircleOutlined />}
-            disabled={!snapshot.running}
-            onClick={() => controller.stop()}
-          >
-            Stop
+        {snapshot.activeCase && (
+          <Button size="small" onClick={() => onOpenFlow(snapshot.activeCase!.getFullPath())}>
+            Open Flow
           </Button>
-        </Space>
+        )}
       </div>
       {snapshot.failures.length > 0 && (
         <div
@@ -220,46 +263,23 @@ function UnitTestsHeader({
   language,
   onLanguageChange,
   openEditor,
-  showTestViewer,
-  root,
-  conn,
-  controller,
-  files,
-  host,
-  onFilesChange,
-  onLibraryChange,
-  onLibraryUnload,
-  onSetDefaultLibrary,
-  onOpen,
+  showTestRunner,
 }: {
   language: string;
   onLanguageChange: (language: string) => void;
   openEditor: (path?: string) => void;
-  showTestViewer: () => void;
-  root: Root;
-  conn: ClientConnection;
-  controller: BrowserTestController;
-  files?: {storage: ProjectFiles; project: string};
-  host?: string;
-  onFilesChange: () => void;
-  onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
-  onLibraryUnload: (name: string) => Promise<void>;
-  onSetDefaultLibrary: (name: string) => Promise<void>;
-  onOpen: (path: string) => void;
+  showTestRunner: () => void;
 }) {
   const layout = useContext(DesignerLayoutContextType);
   const {currentPath} = useContext(TicloCurrentFlowContext);
-  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const {designMode, setDesignMode} = layout;
-  const currentBlock = currentPath ? root.queryValue(currentPath) : null;
-  const currentTestCase = currentBlock instanceof FlowTestCase ? currentBlock : null;
 
   const viewItems = [
     {
-      key: 'test-viewer',
+      key: 'test-runner',
       icon: <ExperimentOutlined />,
-      label: 'Test Viewer',
-      onClick: showTestViewer,
+      label: 'Test Runner',
+      onClick: showTestRunner,
     },
     {
       key: 'open-editor',
@@ -269,86 +289,10 @@ function UnitTestsHeader({
     },
   ];
 
-  const {passed, failed, total} = snapshot.progress;
-  const summaryColor =
-    failed > 0 ? 'error' : total > 0 && passed === total && !snapshot.running ? 'success' : 'default';
-  const summaryText =
-    total > 0
-      ? failed > 0
-        ? `${passed}/${total} passed, ${failed} failed`
-        : `${passed}/${total} passed`
-      : snapshot.running
-        ? 'Running...'
-        : 'Ready';
-
   const content = (
-    <Space size={6}>
-      <Button
-        size="small"
-        type="primary"
-        icon={<PlayCircleOutlined />}
-        disabled={snapshot.running}
-        onClick={() => {
-          showTestViewer();
-          const folder = root.getValue(`+${UNIT_TESTS_LIBRARY}`);
-          if (folder instanceof FlowFolder) {
-            controller.runGroup(folder);
-          }
-        }}
-      >
-        Run All
-      </Button>
-      <Button
-        size="small"
-        icon={<PlayCircleOutlined />}
-        disabled={snapshot.running || !currentTestCase}
-        onClick={() => {
-          if (currentTestCase) {
-            showTestViewer();
-            void controller.runCase(currentTestCase);
-          }
-        }}
-      >
-        Run Current
-      </Button>
-      <Button
-        size="small"
-        icon={<PauseCircleOutlined />}
-        disabled={!snapshot.running}
-        onClick={() => controller.stop()}
-      >
-        Stop
-      </Button>
-      <Tag color={summaryColor} style={{marginInlineEnd: 0}}>
-        {summaryText}
-      </Tag>
-      <Button size="small" icon={<ExperimentOutlined />} onClick={showTestViewer}>
-        Test Viewer
-      </Button>
-      <Switch checked={designMode} onChange={setDesignMode} checkedChildren="Design" unCheckedChildren="Preview" />
-    </Space>
+    <Switch checked={designMode} onChange={setDesignMode} checkedChildren="Design" unCheckedChildren="Preview" />
   );
 
-  if (files) {
-    return (
-      <FileMenuHeader
-        language={language}
-        onLanguageChange={onLanguageChange}
-        root={root}
-        conn={conn}
-        files={files}
-        host={host}
-        onChange={onFilesChange}
-        onLibraryChange={onLibraryChange}
-        onLibraryUnload={onLibraryUnload}
-        onSetDefaultLibrary={onSetDefaultLibrary}
-        onOpen={onOpen}
-        viewItems={viewItems}
-      >
-        {content}
-      </FileMenuHeader>
-    );
-  }
   return (
     <AppHeader language={language} onLanguageChange={onLanguageChange} viewItems={viewItems}>
       {content}
@@ -368,18 +312,14 @@ interface Props {
   initialFlow?: string;
   files?: {storage: ProjectFiles; project: string};
   host: string;
-  onLibraryChange: (name: string, options: LibrarySelectionOptions) => Promise<void>;
-  onLibraryUnload: (name: string) => Promise<void>;
-  onSetDefaultLibrary: (name: string) => Promise<void>;
 }
 
 interface State {
   modal?: React.ReactElement;
-  fileVersion: number;
 }
 
 class UnitTestsApp extends React.PureComponent<Props, State> {
-  state: State = {fileVersion: 0};
+  state: State = {};
   moduleAutoLoad = createModuleAutoLoad(this.props.root);
   get conn() {
     return this.props.conn;
@@ -437,12 +377,11 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
         cached: true,
         content: <DesignerNodeTree />,
       },
-      TestViewer: {
+      TestRunner: {
         group: 'tool',
-        title: 'Test Viewer',
+        title: 'Test Runner',
         cached: true,
-        closable: true,
-        content: <TestViewerPane controller={controller} onOpenFlow={this.openFlow} />,
+        content: <TestRunnerPane root={props.root} controller={controller} onOpenFlow={this.openFlow} />,
       },
     };
     if (props.files) {
@@ -472,15 +411,19 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
           {
             id: 'left',
             mode: 'vertical',
-            size: 220,
+            size: 360,
             children: [
               {
-                size: 400,
-                tabs: [...(props.files ? [{id: 'Files'}] : []), {id: 'Navigation'}],
+                id: 'left-top',
+                size: 420,
+                activeId: 'TestRunner',
+                tabs: [{id: 'TestRunner'}, {id: 'Functions'}],
               },
               {
+                id: 'left-bottom',
                 size: 300,
-                tabs: [{id: 'Functions'}],
+                activeId: 'Navigation',
+                tabs: [{id: 'Navigation'}, ...(props.files ? [{id: 'Files'}] : [])],
               },
             ],
           },
@@ -507,20 +450,6 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
           },
         ],
       },
-      floatbox: {
-        mode: 'float',
-        children: [
-          {
-            id: 'test-viewer-panel',
-            tabs: [{id: 'TestViewer'}],
-            x: 420,
-            y: 48,
-            w: 520,
-            h: 420,
-            floatAnchor: {right: 24},
-          },
-        ],
-      },
     };
   }
 
@@ -537,7 +466,6 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
   forceUpdateImmediate = () => {
     this.props.conn.callImmediate(this.forceUpdateLambda);
   };
-  onFilesChange = () => this.setState(({fileVersion}) => ({fileVersion: fileVersion + 1}));
   onFilesDeleted = (paths: string[]) => unloadDeletedFileFlows(this.props.root, this.props.files.project, paths);
   onFileDiscarded = (path: string) => reloadDiscardedFileFlow(this.props.root, this.props.files.project, path);
   onProjectReset = () => resetProjectFlows(this.props.root, this.props.files.storage, this.props.files.project);
@@ -558,18 +486,25 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
     return this.showTab(this.createDataflowTab(path, onSave));
   };
 
-  showTestViewer = () => {
+  showTestRunner = () => {
     if (!this.layout) return;
-    const existing = this.layout.find('TestViewer') as TabData | undefined;
+    const existing = this.layout.find('TestRunner') as TabData | undefined;
     if (existing) {
-      this.layout.dockMove(existing, null, 'front');
-      this.layout.updateTab('TestViewer', null, true);
+      if (existing.parent?.parent?.mode === 'float') {
+        this.layout.dockMove(existing, null, 'front');
+      }
+      this.layout.updateTab('TestRunner', null, true);
+      return;
+    }
+    const leftTop = this.layout.find('left-top') as PanelData | undefined;
+    if (leftTop) {
+      this.layout.dockMove({...this.tabs.TestRunner, id: 'TestRunner'}, leftTop, 'middle');
       return;
     }
     const {width} = this.layout.getLayoutSize();
-    const w = 520;
+    const w = 360;
     const x = Math.max(24, (width || window.innerWidth) - w - 24);
-    this.layout.dockMove({tabs: [{...this.tabs.TestViewer, id: 'TestViewer'}], x, y: 48, w, h: 420}, null, 'float');
+    this.layout.dockMove({tabs: [{...this.tabs.TestRunner, id: 'TestRunner'}], x, y: 48, w, h: 420}, null, 'float');
   };
 
   ticloContext: DesignerLayoutContext = {
@@ -673,36 +608,24 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
       <AntdApp style={{height: '100%', backgroundColor: 'var(--ant-color-bg-layout)'}}>
         <StageConnectionContext.Provider value={conn}>
           <EditPolicyProvider conn={conn}>
-            <FileVersionContext.Provider value={this.state.fileVersion}>
-              <DesignerApp value={this.ticloContext} defaultLibrary={this.props.files?.project}>
-                <UnitTestsHeader
-                  language={this.lng}
-                  onLanguageChange={this.switchLan}
-                  openEditor={this.openEditor}
-                  showTestViewer={this.showTestViewer}
-                  root={this.props.root}
-                  conn={conn}
-                  controller={this.props.controller}
-                  files={this.props.files}
-                  host={this.props.host}
-                  onFilesChange={this.onFilesChange}
-                  onLibraryChange={this.props.onLibraryChange}
-                  onLibraryUnload={this.props.onLibraryUnload}
-                  onSetDefaultLibrary={this.props.onSetDefaultLibrary}
-                  onOpen={this.openFlow}
-                />
-                <DockLayout
-                  getPopupContainer={getDockPopupContainer}
-                  defaultLayout={this.defaultDockLayout}
-                  tabs={this.tabs}
-                  sideColumns={sideColumns}
-                  ref={this.getLayout}
-                  groups={layoutGroups}
-                  style={{position: 'absolute', left: 0, top: appHeaderHeight + 4, right: 0, bottom: 4}}
-                />
-                {modal}
-              </DesignerApp>
-            </FileVersionContext.Provider>
+            <DesignerApp value={this.ticloContext} defaultLibrary={this.props.files?.project}>
+              <UnitTestsHeader
+                language={this.lng}
+                onLanguageChange={this.switchLan}
+                openEditor={this.openEditor}
+                showTestRunner={this.showTestRunner}
+              />
+              <DockLayout
+                getPopupContainer={getDockPopupContainer}
+                defaultLayout={this.defaultDockLayout}
+                tabs={this.tabs}
+                sideColumns={sideColumns}
+                ref={this.getLayout}
+                groups={layoutGroups}
+                style={{position: 'absolute', left: 0, top: appHeaderHeight + 4, right: 0, bottom: 4}}
+              />
+              {modal}
+            </DesignerApp>
           </EditPolicyProvider>
         </StageConnectionContext.Provider>
       </AntdApp>
@@ -712,38 +635,6 @@ class UnitTestsApp extends React.PureComponent<Props, State> {
       <AppTheme locale={this.lngConfig}>{strictMode ? <StrictMode>{appContent}</StrictMode> : appContent}</AppTheme>
     );
   }
-}
-
-function UnitTestsWorkspace({
-  root,
-  conn,
-  controller,
-  initialFlow,
-  files,
-  host,
-}: {
-  root: Root;
-  conn: ClientConnection;
-  controller: BrowserTestController;
-  initialFlow?: string;
-  files: {storage: ProjectFiles; project: string};
-  host: string;
-}) {
-  const selection = useLibrarySelection(conn, files.project, initialFlow);
-  return (
-    <UnitTestsApp
-      key={selection.project}
-      root={root}
-      conn={conn}
-      controller={controller}
-      initialFlow={selection.initialFlow}
-      files={{...files, project: selection.project}}
-      host={host}
-      onLibraryChange={selection.selectLibrary}
-      onLibraryUnload={selection.unloadLibrary}
-      onSetDefaultLibrary={selection.setDefaultLibrary}
-    />
-  );
 }
 
 (async () => {
@@ -781,7 +672,7 @@ function UnitTestsWorkspace({
     false
   );
   createRoot(document.getElementById('app')).render(
-    <UnitTestsWorkspace
+    <UnitTestsApp
       root={root}
       conn={client}
       controller={controller}

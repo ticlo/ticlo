@@ -27,7 +27,7 @@
         },
         "#is": "",
         "draftHub": {
-          "#is": "hub",
+          "#is": "event:hub",
           "#sync": true,
           "~default": "##.#inputs.value",
           "~0": "##.#main.slider.onChange.data.value",
@@ -78,7 +78,7 @@
               "onChangeComplete"
             ],
             "@b-xyw": [
-              36,
+              132,
               36,
               191
             ]
@@ -93,7 +93,7 @@
               "content"
             ],
             "@b-xyw": [
-              300,
+              396,
               36,
               191
             ],
@@ -332,7 +332,7 @@
           "#is": "",
           "~#return": "##.#main",
           "~onEdit": {
-            "#is": "hub",
+            "#is": "event:hub",
             "#sync": true,
             "~0": "##.##.editEventBoost.#output",
             "~1": "##.##.editEventDuplicate.#output",
@@ -391,7 +391,7 @@
       }
     ],
     "~update": {
-      "#is": "hub",
+      "#is": "event:hub",
       "#sync": true,
       "[]": 3,
       "~0": "##.##.#main.page.cellCard.cellTable.onEdit",
@@ -410,7 +410,7 @@
       "update"
     ],
     "@b-xyw": [
-      36,
+      132,
       36,
       263
     ]
@@ -418,7 +418,7 @@
   "#main": {
     "#is": "react:absolute",
     "@b-xyw": [
-      372,
+      468,
       36,
       167
     ],
@@ -452,7 +452,7 @@
         "title": {
           "#is": "ui:title",
           "level": 3,
-          "content": "Editable Table (ui:table + table:managed + hub)",
+          "content": "Editable Table (ui:table + table:managed + event:hub)",
           "style": {
             "margin": 0
           }
@@ -460,7 +460,7 @@
         "descriptionText": {
           "#is": "ui:text",
           "type": "secondary",
-          "content": "Three ui:table components (cell mode, row mode, and custom worker renderers) editing the same table:managed block via a sync hub."
+          "content": "Three ui:table components (cell mode, row mode, and custom worker renderers) editing the same table:managed block via a synchronous event:hub."
         }
       },
       "cellCard": {

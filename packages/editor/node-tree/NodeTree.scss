@@ -126,6 +126,61 @@
   text-decoration: underline;
 }
 
+.ticl-e-tree-test-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 3px;
+  height: 17px;
+  margin-left: 6px;
+  font-size: 10px;
+  line-height: 1;
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  &.ticl-e-test-passed {
+    --ticl-test-solid: var(--ant-color-success, #52c41a);
+    --ticl-test-text: var(--ant-color-success-text, #389e0d);
+    --ticl-test-bg: var(--ant-color-success-bg, #f6ffed);
+    --ticl-test-border: var(--ant-color-success-border, #b7eb8f);
+  }
+
+  &.ticl-e-test-failed {
+    --ticl-test-solid: #{$error-color};
+    --ticl-test-text: var(--ant-color-error-text, #cf1322);
+    --ticl-test-bg: var(--ant-color-error-bg, #fff2f0);
+    --ticl-test-border: var(--ant-color-error-border, #ffccc7);
+  }
+
+  &.ticl-e-test-running {
+    --ticl-test-solid: #{$orange-6};
+    --ticl-test-text: var(--ant-color-warning-text, #d48806);
+    --ticl-test-bg: var(--ant-color-warning-bg, #fffbe6);
+    --ticl-test-border: var(--ant-color-warning-border, #ffe58f);
+  }
+
+  &.ticl-e-test-group {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ticl-test-solid);
+    color: var(--ant-color-text-light-solid, #fff);
+    font-weight: 600;
+  }
+
+  &.ticl-e-test-asserts {
+    padding: 0 4px;
+    border-radius: 2px;
+    background: var(--ticl-test-bg);
+    border: 1px solid var(--ticl-test-border);
+    color: var(--ticl-test-text);
+  }
+}
+
+.ticl-e-test-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 .ticl-e-tree-node .ticl-e-iconbtn {
   color: $text-color-light;
   opacity: 0;

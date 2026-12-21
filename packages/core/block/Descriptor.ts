@@ -190,6 +190,14 @@ export interface FunctionDesc {
   useFullName?: boolean;
 }
 
+export type BlockTestState = 'running' | 'passed' | 'failed';
+
+export interface BlockTestStatus {
+  state: BlockTestState;
+  passed?: number;
+  total?: number;
+}
+
 export const blankFuncDesc: FunctionDesc = {
   name: '',
   icon: '',

@@ -29,13 +29,13 @@ export class SplitFunction extends PureFunction {
 globalFunctions.addFactory(SplitFunction, {
   id: 'string:split',
   name: 'split',
-  icon: '15^:s,p',
+  icon: '15-2:s,p',
   properties: [
     {name: 'input', pinned: true, type: 'string'},
     {name: 'separator', type: 'string', placeholder: ','},
     {name: 'regExp', type: 'toggle'},
     {name: '#output', pinned: true, type: 'array', readonly: true},
   ],
-  recipient: '0',
+  recipient: 'input',
   category: 'string',
 });

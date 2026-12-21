@@ -13,7 +13,6 @@ import {
 } from '@ticlo/core';
 import {deepEqual} from '@ticlo/core/util/Compare.ts';
 import {isPrimitiveType} from '@ticlo/core/util/DataTypes.ts';
-import {updateObjectValue} from '@ticlo/core/property-api/ObjectValue.ts';
 import {getInputsArray} from '@ticlo/core/block/FunctonData.ts';
 import {FlowTestCase, formatTestValue} from './FlowTestCase.ts';
 import {getRelativeBlockPath, TestFailure, TestState} from './Interface.ts';
@@ -76,7 +75,6 @@ export class AssertFunction extends BaseFunction<Block> {
         this._waitActive = true;
       }
       this.changeTestState(TestState.RUNNING);
-      this._data.deleteValue('@b-style');
 
       if (this._data._sync) {
         if (this._calledSync && !this._alwaysMatch && !this._waitMatch) {
@@ -202,7 +200,6 @@ export class AssertFunction extends BaseFunction<Block> {
         this._lastMismatch = undefined;
         this.changeTestState(TestState.PASSED);
         this._data.output(true);
-        updateObjectValue(this._data, '@b-style', {color: '4b2'});
         return undefined;
       }
 
@@ -220,7 +217,6 @@ export class AssertFunction extends BaseFunction<Block> {
     }
     this.changeTestState(TestState.FAILED, failure);
     this._data.output(false);
-    updateObjectValue(this._data, '@b-style', {color: 'f44'});
     return NO_EMIT;
   }
 
@@ -242,10 +238,6 @@ export class AssertFunction extends BaseFunction<Block> {
 
     for (let i = 0; i < compares.length; ++i) {
       const {expect, actual} = compares[i];
-      if (actual === undefined) {
-        // ignore when input is undefined
-        return NO_EMIT;
-      }
       if (!deepEqual(actual, expect)) {
         matched = false;
         this._data.output(actual, `${FAULT}${i}`);
@@ -261,10 +253,7 @@ export class AssertFunction extends BaseFunction<Block> {
     this.changeTestState(matched ? TestState.PASSED : TestState.FAILED, failure);
     this._data.output(matched);
 
-    if (matched) {
-      updateObjectValue(this._data, '@b-style', {color: '4b2'});
-    } else {
-      updateObjectValue(this._data, '@b-style', {color: 'f44'});
+    if (!matched) {
       return NO_EMIT;
     }
   }
@@ -283,12 +272,12 @@ export class AssertFunction extends BaseFunction<Block> {
     this._waitActive = false;
     this._waitTimedOut = false;
     this._lastMismatch = undefined;
-    this._data.deleteValue('@b-style');
     this.changeTestState(TestState.REMOVED);
   }
 
   destroy(): void {
     this._clearWaitTimer();
+    this.changeTestState(TestState.REMOVED);
     super.destroy();
   }
 }
@@ -312,6 +301,7 @@ globalFunctions.addFactory(
   AssertFunction,
   {
     name: 'assert',
+    icon: 'svg:circle-check',
     priority: 2,
     mode: 'onChange',
     properties: [
@@ -339,7 +329,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_WAIT_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test',
   API

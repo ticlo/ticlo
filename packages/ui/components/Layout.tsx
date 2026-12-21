@@ -172,7 +172,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'layout',
-    icon: 'antd:layout',
+    icon: 'svg:table-columns',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -202,7 +202,7 @@ for (const [name, renderer] of [
     null,
     {
       name,
-      icon: 'antd:layout',
+      icon: 'svg:table-columns',
       tags: ['react-comp'],
       childrenTags: ['react-comp'],
       configs: uiCommonConfigs,
@@ -236,7 +236,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'layout-sider',
-    icon: 'antd:layout',
+    icon: 'svg:table-columns',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

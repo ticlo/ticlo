@@ -1,0 +1,133 @@
+{
+  "#is": "",
+  "tables": {
+    "#is": "",
+    "#custom": [
+      {"name": "left", "type": "table"},
+      {"name": "right", "type": "table"}
+    ],
+    "left": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string"}
+      ],
+      "rows": [
+        [1, "Alice"],
+        [2, "Bob"],
+        [3, "Cara"]
+      ]
+    },
+    "right": {
+      "columns": [
+        {"name": "uid", "type": "number"},
+        {"name": "name", "type": "string"},
+        {"name": "score", "type": "number"}
+      ],
+      "rows": [
+        [1, "A-right", 90],
+        [1, "A-right2", 95],
+        [4, "Dan", 70]
+      ]
+    },
+    "@b-p": ["left", "right"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "leftJoinMatrix": {
+    "#is": "table:join",
+    "~input1": "##.tables.left",
+    "~input2": "##.tables.right",
+    "column1": "id",
+    "column2": "uid",
+    "type": "left",
+    "@b-p": ["input1", "input2", "column1", "column2", "type", "#output"],
+    "@b-xyw": [276, 36, 191]
+  },
+  "innerJoinObj": {
+    "#is": "table:join",
+    "~input1": "##.tables.left",
+    "~input2": "##.tables.right",
+    "column1": "id",
+    "column2": "uid",
+    "type": "inner",
+    "format": "object",
+    "suffix": "_r",
+    "@b-p": ["input1", "input2", "column1", "column2", "type", "format", "suffix", "#output"],
+    "@b-xyw": [276, 252, 191]
+  },
+  "rightJoinObj": {
+    "#is": "table:join",
+    "input1": [{"id": 1, "a": "x"}],
+    "input2": [{"id": 1, "b": "y"}, {"id": 2, "b": "z"}],
+    "column1": "id",
+    "type": "right",
+    "@b-p": ["input1", "input2", "column1", "type", "#output"],
+    "@b-xyw": [276, 516, 191]
+  },
+  "fullJoinObj": {
+    "#is": "table:join",
+    "input1": [{"id": 1, "a": "x"}],
+    "input2": [{"id": 2, "b": "z"}],
+    "column1": "id",
+    "type": "full",
+    "@b-p": ["input1", "input2", "column1", "type", "#output"],
+    "@b-xyw": [276, 708, 191]
+  },
+  "excludeJoin": {
+    "#is": "table:join",
+    "~input1": "##.tables.left",
+    "~input2": "##.tables.right",
+    "column1": "id",
+    "column2": "uid",
+    "type": "exclude",
+    "@b-p": ["input1", "input2", "column1", "column2", "type", "#output"],
+    "@b-xyw": [276, 900, 191]
+  },
+  "assertJoins": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 5,
+    "~actual0": "##.leftJoinMatrix.#output",
+    "expect0": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string"},
+        {"name": "name_2", "type": "string"},
+        {"name": "score", "type": "number"}
+      ],
+      "rows": [
+        [1, "Alice", "A-right", 90],
+        [1, "Alice", "A-right2", 95],
+        [2, "Bob", "\b", "\b"],
+        [3, "Cara", "\b", "\b"]
+      ]
+    },
+    "~actual1": "##.innerJoinObj.#output",
+    "expect1": [
+      {"id": 1, "name": "Alice", "name_r": "A-right", "score": 90},
+      {"id": 1, "name": "Alice", "name_r": "A-right2", "score": 95}
+    ],
+    "~actual2": "##.rightJoinObj.#output",
+    "expect2": [
+      {"id": 1, "a": "x", "b": "y"},
+      {"id": 2, "b": "z"}
+    ],
+    "~actual3": "##.fullJoinObj.#output",
+    "expect3": [
+      {"id": 1, "a": "x"},
+      {"id": 2, "b": "z"}
+    ],
+    "~actual4": "##.excludeJoin.#output",
+    "expect4": {
+      "columns": [
+        {"name": "id", "type": "number"},
+        {"name": "name", "type": "string"}
+      ],
+      "rows": [
+        [2, "Bob"],
+        [3, "Cara"]
+      ]
+    },
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3", "actual4", "expect4"],
+    "@b-xyw": [540, 36, 191]
+  }
+}

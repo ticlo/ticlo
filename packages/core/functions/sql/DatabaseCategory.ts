@@ -4,6 +4,6 @@ globalFunctions.addCategory({
   id: 'database',
   name: 'database',
   libraryId: 'core',
-  icon: '13:DB',
+  icon: 'svg:database',
   color: '4af',
 });

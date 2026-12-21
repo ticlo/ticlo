@@ -195,7 +195,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'color-picker',
-    icon: 'antd:bg-colors',
+    icon: 'svg:palette',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

@@ -1,0 +1,71 @@
+{
+  "#is": "",
+  "sliceRange": {
+    "#is": "array:slice",
+    "input": [1, 2, 3, 4, 5],
+    "start": 1,
+    "limit": 2,
+    "@b-p": ["input", "start", "limit", "#output", "total", "totalPages"],
+    "@b-xyw": [36, 36, 167]
+  },
+  "sliceNegStart": {
+    "#is": "array:slice",
+    "input": ["a", "b", "c", "d"],
+    "start": -2,
+    "@b-p": ["input", "start", "#output", "total"],
+    "@b-xyw": [36, 276, 167]
+  },
+  "slicePage": {
+    "#is": "array:slice",
+    "input": [10, 20, 30, 40, 50],
+    "page": 2,
+    "pageSize": 2,
+    "@b-p": ["input", "page", "pageSize", "#output", "total", "totalPages"],
+    "@b-xyw": [36, 468, 167]
+  },
+  "sliceOutOfRange": {
+    "#is": "array:slice",
+    "input": [1, 2],
+    "start": 10,
+    "limit": 3,
+    "@b-p": ["input", "start", "limit", "#output"],
+    "@b-xyw": [36, 708, 167]
+  },
+  "sliceInvalid": {
+    "#is": "array:slice",
+    "input": "bad",
+    "start": 0,
+    "limit": 2,
+    "@b-p": ["input", "start", "limit", "#output", "total", "totalPages"],
+    "@b-xyw": [36, 900, 167]
+  },
+  "assertSlice": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 10,
+    "~actual0": "##.sliceRange.#output",
+    "expect0": [2, 3],
+    "~actual1": "##.sliceRange.total",
+    "expect1": 5,
+    "~actual2": "##.sliceRange.totalPages",
+    "expect2": 3,
+    "~actual3": "##.sliceNegStart.#output",
+    "expect3": ["c", "d"],
+    "~actual4": "##.slicePage.#output",
+    "expect4": [30, 40],
+    "~actual5": "##.slicePage.totalPages",
+    "expect5": 3,
+    "~actual6": "##.sliceOutOfRange.#output",
+    "expect6": [],
+    "~actual7": "##.sliceInvalid.#output",
+    "~actual8": "##.sliceInvalid.total",
+    "~actual9": "##.sliceInvalid.totalPages",
+    "@b-p": [
+      "actual0", "expect0", "actual1", "expect1", "actual2", "expect2",
+      "actual3", "expect3", "actual4", "expect4", "actual5", "expect5",
+      "actual6", "expect6", "actual7", "expect7", "actual8", "expect8",
+      "actual9", "expect9"
+    ],
+    "@b-xyw": [300, 36, 191]
+  }
+}

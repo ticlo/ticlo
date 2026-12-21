@@ -1,0 +1,251 @@
+{
+  "#is": "",
+  "stringifyCompact": {
+    "#is": "json:stringify",
+    "input": {
+      "a": 1,
+      "b": [
+        true,
+        null
+      ]
+    },
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "stringifyIndent2": {
+    "#is": "json:stringify",
+    "input": {
+      "a": 1,
+      "b": [
+        true,
+        null
+      ]
+    },
+    "indent": 2,
+    "@b-p": [
+      "input",
+      "indent",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      180,
+      167
+    ]
+  },
+  "stringifyIndent0": {
+    "#is": "json:stringify",
+    "input": {
+      "a": 1
+    },
+    "indent": 0,
+    "@b-p": [
+      "input",
+      "indent",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      348,
+      167
+    ]
+  },
+  "stringifyIndentNeg": {
+    "#is": "json:stringify",
+    "input": {
+      "a": 1
+    },
+    "indent": -2,
+    "@b-p": [
+      "input",
+      "indent",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      516,
+      167
+    ]
+  },
+  "stringifyIndentInvalid": {
+    "#is": "json:stringify",
+    "input": {
+      "a": 1
+    },
+    "indent": "invalid",
+    "@b-p": [
+      "input",
+      "indent",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      684,
+      167
+    ]
+  },
+  "stringifyNullAndUndef": {
+    "#is": "json:stringify",
+    "input": null,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      852,
+      167
+    ]
+  },
+  "assertStringify": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "matchMode": "always-match",
+    "[]": 6,
+    "~actual0": "##.stringifyCompact.#output",
+    "expect0": "{\"a\":1,\"b\":[true,null]}",
+    "~actual1": "##.stringifyIndent2.#output",
+    "expect1": "{\n  \"a\": 1,\n  \"b\": [\n    true,\n    null\n  ]\n}",
+    "~actual2": "##.stringifyIndent0.#output",
+    "expect2": "{\"a\":1}",
+    "~actual3": "##.stringifyIndentNeg.#output",
+    "expect3": "{\"a\":1}",
+    "~actual4": "##.stringifyIndentInvalid.#output",
+    "expect4": "{\"a\":1}",
+    "~actual5": "##.stringifyNullAndUndef.#output",
+    "expect5": "null",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "parseObject": {
+    "#is": "json:parse",
+    "input": "{\"a\":1,\"b\":[true,null]}",
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "parseNumber": {
+    "#is": "json:parse",
+    "input": "123",
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      180,
+      167
+    ]
+  },
+  "parseNullJson": {
+    "#is": "json:parse",
+    "input": "null",
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      324,
+      167
+    ]
+  },
+  "parseNonString": {
+    "#is": "json:parse",
+    "input": 42,
+    "@b-p": [
+      "input",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      468,
+      167
+    ]
+  },
+  "parseInvalid": {
+    "#is": "json:parse",
+    "input": "{invalid}",
+    "@b-p": [
+      "input",
+      "#emit",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      612,
+      167
+    ]
+  },
+  "assertParse": {
+    "#is": "test:assert",
+    "#mode": "onLoad",
+    "matchMode": "always-match",
+    "[]": 6,
+    "~actual0": "##.parseObject.#output",
+    "expect0": {
+      "a": 1,
+      "b": [
+        true,
+        null
+      ]
+    },
+    "~actual1": "##.parseNumber.#output",
+    "expect1": 123,
+    "~actual2": "##.parseNullJson.#output",
+    "expect2": null,
+    "~actual3": "##.parseNonString.#output",
+    "~actual4": "##.parseInvalid.#emit.type",
+    "expect4": "invalidJson",
+    "~actual5": "##.parseInvalid.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3",
+      "actual4",
+      "expect4",
+      "actual5",
+      "expect5"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

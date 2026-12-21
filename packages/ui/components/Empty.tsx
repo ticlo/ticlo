@@ -61,7 +61,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'empty',
-    icon: '^:emp',
+    icon: 'svg:box-open',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

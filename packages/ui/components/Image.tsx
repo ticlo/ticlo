@@ -169,7 +169,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'image',
-    icon: 'antd:picture',
+    icon: 'svg:image',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -293,7 +293,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'image-preview-group',
-    icon: 'antd:picture',
+    icon: 'svg:image',
     mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,

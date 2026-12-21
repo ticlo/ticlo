@@ -168,7 +168,7 @@ globalFunctions.addFactory(
   UiOptionalOpenFunction,
   {
     name: 'cascader',
-    icon: 'antd:apartment',
+    icon: 'svg:sitemap',
     mode: 'onCall',
     tags: ['react-comp'],
     configs: uiLeafConfigs,

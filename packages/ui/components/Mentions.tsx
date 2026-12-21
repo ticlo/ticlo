@@ -148,7 +148,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'mentions',
-    icon: 'antd:message',
+    icon: 'svg:message',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

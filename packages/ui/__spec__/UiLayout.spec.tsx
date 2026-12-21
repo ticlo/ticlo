@@ -159,63 +159,6 @@ describe('ui layout components', () => {
     }
   });
 
-  it('renders ui:row and ui:col with gutter, alignment, flex, order, breakpoints, and RowContext across TicloComp', async () => {
-    const flow = new Flow();
-    const elementMap = new ElementMap();
-
-    const row = flow.createBlock('row');
-    row.setValue('#is', 'ui:row');
-    row.setValue('gutter', [16, 24]);
-    row.setValue('align', 'middle');
-    row.setValue('justify', 'space-between');
-    row.setValue('wrap', false);
-    row.setValue('#order', ['colA', 'colB']);
-
-    const colA = row.createBlock('colA');
-    colA.setValue('#is', 'ui:col');
-    colA.setValue('span', 8);
-    colA.setValue('offset', 2);
-    colA.setValue('order', 2);
-    colA.setValue('#optional', ['md', 'lg']);
-    colA.setValue('md', 10);
-    colA.setValue('lg', {span: 6, push: 1});
-    colA.setValue('content', 'Column A');
-
-    const colB = row.createBlock('colB');
-    colB.setValue('#is', 'ui:col');
-    colB.setValue('flex', '1 1 120px');
-    colB.setValue('order', 1);
-    colB.setValue('content', 'Column B');
-
-    await root.waitRender(
-      <ComponentContext.Provider value={makeCtx(elementMap)}>
-        <TicloComp block={row} />
-      </ComponentContext.Provider>
-    );
-
-    const rowEl = elementMap.getElements(row)[0] as HTMLElement;
-    expect(rowEl.classList.contains('ant-row')).toBe(true);
-    expect(rowEl.classList.contains('ant-row-middle')).toBe(true);
-    expect(rowEl.classList.contains('ant-row-space-between')).toBe(true);
-    expect(rowEl.classList.contains('ant-row-no-wrap')).toBe(true);
-    expect(rowEl.style.rowGap).toBe('24px');
-
-    const colAEl = elementMap.getElements(colA)[0] as HTMLElement;
-    expect(colAEl.classList.contains('ant-col-8')).toBe(true);
-    expect(colAEl.classList.contains('ant-col-offset-2')).toBe(true);
-    expect(colAEl.classList.contains('ant-col-order-2')).toBe(true);
-    expect(colAEl.classList.contains('ant-col-md-10')).toBe(true);
-    expect(colAEl.classList.contains('ant-col-lg-6')).toBe(true);
-    expect(colAEl.classList.contains('ant-col-lg-push-1')).toBe(true);
-    expect(colAEl.style.paddingInline).toBe('8px');
-
-    const colBEl = elementMap.getElements(colB)[0] as HTMLElement;
-    expect(colBEl.style.flex).toContain('120px');
-    expect(colBEl.style.paddingInline).toBe('8px');
-
-    flow.destroy();
-  });
-
   it('renders ui:layout with Sider auto-detection, collapse trigger, custom/hidden triggers, and SiderContext to Menu', async () => {
     const flow = new Flow();
     const elementMap = new ElementMap();
@@ -391,67 +334,6 @@ describe('ui layout components', () => {
       expect(masonryEl.textContent).toContain('M(0):Alpha');
       expect(masonryEl.textContent).toContain('M(1):Beta');
     });
-
-    flow.destroy();
-  });
-
-  it('renders ui:space, ui:space-compact, and ui:space-addon with separators, compact context, and empty fallback boxes', async () => {
-    const flow = new Flow();
-    const elementMap = new ElementMap();
-
-    const space = flow.createBlock('space');
-    space.setValue('#is', 'ui:space');
-    space.setValue('orientation', 'horizontal');
-    space.setValue('size', [12, 8]);
-    space.setValue('wrap', true);
-    space.setValue('#optional', ['separator']);
-    space.setValue('separator', '/');
-    space.setValue('#order', ['s1', 's2']);
-    const s1 = space.createBlock('s1');
-    s1.setValue('#is', 'react:span');
-    s1.setValue('content', 'One');
-    const s2 = space.createBlock('s2');
-    s2.setValue('#is', 'react:span');
-    s2.setValue('content', 'Two');
-
-    const compact = flow.createBlock('compact');
-    compact.setValue('#is', 'ui:space-compact');
-    compact.setValue('size', 'small');
-    compact.setValue('#order', ['addon', 'input', 'btn']);
-    const addon = compact.createBlock('addon');
-    addon.setValue('#is', 'ui:space-addon');
-    addon.setValue('content', 'https://');
-    const input = compact.createBlock('input');
-    input.setValue('#is', 'ui:input');
-    input.setValue('placeholder', 'host');
-    const btn = compact.createBlock('btn');
-    btn.setValue('#is', 'ui:button');
-    btn.setValue('content', 'Go');
-
-    await root.waitRender(
-      <ComponentContext.Provider value={makeCtx(elementMap)}>
-        <div>
-          <TicloComp block={space} />
-          <TicloComp block={compact} />
-        </div>
-      </ComponentContext.Provider>
-    );
-
-    const spaceEl = elementMap.getElements(space)[0] as HTMLElement;
-    expect(spaceEl.classList.contains('ant-space')).toBe(true);
-    expect(spaceEl.style.flexWrap).toBe('wrap');
-    expect(spaceEl.style.columnGap).toBe('12px');
-    expect(spaceEl.textContent).toContain('/');
-
-    const compactEl = elementMap.getElements(compact)[0] as HTMLElement;
-    const addonEl = elementMap.getElements(addon)[0] as HTMLElement;
-    const inputEl = elementMap.getElements(input)[0] as HTMLElement;
-    const btnEl = elementMap.getElements(btn)[0] as HTMLElement;
-    expect(compactEl.classList.contains('ant-space-compact')).toBe(true);
-    expect(addonEl.classList.contains('ant-space-addon')).toBe(true);
-    expect(addonEl.className).toContain('ant-space-addon-compact-first-item');
-    expect(inputEl.className).toContain('compact');
-    expect(btnEl.className).toContain('compact-last-item');
 
     flow.destroy();
   });

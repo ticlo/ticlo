@@ -1,0 +1,190 @@
+{
+  "#is": "",
+  "#main": {
+    "#is": "react:vertical",
+    "#order": [
+      "imgVariant",
+      "toCompGroup",
+      "optionalDiv"
+    ],
+    "@b-p": [],
+    "@b-xyw": [
+      36,
+      36,
+      167
+    ],
+    "imgVariant": {
+      "#is": "react:img",
+      "@b-p": [
+        "src"
+      ],
+      "@b-xyw": [
+        36,
+        36,
+        167
+      ],
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='red' width='10' height='10'/%3E%3C/svg%3E",
+      "assertImg": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          191
+        ],
+        "~target": "##",
+        "attributes": {
+          "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect fill='red' width='10' height='10'/%3E%3C/svg%3E"
+        }
+      }
+    },
+    "toCompGroup": {
+      "#is": "react:div",
+      "#order": [
+        "hostDiv"
+      ],
+      "@b-p": [],
+      "@b-xyw": [
+        36,
+        156,
+        167
+      ],
+      "sourceSpan": {
+        "#is": "react:span",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          36,
+          36,
+          167
+        ],
+        "content": "Converted"
+      },
+      "convert": {
+        "#is": "react:to-component",
+        "@b-p": [
+          "input",
+          "#output"
+        ],
+        "@b-xyw": [
+          252,
+          36,
+          167
+        ],
+        "~input": "##.sourceSpan"
+      },
+      "hostDiv": {
+        "#is": "react:div",
+        "@b-p": [
+          "content"
+        ],
+        "@b-xyw": [
+          468,
+          36,
+          167
+        ],
+        "~content": "##.convert.#output",
+        "assertConverted": {
+          "#is": "test:assert-dom",
+          "#mode": "onLoad",
+          "@b-p": [
+            "target",
+            "text"
+          ],
+          "@b-xyw": [
+            252,
+            36,
+            191
+          ],
+          "~target": "##",
+          "text": "Converted"
+        }
+      }
+    },
+    "optionalDiv": {
+      "#is": "react:div",
+      "#optional": [
+        "id",
+        "ref",
+        "onClick"
+      ],
+      "@b-p": [
+        "id",
+        "ref",
+        "onClick"
+      ],
+      "@b-xyw": [
+        36,
+        276,
+        167
+      ],
+      "id": "optional-id",
+      "content": "Tap",
+      "refInfo": {
+        "#is": "html:element-info",
+        "@b-p": [
+          "element",
+          "tag"
+        ],
+        "@b-xyw": [
+          132,
+          36,
+          167
+        ],
+        "~element": "##.ref"
+      },
+      "assertAttrs": {
+        "#is": "test:assert-dom",
+        "#mode": "onLoad",
+        "@b-p": [
+          "target",
+          "attributes"
+        ],
+        "@b-xyw": [
+          348,
+          36,
+          191
+        ],
+        "~target": "##",
+        "attributes": {
+          "id": "optional-id"
+        }
+      },
+      "clickDiv": {
+        "#is": "test:click",
+        "#mode": "onCall",
+        "@b-p": [
+          "target"
+        ],
+        "@b-xyw": "assertAttrs",
+        "~#call": "##.assertAttrs.#emit",
+        "~target": "##"
+      },
+      "assertRefAndClick": {
+        "#is": "test:assert",
+        "#mode": "onCall",
+        "[]": 2,
+        "@b-p": [
+          "actual0",
+          "expect0",
+          "actual1",
+          "expect1"
+        ],
+        "@b-xyw": "clickDiv",
+        "~#call": "##.clickDiv.#emit",
+        "~actual0": "##.refInfo.tag",
+        "expect0": "div",
+        "~actual1": "##.onClick.type",
+        "expect1": "click"
+      }
+    },
+    "style": {
+      "gap": 12
+    }
+  }
+}

@@ -79,7 +79,7 @@ export class CaseFunction extends PureFunction {
 
 globalFunctions.addFactory(CaseFunction, {
   name: 'case',
-  icon: '11^:case',
+  icon: 'svg:list-check-3',
   properties: [
     {name: 'input', pinned: true, type: 'any'},
     {name: 'mode', type: 'select', options: MATCH_MODES, default: '='},

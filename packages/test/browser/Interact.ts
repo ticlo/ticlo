@@ -1,5 +1,4 @@
 import {BaseFunction, Block, BlockMode, Event as TicloEvent, EventType, globalFunctions, NO_EMIT} from '@ticlo/core';
-import {updateObjectValue} from '@ticlo/core/property-api/ObjectValue.ts';
 import {FlowTestCase} from '../FlowTestCase.ts';
 import {getRelativeBlockPath, registerTestFunctionId, TestFailure, TestState} from '../Interface.ts';
 import {
@@ -62,7 +61,6 @@ abstract class BrowserActionFunction extends BaseFunction<Block> {
     if (TicloEvent.check(val) === EventType.TRIGGER) {
       this._abortPending();
       this._changeState(TestState.RUNNING);
-      this._data.deleteValue('@b-style');
       return super.onCall(val);
     }
     return super.onCall(val);
@@ -86,7 +84,6 @@ abstract class BrowserActionFunction extends BaseFunction<Block> {
         await waitForReactFlush();
         if (signal.aborted || !this._data || this._data._disabled) return NO_EMIT;
         this._changeState(TestState.PASSED);
-        updateObjectValue(this._data, '@b-style', {color: '4b2'});
         this._data.output(true);
         return undefined;
       } catch (err) {
@@ -106,7 +103,6 @@ abstract class BrowserActionFunction extends BaseFunction<Block> {
           message: `${relPath}: ${message}`,
         };
         this._changeState(TestState.FAILED, failure);
-        updateObjectValue(this._data, '@b-style', {color: 'f44'});
         this._data.output(false);
         return NO_EMIT;
       } finally {
@@ -124,12 +120,12 @@ abstract class BrowserActionFunction extends BaseFunction<Block> {
 
   cleanup(): void {
     this._abortPending();
-    this._data.deleteValue('@b-style');
     this._changeState(TestState.REMOVED);
   }
 
   destroy(): void {
     this._abortPending();
+    this._changeState(TestState.REMOVED);
     super.destroy();
   }
 }
@@ -339,6 +335,7 @@ globalFunctions.addFactory(
   ClickFunction,
   {
     name: 'click',
+    icon: 'svg:arrow-pointer',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -355,7 +352,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_BROWSER_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );
@@ -364,6 +360,7 @@ globalFunctions.addFactory(
   TypeFunction,
   {
     name: 'type',
+    icon: 'svg:keyboard',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -377,7 +374,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_BROWSER_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );
@@ -386,6 +382,7 @@ globalFunctions.addFactory(
   KeyFunction,
   {
     name: 'key',
+    icon: 'svg:keyboard',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -401,7 +398,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_BROWSER_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );
@@ -410,6 +406,7 @@ globalFunctions.addFactory(
   FocusFunction,
   {
     name: 'focus',
+    icon: 'svg:crosshairs',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -420,7 +417,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_BROWSER_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );
@@ -429,6 +425,7 @@ globalFunctions.addFactory(
   DispatchEventFunction,
   {
     name: 'event',
+    icon: 'svg:bolt',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -440,7 +437,6 @@ globalFunctions.addFactory(
       {name: 'timeout', type: 'number', default: DEFAULT_BROWSER_TIMEOUT_S, min: 0.01, unit: 's'},
       {name: '#output', type: 'toggle', readonly: true, pinned: false},
     ],
-    dynamicStyle: true,
   },
   'test'
 );

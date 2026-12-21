@@ -93,7 +93,7 @@ globalFunctions.addFactory(
   DelayFunction,
   {
     name: 'delay',
-    icon: 'svg:stopwatch',
+    icon: 'svg:hourglass-half',
     priority: 2,
     properties: [
       {name: 'input', type: 'any', pinned: true},

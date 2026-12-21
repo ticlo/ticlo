@@ -1,0 +1,162 @@
+{
+  "#is": "",
+  "truthy": {
+    "#is": "if",
+    "input": true,
+    "then": "yes",
+    "else": "no",
+    "@b-p": [
+      "input",
+      "then",
+      "else",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "falsy": {
+    "#is": "if",
+    "input": 0,
+    "then": "yes",
+    "else": "no",
+    "@b-p": [
+      "input",
+      "then",
+      "else",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      228,
+      167
+    ]
+  },
+  "unsetElse": {
+    "#is": "if",
+    "input": false,
+    "then": "yes",
+    "@b-p": [
+      "input",
+      "then",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      420,
+      167
+    ]
+  },
+  "assertIf": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 3,
+    "~actual0": "##.truthy.#output",
+    "expect0": "yes",
+    "~actual1": "##.falsy.#output",
+    "expect1": "no",
+    "~actual2": "##.unsetElse.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "definedZero": {
+    "#is": "default-value",
+    "input": 0,
+    "default": 99,
+    "@b-p": [
+      "input",
+      "default",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "definedEmpty": {
+    "#is": "default-value",
+    "input": "",
+    "default": "fallback",
+    "@b-p": [
+      "input",
+      "default",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      204,
+      167
+    ]
+  },
+  "nullFallback": {
+    "#is": "default-value",
+    "input": null,
+    "default": "fallback",
+    "@b-p": [
+      "input",
+      "default",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      372,
+      167
+    ]
+  },
+  "undefFallback": {
+    "#is": "default-value",
+    "default": "fallback",
+    "@b-p": [
+      "input",
+      "default",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      540,
+      167
+    ]
+  },
+  "assertDefaultValue": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.definedZero.#output",
+    "expect0": 0,
+    "~actual1": "##.definedEmpty.#output",
+    "expect1": "",
+    "~actual2": "##.nullFallback.#output",
+    "expect2": "fallback",
+    "~actual3": "##.undefFallback.#output",
+    "expect3": "fallback",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  }
+}

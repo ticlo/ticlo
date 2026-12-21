@@ -1,0 +1,192 @@
+{
+  "#is": "",
+  "multiplyMulti3": {
+    "0": 2,
+    "1": 3,
+    "2": 5,
+    "#is": "multiply",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      36,
+      167
+    ]
+  },
+  "multiplyNullOperand": {
+    "0": 2,
+    "1": 3,
+    "2": null,
+    "#is": "multiply",
+    "[]": 3,
+    "@b-p": [
+      "0",
+      "1",
+      "2",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      228,
+      167
+    ]
+  },
+  "multiplyNegLenFallback": {
+    "0": 2,
+    "1": 3,
+    "#is": "multiply",
+    "[]": -1,
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      420,
+      167
+    ]
+  },
+  "multiplyLen0": {
+    "#is": "multiply",
+    "[]": 0,
+    "@b-p": [
+      "#output"
+    ],
+    "@b-xyw": [
+      60,
+      588,
+      167
+    ]
+  },
+  "assertMultiply": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 4,
+    "~actual0": "##.multiplyMulti3.#output",
+    "expect0": 30,
+    "~actual1": "##.multiplyNullOperand.#output",
+    "~actual2": "##.multiplyNegLenFallback.#output",
+    "expect2": 6,
+    "~actual3": "##.multiplyLen0.#output",
+    "expect3": 1,
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1",
+      "actual2",
+      "expect2",
+      "actual3",
+      "expect3"
+    ],
+    "@b-xyw": [
+      348,
+      36,
+      191
+    ]
+  },
+  "moduloBasic": {
+    "0": 7,
+    "1": 3,
+    "#is": "modulo",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      36,
+      167
+    ]
+  },
+  "moduloNullOperand": {
+    "0": 7,
+    "1": null,
+    "#is": "modulo",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      204,
+      167
+    ]
+  },
+  "assertModulo": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 2,
+    "~actual0": "##.moduloBasic.#output",
+    "expect0": 1,
+    "~actual1": "##.moduloNullOperand.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": [
+      900,
+      36,
+      191
+    ]
+  },
+  "powerBasic": {
+    "0": 2,
+    "1": 4,
+    "#is": "power",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      396,
+      167
+    ]
+  },
+  "powerNullOperand": {
+    "0": null,
+    "1": 4,
+    "#is": "power",
+    "@b-p": [
+      "0",
+      "1",
+      "#output"
+    ],
+    "@b-xyw": [
+      612,
+      564,
+      167
+    ]
+  },
+  "assertPower": {
+    "#is": "test:assert",
+    "matchMode": "always-match",
+    "[]": 2,
+    "~actual0": "##.powerBasic.#output",
+    "expect0": 16,
+    "~actual1": "##.powerNullOperand.#output",
+    "@b-p": [
+      "actual0",
+      "expect0",
+      "actual1",
+      "expect1"
+    ],
+    "@b-xyw": [
+      900,
+      396,
+      191
+    ]
+  }
+}
