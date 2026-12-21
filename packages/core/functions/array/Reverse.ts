@@ -12,7 +12,7 @@ export class ArrayReverseFunction extends PureFunction {
 globalFunctions.addFactory(ArrayReverseFunction, {
   id: 'array:reverse',
   name: 'reverse',
-  icon: '14^:⇄',
+  icon: 'svg:right-left',
   priority: 1,
   recipient: 'input',
   category: 'array',

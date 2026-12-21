@@ -434,6 +434,7 @@ globalFunctions.addFactory(
   AssertDomFunction,
   {
     name: 'assert-dom',
+    icon: 'svg:square-check',
     priority: 2,
     mode: 'onLoad',
     properties: [

@@ -62,7 +62,7 @@ function splitOptionalHandlers<E>(optionalHandlers: Record<string, unknown>) {
 
 const inputElementDesc: FunctionDesc = {
   name: 'input',
-  icon: '^:in',
+  icon: ':in',
   base: 'react:element',
   attributes: elementLeafAttributes,
   tags: ['react-comp'],

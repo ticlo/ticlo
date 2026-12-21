@@ -105,7 +105,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'tooltip',
-    icon: '14^:tip',
+    icon: 'svg:comment-dots',
     mode: 'onCall',
     tags: ['ui-addon'],
     configs: defaultConfigs,

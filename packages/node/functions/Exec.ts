@@ -287,7 +287,7 @@ export function registerSystemExec(options: SystemExecOptions = {}): void {
     ExecFunction,
     {
       name: 'exec',
-      icon: '13:>$',
+      icon: 'svg:terminal',
       mode: 'onCall',
       priority: 3,
       configs: defaultConfigs.concat('#cancel'),

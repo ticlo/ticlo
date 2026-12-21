@@ -64,7 +64,7 @@ globalFunctions.addFactory(TableSortFunction, {
   id: 'table:sort',
   name: 'sort',
   category: 'table',
-  icon: '14^:A↓',
+  icon: 'svg:arrow-down-a-z',
   priority: 1,
   recipient: 'input',
   properties: [

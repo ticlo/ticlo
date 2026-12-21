@@ -192,6 +192,7 @@ globalFunctions.addFactory(
   WaitFunction,
   {
     name: 'wait',
+    icon: 'svg:hourglass-half',
     priority: 2,
     mode: 'onCall',
     properties: [

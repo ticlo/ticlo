@@ -180,7 +180,7 @@ globalFunctions.addFactory(TableDiffFunction, {
   id: 'table:diff',
   name: 'diff',
   category: 'table',
-  icon: '12^:±',
+  icon: 'svg:code-compare',
   priority: 1,
   recipient: 'before',
   properties: [

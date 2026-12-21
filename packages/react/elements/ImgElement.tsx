@@ -35,7 +35,7 @@ function ImageElement({block}: {block: Block}) {
 }
 const imgElementDesc: FunctionDesc = {
   name: 'img',
-  icon: '12^:img',
+  icon: 'svg:image',
   base: 'react:element',
   attributes: elementLeafAttributes,
   tags: ['react-comp'],

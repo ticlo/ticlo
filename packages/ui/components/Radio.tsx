@@ -160,7 +160,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'radio',
-    icon: '^:rad',
+    icon: 'svg:circle-dot',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,
@@ -193,7 +193,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'radio-group',
-    icon: '^:rad',
+    icon: 'svg:circle-dot',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

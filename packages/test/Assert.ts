@@ -301,6 +301,7 @@ globalFunctions.addFactory(
   AssertFunction,
   {
     name: 'assert',
+    icon: 'svg:circle-check',
     priority: 2,
     mode: 'onChange',
     properties: [

@@ -41,7 +41,7 @@ globalFunctions.addFactory(
   InfoFunction,
   {
     name: 'info',
-    icon: '11:INF',
+    icon: 'svg:circle-info',
     mode: 'onLoad',
     priority: 0,
     properties: [

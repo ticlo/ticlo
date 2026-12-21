@@ -511,33 +511,55 @@ function scanFileDescriptors(posixFile: string, source: string): RawDescriptor[]
         });
       }
     } else if (firstParam?.type === 'Identifier') {
-      // Case B: createLayout(name)
+      // Case B: createLayout(name, icon?)
       const paramName = firstParam.name;
       const innerIconProp = getObjectProperty(innerDesc, 'icon');
       const innerIconExpr = unwrapExpr(innerIconProp?.value);
+      const iconParamIdx = innerIconExpr?.type === 'Identifier' ? findParamIndex(fn, innerIconExpr.name) : -1;
       const innerCategory = getStringLiteral(getObjectProperty(innerDesc, 'category')?.value);
       const innerColor = getStringLiteral(getObjectProperty(innerDesc, 'color')?.value);
       for (const site of callSites) {
         const val = getStringLiteral(site.arguments[0]);
         if (!val) continue;
         const id = innerLib != null ? `${innerLib}:${val}` : val;
-        const computedIcon =
-          innerIconExpr?.type === 'TemplateLiteral'
-            ? evaluateSimpleTemplateIcon(innerIconExpr, paramName, val)
-            : getStringLiteral(innerIconExpr);
+        let icon: string | undefined;
+        let line = site.loc?.start?.line ?? 1;
+        let editable = false;
+        let readonlyReason: string | undefined = `Computed dynamically in ${fnName}()`;
+        let editTarget: EditTarget | undefined;
+
+        if (iconParamIdx >= 0) {
+          const iconArg = unwrapExpr(site.arguments[iconParamIdx]);
+          if (iconArg?.type === 'StringLiteral') {
+            icon = iconArg.value;
+            line = iconArg.loc?.start?.line ?? line;
+            editable = true;
+            readonlyReason = undefined;
+            editTarget = {type: 'replace-literal', start: iconArg.start, end: iconArg.end};
+          } else {
+            readonlyReason = `Icon argument in ${fnName}() is not a string literal`;
+          }
+        } else {
+          icon =
+            innerIconExpr?.type === 'TemplateLiteral'
+              ? evaluateSimpleTemplateIcon(innerIconExpr, paramName, val)
+              : getStringLiteral(innerIconExpr);
+        }
+
         pushDescriptor({
           id,
           name: val,
           kind: 'function',
           libraryId: innerLib,
           category: normalizeCategory(innerCategory),
-          line: site.loc?.start?.line ?? 1,
-          icon: computedIcon,
+          line,
+          icon,
           hasIconProp: Boolean(innerIconProp),
           color: innerColor,
           hidden: false,
-          editable: false,
-          readonlyReason: `Computed dynamically in ${fnName}()`,
+          editable,
+          readonlyReason,
+          editTarget,
         });
       }
     }

@@ -105,7 +105,7 @@ class LogFunction extends BaseFunction<Block> {
 globalFunctions.addFactory(LogFunction, {
   name: 'log',
   category: 'system',
-  icon: 'svg:pen-clip',
+  icon: 'svg:pen-nib-fill',
   mode: 'onCall',
   priority: 3,
   tags: ['addon'],

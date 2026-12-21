@@ -29,7 +29,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'markdown',
-    icon: '14^:md',
+    icon: 'svg:markdown',
     base: 'react:element',
     optionalSuggestions: optionalHtmlSuggestions,
     attributes: elementLeafAttributes,

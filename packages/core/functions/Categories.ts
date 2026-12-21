@@ -24,7 +24,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'json',
   name: 'json',
-  icon: '11:JSON',
+  icon: '8:JSON',
   color: '4af',
 });
 
@@ -60,7 +60,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'http',
   name: 'http',
-  icon: ':://',
+  icon: 'svg:globe',
   color: '4af',
   libraryId: 'http',
 });
@@ -132,7 +132,7 @@ globalFunctions.addCategory({
 globalFunctions.addCategory({
   id: 'system',
   name: 'system',
-  icon: '11:SYS',
+  icon: 'svg:gear',
   color: '4af',
 });
 

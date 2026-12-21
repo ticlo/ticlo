@@ -27,7 +27,7 @@ globalFunctions.addFactory(
   StaticResponse,
   {
     name: 'static-response',
-    icon: 'svg:network-wired',
+    icon: 'svg:file-lines',
     mode: 'onCall',
     properties: [
       {name: 'data', type: 'any', pinned: true},

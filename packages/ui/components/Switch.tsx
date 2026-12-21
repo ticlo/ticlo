@@ -92,7 +92,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'switch',
-    icon: '14^:sw',
+    icon: 'svg:toggle-on',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

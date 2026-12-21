@@ -132,7 +132,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'float-button',
-    icon: '13^:btn',
+    icon: 'svg:circle-plus',
     tags: ['react-comp', 'react-overlay'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,
@@ -236,7 +236,7 @@ globalFunctions.addFactory(
   UiOpenFunction,
   {
     name: 'float-button-group',
-    icon: '13^:btn',
+    icon: 'svg:circle-plus',
     mode: 'onCall',
     tags: ['react-comp', 'react-overlay'],
     childrenTags: ['react-comp'],

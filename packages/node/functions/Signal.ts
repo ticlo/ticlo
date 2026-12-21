@@ -140,7 +140,7 @@ globalFunctions.addFactory(
   SignalFunction,
   {
     name: 'signal',
-    icon: '11:SIG',
+    icon: 'svg:bolt',
     mode: 'onCall',
     priority: 0,
     properties: [

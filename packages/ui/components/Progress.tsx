@@ -72,7 +72,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'progress',
-    icon: '^:pct',
+    icon: 'svg:bars-progress',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

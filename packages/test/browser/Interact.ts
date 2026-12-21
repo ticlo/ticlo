@@ -335,6 +335,7 @@ globalFunctions.addFactory(
   ClickFunction,
   {
     name: 'click',
+    icon: 'svg:arrow-pointer',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -359,6 +360,7 @@ globalFunctions.addFactory(
   TypeFunction,
   {
     name: 'type',
+    icon: 'svg:keyboard',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -380,6 +382,7 @@ globalFunctions.addFactory(
   KeyFunction,
   {
     name: 'key',
+    icon: 'svg:keyboard',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -403,6 +406,7 @@ globalFunctions.addFactory(
   FocusFunction,
   {
     name: 'focus',
+    icon: 'svg:crosshairs',
     priority: 2,
     mode: 'onCall',
     properties: [
@@ -421,6 +425,7 @@ globalFunctions.addFactory(
   DispatchEventFunction,
   {
     name: 'event',
+    icon: 'svg:bolt',
     priority: 2,
     mode: 'onCall',
     properties: [

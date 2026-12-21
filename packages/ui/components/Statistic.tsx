@@ -164,7 +164,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'statistic-timer',
-    icon: '^:tmr',
+    icon: 'svg:stopwatch',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

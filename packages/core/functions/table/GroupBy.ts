@@ -121,7 +121,7 @@ globalFunctions.addFactory(TableGroupByFunction, {
   id: 'table:group-by',
   name: 'group-by',
   category: 'table',
-  icon: '12^:grp',
+  icon: 'svg:layer-group',
   priority: 1,
   recipient: 'input',
   properties: [

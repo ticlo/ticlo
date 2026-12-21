@@ -12,6 +12,7 @@ globalFunctions.addFactory(
   LogTimeFunction,
   {
     name: 'log-time',
+    icon: 'svg:stopwatch',
     priority: 0,
     mode: 'onCall',
     properties: [

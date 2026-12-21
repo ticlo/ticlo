@@ -117,7 +117,7 @@ globalFunctions.addFactory(
   FetchFunction,
   {
     name: 'fetch',
-    icon: 'svg:file-arrow-down',
+    icon: 'svg:cloud-arrow-down',
     mode: 'onLoad',
     priority: 2,
     configs: defaultConfigs.concat('#cancel'),

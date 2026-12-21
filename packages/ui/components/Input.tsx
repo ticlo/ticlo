@@ -561,7 +561,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'input-otp',
-    icon: '^:otp',
+    icon: 'svg:key',
     tags: ['react-comp'],
     configs: uiLeafConfigs,
     attributes: uiLeafAttributes,

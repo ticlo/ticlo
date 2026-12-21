@@ -169,8 +169,13 @@ describe('scanIconCatalog', () => {
     });
     expect(byId.get('react:horizontal')?.[0]).toMatchObject({
       file: 'packages/react/layout/Layout.tsx',
-      icon: '14^:-H-',
-      editable: false,
+      icon: 'svg:layout-vertical-fill',
+      editable: true,
+    });
+    expect(byId.get('react:absolute')?.[0]).toMatchObject({
+      file: 'packages/react/layout/Layout.tsx',
+      icon: 'svg:square-line  11^:A',
+      editable: true,
     });
   });
 
@@ -192,9 +197,9 @@ describe('scanIconCatalog', () => {
     });
 
     expect(byId.get('test:assert')?.[0]).toMatchObject({
-      hasIconProp: false,
-      inheritedIcon: true,
-      resolvedIcon: 'svg:vial',
+      hasIconProp: true,
+      icon: 'svg:circle-check',
+      resolvedIcon: 'svg:circle-check',
       resolvedColor: 'fa1',
       editable: true,
     });
@@ -226,13 +231,13 @@ describe('applyIconEditsToSource and saveIconUpdates', () => {
   });
 
   it('inserts icon property into multi-line and single-line descriptors', () => {
-    const multilineRel = 'packages/test/Assert.ts';
+    const multilineRel = 'connectors/mqtt/ClientFunction.ts';
     const multilineSrc = fs.readFileSync(path.join(repoRoot, multilineRel), 'utf8');
     const multiRes = applyIconEditsToSource(multilineRel, multilineSrc, [
-      {entryId: `${multilineRel}::function::test:assert`, icon: 'svg:vial'},
+      {entryId: `${multilineRel}::function::mqtt:client`, icon: 'svg:server'},
     ]);
     assertValidTs(multiRes.nextSource, multilineRel);
-    expect(multiRes.nextSource).toMatch(/name:\s*'assert',\r?\n\s+icon:\s*'svg:vial',/);
+    expect(multiRes.nextSource).toMatch(/name:\s*'client',\r?\n\s+icon:\s*'svg:server',/);
 
     const singleRel = 'packages/core/fake/Single.ts';
     const singleSrc = `globalFunctions.addFactory(null, {name: 'solo', properties: []}, 'demo');\n`;
@@ -279,13 +284,21 @@ describe('applyIconEditsToSource and saveIconUpdates', () => {
     expect(clientRes.nextSource).toContain("icon: 'svg:play'");
   });
 
-  it('rejects edits to read-only and unknown entries', () => {
+  it('updates multi-arg helper icons and rejects read-only computed icons', () => {
     const layoutRel = 'packages/react/layout/Layout.tsx';
     const layoutSrc = fs.readFileSync(path.join(repoRoot, layoutRel), 'utf8');
+    const layoutRes = applyIconEditsToSource(layoutRel, layoutSrc, [
+      {entryId: `${layoutRel}::function::react:horizontal`, icon: 'svg:bars'},
+    ]);
+    assertValidTs(layoutRes.nextSource, layoutRel);
+    expect(layoutRes.nextSource).toContain("createLayout('horizontal', 'svg:bars')");
+
+    const computedRel = 'packages/react/layout/Computed.tsx';
+    const computedSrc =
+      'function makeItem(name: string) { globalFunctions.addFactory(null, {name, icon: `14^:-${name[0].toUpperCase()}-`}, "demo"); }\n' +
+      "makeItem('box');\n";
     expect(() =>
-      applyIconEditsToSource(layoutRel, layoutSrc, [
-        {entryId: `${layoutRel}::function::react:horizontal`, icon: '12:H'},
-      ])
+      applyIconEditsToSource(computedRel, computedSrc, [{entryId: `${computedRel}::function::demo:box`, icon: '12:B'}])
     ).toThrow(/read-only/i);
   });
 

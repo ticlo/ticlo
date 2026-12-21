@@ -134,7 +134,7 @@ globalFunctions.addFactory(
   null,
   {
     name: 'tag',
-    icon: '13^:tag',
+    icon: 'svg:tag',
     tags: ['react-comp'],
     childrenTags: ['react-comp'],
     configs: uiCommonConfigs,

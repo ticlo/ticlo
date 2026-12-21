@@ -31,6 +31,7 @@ globalFunctions.addFactory(
   PasswordAuth,
   {
     name: 'password',
+    icon: 'svg:key',
     mode: 'onLoad',
     priority: 0,
     tags: ['auth-profile', 'context-service'],
