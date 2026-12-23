@@ -1,39 +1,73 @@
 {
   "#is": "",
-  "tplBasic": {
+  "tplCustom": {
     "#is": "string:template",
     "template": "Hello {{user.name}}, {{count}} items, missing={{none}}",
-    "values": {"user": {"name": "Alice"}, "count": 3},
+    "user": {"name": "Alice"},
+    "count": 3,
     "fallback": "-",
-    "@b-p": ["template", "values", "fallback", "#output"],
+    "#custom": [
+      {"name": "user", "type": "object"},
+      {"name": "count", "type": "number"}
+    ],
+    "@b-p": ["template", "user", "count", "fallback", "#output"],
     "@b-xyw": [36, 36, 191]
   },
-  "tplOverride": {
+  "tplExtend": {
     "#is": "string:template",
-    "template": "{{a}} + {{b}} = {{sum}}",
-    "values": {"a": 1, "b": 2},
-    "[]": 1,
-    "key0": "sum",
-    "value0": 3,
-    "@b-p": ["template", "values", "key0", "value0", "#output"],
+    "#extend": {"a": 1, "b": 2},
+    "template": "{{a}} + {{b}} = {{sum}}{{ignored}}",
+    "b": 20,
+    "sum": 21,
+    "ignored": 99,
+    "#custom": [
+      {"name": "b", "type": "number"},
+      {"name": "sum", "type": "number"}
+    ],
+    "@b-p": ["template", "b", "sum", "#output"],
     "@b-xyw": [36, 228, 191]
+  },
+  "tplGroup": {
+    "#is": "string:template",
+    "template": "{{items.0}}-{{items.1}}:{{users.0.name}}",
+    "items0": "x",
+    "items1": "y",
+    "name0": "Bob",
+    "#custom": [
+      {
+        "name": "items",
+        "type": "group",
+        "defaultLen": 2,
+        "properties": [{"name": "items", "type": "string"}]
+      },
+      {
+        "name": "users",
+        "type": "group",
+        "defaultLen": 1,
+        "properties": [{"name": "name", "type": "string"}]
+      }
+    ],
+    "@b-p": ["template", "items0", "items1", "name0", "#output"],
+    "@b-xyw": [36, 396, 191]
   },
   "tplInvalid": {
     "#is": "string:template",
     "template": 123,
     "@b-p": ["template", "#output"],
-    "@b-xyw": [36, 444, 191]
+    "@b-xyw": [36, 588, 191]
   },
   "assertTpl": {
     "#is": "test:assert",
     "matchMode": "always-match",
-    "[]": 3,
-    "~actual0": "##.tplBasic.#output",
+    "[]": 4,
+    "~actual0": "##.tplCustom.#output",
     "expect0": "Hello Alice, 3 items, missing=-",
-    "~actual1": "##.tplOverride.#output",
-    "expect1": "1 + 2 = 3",
-    "~actual2": "##.tplInvalid.#output",
-    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2"],
+    "~actual1": "##.tplExtend.#output",
+    "expect1": "1 + 20 = 21",
+    "~actual2": "##.tplGroup.#output",
+    "expect2": "x-y:Bob",
+    "~actual3": "##.tplInvalid.#output",
+    "@b-p": ["actual0", "expect0", "actual1", "expect1", "actual2", "expect2", "actual3", "expect3"],
     "@b-xyw": [300, 36, 191]
   }
 }

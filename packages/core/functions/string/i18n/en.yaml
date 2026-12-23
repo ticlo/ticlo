@@ -37,14 +37,6 @@ template:
   '@keywords': 'interpolate,format,placeholder'
   template:
     '@name': Template
-  values:
-    '@name': Values
-  '':
-    '@name': 'Override '
-  key:
-    '@name': 'Key '
-  value:
-    '@name': 'Value '
   fallback:
     '@name': Fallback
 

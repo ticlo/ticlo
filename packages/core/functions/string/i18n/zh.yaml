@@ -37,14 +37,6 @@ template:
   '@keywords': 'interpolate,format,placeholder,模板,插值' # translated from: interpolate,format,p-QA/jJSC9
   template:
     '@name': 模板 # translated from: Template
-  values:
-    '@name': 变量对象 # translated from: Values
-  '':
-    '@name': '覆盖 ' # translated from: Override\s
-  key:
-    '@name': '键 ' # translated from: Key\s
-  value:
-    '@name': '值 ' # translated from: Value\s
   fallback:
     '@name': 缺省值 # translated from: Fallback
 
